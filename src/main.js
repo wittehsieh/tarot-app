@@ -337,11 +337,11 @@ closeTuningBtn.addEventListener('click', () => {
 });
 
 const defaultParams = {
-  colliderRadius: 0.62,
-  friction: 6.5,
-  pushForce: 1.05,
-  dragStiffness: 28,
-  cardToCard: 0.55,
+  colliderRadius: 0.40,
+  friction: 15.0,
+  pushForce: 0.30,
+  dragStiffness: 11,
+  cardToCard: 0.10,
   cardCount: 78,
   showCollider: true
 };

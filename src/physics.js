@@ -22,11 +22,11 @@ export class TarotShufflePhysics {
 
     // 可即時調校的手感參數
     this.params = {
-      colliderRadius: 0.62,   // 手指碰撞體半徑
-      friction: 6.5,          // 桌面絨布摩擦係數
-      pushForce: 1.05,        // 碰撞體推牌力道
-      dragStiffness: 28.0,    // 壓住牌時的彈簧跟手度
-      cardToCard: 0.55        // 牌推牌連鎖反應強度
+      colliderRadius: 0.40,   // 手指碰撞體半徑
+      friction: 15.0,         // 桌面絨布摩擦係數
+      pushForce: 0.30,        // 碰撞體推牌力道
+      dragStiffness: 11.0,    // 壓住牌時的彈簧跟手度
+      cardToCard: 0.10        // 牌推牌連鎖反應強度
     };
 
     // 桌面安全邊界（由相機視角動態更新）
