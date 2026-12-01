@@ -22,7 +22,7 @@ const statusHint = document.getElementById('status-hint');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0d0814');
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1.5, 32);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 3.5, 26);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -89,6 +89,7 @@ const cardMat = new THREE.MeshStandardMaterial({
 const cardInstanced = new THREE.InstancedMesh(cardGeo, cardMat, MAX_CARDS);
 cardInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 cardInstanced.frustumCulled = false;
+cardInstanced.renderOrder = 2;
 scene.add(cardInstanced);
 
 // 接觸陰影 InstancedMesh（1 個 Draw Call 呈現立體層次，手機零負擔）
@@ -104,6 +105,7 @@ const shadowMat = new THREE.MeshBasicMaterial({
 const shadowInstanced = new THREE.InstancedMesh(shadowGeo, shadowMat, MAX_CARDS);
 shadowInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 shadowInstanced.frustumCulled = false;
+shadowInstanced.renderOrder = 1;
 scene.add(shadowInstanced);
 
 // ==================== 5. 物理系統與指尖碰撞體視覺物件 ====================
@@ -129,9 +131,11 @@ function getOrCreateColliderVisual(index) {
         color: '#f2c872',
         transparent: true,
         opacity: 0.12,
+        depthTest: false,
         depthWrite: false
       })
     );
+    disc.renderOrder = 20;
 
     const ring = new THREE.Mesh(
       ringBaseGeo,
@@ -139,9 +143,11 @@ function getOrCreateColliderVisual(index) {
         color: '#ffe099',
         transparent: true,
         opacity: 0.72,
+        depthTest: false,
         depthWrite: false
       })
     );
+    ring.renderOrder = 21;
 
     const dot = new THREE.Mesh(
       anchorDotGeo,
@@ -149,9 +155,11 @@ function getOrCreateColliderVisual(index) {
         color: '#fff4d2',
         transparent: true,
         opacity: 0.9,
+        depthTest: false,
         depthWrite: false
       })
     );
+    dot.renderOrder = 22;
     dot.position.y = 0.002;
 
     group.add(disc, ring, dot);

@@ -5,12 +5,13 @@
 
 export const CARD_WIDTH = 0.78;
 export const CARD_LENGTH = 1.34;
-export const CARD_THICKNESS = 0.014;
+export const CARD_THICKNESS = 0.008;
 export const CARD_CORNER_R = 0.065;
 
 const HALF_W = CARD_WIDTH * 0.5;
 const HALF_L = CARD_LENGTH * 0.5;
 const CARD_RADIUS = Math.hypot(HALF_W, HALF_L);
+const LAYER_STEP = 0.0012;
 // 矩形轉動慣量 I = m * (w^2 + l^2) / 12，假設 m = 1
 const CARD_INERTIA = (CARD_WIDTH * CARD_WIDTH + CARD_LENGTH * CARD_LENGTH) / 12;
 
@@ -37,6 +38,7 @@ export class TarotShufflePhysics {
     // 狀態：'STACKED' | 'GATHERING' | 'SHUFFLING'
     this.mode = 'STACKED';
     this.gatherProgress = 0;
+    this.scatterFlatten = 0;
 
     // 建立所有卡牌剛體資料
     this.cards = [];
@@ -49,6 +51,7 @@ export class TarotShufflePhysics {
         angle: 0,
         tiltX: 0,
         tiltZ: 0,
+        hoverLift: 0,
         vx: 0,
         vz: 0,
         omega: 0,
@@ -104,6 +107,7 @@ export class TarotShufflePhysics {
    */
   initNeatStack() {
     this.mode = 'STACKED';
+    this.scatterFlatten = 0;
     this.pointers.clear();
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -113,6 +117,7 @@ export class TarotShufflePhysics {
       c.omega = 0;
       c.tiltX = 0;
       c.tiltZ = 0;
+      c.hoverLift = 0;
       c.rank = i;
       c.scatterImpulseDone = true;
       // 極細微的手工疊牌自然誤差
@@ -160,26 +165,25 @@ export class TarotShufflePhysics {
    */
   scatterDeck() {
     this.mode = 'SHUFFLING';
+    this.scatterFlatten = 0;
+    this.normalizeRanks();
     const spreadX = this.bounds.halfX * 0.82;
     const spreadZ = this.bounds.halfZ * 0.78;
     const frictionScale = Math.sqrt(this.params.friction / 6.5);
 
-    // 打亂層序，讓洗牌一開始就有隨機交錯感
-    const indices = [];
-    for (let i = 0; i < this.activeCount; i++) indices.push(i);
-
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
       c.pinnedBy = null;
-      // 越上層的牌越先滑出（0 ~ 0.24 秒波浪展開）
-      const topRatio = i / Math.max(1, this.activeCount - 1);
+      c.hoverLift = 0;
+      // 越上層的牌越先滑出（0 ~ 0.22 秒波浪展開）
+      const topRatio = c.rank / Math.max(1, this.activeCount - 1);
       c.scatterDelay = (1 - topRatio) * 0.22;
       c.scatterImpulseDone = false;
 
       // 黃金角螺旋 + 隨機擾動，確保整攤牌均勻自然鋪開、不會全部擠在同一角
-      const goldenAngle = i * 2.3999632 + (Math.random() - 0.5) * 0.55;
+      const goldenAngle = c.rank * 2.3999632 + (Math.random() - 0.5) * 0.55;
       // 半徑分佈涵蓋中心到外圍 (0.12 ~ 0.98)
-      const radialFactor = 0.12 + 0.86 * Math.sqrt((i + 0.5) / this.activeCount) * (0.78 + Math.random() * 0.36);
+      const radialFactor = 0.12 + 0.86 * Math.sqrt((c.rank + 0.5) / this.activeCount) * (0.78 + Math.random() * 0.36);
 
       // 結合橢圓桌面長寬比計算目標初速，帶一點順時針漩渦切向感
       const dirX = Math.cos(goldenAngle);
@@ -229,8 +233,9 @@ export class TarotShufflePhysics {
       hitCard.anchorLocalX = dx * cos - dz * sin;
       hitCard.anchorLocalZ = dx * sin + dz * cos;
 
-      // 壓住拖動的牌平滑升到最上層，避免穿插在底牌下方閃爍
-      this.promoteCardToTop(hitCard);
+      // 立即安全提升層級並同步高度（不與目前正壓在它上面的牌硬交換、也不延遲高度，徹底消除 Z-order 穿透瞬間）
+      this.bubbleUpPinnedCards();
+      this.syncCardHeights(0);
     }
 
     this.pointers.set(pointerId, pointer);
@@ -295,12 +300,42 @@ export class TarotShufflePhysics {
     return bestCard;
   }
 
-  promoteCardToTop(card) {
-    this.topRankCounter += 1;
-    card.rank = this.topRankCounter;
-    if (this.topRankCounter > 10000) {
-      this.normalizeRanks();
+  /**
+   * 無穿透安全升層：
+   * 只在「不與相鄰上層牌 2D 重疊」時向上冒泡交換層序：
+   * - 若壓到的牌沒被其他牌蓋住，第 0 幀立即升到最頂層並鎖定高度，滑過任何牌都不會下沉穿透
+   * - 若壓到半露出的底牌邊角，會先自然從上層牌底下抽出；一脫離重疊瞬間無縫升到最頂層，絕不閃爍跳層
+   */
+  bubbleUpPinnedCards() {
+    if (this.pointers.size === 0) return;
+
+    const sorted = this.cards.slice(0, this.activeCount);
+    sorted.sort((a, b) => a.rank - b.rank);
+
+    for (let i = 0; i < sorted.length; i++) {
+      sorted[i].rank = i;
     }
+
+    for (const p of this.pointers.values()) {
+      const pinned = p.pinnedCard;
+      if (!pinned || pinned.pinnedBy !== p.id || !pinned.scatterImpulseDone) continue;
+
+      let k = pinned.rank;
+      while (k < sorted.length - 1) {
+        const above = sorted[k + 1];
+        if (above.pinnedBy !== null) break;
+        if (cardsOverlap2D(pinned, above, 0.025)) break;
+
+        // 兩張牌在畫面上完全不相交，交換層序在視覺上零跳變
+        sorted[k] = above;
+        sorted[k + 1] = pinned;
+        above.rank = k;
+        pinned.rank = k + 1;
+        k++;
+      }
+    }
+
+    this.topRankCounter = sorted.length;
   }
 
   normalizeRanks() {
@@ -310,6 +345,37 @@ export class TarotShufflePhysics {
       active[i].rank = i;
     }
     this.topRankCounter = active.length;
+  }
+
+  /**
+   * 嚴格依據 rank 鎖定每張牌的 Y 高度（移除跨層慢速 lerp 與下傾角，100% 杜絕拖動穿透）
+   */
+  syncCardHeights(dt) {
+    const topRank = this.activeCount - 1;
+
+    for (let i = 0; i < this.activeCount; i++) {
+      const c = this.cards[i];
+      const stackY = (c.rank + 0.5) * CARD_THICKNESS;
+      const flatY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      const baseRankY = lerp(stackY, flatY, this.scatterFlatten);
+
+      // 只有位於全場最頂層 (rank === topRank) 的牌才允許額外微懸浮高度，絕不跨越上層牌
+      if (c.rank === topRank) {
+        const targetHover = c.pinnedBy !== null ? 0.012 : 0;
+        if (dt <= 0) {
+          c.hoverLift = targetHover;
+        } else {
+          c.hoverLift += (targetHover - c.hoverLift) * Math.min(1, dt * 22);
+        }
+      } else {
+        c.hoverLift = 0;
+      }
+
+      c.y = baseRankY + c.hoverLift;
+      // 保持牌面與桌面完全平行，避免移動傾角導致牌緣向下切入底牌
+      c.tiltX = 0;
+      c.tiltZ = 0;
+    }
   }
 
   /**
@@ -327,6 +393,8 @@ export class TarotShufflePhysics {
       this.stepGatherAnimation(clampedDt);
       return;
     }
+
+    this.scatterFlatten = Math.min(1, this.scatterFlatten + clampedDt * 2.6);
 
     // 計算每個手指碰撞體的瞬時移動速度
     for (const p of this.pointers.values()) {
@@ -349,27 +417,13 @@ export class TarotShufflePhysics {
       this.stepPhysicsSub(subDt);
     }
 
-    // 定期緊湊化層序並平滑更新每張牌的 Y 高度與微傾角（防 Z-fighting 閃爍且貼合桌面）
-    this.normalizeRanks();
-    const layerStep = 0.00032;
-    const baseHeight = CARD_THICKNESS * 0.52;
-
-    for (let i = 0; i < this.activeCount; i++) {
-      const c = this.cards[i];
-      if (!c.scatterImpulseDone) continue;
-
-      const isPinned = c.pinnedBy !== null;
-      const speed = Math.hypot(c.vx, c.vz);
-      const targetLift = isPinned ? 0.024 : Math.min(0.008, speed * 0.0012);
-      const targetY = baseHeight + c.rank * layerStep + targetLift;
-      c.y += (targetY - c.y) * Math.min(1, clampedDt * 18);
-
-      // 移動或拖動時產生極細微的 3D 動態傾角，增加紙張立體靈動感
-      const targetTiltZ = clamp(-c.vx * 0.008, -0.055, 0.055);
-      const targetTiltX = clamp(c.vz * 0.008, -0.055, 0.055);
-      c.tiltX += (targetTiltX - c.tiltX) * Math.min(1, clampedDt * 14);
-      c.tiltZ += (targetTiltZ - c.tiltZ) * Math.min(1, clampedDt * 14);
+    // 安全更新壓住卡牌的層序並嚴格同步 Y 高度（零延遲穿透）
+    if (this.pointers.size > 0) {
+      this.bubbleUpPinnedCards();
+    } else {
+      this.normalizeRanks();
     }
+    this.syncCardHeights(clampedDt);
   }
 
   stepGatherAnimation(dt) {
@@ -380,19 +434,21 @@ export class TarotShufflePhysics {
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
       const targetY = (c.rank + 0.5) * CARD_THICKNESS;
-      // 收牌時帶一點優雅弧形抬升
-      const arcLift = Math.sin(this.gatherProgress * Math.PI) * (0.15 + (c.rank / this.activeCount) * 0.35);
+      // 收牌時帶一點優雅弧形抬升（隨 rank 嚴格遞增，不互相穿插）
+      const arcLift = Math.sin(this.gatherProgress * Math.PI) * (0.12 + (c.rank / this.activeCount) * 0.32);
 
       c.x = lerp(c.gatherStartX, c.targetStackX, t);
       c.z = lerp(c.gatherStartZ, c.targetStackZ, t);
       c.y = lerp(c.gatherStartY, targetY, t) + arcLift;
       c.angle = lerp(c.gatherStartAngle, c.targetStackAngle, t);
-      c.tiltX *= 0.85;
-      c.tiltZ *= 0.85;
+      c.tiltX = 0;
+      c.tiltZ = 0;
+      c.hoverLift = 0;
     }
 
     if (this.gatherProgress >= 1) {
       this.mode = 'STACKED';
+      this.scatterFlatten = 0;
       for (let i = 0; i < this.activeCount; i++) {
         const c = this.cards[i];
         c.y = (c.rank + 0.5) * CARD_THICKNESS;
@@ -553,11 +609,6 @@ export class TarotShufflePhysics {
           // 接觸點力矩：推到牌的一端會讓牌自然旋轉撥開
           const torque = contactRz * impX - contactRx * impZ;
           c.omega += (torque / CARD_INERTIA) * dt * 7.5;
-
-          // 被手指主動撥動的牌也微幅提升層級，視覺更自然
-          if (approachSpeed > 1.2 && Math.random() < 0.18) {
-            this.promoteCardToTop(c);
-          }
         }
       }
     }
@@ -706,6 +757,45 @@ export class TarotShufflePhysics {
       }
     }
   }
+}
+
+/**
+ * 精確 2D 有向矩形 (OBB) 分離軸重疊檢測，用於保證重疊中的兩張牌絕不瞬間交換 Z 順序
+ */
+function cardsOverlap2D(a, b, pad = 0.025) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const maxDist = (CARD_RADIUS + pad) * 2;
+  if (dx * dx + dz * dz > maxDist * maxDist) return false;
+
+  const hw = HALF_W + pad;
+  const hl = HALF_L + pad;
+
+  const cosA = Math.cos(a.angle);
+  const sinA = Math.sin(a.angle);
+  const uAx = cosA;
+  const uAz = -sinA;
+  const vAx = sinA;
+  const vAz = cosA;
+
+  const cosB = Math.cos(b.angle);
+  const sinB = Math.sin(b.angle);
+  const uBx = cosB;
+  const uBz = -sinB;
+  const vBx = sinB;
+  const vBz = cosB;
+
+  const uu = Math.abs(uAx * uBx + uAz * uBz);
+  const uv = Math.abs(uAx * vBx + uAz * vBz);
+  const vu = Math.abs(vAx * uBx + vAz * uBz);
+  const vv = Math.abs(vAx * vBx + vAz * vBz);
+
+  if (Math.abs(dx * uAx + dz * uAz) > hw + hw * uu + hl * uv) return false;
+  if (Math.abs(dx * vAx + dz * vAz) > hl + hw * vu + hl * vv) return false;
+  if (Math.abs(dx * uBx + dz * uBz) > hw + hw * uu + hl * vu) return false;
+  if (Math.abs(dx * vBx + dz * vBz) > hl + hw * uv + hl * vv) return false;
+
+  return true;
 }
 
 function clamp(v, min, max) {
