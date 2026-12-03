@@ -382,7 +382,6 @@ updateCameraAndBounds();
 const canvasEl = renderer.domElement;
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
-const allSpreadBtns = document.querySelectorAll('[data-spread]');
 const tuningPanel = document.getElementById('tuning-panel');
 const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
 const closeTuningBtn = document.getElementById('close-tuning-btn');
@@ -544,21 +543,6 @@ autoScatterTimer = setTimeout(() => {
 }, 850);
 
 // ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================
-function syncSpreadButtons() {
-  for (const btn of allSpreadBtns) {
-    btn.classList.toggle('active', btn.dataset.spread === physics.spreadStyle);
-  }
-}
-
-for (const btn of allSpreadBtns) {
-  btn.addEventListener('click', () => {
-    const style = btn.dataset.spread;
-    physics.setSpreadStyle(style);
-    syncSpreadButtons();
-    syncHudByMode();
-  });
-}
-
 canvasEl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
@@ -609,18 +593,6 @@ function handlePointerEnd(e) {
 
 canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
-
-canvasEl.addEventListener(
-  'wheel',
-  (e) => {
-    if (physics.mode === 'FANNED' && physics.spreadStyle === 'wheel') {
-      e.preventDefault();
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      physics.scrollWheelBy(delta * 0.025);
-    }
-  },
-  { passive: false }
-);
 
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -726,8 +698,6 @@ btnResetParams.addEventListener('click', () => {
   physics.params.cardToCard = defaultParams.cardToCard;
   physics.params.fanPullDist = defaultParams.fanPullDist;
   physics.params.fanWaveSpeed = defaultParams.fanWaveSpeed;
-  physics.setSpreadStyle('tiers');
-  syncSpreadButtons();
   physics.setActiveCardCount(defaultParams.cardCount);
   showColliderVisual = defaultParams.showCollider;
   chkShowCollider.checked = showColliderVisual;

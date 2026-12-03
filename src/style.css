@@ -271,48 +271,6 @@ body {
   pointer-events: none;
 }
 
-.segmented-pill {
-  pointer-events: auto;
-  display: inline-flex;
-  padding: 3px;
-  background: rgba(18, 12, 28, 0.85);
-  border: 1px solid rgba(218, 181, 109, 0.36);
-  border-radius: 999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-}
-
-.segmented-pill.hidden {
-  display: none;
-}
-
-.panel-seg {
-  display: flex;
-  width: 100%;
-  margin-top: 2px;
-}
-
-.seg-btn {
-  flex: 1;
-  border: none;
-  background: transparent;
-  color: rgba(246, 231, 198, 0.72);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 6px 13px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.seg-btn.active {
-  background: rgba(212, 166, 86, 0.28);
-  color: #ffe9b8;
-  box-shadow: inset 0 0 0 1px rgba(240, 200, 122, 0.55);
-}
-
 .glass-btn {
   pointer-events: auto;
   cursor: pointer;
