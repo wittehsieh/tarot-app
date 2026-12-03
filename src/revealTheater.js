@@ -83,11 +83,13 @@ export class RevealTheater {
 
     this.visibleHalfX = 2.6;
     this.visibleHalfZ = 4.8;
+    this.fullTopZ = 6.0;
   }
 
-  setViewportBounds(visibleHalfX, visibleHalfZ) {
+  setViewportBounds(visibleHalfX, visibleHalfZ, fullTopZ = 6.0) {
     this.visibleHalfX = visibleHalfX;
     this.visibleHalfZ = visibleHalfZ;
+    this.fullTopZ = Math.max(visibleHalfZ + 1.0, fullTopZ);
     if (this.drawnItems.length > 0) {
       this.recomputeSpreadTargets();
     }
@@ -149,10 +151,11 @@ export class RevealTheater {
     const deckCard = TAROT_DECK[physicsCard.deckId % TAROT_DECK.length];
     const faceTex = this.getFaceTexture(deckCard);
 
-    const frontMat = new THREE.MeshStandardMaterial({
+    // 牌面採用無鏡面反光的柔和霧面紙質渲染 (toneMapped: false)，徹底消除翻牌與聚光燈下的刺眼白光反光
+    const frontMat = new THREE.MeshBasicMaterial({
       map: faceTex,
-      roughness: 0.42,
-      metalness: 0.08
+      color: new THREE.Color(0.86, 0.83, 0.78),
+      toneMapped: false
     });
 
     const mesh = new THREE.Mesh(this.cardGeo, [
@@ -161,7 +164,7 @@ export class RevealTheater {
       this.goldRimMat
     ]);
     mesh.renderOrder = 6;
-    mesh.position.set(physicsCard.x, physicsCard.y + 0.01, physicsCard.z);
+    mesh.position.set(physicsCard.x, physicsCard.y + 0.012, physicsCard.z);
     const initYaw = normalizeAngle(physicsCard.angle);
     mesh.rotation.set(0, initYaw, 0, 'XYZ');
     this.scene.add(mesh);
@@ -182,10 +185,9 @@ export class RevealTheater {
     this.slotLabelsContainer.appendChild(labelEl);
 
     const totalSlots = this.spread.slots.length;
-    // 尚未抽齊前，已抽出的牌先縮小停靠在上方邊緣整齊排列，不遮擋下方 4 排抽牌區
-    const dockSpacing = Math.min(0.46, (this.visibleHalfX * 1.6) / Math.max(1, totalSlots));
-    const dockX = (slotIdx - (totalSlots - 1) * 0.5) * dockSpacing;
-    const dockZ = -this.visibleHalfZ + 0.34;
+    // 抽出的牌直接往上移出畫面頂端外（模擬對面塔羅師伸手將牌收走保管）
+    const awayX = physicsCard.x * 0.32;
+    const awayZ = -(this.fullTopZ + CARD_LENGTH + 0.75);
 
     const item = {
       slotIdx,
@@ -196,21 +198,21 @@ export class RevealTheater {
       shadow,
       frontMat,
       labelEl,
-      // 抽離飛向暫存區的動畫狀態
-      dockAnim: 0,
+      // 往上移出畫面的收牌動畫狀態
+      awayAnim: 0,
       fromX: physicsCard.x,
-      fromY: physicsCard.y + 0.01,
+      fromY: physicsCard.y + 0.012,
       fromZ: physicsCard.z,
       fromYaw: initYaw,
-      dockX,
-      dockY: 0.03 + slotIdx * 0.004,
-      dockZ,
-      dockYaw: physicsCard.isReversed ? Math.PI : 0,
-      // 進入中央牌陣的起點與目標點
-      introFromX: dockX,
-      introFromY: 0.03,
-      introFromZ: dockZ,
-      introFromScale: 0.40,
+      awayX,
+      awayY: 0.06,
+      awayZ,
+      awayYaw: physicsCard.isReversed ? Math.PI : 0,
+      // 暗場後由塔羅師從畫面正上方擺入中央牌陣的起點與目標點
+      introFromX: 0,
+      introFromY: 0.05,
+      introFromZ: awayZ,
+      introFromScale: 0.96,
       spreadX: 0,
       spreadZ: 0,
       spreadScale: 1.0,
@@ -232,8 +234,9 @@ export class RevealTheater {
     }
 
     if (isAllDrawn) {
-      // 全部抽完！進入暗場 + 聚光燈中央牌陣開場
-      this.beginSpotlightIntro();
+      // 先讓最後一張抽出的牌與剩餘牌海一起往上收出畫面外 (0.58s)，再進入暗場聚光燈擺陣！
+      this.stage = 'COLLECT_LAST';
+      this.stageTimer = 0;
     }
   }
 
@@ -260,12 +263,15 @@ export class RevealTheater {
     this.stageTimer = 0;
     this.recomputeSpreadTargets();
 
+    const offTopZ = -(this.fullTopZ + CARD_LENGTH + 0.65);
     for (const item of this.drawnItems) {
-      item.introFromX = item.mesh.position.x;
-      item.introFromY = item.mesh.position.y;
-      item.introFromZ = item.mesh.position.z;
-      item.introFromScale = item.mesh.scale.x;
-      item.introFromYaw = normalizeAngle(item.mesh.rotation.y);
+      item.mesh.visible = true;
+      item.shadow.visible = true;
+      item.introFromX = item.spreadX * 0.35;
+      item.introFromY = 0.06;
+      item.introFromZ = offTopZ;
+      item.introFromScale = item.spreadScale;
+      item.introFromYaw = item.isReversed ? Math.PI : 0;
     }
 
     if (typeof this.onStateChange === 'function') {
@@ -357,83 +363,106 @@ export class RevealTheater {
 
   applyLighting(dimT, closeupGlowT) {
     const { ambientLight, mainSpot, rimLight } = this.lights;
-    // 環境光與桌面主光隨 dimT 壓暗，聚光燈漸亮
-    ambientLight.intensity = lerp(1.15, 0.16, dimT);
-    mainSpot.intensity = lerp(2.4, 0.16, dimT);
-    rimLight.intensity = lerp(0.9, 0.28, dimT);
+    // 環境光與桌面主光隨 dimT 壓暗，聚光燈強度溫和適中（不刺眼、不造成牌背或金邊過曝）
+    ambientLight.intensity = lerp(1.15, 0.20, dimT);
+    mainSpot.intensity = lerp(2.35, 0.14, dimT);
+    rimLight.intensity = lerp(0.9, 0.24, dimT);
 
-    this.theaterSpot.intensity = dimT * 44.0;
+    this.theaterSpot.intensity = dimT * 15.5;
     this.poolMesh.visible = dimT > 0.01;
-    this.poolMat.opacity = dimT * 0.88;
+    this.poolMat.opacity = dimT * 0.72;
 
     const { pos } = this.getCloseupPose();
     this.closeupLight.position.set(pos.x, pos.y + 0.9, pos.z + 0.8);
-    this.closeupLight.intensity = closeupGlowT * 5.2;
+    this.closeupLight.intensity = closeupGlowT * 0.85;
+  }
+
+  stepAwayCollectItems(clampedDt) {
+    for (const item of this.drawnItems) {
+      if (item.awayAnim >= 1) {
+        item.mesh.visible = false;
+        item.shadow.visible = false;
+        continue;
+      }
+      item.awayAnim = Math.min(1, item.awayAnim + clampedDt * 1.85);
+      // 先微幅浮起再滑順加速往正上方移出畫面（像被對面塔羅師抽走）
+      const t = easeInOutCubic(item.awayAnim);
+      const liftY = Math.sin(item.awayAnim * Math.PI) * 0.22;
+
+      const x = lerp(item.fromX, item.awayX, t);
+      const z = lerp(item.fromZ, item.awayZ, t);
+      const y = lerp(item.fromY, item.awayY, t) + liftY;
+
+      let targetYaw = item.awayYaw;
+      if (targetYaw - item.fromYaw > Math.PI) targetYaw -= Math.PI * 2;
+      if (targetYaw - item.fromYaw < -Math.PI) targetYaw += Math.PI * 2;
+      const yaw = lerp(item.fromYaw, targetYaw, t);
+
+      item.mesh.position.set(x, y, z);
+      item.mesh.scale.setScalar(1.0);
+      item.mesh.rotation.set(0, yaw, 0, 'XYZ');
+
+      item.shadow.position.set(x + 0.02, 0.002, z + 0.04);
+      item.shadow.scale.setScalar(1.0);
+      item.shadow.rotation.y = yaw;
+      item.labelEl.style.opacity = '0';
+
+      if (item.awayAnim >= 1) {
+        item.mesh.visible = false;
+        item.shadow.visible = false;
+      }
+    }
   }
 
   update(dt, nowMs) {
     const clampedDt = Math.min(dt, 0.05);
 
     if (this.stage === 'COLLECTING') {
-      // 更新尚未集齊前飛往上方暫存列的卡牌動畫
-      for (const item of this.drawnItems) {
-        item.dockAnim = Math.min(1, item.dockAnim + clampedDt * 2.2);
-        const t = easeOutCubic(item.dockAnim);
-        const arcY = Math.sin(item.dockAnim * Math.PI) * 0.45;
+      this.stepAwayCollectItems(clampedDt);
+      return;
+    }
 
-        const x = lerp(item.fromX, item.dockX, t);
-        const z = lerp(item.fromZ, item.dockZ, t);
-        const y = lerp(item.fromY, item.dockY, t) + arcY;
-        const sc = lerp(1.0, 0.40, t);
-
-        // 選擇最短角度差收齊至 0 或 PI
-        let targetYaw = item.dockYaw;
-        if (targetYaw - item.fromYaw > Math.PI) targetYaw -= Math.PI * 2;
-        if (targetYaw - item.fromYaw < -Math.PI) targetYaw += Math.PI * 2;
-        const yaw = lerp(item.fromYaw, targetYaw, t);
-
-        item.mesh.position.set(x, y, z);
-        item.mesh.scale.setScalar(sc);
-        item.mesh.rotation.set(0, yaw, 0, 'XYZ');
-
-        item.shadow.position.set(x + 0.02, 0.002, z + 0.03);
-        item.shadow.scale.setScalar(sc);
-        item.shadow.rotation.y = yaw;
-        item.labelEl.style.opacity = '0';
+    if (this.stage === 'COLLECT_LAST') {
+      // 等待最後一張牌與桌面剩餘牌列一起往上收出畫面後，再開啟暗場聚光燈擺陣
+      this.stageTimer += clampedDt;
+      this.stepAwayCollectItems(clampedDt);
+      if (this.stageTimer >= 0.62) {
+        this.beginSpotlightIntro();
       }
       return;
     }
 
     if (this.stage === 'INTRO_DIM') {
-      // 1.35 秒：畫面變暗 + 聚光燈亮起 + 抽出的牌飛入畫面中央排成牌陣（背面朝上）
+      // 1.35 秒：畫面變暗 + 聚光燈亮起 + 塔羅師將收走的牌從畫面正上方依序擺入中央牌陣（背面朝上）
       this.stageTimer += clampedDt;
       const dur = 1.35;
       const rawT = clamp(this.stageTimer / dur, 0, 1);
-      const easeT = easeInOutCubic(rawT);
+      const dimEase = easeInOutCubic(clamp(this.stageTimer / 0.95, 0, 1));
 
-      this.dimFactor = easeT;
+      this.dimFactor = dimEase;
       this.applyLighting(this.dimFactor, 0);
 
-      for (const item of this.drawnItems) {
-        const arcLift = Math.sin(rawT * Math.PI) * 0.35;
+      const n = this.drawnItems.length;
+      for (let i = 0; i < n; i++) {
+        const item = this.drawnItems[i];
+        // 依牌位順序帶微時間差從上方滑入中央牌陣
+        const stagger = n > 1 ? (i / (n - 1)) * 0.24 : 0;
+        const localRaw = clamp((rawT - stagger * 0.8) / (1 - stagger * 0.8), 0, 1);
+        const easeT = easeOutCubic(localRaw);
+        const arcLift = Math.sin(localRaw * Math.PI) * 0.18;
+
         const x = lerp(item.introFromX, item.spreadX, easeT);
         const z = lerp(item.introFromZ, item.spreadZ, easeT);
         const y = lerp(item.introFromY, 0.016, easeT) + arcLift;
-        const sc = lerp(item.introFromScale, item.spreadScale, easeT);
-
-        let targetYaw = item.isReversed ? Math.PI : 0;
-        if (targetYaw - item.introFromYaw > Math.PI) targetYaw -= Math.PI * 2;
-        if (targetYaw - item.introFromYaw < -Math.PI) targetYaw += Math.PI * 2;
-        const yaw = lerp(item.introFromYaw, targetYaw, easeT);
 
         item.mesh.position.set(x, y, z);
-        item.mesh.scale.setScalar(sc);
-        item.mesh.rotation.set(0, yaw, 0, 'XYZ');
+        item.mesh.scale.setScalar(item.spreadScale);
+        item.mesh.rotation.set(0, item.introFromYaw, 0, 'XYZ');
 
         item.shadow.visible = true;
         item.shadow.position.set(x + 0.03, 0.002, z + 0.05);
-        item.shadow.scale.setScalar(sc);
-        item.shadow.rotation.y = yaw;
+        item.shadow.scale.setScalar(item.spreadScale);
+        item.shadow.rotation.y = item.introFromYaw;
       }
 
       this.updateSlotLabelsProjection(rawT > 0.45 ? (rawT - 0.45) / 0.55 : 0);
@@ -510,6 +539,9 @@ export class RevealTheater {
       );
       activeItem.mesh.scale.setScalar(lerp(activeItem.spreadScale, 1.04, liftBlend));
       activeItem.mesh.rotation.set(pitch, yaw, roll, 'XYZ');
+      // 拿近時呈現溫潤清晰的原色紙面，放回桌面時轉為柔和燭光暖紙色，完全不刺眼
+      const lum = lerp(0.84, 0.96, liftBlend);
+      activeItem.frontMat.color.setRGB(lum, lum * 0.98, lum * 0.94);
 
       // 拿近時桌面陰影淡出縮小，放回桌面時恢復
       activeItem.shadow.visible = liftBlend < 0.85;
@@ -568,6 +600,8 @@ export class RevealTheater {
         );
         item.mesh.scale.setScalar(lerp(item.spreadScale, 1.05, b));
         item.mesh.rotation.set(camPitch * b, yaw, Math.PI, 'XYZ');
+        const lum = lerp(0.84, 0.96, b);
+        item.frontMat.color.setRGB(lum, lum * 0.98, lum * 0.94);
         item.shadow.visible = b < 0.8;
       }
 

@@ -235,7 +235,6 @@ const theater = new RevealTheater({
   closeupBannerEl,
   onStateChange: (info) => {
     if (info.stage === 'INTRO_DIM') {
-      deckDismissProgress = 0.001;
       physics.setMode('REVEAL');
       vignetteEl.classList.add('active');
     }
@@ -324,6 +323,8 @@ function clientEventToTable(clientX, clientY) {
   return null;
 }
 
+let currentFullTopZ = 6.0;
+
 function updateCameraAndBounds() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -363,8 +364,9 @@ function updateCameraAndBounds() {
       ? Math.min(Math.abs(topHit.z), Math.abs(bottomHit.z))
       : 3.6;
 
+  currentFullTopZ = fullTop ? Math.abs(fullTop.z) : 6.0;
   physics.setBounds(visibleHalfX, visibleHalfZ);
-  theater.setViewportBounds(visibleHalfX, visibleHalfZ);
+  theater.setViewportBounds(visibleHalfX, visibleHalfZ, currentFullTopZ);
 
   const frameX = physics.bounds.halfX + CARD_WIDTH * 0.52;
   const frameZ = physics.bounds.halfZ + CARD_LENGTH * 0.52;
@@ -522,8 +524,12 @@ physics.onCardDraw = (card) => {
   theater.addDrawnCard(card);
   if (theater.drawnItems.length >= currentSpread.slots.length) {
     physics.canDrawCards = false;
+    physics.setMode('REVEAL');
+    deckDismissProgress = 0.001;
+    statusHint.textContent = '已抽齊牌陣，塔羅師正在收起牌組…';
+  } else {
+    syncHudByMode();
   }
-  syncHudByMode();
 };
 
 // 初始化第一局隨機牌陣！
@@ -750,9 +756,9 @@ function animate(now) {
 
   const activeCount = physics.activeCount;
 
-  // 若已抽齊進入暗場開牌，剩餘未抽的牌列在 0.65 秒內優雅向兩側退場隱藏
-  if (physics.mode === 'REVEAL' && deckDismissProgress > 0 && deckDismissProgress < 1) {
-    deckDismissProgress = Math.min(1, deckDismissProgress + Math.min(dt, 0.05) * 1.65);
+  // 抽齊後，剩餘未抽的牌組直接往畫面正上方移出畫面外（模擬對面塔羅師將剩餘牌組收走清空牌桌）
+  if (deckDismissProgress > 0 && deckDismissProgress < 1) {
+    deckDismissProgress = Math.min(1, deckDismissProgress + Math.min(dt, 0.05) * 1.55);
     if (deckDismissProgress >= 1) {
       cardInstanced.visible = false;
       shadowInstanced.visible = false;
@@ -761,7 +767,11 @@ function animate(now) {
   }
 
   if (cardInstanced.visible) {
-    const dismissEase = deckDismissProgress > 0 ? deckDismissProgress * deckDismissProgress : 0;
+    const dismissEase =
+      deckDismissProgress > 0
+        ? deckDismissProgress * deckDismissProgress * (3 - 2 * deckDismissProgress)
+        : 0;
+    const sweepUpDist = currentFullTopZ * 2.1 + CARD_LENGTH + 1.5;
 
     for (let i = 0; i < MAX_CARDS; i++) {
       const c = physics.cards[i];
@@ -772,15 +782,13 @@ function animate(now) {
         continue;
       }
 
-      // 退場時未抽的牌往外滑開並縮小淡離舞台中央
-      const outDirX = c.x >= 0 ? 1 : -1;
-      const rx = c.x + outDirX * dismissEase * 3.8;
-      const rz = c.z + (c.z >= 0 ? 1 : -1) * dismissEase * 2.2;
-      const sc = Math.max(0.001, 1 - dismissEase);
+      // 未抽的牌向中央微攏並直接往正上方 (-Z) 移出畫面外，維持真實牌面原尺寸
+      const rx = c.x * (1 - dismissEase * 0.42);
+      const rz = c.z - dismissEase * sweepUpDist;
 
       dummyObj.position.set(rx, c.y, rz);
       dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
-      dummyObj.scale.setScalar(sc);
+      dummyObj.scale.setScalar(1.0);
       dummyObj.updateMatrix();
       cardInstanced.setMatrixAt(i, dummyObj.matrix);
       if (debugInstanced.visible) {
@@ -790,7 +798,7 @@ function animate(now) {
       const shadowOffset = Math.min(0.08, c.y * 0.35);
       shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0015, rz + shadowOffset);
       shadowDummy.rotation.set(0, c.angle, 0);
-      const sScale = (1.0 + Math.min(0.06, c.y * 0.25)) * sc;
+      const sScale = 1.0 + Math.min(0.06, c.y * 0.25);
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
       shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
