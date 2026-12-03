@@ -243,13 +243,44 @@ updateCameraAndBounds();
 const canvasEl = renderer.domElement;
 let autoScatterTimer = null;
 
-function updateStatusText() {
-  if (physics.mode === 'STACKED') {
-    statusHint.textContent = '點擊牌堆或下方「打散牌堆」，將塔羅牌攤開';
-  } else {
-    statusHint.textContent = '按住滑動可推開牌群；直接壓住牌面可拖動搓牌';
+const btnSecondary = document.getElementById('btn-secondary');
+const btnPrimary = document.getElementById('btn-primary');
+const tuningPanel = document.getElementById('tuning-panel');
+const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
+const closeTuningBtn = document.getElementById('close-tuning-btn');
+const btnResetParams = document.getElementById('btn-reset-params');
+
+let pendingScatterTimeout = null;
+
+function syncHudByMode() {
+  const mode = physics.mode;
+  if (mode === 'STACKED') {
+    statusHint.textContent = '點擊牌堆或下方「打散牌堆」，將塔羅牌攤開洗牌';
+    btnSecondary.textContent = '扇形展開';
+    btnPrimary.textContent = '✦ 打散牌堆';
+    borderLineMat.opacity = 0.24;
+  } else if (mode === 'SHUFFLING') {
+    statusHint.textContent = '搓牌完成後，點擊下方「✦ 收牌並展開」扇形陳列';
+    btnSecondary.textContent = '重新打散';
+    btnPrimary.textContent = '✦ 收牌並展開';
+    borderLineMat.opacity = 0.28;
+  } else if (mode === 'GATHERING' || mode === 'STACK_PAUSE') {
+    statusHint.textContent = '正在收攏塔羅牌並整理正逆位…';
+    borderLineMat.opacity = 0.16;
+  } else if (mode === 'FANNING') {
+    statusHint.textContent = '正在沿絲絨牌桌推開扇形牌列…';
+    borderLineMat.opacity = 0.10;
+  } else if (mode === 'FANNED') {
+    statusHint.textContent = '扇形展開完成！手指滑過牌列可微幅推出預覽';
+    btnSecondary.textContent = '重播展開';
+    btnPrimary.textContent = '✦ 重新洗牌';
+    borderLineMat.opacity = 0.10;
   }
 }
+
+physics.onModeChange = () => {
+  syncHudByMode();
+};
 
 canvasEl.addEventListener('pointerdown', (e) => {
   // 僅左鍵或觸控筆/手指
@@ -266,15 +297,22 @@ canvasEl.addEventListener('pointerdown', (e) => {
   if (!pt) return;
 
   physics.onPointerDown(e.pointerId, pt.x, pt.z);
-  updateStatusText();
+  syncHudByMode();
 });
 
 canvasEl.addEventListener('pointermove', (e) => {
+  const pt = clientEventToTable(e.clientX, e.clientY);
+  if (e.pointerType === 'mouse' && physics.mode === 'FANNED' && pt) {
+    physics.setHoverPoint(pt.x, pt.z);
+  }
   if (!physics.pointers.has(e.pointerId)) return;
   e.preventDefault();
-  const pt = clientEventToTable(e.clientX, e.clientY);
   if (!pt) return;
   physics.onPointerMove(e.pointerId, pt.x, pt.z);
+});
+
+canvasEl.addEventListener('pointerleave', () => {
+  physics.clearHoverPoint();
 });
 
 function handlePointerEnd(e) {
@@ -292,41 +330,48 @@ canvasEl.addEventListener('pointercancel', handlePointerEnd);
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-// ==================== 8. UI 按鈕與手感調校面板綁定 ====================
-const btnStack = document.getElementById('btn-stack');
-const btnScatter = document.getElementById('btn-scatter');
-const tuningPanel = document.getElementById('tuning-panel');
-const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
-const closeTuningBtn = document.getElementById('close-tuning-btn');
-const btnResetParams = document.getElementById('btn-reset-params');
-
-let pendingScatterTimeout = null;
-
-btnStack.addEventListener('click', () => {
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-  physics.gatherToStack();
-  statusHint.textContent = '正在收攏塔羅牌成一疊…';
-  setTimeout(updateStatusText, 520);
-});
-
-btnScatter.addEventListener('click', () => {
+function triggerReshuffle() {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
   if (physics.mode === 'STACKED') {
     physics.scatterDeck();
-    updateStatusText();
   } else {
-    // 若已經在散開狀態，先快速收攏成一疊再自動打散，完整重現「成疊 -> 打散成一攤」手感
-    physics.gatherToStack();
+    physics.gatherToStack(false);
     statusHint.textContent = '重新收牌並打散…';
     pendingScatterTimeout = setTimeout(() => {
       physics.scatterDeck();
-      updateStatusText();
     }, 520);
   }
+}
+
+btnSecondary.addEventListener('click', () => {
+  if (autoScatterTimer) clearTimeout(autoScatterTimer);
+  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+
+  if (physics.mode === 'SHUFFLING') {
+    // 洗牌中點左側「重新打散」
+    triggerReshuffle();
+  } else {
+    // 成疊或已扇形展開時：執行／重播「收牌 -> 扇形展開」
+    physics.gatherAndFan();
+  }
 });
+
+btnPrimary.addEventListener('click', () => {
+  if (autoScatterTimer) clearTimeout(autoScatterTimer);
+  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+
+  if (physics.mode === 'SHUFFLING') {
+    // 洗牌完成 -> 收牌成疊並扇形展開！
+    physics.gatherAndFan();
+  } else {
+    // 成疊或扇形狀態 -> 重新打散洗牌
+    triggerReshuffle();
+  }
+});
+
+syncHudByMode();
 
 toggleTuningBtn.addEventListener('click', () => {
   tuningPanel.classList.toggle('hidden');
@@ -398,7 +443,6 @@ btnResetParams.addEventListener('click', () => {
 autoScatterTimer = setTimeout(() => {
   if (physics.mode === 'STACKED') {
     physics.scatterDeck();
-    updateStatusText();
   }
 }, 850);
 
@@ -445,9 +489,9 @@ function animate(now) {
   cardInstanced.instanceMatrix.needsUpdate = true;
   shadowInstanced.instanceMatrix.needsUpdate = true;
 
-  // 更新指尖碰撞體光圈視覺
+  // 更新指尖碰撞體光圈視覺（僅在搓牌階段顯示大推牌光圈，扇形階段改由卡牌滑出波紋回饋）
   let ptrIdx = 0;
-  if (showColliderVisual) {
+  if (showColliderVisual && physics.mode === 'SHUFFLING') {
     for (const p of physics.pointers.values()) {
       const vis = getOrCreateColliderVisual(ptrIdx++);
       vis.group.visible = true;
