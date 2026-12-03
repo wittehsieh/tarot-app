@@ -403,6 +403,101 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
   return geo;
 }
 
+/**
+ * 建立 78 張牌號 (01~78) 與正逆位方向標記貼圖圖集 (10x8 Grid Atlas)
+ * - 左上角：金色「01↑」（正位展開時露在扇形左緣）
+ * - 右下角（倒置）：青色「01↓」（當牌被洗成 180° 逆位時，此角轉至扇形左緣並呈現正向的「01↓」）
+ * - 中央：大字牌號與正位 ▲ 箭頭，方便洗牌中直接追蹤每張牌去向
+ */
+export function createDebugCardAtlas(maxCards = 78) {
+  const cols = 10;
+  const rows = 8;
+  const cellW = 128;
+  const cellH = 224;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * cellW;
+  canvas.height = rows * cellH;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < maxCards; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const ox = col * cellW;
+    const oy = row * cellH;
+    const numStr = String(i + 1).padStart(2, '0');
+
+    // 1. 左上角標記（正位時位於左上露出邊緣）：金色 01↑
+    ctx.save();
+    ctx.translate(ox + 6, oy + 8);
+    ctx.fillStyle = 'rgba(10, 7, 18, 0.88)';
+    ctx.strokeStyle = '#f5cf7b';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 0, 0, 54, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffe5a3';
+    ctx.font = 'bold 17px -apple-system, BlinkMacSystemFont, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${numStr}↑`, 27, 15);
+    ctx.restore();
+
+    // 2. 右下角標記（倒轉 180° 繪製；當卡牌逆位 180° 時，此角剛好轉到左上露出邊緣並正讀為青色 01↓！）
+    ctx.save();
+    ctx.translate(ox + cellW - 6, oy + cellH - 8);
+    ctx.rotate(Math.PI);
+    ctx.fillStyle = 'rgba(8, 16, 26, 0.90)';
+    ctx.strokeStyle = '#6ad7ff';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 0, 0, 54, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#9be6ff';
+    ctx.font = 'bold 17px -apple-system, BlinkMacSystemFont, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${numStr}↓`, 27, 15);
+    ctx.restore();
+
+    // 3. 牌背中央圓章（搓牌過程中清晰追蹤牌號與朝向 ▲）
+    const cx = ox + cellW * 0.5;
+    const cy = oy + cellH * 0.5;
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 8, 22, 0.84)';
+    ctx.strokeStyle = 'rgba(245, 207, 123, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 正上方小箭頭 ▲
+    ctx.fillStyle = '#ffd984';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 26);
+    ctx.lineTo(cx - 7, cy - 15);
+    ctx.lineTo(cx + 7, cy - 15);
+    ctx.closePath();
+    ctx.fill();
+
+    // 大字牌號
+    ctx.fillStyle = '#fff5dc';
+    ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(numStr, cx, cy + 5);
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 4;
+  return { tex, cols, rows };
+}
+
 function roundRectPath(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);

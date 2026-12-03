@@ -3,7 +3,8 @@ import {
   createTarotBackTextures,
   createTableTexture,
   createCardShadowTexture,
-  createRoundedCardGeometry
+  createRoundedCardGeometry,
+  createDebugCardAtlas
 } from './textures.js';
 import {
   TarotShufflePhysics,
@@ -107,6 +108,57 @@ shadowInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 shadowInstanced.frustumCulled = false;
 shadowInstanced.renderOrder = 1;
 scene.add(shadowInstanced);
+
+// 測試驗證用：78 張牌號 (01~78) 與正逆位 (↑/↓) 圖集疊層（單一 Draw Call，預設隱藏）
+const debugAtlas = createDebugCardAtlas(MAX_CARDS);
+const debugGeo = new THREE.PlaneGeometry(CARD_WIDTH * 0.92, CARD_LENGTH * 0.94);
+debugGeo.rotateX(-Math.PI / 2);
+debugGeo.translate(0, CARD_THICKNESS * 0.5 + 0.00025, 0);
+
+const cellOffsets = new Float32Array(MAX_CARDS * 2);
+for (let i = 0; i < MAX_CARDS; i++) {
+  cellOffsets[i * 2] = i % debugAtlas.cols;
+  cellOffsets[i * 2 + 1] = Math.floor(i / debugAtlas.cols);
+}
+debugGeo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cellOffsets, 2));
+
+const debugMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uAtlas: { value: debugAtlas.tex },
+    uGrid: { value: new THREE.Vector2(debugAtlas.cols, debugAtlas.rows) }
+  },
+  vertexShader: `
+    attribute vec2 aCell;
+    uniform vec2 uGrid;
+    varying vec2 vUv;
+    void main() {
+      vUv = vec2(
+        (uv.x + aCell.x) / uGrid.x,
+        1.0 - ((1.0 - uv.y) + aCell.y) / uGrid.y
+      );
+      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D uAtlas;
+    varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(uAtlas, vUv);
+      if (c.a < 0.06) discard;
+      gl_FragColor = c;
+    }
+  `,
+  transparent: true,
+  depthTest: true,
+  depthWrite: false
+});
+
+const debugInstanced = new THREE.InstancedMesh(debugGeo, debugMat, MAX_CARDS);
+debugInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+debugInstanced.frustumCulled = false;
+debugInstanced.renderOrder = 3;
+debugInstanced.visible = false;
+scene.add(debugInstanced);
 
 // ==================== 5. 物理系統與指尖碰撞體視覺物件 ====================
 const physics = new TarotShufflePhysics(MAX_CARDS);
@@ -422,6 +474,11 @@ chkShowCollider.addEventListener('change', () => {
   showColliderVisual = chkShowCollider.checked;
 });
 
+const chkShowDebug = document.getElementById('inp-showDebug');
+chkShowDebug.addEventListener('change', () => {
+  debugInstanced.visible = chkShowDebug.checked;
+});
+
 btnResetParams.addEventListener('click', () => {
   physics.params.colliderRadius = defaultParams.colliderRadius;
   physics.params.friction = defaultParams.friction;
@@ -467,6 +524,7 @@ function animate(now) {
     if (i >= activeCount) {
       cardInstanced.setMatrixAt(i, hiddenMatrix);
       shadowInstanced.setMatrixAt(i, hiddenMatrix);
+      debugInstanced.setMatrixAt(i, hiddenMatrix);
       continue;
     }
 
@@ -475,6 +533,9 @@ function animate(now) {
     dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
     dummyObj.updateMatrix();
     cardInstanced.setMatrixAt(i, dummyObj.matrix);
+    if (debugInstanced.visible) {
+      debugInstanced.setMatrixAt(i, dummyObj.matrix);
+    }
 
     // 陰影貼在桌面上，隨高度微幅偏移，營造懸浮與疊牌厚度感
     const shadowOffset = Math.min(0.08, c.y * 0.35);
@@ -488,6 +549,9 @@ function animate(now) {
 
   cardInstanced.instanceMatrix.needsUpdate = true;
   shadowInstanced.instanceMatrix.needsUpdate = true;
+  if (debugInstanced.visible) {
+    debugInstanced.instanceMatrix.needsUpdate = true;
+  }
 
   // 更新指尖碰撞體光圈視覺（僅在搓牌階段顯示大推牌光圈，扇形階段改由卡牌滑出波紋回饋）
   let ptrIdx = 0;

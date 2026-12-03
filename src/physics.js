@@ -163,9 +163,12 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 平滑動畫收攏回一疊（就近對齊 0° 或 180° 決定正逆位）
+   * 平滑動畫收攏回一疊：
+   * 1) 透過「保留重疊偏序的空間拓撲排序」將桌面上真實洗完的 (x, z) 散落位置與上下壓疊關係轉為真實收牌順序
+   * 2) 依每張牌洗完當下的真實角度 c.angle 就近對齊 0° (正位) 或 ±180° (逆位)
    */
   gatherToStack(thenFan = false) {
+    const wasShuffling = this.mode === 'SHUFFLING';
     this.afterGatherFan = thenFan;
     this.setMode('GATHERING');
     this.gatherProgress = 0;
@@ -173,7 +176,12 @@ export class TarotShufflePhysics {
       p.pinnedCard = null;
     }
     this.pointers.clear();
-    this.normalizeRanks();
+
+    if (wasShuffling) {
+      this.computeSpatialTopologicalRanks();
+    } else {
+      this.normalizeRanks();
+    }
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -182,7 +190,13 @@ export class TarotShufflePhysics {
       c.vz = 0;
       c.omega = 0;
       c.fanPull = 0;
+      c.hoverLift = 0;
       c.scatterImpulseDone = true;
+
+      if (wasShuffling) {
+        c.y = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      }
+
       c.gatherStartX = c.x;
       c.gatherStartY = c.y;
       c.gatherStartZ = c.z;
@@ -202,6 +216,77 @@ export class TarotShufflePhysics {
       c.targetStackX = (Math.random() - 0.5) * 0.020;
       c.targetStackZ = (Math.random() - 0.5) * 0.020;
     }
+  }
+
+  /**
+   * 保留桌面重疊上下關係的空間拓撲收牌排序 (Spatial Topological Sort)：
+   * - 若桌面上 B 壓在 A 上方 (cardsOverlap2D(A, B) 且 A.rank < B.rank)，強制建立有向邊 A -> B，保證 A 先收在底下、B 疊在上面（零穿透且保留真實疊牌關係）
+   * - 沒有互相壓住的散牌與獨立牌群，完全依最後停在桌面上的真實空間位置 (x + z * 0.35，由左上往右下攏牌) 決定收牌先後順序！
+   */
+  computeSpatialTopologicalRanks() {
+    this.normalizeRanks();
+    const n = this.activeCount;
+    const active = this.cards.slice(0, n);
+
+    const adj = Array.from({ length: n }, () => []);
+    const inDegree = new Int32Array(n);
+
+    // 依目前 rank 排序以確保有向邊嚴格由低向高，100% 構成無環圖 (DAG)
+    active.sort((a, b) => a.rank - b.rank);
+
+    for (let i = 0; i < n; i++) {
+      const lower = active[i];
+      for (let j = i + 1; j < n; j++) {
+        const upper = active[j];
+        if (cardsOverlap2D(lower, upper, 0.015)) {
+          adj[i].push(j);
+          inDegree[j]++;
+        }
+      }
+    }
+
+    // 空間攏牌掃描權重：模擬雙手由桌面左方／上方往右方／下方收攏成疊
+    const spatialScore = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const c = active[i];
+      spatialScore[i] = c.x + c.z * 0.36;
+    }
+
+    const available = [];
+    for (let i = 0; i < n; i++) {
+      if (inDegree[i] === 0) available.push(i);
+    }
+
+    let nextRank = 0;
+    while (available.length > 0) {
+      // 挑選目前未被底牌卡住、且空間位置最靠收牌起點的牌先收入牌底
+      let bestIdx = 0;
+      let bestScore = spatialScore[available[0]];
+      for (let k = 1; k < available.length; k++) {
+        const sc = spatialScore[available[k]];
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestIdx = k;
+        }
+      }
+
+      const u = available[bestIdx];
+      available[bestIdx] = available[available.length - 1];
+      available.pop();
+
+      active[u].rank = nextRank++;
+
+      const neighbors = adj[u];
+      for (let m = 0; m < neighbors.length; m++) {
+        const v = neighbors[m];
+        inDegree[v]--;
+        if (inDegree[v] === 0) {
+          available.push(v);
+        }
+      }
+    }
+
+    this.topRankCounter = n;
   }
 
   /**
@@ -518,14 +603,12 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 無穿透安全升層：
+   * 無穿透安全升層與搓牌動態混層：
    * 只在「不與相鄰上層牌 2D 重疊」時向上冒泡交換層序：
-   * - 若壓到的牌沒被其他牌蓋住，第 0 幀立即升到最頂層並鎖定高度，滑過任何牌都不會下沉穿透
-   * - 若壓到半露出的底牌邊角，會先自然從上層牌底下抽出；一脫離重疊瞬間無縫升到最頂層，絕不閃爍跳層
+   * 1) 被手指直接壓住拖動的牌：無重疊時立即升到最頂層
+   * 2) 被碰撞體或鄰牌推著滑動的牌：滑經空曠處時也會自然越過未重疊靜止牌的層級，進而滑上其他牌堆表面，達成真實交錯洗牌！
    */
   bubbleUpPinnedCards() {
-    if (this.pointers.size === 0) return;
-
     const sorted = this.cards.slice(0, this.activeCount);
     sorted.sort((a, b) => a.rank - b.rank);
 
@@ -533,6 +616,32 @@ export class TarotShufflePhysics {
       sorted[i].rank = i;
     }
 
+    // A. 被手指碰撞體推著明顯移動的未鎖定牌：安全向上混層（由上往下遍歷避免重複推進，每幀最多 4 層）
+    for (let idx = sorted.length - 2; idx >= 0; idx--) {
+      const mover = sorted[idx];
+      if (!mover.scatterImpulseDone || mover.pinnedBy !== null) continue;
+      const speedSq = mover.vx * mover.vx + mover.vz * mover.vz;
+      if (speedSq < 0.30) continue;
+
+      let k = mover.rank;
+      let steps = 0;
+      while (k < sorted.length - 1 && steps < 4) {
+        const above = sorted[k + 1];
+        if (above.pinnedBy !== null) break;
+        const aboveSpeedSq = above.vx * above.vx + above.vz * above.vz;
+        if (aboveSpeedSq >= speedSq) break;
+        if (cardsOverlap2D(mover, above, 0.025)) break;
+
+        sorted[k] = above;
+        sorted[k + 1] = mover;
+        above.rank = k;
+        mover.rank = k + 1;
+        k++;
+        steps++;
+      }
+    }
+
+    // B. 被手指直接壓住拖動的牌：優先冒泡至最上層
     for (const p of this.pointers.values()) {
       const pinned = p.pinnedCard;
       if (!pinned || pinned.pinnedBy !== p.id || !pinned.scatterImpulseDone) continue;
@@ -652,12 +761,8 @@ export class TarotShufflePhysics {
       this.stepPhysicsSub(subDt);
     }
 
-    // 安全更新壓住卡牌的層序並嚴格同步 Y 高度（零延遲穿透）
-    if (this.pointers.size > 0) {
-      this.bubbleUpPinnedCards();
-    } else {
-      this.normalizeRanks();
-    }
+    // 安全更新移動中與壓住卡牌的層序並嚴格同步 Y 高度（零延遲穿透）
+    this.bubbleUpPinnedCards();
     this.syncCardHeights(clampedDt);
   }
 
