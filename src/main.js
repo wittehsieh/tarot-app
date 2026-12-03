@@ -26,7 +26,6 @@ const spreadTitleEl = document.getElementById('spread-title');
 const statusHint = document.getElementById('status-hint');
 const slotPillsEl = document.getElementById('slot-pills');
 const vignetteEl = document.getElementById('spotlight-vignette');
-const slotLabelsContainer = document.getElementById('spread-slot-labels');
 const closeupBannerEl = document.getElementById('closeup-card-banner');
 
 const scene = new THREE.Scene();
@@ -231,12 +230,12 @@ const theater = new RevealTheater({
   shadowMat,
   spotlightPoolTex,
   lights: { ambientLight, mainSpot, rimLight },
-  slotLabelsContainer,
   closeupBannerEl,
   onStateChange: (info) => {
     if (info.stage === 'INTRO_DIM') {
       physics.setMode('REVEAL');
       vignetteEl.classList.add('active');
+      tuningPanel.classList.add('hidden');
     }
     syncHudByMode();
   }
@@ -396,7 +395,7 @@ function renderSlotPills() {
   if (!currentSpread) return;
   const drawnCount = theater.drawnItems.length;
   const mode = physics.mode;
-  const showPills = mode === 'FANNED' || mode === 'FANNING' || mode === 'REVEAL';
+  const showPills = mode === 'FANNED' || mode === 'FANNING';
   slotPillsEl.classList.toggle('hidden', !showPills);
   if (!showPills) return;
 

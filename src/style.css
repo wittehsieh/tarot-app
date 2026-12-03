@@ -55,74 +55,33 @@ body {
   opacity: 1;
 }
 
-/* 桌面牌陣各牌位投影標籤 */
-#spread-slot-labels {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
+body.closeup-active #spotlight-vignette.active {
+  opacity: 0.45;
 }
 
-.spread-slot-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: rgba(12, 9, 22, 0.78);
-  border: 1px solid rgba(218, 181, 109, 0.35);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.spread-slot-label .slot-role {
-  font-size: 11px;
-  color: rgba(244, 224, 182, 0.78);
-  letter-spacing: 0.03em;
-}
-
-.spread-slot-label .slot-card-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.spread-slot-label .slot-card-name.revealed.up {
-  color: #ffe29c;
-}
-
-.spread-slot-label .slot-card-name.revealed.rev {
-  color: #b7caff;
-}
-
-/* 拿近到眼前時的牌名展示橫幅 */
+/* 拿近到眼前時的牌名與介紹展示橫幅（永遠置於最上層，絕不被牌陣名稱或桌面標籤遮擋） */
 .closeup-banner {
   position: fixed;
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 64px);
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: min(360px, calc(100vw - 28px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 10px 22px;
+  gap: 5px;
+  padding: 12px 22px;
   border-radius: 16px;
-  background: rgba(14, 10, 26, 0.88);
-  border: 1px solid rgba(236, 196, 118, 0.55);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72), 0 0 24px rgba(218, 172, 90, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(14, 10, 26, 0.92);
+  border: 1px solid rgba(236, 196, 118, 0.6);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78), 0 0 24px rgba(218, 172, 90, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   pointer-events: none;
-  z-index: 15;
+  z-index: 50;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   transition: opacity 0.24s ease, transform 0.24s ease;
 }
 
@@ -138,24 +97,25 @@ body {
 }
 
 .closeup-banner .cb-name {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   color: #fff6e0;
+  line-height: 1.25;
 }
 
 .closeup-banner .cb-name span {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(244, 232, 200, 0.72);
+  color: rgba(244, 232, 200, 0.74);
   margin-left: 4px;
 }
 
 .closeup-banner .cb-orient {
   font-size: 12px;
   font-weight: 600;
-  padding: 2px 10px;
+  padding: 2px 11px;
   border-radius: 999px;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .closeup-banner .cb-orient.up-tag {
@@ -168,6 +128,13 @@ body {
   background: rgba(132, 158, 235, 0.22);
   color: #c6d6ff;
   border: 1px solid rgba(152, 178, 245, 0.45);
+}
+
+.closeup-banner .cb-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(244, 232, 200, 0.82);
+  margin-top: 2px;
 }
 
 /* 抽牌進度小膠囊列 */
@@ -217,6 +184,17 @@ body {
   gap: 10px;
   pointer-events: none;
   z-index: 10;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+body.closeup-active #hud-top {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+body.closeup-active #hud-top .glass-btn {
+  pointer-events: none;
 }
 
 .title-badge {
@@ -263,6 +241,17 @@ body {
   gap: 10px;
   pointer-events: none;
   z-index: 10;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+body.closeup-active #hud-bottom-wrap {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+  pointer-events: none;
+}
+
+body.closeup-active #hud-bottom-wrap .glass-btn {
+  pointer-events: none;
 }
 
 #hud-bottom {

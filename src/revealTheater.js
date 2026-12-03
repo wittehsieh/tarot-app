@@ -19,7 +19,6 @@ export class RevealTheater {
     shadowMat,
     spotlightPoolTex,
     lights,
-    slotLabelsContainer,
     closeupBannerEl,
     onStateChange
   }) {
@@ -30,12 +29,14 @@ export class RevealTheater {
     this.shadowGeo = shadowGeo;
     this.shadowMat = shadowMat;
     this.lights = lights; // { ambientLight, mainSpot, rimLight }
-    this.slotLabelsContainer = slotLabelsContainer;
     this.closeupBannerEl = closeupBannerEl;
     this.onStateChange = onStateChange;
 
     this.textureLoader = new THREE.TextureLoader();
     this.faceTextureCache = new Map();
+
+    // 桌面牌陣位置 3D 標籤共用平面幾何（置於 3D 桌面上，絕不遮擋拿近到眼前的卡牌與介紹）
+    this.slotLabelGeo = new THREE.PlaneGeometry(1.38, 0.405);
 
     // 3D 燙金側邊共用材質
     this.goldRimMat = new THREE.MeshStandardMaterial({
@@ -54,6 +55,20 @@ export class RevealTheater {
     // 拿近到眼前時的柔和補光燈，確保暗場下近看牌面依然清晰細膩
     this.closeupLight = new THREE.PointLight('#fff6e6', 0, 7.5, 1.4);
     this.scene.add(this.closeupLight);
+
+    // 拿近卡牌時位於卡牌正後方的景深柔暗遮罩：壓暗後方桌面牌陣與桌面標籤，讓眼前卡牌完全置頂突出
+    const backdropGeo = new THREE.PlaneGeometry(16, 20);
+    this.closeupBackdropMat = new THREE.MeshBasicMaterial({
+      color: '#05030b',
+      transparent: true,
+      opacity: 0,
+      depthTest: true,
+      depthWrite: false
+    });
+    this.closeupBackdropMesh = new THREE.Mesh(backdropGeo, this.closeupBackdropMat);
+    this.closeupBackdropMesh.renderOrder = 24;
+    this.closeupBackdropMesh.visible = false;
+    this.scene.add(this.closeupBackdropMesh);
 
     // 桌面聚光燈柔和金光池
     const poolGeo = new THREE.PlaneGeometry(6.8, 6.8);
@@ -109,23 +124,26 @@ export class RevealTheater {
     this.cardPhaseTimer = 0;
     this.inspectingIdx = -1;
     this.inspectBlend = 0;
+    this.setCloseupFocusUI(false);
     this.applyLighting(0, 0);
+    this.updateCloseupBackdrop(0);
     this.hideCloseupBanner();
+  }
+
+  setCloseupFocusUI(active) {
+    document.body.classList.toggle('closeup-active', Boolean(active));
   }
 
   clearMeshes() {
     for (const item of this.drawnItems) {
       this.scene.remove(item.mesh);
       this.scene.remove(item.shadow);
+      this.scene.remove(item.labelMesh);
       item.frontMat.dispose();
-      if (item.labelEl && item.labelEl.parentNode) {
-        item.labelEl.parentNode.removeChild(item.labelEl);
-      }
+      item.labelMat.dispose();
+      item.labelTex.dispose();
     }
     this.drawnItems = [];
-    if (this.slotLabelsContainer) {
-      this.slotLabelsContainer.innerHTML = '';
-    }
   }
 
   getFaceTexture(deckCard) {
@@ -175,14 +193,28 @@ export class RevealTheater {
     shadow.rotation.y = initYaw;
     this.scene.add(shadow);
 
-    // 建立桌面牌陣位置標籤 DOM
-    const labelEl = document.createElement('div');
-    labelEl.className = 'spread-slot-label';
-    labelEl.innerHTML = `
-      <span class="slot-role">${slotIdx + 1}. ${slot.label}</span>
-      <span class="slot-card-name">待翻開</span>
-    `;
-    this.slotLabelsContainer.appendChild(labelEl);
+    // 建立 3D 桌面牌位標籤（置於 3D 牌桌平面層，拿近卡牌時自動處於卡牌與景深遮罩後方，絕不擋牌或擋介紹）
+    const labelCanvas = document.createElement('canvas');
+    labelCanvas.width = 600;
+    labelCanvas.height = 176;
+    drawSlotBadgeCanvas(labelCanvas, `${slotIdx + 1}. ${slot.label}`, '待翻開', 'pending');
+
+    const labelTex = new THREE.CanvasTexture(labelCanvas);
+    labelTex.colorSpace = THREE.SRGBColorSpace;
+    labelTex.anisotropy = 4;
+
+    const labelMat = new THREE.MeshBasicMaterial({
+      map: labelTex,
+      transparent: true,
+      opacity: 0,
+      depthTest: true,
+      depthWrite: false,
+      toneMapped: false
+    });
+    const labelMesh = new THREE.Mesh(this.slotLabelGeo, labelMat);
+    labelMesh.renderOrder = 8;
+    labelMesh.visible = false;
+    this.scene.add(labelMesh);
 
     const totalSlots = this.spread.slots.length;
     // 抽出的牌直接往上移出畫面頂端外（模擬對面塔羅師伸手將牌收走保管）
@@ -197,7 +229,10 @@ export class RevealTheater {
       mesh,
       shadow,
       frontMat,
-      labelEl,
+      labelCanvas,
+      labelTex,
+      labelMat,
+      labelMesh,
       // 往上移出畫面的收牌動畫狀態
       awayAnim: 0,
       fromX: physicsCard.x,
@@ -261,6 +296,7 @@ export class RevealTheater {
   beginSpotlightIntro() {
     this.stage = 'INTRO_DIM';
     this.stageTimer = 0;
+    this.setCloseupFocusUI(false);
     this.recomputeSpreadTargets();
 
     const offTopZ = -(this.fullTopZ + CARD_LENGTH + 0.65);
@@ -292,16 +328,34 @@ export class RevealTheater {
     const forward = new THREE.Vector3(0, 0, 0).sub(camPos).normalize();
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion);
 
-    // 距離鏡頭 4.55 單位，微幅偏上 0.14 單位留出下方牌名橫幅空間
-    const dist = 4.55;
+    // 依螢幕高度自適應微調距離與上移量，讓卡牌穩居畫面中上方、下方完整留給卡牌介紹橫幅且絕不重疊
+    const vh = window.innerHeight || 780;
+    const dist = vh < 560 ? 5.15 : vh < 680 ? 4.85 : 4.65;
+    const upOffset = vh < 560 ? 0.28 : 0.24;
     const pos = camPos
       .clone()
       .addScaledVector(forward, dist)
-      .addScaledVector(up, 0.14);
+      .addScaledVector(up, upOffset);
 
     // 相機位於 (0, cos(tilt)*D, sin(tilt)*D)，繞 X 軸正轉 tiltRad 即可讓卡牌表面完全垂直正對鏡頭
     const camPitch = Math.atan2(camPos.z, camPos.y);
     return { pos, camPitch };
+  }
+
+  updateCloseupBackdrop(liftBlend) {
+    const alpha = clamp((liftBlend - 0.60) / 0.40, 0, 1) * 0.60;
+    if (alpha <= 0.005) {
+      this.closeupBackdropMesh.visible = false;
+      this.closeupBackdropMat.opacity = 0;
+      return;
+    }
+    const camPos = this.camera.position;
+    const forward = new THREE.Vector3(0, 0, 0).sub(camPos).normalize();
+    // 置於近看卡牌 (dist ~4.65..5.15) 後方、桌面所有牌與標籤 (dist >= 9.1) 前方
+    this.closeupBackdropMesh.position.copy(camPos).addScaledVector(forward, 7.6);
+    this.closeupBackdropMesh.quaternion.copy(this.camera.quaternion);
+    this.closeupBackdropMat.opacity = alpha;
+    this.closeupBackdropMesh.visible = true;
   }
 
   /**
@@ -322,6 +376,7 @@ export class RevealTheater {
       if (this.inspectingIdx >= 0) {
         // 正在端詳某張牌 -> 點擊放回桌上
         this.inspectingIdx = -1;
+        this.setCloseupFocusUI(false);
         this.hideCloseupBanner();
         return true;
       }
@@ -336,6 +391,7 @@ export class RevealTheater {
           Math.abs(worldZ - item.spreadZ) <= hl
         ) {
           this.inspectingIdx = i;
+          this.setCloseupFocusUI(true);
           this.showCloseupBanner(item);
           return true;
         }
@@ -346,12 +402,14 @@ export class RevealTheater {
 
   showCloseupBanner(item) {
     if (!this.closeupBannerEl) return;
+    const total = this.drawnItems.length;
     const orientText = item.isReversed ? '逆位 Reversed' : '正位 Upright';
     const orientClass = item.isReversed ? 'rev-tag' : 'up-tag';
     this.closeupBannerEl.innerHTML = `
-      <div class="cb-slot">第 ${item.slotIdx + 1} 張 · 【${item.slot.label}】</div>
+      <div class="cb-slot">第 ${item.slotIdx + 1}/${total} 張 · 【${item.slot.label}】</div>
       <div class="cb-name">${item.deckCard.zhName} <span>${item.deckCard.enName}</span></div>
       <div class="cb-orient ${orientClass}">${orientText}</div>
+      <div class="cb-desc">${item.slot.hint}</div>
     `;
     this.closeupBannerEl.classList.remove('hidden');
   }
@@ -405,7 +463,7 @@ export class RevealTheater {
       item.shadow.position.set(x + 0.02, 0.002, z + 0.04);
       item.shadow.scale.setScalar(1.0);
       item.shadow.rotation.y = yaw;
-      item.labelEl.style.opacity = '0';
+      item.labelMesh.visible = false;
 
       if (item.awayAnim >= 1) {
         item.mesh.visible = false;
@@ -441,6 +499,7 @@ export class RevealTheater {
 
       this.dimFactor = dimEase;
       this.applyLighting(this.dimFactor, 0);
+      this.updateCloseupBackdrop(0);
 
       const n = this.drawnItems.length;
       for (let i = 0; i < n; i++) {
@@ -455,6 +514,7 @@ export class RevealTheater {
         const z = lerp(item.introFromZ, item.spreadZ, easeT);
         const y = lerp(item.introFromY, 0.016, easeT) + arcLift;
 
+        item.mesh.renderOrder = 6;
         item.mesh.position.set(x, y, z);
         item.mesh.scale.setScalar(item.spreadScale);
         item.mesh.rotation.set(0, item.introFromYaw, 0, 'XYZ');
@@ -465,12 +525,13 @@ export class RevealTheater {
         item.shadow.rotation.y = item.introFromYaw;
       }
 
-      this.updateSlotLabelsProjection(rawT > 0.45 ? (rawT - 0.45) / 0.55 : 0);
+      this.updateSlotLabels3D(rawT > 0.45 ? (rawT - 0.45) / 0.55 : 0, -1);
 
       if (rawT >= 1) {
         this.stage = 'SEQUENTIAL_FLIP';
         this.currentRevealIdx = 0;
         this.cardPhaseTimer = 0;
+        this.setCloseupFocusUI(true);
         if (typeof this.onStateChange === 'function') {
           this.onStateChange({
             stage: 'SEQUENTIAL_FLIP',
@@ -485,7 +546,7 @@ export class RevealTheater {
     if (this.stage === 'SEQUENTIAL_FLIP') {
       // 逐張翻牌劇場：
       // 0.00 ~ 0.92s：從牌桌拿起飛到眼前 + 同步翻轉 180° 掀開牌面
-      // 0.92 ~ 2.28s：停在眼前細看（微幅呼吸懸浮 + 顯示牌名正逆位）
+      // 0.92 ~ 2.28s：停在眼前細看（微幅呼吸懸浮 + 顯示牌名正逆位與牌位介紹）
       // 2.28 ~ 3.02s：放回牌桌中央對應牌陣位置（正面朝上）
       // 3.02 ~ 3.24s：短暫停頓後換下一張
       this.cardPhaseTimer += clampedDt;
@@ -500,6 +561,7 @@ export class RevealTheater {
       if (t <= 0.92) {
         liftBlend = easeInOutCubic(t / 0.92);
         flipBlend = easeInOutCubic(clamp((t - 0.10) / 0.78, 0, 1));
+        if (t > 0.65) bannerVisible = true;
       } else if (t <= 2.28) {
         liftBlend = 1.0;
         flipBlend = 1.0;
@@ -526,18 +588,23 @@ export class RevealTheater {
       }
 
       this.applyLighting(1.0, liftBlend);
+      this.updateCloseupBackdrop(liftBlend);
 
       const breathY = liftBlend > 0.95 ? Math.sin(nowMs * 0.004) * 0.015 : 0;
       const yaw = activeItem.isReversed ? Math.PI : 0;
       const pitch = camPitch * liftBlend;
       const roll = Math.PI * flipBlend;
 
+      for (let i = 0; i < this.drawnItems.length; i++) {
+        this.drawnItems[i].mesh.renderOrder = i === this.currentRevealIdx && liftBlend > 0.02 ? 30 : 6;
+      }
+
       activeItem.mesh.position.set(
         lerp(activeItem.spreadX, closeupPos.x, liftBlend),
         lerp(0.018, closeupPos.y + breathY, liftBlend),
         lerp(activeItem.spreadZ, closeupPos.z, liftBlend)
       );
-      activeItem.mesh.scale.setScalar(lerp(activeItem.spreadScale, 1.04, liftBlend));
+      activeItem.mesh.scale.setScalar(lerp(activeItem.spreadScale, 1.02, liftBlend));
       activeItem.mesh.rotation.set(pitch, yaw, roll, 'XYZ');
       // 拿近時呈現溫潤清晰的原色紙面，放回桌面時轉為柔和燭光暖紙色，完全不刺眼
       const lum = lerp(0.84, 0.96, liftBlend);
@@ -552,15 +619,21 @@ export class RevealTheater {
       );
       activeItem.shadow.scale.setScalar(activeItem.spreadScale * (1 - liftBlend * 0.6));
 
-      this.updateSlotLabelsProjection(1.0, liftBlend > 0.25 ? this.currentRevealIdx : -1);
+      // 拿近期間背景桌面牌位標籤同步微幅壓低透明度並置於 3D 桌面底層，完全不干擾眼前卡牌
+      const bgLabelAlpha = lerp(1.0, 0.26, liftBlend);
+      this.updateSlotLabels3D(bgLabelAlpha, liftBlend > 0.2 ? this.currentRevealIdx : -1);
 
       if (t >= 3.24) {
+        activeItem.mesh.renderOrder = 6;
         this.currentRevealIdx++;
         this.cardPhaseTimer = 0;
         if (this.currentRevealIdx >= this.drawnItems.length) {
           this.stage = 'COMPLETE';
+          this.setCloseupFocusUI(false);
           this.hideCloseupBanner();
           this.applyLighting(1.0, 0);
+          this.updateCloseupBackdrop(0);
+          this.updateSlotLabels3D(1.0, -1);
           if (typeof this.onStateChange === 'function') {
             this.onStateChange({
               stage: 'COMPLETE',
@@ -583,6 +656,7 @@ export class RevealTheater {
       const targetInspect = this.inspectingIdx >= 0 ? 1 : 0;
       this.inspectBlend += (targetInspect - this.inspectBlend) * Math.min(1, clampedDt * 10);
       this.applyLighting(1.0, this.inspectBlend);
+      this.updateCloseupBackdrop(this.inspectBlend);
 
       const { pos: closeupPos, camPitch } = this.getCloseupPose();
       const breathY = Math.sin(nowMs * 0.0035) * 0.014;
@@ -593,55 +667,111 @@ export class RevealTheater {
         const b = isInspected ? this.inspectBlend : 0;
         const yaw = item.isReversed ? Math.PI : 0;
 
+        item.mesh.renderOrder = b > 0.02 ? 30 : 6;
         item.mesh.position.set(
           lerp(item.spreadX, closeupPos.x, b),
           lerp(0.018, closeupPos.y + breathY, b),
           lerp(item.spreadZ, closeupPos.z, b)
         );
-        item.mesh.scale.setScalar(lerp(item.spreadScale, 1.05, b));
+        item.mesh.scale.setScalar(lerp(item.spreadScale, 1.03, b));
         item.mesh.rotation.set(camPitch * b, yaw, Math.PI, 'XYZ');
         const lum = lerp(0.84, 0.96, b);
         item.frontMat.color.setRGB(lum, lum * 0.98, lum * 0.94);
         item.shadow.visible = b < 0.8;
       }
 
-      this.updateSlotLabelsProjection(1.0, this.inspectingIdx);
+      const bgLabelAlpha = lerp(1.0, 0.24, this.inspectBlend);
+      this.updateSlotLabels3D(bgLabelAlpha, this.inspectBlend > 0.2 ? this.inspectingIdx : -1);
     }
   }
 
   markItemRevealedLabel(item) {
     item.revealed = true;
     const orientShort = item.isReversed ? '逆位' : '正位';
-    const orientCls = item.isReversed ? 'rev' : 'up';
-    item.labelEl.innerHTML = `
-      <span class="slot-role">${item.slotIdx + 1}. ${item.slot.label}</span>
-      <span class="slot-card-name revealed ${orientCls}">${item.deckCard.zhName} · ${orientShort}</span>
-    `;
+    const state = item.isReversed ? 'rev' : 'up';
+    drawSlotBadgeCanvas(
+      item.labelCanvas,
+      `${item.slotIdx + 1}. ${item.slot.label}`,
+      `${item.deckCard.zhName} · ${orientShort}`,
+      state
+    );
+    item.labelTex.needsUpdate = true;
   }
 
-  updateSlotLabelsProjection(globalAlpha = 1, hiddenIdx = -1) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const projVec = new THREE.Vector3();
+  updateSlotLabels3D(globalAlpha = 1, hiddenIdx = -1) {
+    const camPos = this.camera.position;
+    const camPitch = Math.atan2(camPos.z, camPos.y);
 
     for (let i = 0; i < this.drawnItems.length; i++) {
       const item = this.drawnItems[i];
       if (i === hiddenIdx || globalAlpha <= 0.01) {
-        item.labelEl.style.opacity = '0';
+        item.labelMesh.visible = false;
+        item.labelMat.opacity = 0;
         continue;
       }
 
-      const offsetZ = CARD_LENGTH * item.spreadScale * 0.5 + 0.19;
-      projVec.set(item.spreadX, 0.02, item.spreadZ + offsetZ);
-      projVec.project(this.camera);
-
-      const sx = (projVec.x * 0.5 + 0.5) * w;
-      const sy = (-projVec.y * 0.5 + 0.5) * h;
-
-      item.labelEl.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
-      item.labelEl.style.opacity = String(globalAlpha.toFixed(2));
+      const offsetZ = CARD_LENGTH * item.spreadScale * 0.5 + 0.21;
+      item.labelMesh.visible = true;
+      item.labelMesh.position.set(item.spreadX, 0.036, item.spreadZ + offsetZ);
+      item.labelMesh.rotation.set(-Math.PI / 2 + camPitch, 0, 0, 'XYZ');
+      item.labelMesh.scale.setScalar(item.spreadScale);
+      item.labelMat.opacity = globalAlpha;
     }
   }
+}
+
+function drawSlotBadgeCanvas(canvas, roleText, cardText, state) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const fontStack = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.font = `500 30px ${fontStack}`;
+  const w1 = ctx.measureText(roleText).width;
+  ctx.font = `600 34px ${fontStack}`;
+  const w2 = ctx.measureText(cardText).width;
+
+  const pw = clamp(Math.max(w1, w2) + 72, 276, w - 16);
+  const ph = 136;
+  const px = (w - pw) * 0.5;
+  const py = (h - ph) * 0.5;
+  const r = 30;
+
+  ctx.beginPath();
+  traceRoundedRect(ctx, px, py, pw, ph, r);
+  ctx.fillStyle = 'rgba(12, 9, 22, 0.88)';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(218, 181, 109, 0.52)';
+  ctx.stroke();
+
+  ctx.font = `500 29px ${fontStack}`;
+  ctx.fillStyle = 'rgba(244, 224, 182, 0.84)';
+  ctx.fillText(roleText, w * 0.5, py + 45);
+
+  ctx.font = `600 33px ${fontStack}`;
+  if (state === 'up') {
+    ctx.fillStyle = '#ffe29c';
+  } else if (state === 'rev') {
+    ctx.fillStyle = '#b7caff';
+  } else {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+  }
+  ctx.fillText(cardText, w * 0.5, py + 95);
+}
+
+function traceRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
 }
 
 function clamp(v, min, max) {
