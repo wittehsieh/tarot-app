@@ -390,6 +390,9 @@ let currentSpread = null;
 let autoScatterTimer = null;
 let pendingScatterTimeout = null;
 let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
+// 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
+let postDrawStage = 'NONE';
+let postDrawTimer = 0;
 
 function renderSlotPills() {
   if (!currentSpread) return;
@@ -445,15 +448,26 @@ function syncHudByMode() {
     borderLineMat.opacity = 0.08;
   } else if (mode === 'FANNED') {
     borderLineMat.opacity = 0.08;
-    btnSecondary.textContent = '重新洗牌';
-    btnPrimary.style.display = 'none'; // 抽牌階段直接點擊預選牌抽出，避免底部按鈕干擾
+    btnPrimary.style.display = 'none';
 
-    if (drawnCount < totalSlots) {
-      const nextSlot = currentSpread.slots[drawnCount];
-      if (physics.selectedFanRank >= 0) {
-        statusHint.textContent = `持續往上拉即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
+    if (drawnCount >= totalSlots) {
+      btnSecondary.style.display = 'none';
+      if (postDrawStage === 'DISMISS_DECK' || postDrawStage === 'PRE_REVEAL_PAUSE') {
+        statusHint.textContent = '已抽齊牌陣，塔羅師正在收起剩餘牌組…';
       } else {
-        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：手指滑過牌列，持續按著往上拉出`;
+        statusHint.textContent = `已抽出第 ${totalSlots}/${totalSlots} 張，正在收妥卡牌…`;
+      }
+    } else {
+      btnSecondary.textContent = '重新洗牌';
+      const nextSlot = currentSpread.slots[drawnCount];
+      if (physics.isPullReadyToRelease) {
+        statusHint.textContent = `✦ 放開手指即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】（推回原排可換牌）`;
+      } else if (physics.isPullingCard) {
+        statusHint.textContent = `繼續往上拉出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】…`;
+      } else if (physics.selectedFanRank >= 0) {
+        statusHint.textContent = `往上拉出並放開手指，即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
+      } else {
+        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：滑動選牌，往上拉出後放開`;
       }
     }
   } else if (mode === 'REVEAL') {
@@ -486,6 +500,8 @@ function startNewRandomRound(immediateScatter = true) {
   currentSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
   vignetteEl.classList.remove('active');
   deckDismissProgress = 0;
+  postDrawStage = 'NONE';
+  postDrawTimer = 0;
   cardInstanced.visible = true;
   shadowInstanced.visible = true;
   debugInstanced.visible = chkShowDebug ? chkShowDebug.checked : false;
@@ -522,9 +538,9 @@ physics.onCardDraw = (card) => {
   theater.addDrawnCard(card);
   if (theater.drawnItems.length >= currentSpread.slots.length) {
     physics.canDrawCards = false;
-    physics.setMode('REVEAL');
-    deckDismissProgress = 0.001;
-    statusHint.textContent = '已抽齊牌陣，塔羅師正在收起牌組…';
+    postDrawStage = 'WAIT_CARD_EXIT';
+    postDrawTimer = 0;
+    syncHudByMode();
   } else {
     syncHudByMode();
   }
@@ -607,6 +623,8 @@ btnSecondary.addEventListener('click', () => {
     // 抽牌中途想重洗本局
     vignetteEl.classList.remove('active');
     deckDismissProgress = 0;
+    postDrawStage = 'NONE';
+    postDrawTimer = 0;
     physics.restoreAllDrawnCards();
     physics.canDrawCards = true;
     theater.resetWithSpread(currentSpread);
@@ -724,14 +742,36 @@ function animate(now) {
   theater.update(dt, now);
 
   const activeCount = physics.activeCount;
+  const clampedFrameDt = Math.min(dt, 0.05);
 
-  // 抽齊後，剩餘未抽的牌組直接往畫面正上方移出畫面外（模擬對面塔羅師將剩餘牌組收走清空牌桌）
-  if (deckDismissProgress > 0 && deckDismissProgress < 1) {
-    deckDismissProgress = Math.min(1, deckDismissProgress + Math.min(dt, 0.05) * 1.55);
+  // 嚴格依序執行：
+  // 1) 等待最後一張抽出卡牌的往上收走動畫 100% 播畢
+  // 2) 再將桌面剩餘未抽牌組往上收出畫面
+  // 3) 桌面完全清空後，才進入暗場聚光燈開牌環節
+  if (postDrawStage === 'WAIT_CARD_EXIT') {
+    if (theater.areAllDrawnCardsCollected()) {
+      postDrawTimer += clampedFrameDt;
+      if (postDrawTimer >= 0.14) {
+        postDrawStage = 'DISMISS_DECK';
+        postDrawTimer = 0;
+        deckDismissProgress = 0.001;
+        syncHudByMode();
+      }
+    }
+  } else if (postDrawStage === 'DISMISS_DECK') {
+    deckDismissProgress = Math.min(1, deckDismissProgress + clampedFrameDt * 1.38);
     if (deckDismissProgress >= 1) {
       cardInstanced.visible = false;
       shadowInstanced.visible = false;
       debugInstanced.visible = false;
+      postDrawStage = 'PRE_REVEAL_PAUSE';
+      postDrawTimer = 0;
+    }
+  } else if (postDrawStage === 'PRE_REVEAL_PAUSE') {
+    postDrawTimer += clampedFrameDt;
+    if (postDrawTimer >= 0.22) {
+      postDrawStage = 'NONE';
+      theater.beginSpotlightIntro();
     }
   }
 

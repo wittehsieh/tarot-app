@@ -267,12 +267,13 @@ export class RevealTheater {
         isAllDrawn
       });
     }
+  }
 
-    if (isAllDrawn) {
-      // 先讓最後一張抽出的牌與剩餘牌海一起往上收出畫面外 (0.58s)，再進入暗場聚光燈擺陣！
-      this.stage = 'COLLECT_LAST';
-      this.stageTimer = 0;
-    }
+  areAllDrawnCardsCollected() {
+    return (
+      this.drawnItems.length > 0 &&
+      this.drawnItems.every((item) => item.awayAnim >= 1)
+    );
   }
 
   recomputeSpreadTargets() {
@@ -442,10 +443,10 @@ export class RevealTheater {
         item.shadow.visible = false;
         continue;
       }
-      item.awayAnim = Math.min(1, item.awayAnim + clampedDt * 2.05);
-      // 保留手指往上拉出時的初速直接無縫往畫面頂端滑出（零停頓銜接，模擬塔羅師順手收走）
+      item.awayAnim = Math.min(1, item.awayAnim + clampedDt * 1.45);
+      // 放開手指後，卡牌平順優雅往畫面正上方滑出收走，完整播畢後才進入後續流程
       const a = item.awayAnim;
-      const t = a * (0.48 + 0.52 * a);
+      const t = a * (0.38 + 0.62 * a);
       const liftY = Math.sin(a * Math.PI) * 0.16;
 
       const x = lerp(item.fromX, item.awayX, t);
@@ -478,16 +479,6 @@ export class RevealTheater {
 
     if (this.stage === 'COLLECTING') {
       this.stepAwayCollectItems(clampedDt);
-      return;
-    }
-
-    if (this.stage === 'COLLECT_LAST') {
-      // 等待最後一張牌與桌面剩餘牌列一起往上收出畫面後，再開啟暗場聚光燈擺陣
-      this.stageTimer += clampedDt;
-      this.stepAwayCollectItems(clampedDt);
-      if (this.stageTimer >= 0.62) {
-        this.beginSpotlightIntro();
-      }
       return;
     }
 

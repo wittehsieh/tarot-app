@@ -56,6 +56,8 @@ export class TarotShufflePhysics {
     this.fanCurve = null;
     this.selectedFanRank = -1;
     this.highlightedCard = null;
+    this.isPullingCard = false;
+    this.isPullReadyToRelease = false;
     this.lastHoverRank = -1;
     this.fanSweepActivity = 0;
 
@@ -123,6 +125,8 @@ export class TarotShufflePhysics {
     if (nextMode !== 'FANNED') {
       this.selectedFanRank = -1;
       this.highlightedCard = null;
+      this.isPullingCard = false;
+      this.isPullReadyToRelease = false;
     }
     if (typeof this.onModeChange === 'function') {
       this.onModeChange(nextMode);
@@ -640,6 +644,8 @@ export class TarotShufflePhysics {
     card.pullOffsetX = 0;
     this.selectedFanRank = -1;
     this.highlightedCard = null;
+    this.isPullingCard = false;
+    this.isPullReadyToRelease = false;
     this.lastHoverRank = -1;
 
     if (typeof this.onPreselectChange === 'function') {
@@ -656,21 +662,25 @@ export class TarotShufflePhysics {
     if (!p) return;
 
     if (this.mode === 'FANNED') {
-      if (p.completedDraw) {
-        this.pointers.delete(pointerId);
-        return;
-      }
+      const wasPullingRank = p.pullingRank;
+      const pullExtraAtUp = p.pullExtra;
+      const vzAtUp = p.vz;
 
-      // 若玩家已將牌往上拉出超過一半並順勢向上輕甩放開，也順暢完成抽牌
-      if (
-        this.canDrawCards &&
-        p.pullingRank >= 0 &&
-        p.pullExtra >= 0.52 &&
-        p.vz < -2.6
-      ) {
-        const drawRank = p.pullingRank;
+      this.isPullingCard = false;
+      this.isPullReadyToRelease = false;
+
+      if (this.canDrawCards && wasPullingRank >= 0) {
+        const pulledCard = this.cards.find((c) => !c.isDrawn && c.rank === wasPullingRank);
+        const readyByDist = pulledCard && pulledCard.pullProgress >= 1.0;
+        const readyByFlick = pullExtraAtUp >= 0.48 && vzAtUp < -2.6;
+
         this.pointers.delete(pointerId);
-        this.confirmDrawCardByRank(drawRank);
+        if (readyByDist || readyByFlick) {
+          // 往上拉出到位後「手指放開」才正式抽出卡牌！
+          this.confirmDrawCardByRank(wasPullingRank);
+        } else if (typeof this.onPreselectChange === 'function') {
+          this.onPreselectChange(pulledCard || null);
+        }
         return;
       }
 
@@ -682,7 +692,7 @@ export class TarotShufflePhysics {
         this.canDrawCards &&
         p.armedRankAtDown >= 0 &&
         !p.didSlideAway &&
-        moveDist < 0.18 &&
+        moveDist < 0.14 &&
         hitRankAtUp === p.armedRankAtDown
       ) {
         this.pointers.delete(pointerId);
@@ -1096,10 +1106,10 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 多排階梯抽牌預選、二階彈簧波浪與「持續按住往上慢拉抽出」連續手勢互動
+   * 多排階梯抽牌預選、二階彈簧波浪與「持續按住往上慢拉、放開手指才抽出」手勢互動
    */
   stepFannedInteraction(dt) {
-    const DRAW_EXTRA_PULL = 0.98;
+    const DRAW_EXTRA_PULL = 0.88;
 
     let activeTouch = null;
     for (const p of this.pointers.values()) {
@@ -1109,7 +1119,7 @@ export class TarotShufflePhysics {
       p.vz = p.vz * 0.35 + rawVz * 0.65;
       p.prevX = p.x;
       p.prevZ = p.z;
-      if (!p.completedDraw) {
+      if (this.canDrawCards) {
         activeTouch = p;
       }
     }
@@ -1225,7 +1235,7 @@ export class TarotShufflePhysics {
 
     const shiftEase = Math.min(1, dt * (waveSpeed * 1.25));
     let currentHighlighted = null;
-    let readyToDrawRank = -1;
+    let nextPullReady = false;
     const activePullRank = activeTouch ? activeTouch.pullingRank : -1;
     const activePullCard =
       activePullRank >= 0 ? this.cards.find((c) => !c.isDrawn && c.rank === activePullRank) : null;
@@ -1244,7 +1254,12 @@ export class TarotShufflePhysics {
       let targetShiftSlot = 0;
 
       if (isBeingPulled) {
-        targetPull = pullDist + activeTouch.pullExtra;
+        const basePoseForClamp = this.getTierPose(c.rank, 0);
+        const maxPullToTop = Math.max(
+          pullDist + DRAW_EXTRA_PULL * 1.25,
+          basePoseForClamp.z + this.visibleHalfZ + 0.35
+        );
+        targetPull = Math.min(pullDist + activeTouch.pullExtra, maxPullToTop);
         currentHighlighted = c;
       } else if (sameRow) {
         if (absDiff === 0) {
@@ -1290,7 +1305,8 @@ export class TarotShufflePhysics {
           1
         );
         const followT = smoothstep(clamp(c.pullProgress * 1.35, 0, 1));
-        const targetOffX = clamp(activeTouch.x - pose.x, -0.55, 0.55) * 0.48 * followT;
+        const followRatio = lerp(0.42, 0.78, c.pullProgress);
+        const targetOffX = clamp(activeTouch.x - pose.x, -1.1, 1.1) * followRatio * followT;
         c.pullOffsetX += (targetOffX - c.pullOffsetX) * Math.min(1, dt * 16);
       } else {
         c.pullProgress = clamp((c.fanPull - pullDist) / DRAW_EXTRA_PULL, 0, 1);
@@ -1316,18 +1332,19 @@ export class TarotShufflePhysics {
       c.tiltZ = 0;
 
       if (isBeingPulled && c.pullProgress >= 1.0) {
-        readyToDrawRank = c.rank;
+        nextPullReady = true;
       }
     }
 
     this.highlightedCard = currentHighlighted;
 
-    // 手指往上慢拉到位，無需再點第二下，直接從當前拉出位置順勢收牌！
-    if (readyToDrawRank >= 0 && activeTouch) {
-      activeTouch.completedDraw = true;
-      activeTouch.pullingRank = -1;
-      activeTouch.pullExtra = 0;
-      this.confirmDrawCardByRank(readyToDrawRank);
+    const nextPulling = activePullRank >= 0;
+    if (nextPulling !== this.isPullingCard || nextPullReady !== this.isPullReadyToRelease) {
+      this.isPullingCard = nextPulling;
+      this.isPullReadyToRelease = nextPullReady;
+      if (typeof this.onPreselectChange === 'function') {
+        this.onPreselectChange(currentHighlighted);
+      }
     }
   }
 
