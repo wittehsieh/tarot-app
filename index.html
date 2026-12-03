@@ -30,20 +30,38 @@
     </header>
 
     <!-- 底部核心流程控制列 -->
-    <div id="hud-bottom">
-      <button id="btn-secondary" class="glass-btn secondary-btn">
-        扇形展開
-      </button>
-      <button id="btn-primary" class="glass-btn primary-btn">
-        ✦ 打散牌堆
-      </button>
+    <div id="hud-bottom-wrap">
+      <!-- 扇形展示時浮現的一鍵排法切換器，免開選單即可在手機上即時對比兩種抽牌手感 -->
+      <div id="spread-quick-switch" class="segmented-pill hidden">
+        <button type="button" data-spread="wheel" class="seg-btn active">轉盤滑動扇形</button>
+        <button type="button" data-spread="tiers" class="seg-btn">多排階梯弧</button>
+      </div>
+
+      <div id="hud-bottom">
+        <button id="btn-secondary" class="glass-btn secondary-btn">
+          扇形展開
+        </button>
+        <button id="btn-primary" class="glass-btn primary-btn">
+          ✦ 打散牌堆
+        </button>
+      </div>
     </div>
 
     <!-- 即時手感調校面板（預設收合，方便在手機與電腦上即時微調物理手感） -->
     <aside id="tuning-panel" class="hidden">
       <div class="panel-header">
-        <h2>洗牌物理手感調校</h2>
+        <h2>洗牌與抽牌手感調校</h2>
         <button id="close-tuning-btn" class="close-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>抽牌陳列排法</span>
+        </label>
+        <div id="panel-spread-switch" class="segmented-pill panel-seg">
+          <button type="button" data-spread="wheel" class="seg-btn active">轉盤滑動扇形</button>
+          <button type="button" data-spread="tiers" class="seg-btn">多排階梯弧</button>
+        </div>
       </div>
 
       <div class="control-group">
@@ -97,9 +115,9 @@
       <div class="control-group">
         <label>
           <span>扇形波動速度</span>
-          <span id="val-fanWaveSpeed">5.2</span>
+          <span id="val-fanWaveSpeed">9.6</span>
         </label>
-        <input type="range" id="inp-fanWaveSpeed" min="2.2" max="12.0" step="0.2" value="5.2" />
+        <input type="range" id="inp-fanWaveSpeed" min="2.2" max="15.0" step="0.2" value="9.6" />
       </div>
 
       <div class="control-group">

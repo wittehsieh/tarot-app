@@ -314,6 +314,8 @@ let autoScatterTimer = null;
 
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
+const spreadQuickSwitch = document.getElementById('spread-quick-switch');
+const allSpreadBtns = document.querySelectorAll('[data-spread]');
 const tuningPanel = document.getElementById('tuning-panel');
 const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
 const closeTuningBtn = document.getElementById('close-tuning-btn');
@@ -321,15 +323,33 @@ const btnResetParams = document.getElementById('btn-reset-params');
 
 let pendingScatterTimeout = null;
 
+function syncSpreadButtons() {
+  for (const btn of allSpreadBtns) {
+    btn.classList.toggle('active', btn.dataset.spread === physics.spreadStyle);
+  }
+}
+
+for (const btn of allSpreadBtns) {
+  btn.addEventListener('click', () => {
+    const style = btn.dataset.spread;
+    physics.setSpreadStyle(style);
+    syncSpreadButtons();
+    syncHudByMode();
+  });
+}
+
 function syncHudByMode() {
   const mode = physics.mode;
+  const showQuickSwitch = mode === 'FANNED' || mode === 'FANNING';
+  spreadQuickSwitch.classList.toggle('hidden', !showQuickSwitch);
+
   if (mode === 'STACKED') {
     statusHint.textContent = '點擊牌堆或下方「打散牌堆」，將塔羅牌攤開洗牌';
-    btnSecondary.textContent = '扇形展開';
+    btnSecondary.textContent = '展開牌陣';
     btnPrimary.textContent = '✦ 打散牌堆';
     borderLineMat.opacity = 0.24;
   } else if (mode === 'SHUFFLING') {
-    statusHint.textContent = '搓牌完成後，點擊下方「✦ 收牌並展開」扇形陳列';
+    statusHint.textContent = '搓牌完成後，點擊下方「✦ 收牌並展開」陳列抽牌';
     btnSecondary.textContent = '重新打散';
     btnPrimary.textContent = '✦ 收牌並展開';
     borderLineMat.opacity = 0.28;
@@ -337,10 +357,16 @@ function syncHudByMode() {
     statusHint.textContent = '正在收攏塔羅牌並整理正逆位…';
     borderLineMat.opacity = 0.16;
   } else if (mode === 'FANNING') {
-    statusHint.textContent = '正在沿絲絨牌桌推開扇形牌列…';
+    statusHint.textContent =
+      physics.spreadStyle === 'wheel'
+        ? '正在展開大轉盤滑動扇形…'
+        : '正在展開多排階梯微拱牌列…';
     borderLineMat.opacity = 0.10;
   } else if (mode === 'FANNED') {
-    statusHint.textContent = '扇形展開完成！手指滑過牌列可微幅推出預覽';
+    statusHint.textContent =
+      physics.spreadStyle === 'wheel'
+        ? '左右滑動可轉動全副 78 張牌；輕點或上拉單張牌即可抽出預覽'
+        : '手指在任一排橫向滑過可波動選牌，停在目標牌上即抽出預覽';
     btnSecondary.textContent = '重播展開';
     btnPrimary.textContent = '✦ 重新洗牌';
     borderLineMat.opacity = 0.10;
@@ -394,6 +420,19 @@ function handlePointerEnd(e) {
 
 canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
+
+// 電腦版滾輪／觸控板雙指滑動也可順暢轉動大轉盤扇形
+canvasEl.addEventListener(
+  'wheel',
+  (e) => {
+    if (physics.mode === 'FANNED' && physics.spreadStyle === 'wheel') {
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      physics.scrollWheelBy(delta * 0.025);
+    }
+  },
+  { passive: false }
+);
 
 // 防止手機長按跳出選單或雙指縮放頁面
 window.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -457,7 +496,7 @@ const defaultParams = {
   dragStiffness: 11,
   cardToCard: 0.10,
   fanPullDist: 0.62,
-  fanWaveSpeed: 5.2,
+  fanWaveSpeed: 9.6,
   cardCount: 78,
   showCollider: true
 };

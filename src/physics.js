@@ -12,6 +12,8 @@ const HALF_W = CARD_WIDTH * 0.5;
 const HALF_L = CARD_LENGTH * 0.5;
 const CARD_RADIUS = Math.hypot(HALF_W, HALF_L);
 const LAYER_STEP = 0.0012;
+const WHEEL_SLOT_SPACING = 0.35;
+const WHEEL_RADIUS = 6.6;
 // 矩形轉動慣量 I = m * (w^2 + l^2) / 12，假設 m = 1
 const CARD_INERTIA = (CARD_WIDTH * CARD_WIDTH + CARD_LENGTH * CARD_LENGTH) / 12;
 
@@ -28,8 +30,14 @@ export class TarotShufflePhysics {
       dragStiffness: 11.0,    // 壓住牌時的彈簧跟手度
       cardToCard: 0.10,       // 牌推牌連鎖反應強度
       fanPullDist: 0.62,      // 扇形抽牌預選突出距離
-      fanWaveSpeed: 5.2       // 扇形彈出與波動回落速度（越小越柔慢具波浪尾韻）
+      fanWaveSpeed: 9.6       // 扇形彈出與波動回落速度
     };
+
+    // 牌陣展開模式：'wheel' (大轉盤滑動扇形) | 'tiers' (多排階梯微拱形)
+    this.spreadStyle = 'wheel';
+    this.wheelScrollRank = (maxCards - 1) * 0.5;
+    this.wheelScrollVel = 0;
+    this.tierSlots = [];
 
     // 桌面安全邊界（由相機視角動態更新）
     this.bounds = {
@@ -122,7 +130,34 @@ export class TarotShufflePhysics {
     this.bounds.halfZ = Math.max(1.6, visibleHalfZ - marginZ);
 
     if (this.mode === 'FANNING' || this.mode === 'FANNED') {
-      this.buildFanCurve();
+      this.buildSpreadLayout();
+    }
+  }
+
+  setSpreadStyle(style) {
+    if (style !== 'wheel' && style !== 'tiers') return;
+    if (this.spreadStyle === style) return;
+    this.spreadStyle = style;
+    this.selectedFanRank = -1;
+    this.highlightedCard = null;
+    this.wheelScrollVel = 0;
+
+    // 若目前已經在展開狀態，直接原地流暢切換排法！
+    if (this.mode === 'FANNED' || this.mode === 'FANNING') {
+      this.startFanning(true);
+    }
+    if (typeof this.onModeChange === 'function') {
+      this.onModeChange(this.mode);
+    }
+  }
+
+  scrollWheelBy(deltaRanks) {
+    if (this.mode !== 'FANNED' || this.spreadStyle !== 'wheel') return;
+    const prevCenter = Math.round(clamp(this.wheelScrollRank, 0, this.activeCount - 1));
+    this.wheelScrollRank = clamp(this.wheelScrollRank + deltaRanks, 0, this.activeCount - 1);
+    const newCenter = Math.round(this.wheelScrollRank);
+    if (newCenter !== prevCenter) {
+      this.injectFanSweepWave(prevCenter, newCenter);
     }
   }
 
@@ -136,11 +171,12 @@ export class TarotShufflePhysics {
       this.cards[i].pinnedBy = null;
     }
     this.normalizeRanks();
+    this.wheelScrollRank = clamp(this.wheelScrollRank, 0, this.activeCount - 1);
 
     if (this.mode === 'STACKED') {
       this.initNeatStack();
     } else if (this.mode === 'FANNED') {
-      this.buildFanCurve();
+      this.buildSpreadLayout();
     }
   }
 
@@ -313,108 +349,144 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 建立自適應螢幕比例的等弧長扇形軌跡（直向手機為修長馬蹄扇弧，橫向螢幕為寬闊圓拱扇弧）
+   * 建立目前選擇的抽牌陳列幾何配置（支援 'wheel' 大轉盤滑動扇形 與 'tiers' 多排階梯微拱形）
    */
-  buildFanCurve() {
-    const aspect = this.visibleHalfX / Math.max(0.5, this.visibleHalfZ);
-    // 預留牌半長 + 大幅抽出距離，確保要抽的那張牌往外突出半張牌身也不會超出手機螢幕邊緣
-    const marginRadial = HALF_L + 0.54;
+  buildSpreadLayout() {
+    this.buildTiersLayout();
+  }
 
-    let halfSpan, Rx, Rz, pivotZ;
-    if (aspect < 0.95) {
-      // 手機直向螢幕：修長飽滿的馬蹄形大扇弧，充分利用上下空間讓 78 張牌清晰展開
-      halfSpan = (100 * Math.PI) / 180;
-      Rx = Math.max(1.05, Math.min(this.visibleHalfX - marginRadial, 2.4));
-      Rz = Math.max(1.45, Math.min(this.visibleHalfZ * 0.62, 2.85));
-      const topExtent = Rz + HALF_L + 0.35;
-      const botExtent = Rz * Math.abs(Math.cos(halfSpan)) + HALF_W * 1.05;
-      pivotZ = (topExtent - botExtent) * 0.5 + 0.08;
+  /**
+   * 計算「大轉盤滑動扇形 (wheel)」單一卡槽座標：
+   * 圓心在畫面正下方遠處，畫面一次放大呈現約 14~16 張寬敞卡牌，左右滑動可轉動瀏覽全部 78 張
+   */
+  getWheelPose(slotFloat) {
+    const apexZ = Math.min(this.visibleHalfZ * 0.28, 1.15);
+    const pivotZ = apexZ + WHEEL_RADIUS;
+    const offset = slotFloat - this.wheelScrollRank;
+    const rawTheta = (offset * WHEEL_SLOT_SPACING) / WHEEL_RADIUS;
+    const maxArcTheta = 1.02;
+
+    let x, z, nx, nz, angle;
+    if (Math.abs(rawTheta) <= maxArcTheta) {
+      const sinT = Math.sin(rawTheta);
+      const cosT = Math.cos(rawTheta);
+      x = WHEEL_RADIUS * sinT;
+      z = pivotZ - WHEEL_RADIUS * cosT;
+      nx = sinT;
+      nz = -cosT;
+      angle = -rawTheta;
     } else {
-      // 電腦／平板橫向螢幕：經典寬幅扇形拱弧
-      halfSpan = (62 * Math.PI) / 180;
-      Rx = Math.max(1.8, Math.min(this.visibleHalfX - marginRadial, 4.2));
-      Rz = Math.max(1.38, Math.min(this.visibleHalfZ * 0.96, 2.65));
-      const topExtent = Rz + HALF_L + 0.35;
-      const botInner = Rz * Math.cos(halfSpan) - HALF_L * 0.58;
-      pivotZ = (topExtent + botInner) * 0.5;
+      // 超出可視圓弧兩側的牌沿切線平滑延伸至螢幕外，避免在超寬螢幕繞回底部
+      const sgn = rawTheta > 0 ? 1 : -1;
+      const sinM = Math.sin(maxArcTheta);
+      const cosM = Math.cos(maxArcTheta);
+      const extra = (Math.abs(rawTheta) - maxArcTheta) * WHEEL_RADIUS;
+      x = sgn * (WHEEL_RADIUS * sinM + extra * cosM);
+      z = pivotZ - WHEEL_RADIUS * cosM + extra * sinM;
+      nx = sgn * sinM;
+      nz = -cosM;
+      angle = -sgn * maxArcTheta;
     }
 
-    const sampleCount = 256;
-    const samples = [];
-    let totalLen = 0;
+    return { x, z, nx, nz, angle, row: 0 };
+  }
 
-    for (let k = 0; k <= sampleCount; k++) {
-      const ratio = k / sampleCount;
-      const theta = -halfSpan + ratio * (halfSpan * 2);
-      const sinT = Math.sin(theta);
-      const cosT = Math.cos(theta);
+  /**
+   * 計算「多排階梯微拱形 (tiers)」各排配置：
+   * 手機直向自動排成 4 排 (19/20/20/19)，橫向排成 3 排 (26/26/26)，免捲動一眼看齊且間距放大 3~4 倍
+   */
+  buildTiersLayout() {
+    const aspect = this.visibleHalfX / Math.max(0.5, this.visibleHalfZ);
+    const numRows = aspect < 0.95 ? 4 : 3;
+    const n = this.activeCount;
 
-      const x = Rx * sinT;
-      const z = pivotZ - Rz * cosT;
+    const baseCount = Math.floor(n / numRows);
+    const rem = n % numRows;
+    const rowCounts = new Array(numRows).fill(baseCount);
+    // 餘數優先分配給中間排，視覺最對稱
+    const startMid = Math.floor((numRows - rem) / 2);
+    for (let r = 0; r < rem; r++) {
+      rowCounts[(startMid + r) % numRows]++;
+    }
 
-      // 橢圓切線 (Rx cosT, Rz sinT)，外法線為 (Rz sinT, -Rx cosT)
-      const rawNx = Rz * sinT;
-      const rawNz = -Rx * cosT;
-      const nLen = Math.hypot(rawNx, rawNz) || 1;
-      const nx = rawNx / nLen;
-      const nz = rawNz / nLen;
+    const maxHalfSpanX = Math.max(1.0, Math.min(this.visibleHalfX - HALF_W - 0.16, 4.7));
+    const topSafeZ = -this.visibleHalfZ + HALF_L + 0.48;
+    const botSafeZ = this.visibleHalfZ - HALF_L - 0.44;
+    const maxGap = aspect < 0.95 ? 1.80 : 1.48;
+    const rowGap = numRows > 1 ? Math.min(maxGap, (botSafeZ - topSafeZ) / (numRows - 1)) : 0;
+    const blockCenterZ = (topSafeZ + botSafeZ) * 0.5 - 0.06;
+    const archHeight = aspect < 0.95 ? 0.16 : 0.24;
 
-      // 讓卡牌長軸 (-Z) 對準外法線 (nx, nz) => (-sin(angle), -cos(angle)) = (nx, nz)
-      const angle = Math.atan2(-nx, -nz);
+    this.tierSlots = new Array(n);
+    let rankCursor = 0;
+    for (let r = 0; r < numRows; r++) {
+      const count = rowCounts[r];
+      const rowCenterZ = blockCenterZ + (r - (numRows - 1) * 0.5) * rowGap;
+      // 若該排張數較少，微幅縮減寬度保持一致間距美感
+      const widthRatio = count / Math.max(...rowCounts);
+      const rowHalfSpanX = maxHalfSpanX * (0.92 + 0.08 * widthRatio);
 
-      if (k > 0) {
-        const prev = samples[k - 1];
-        totalLen += Math.hypot(x - prev.x, z - prev.z);
+      for (let col = 0; col < count; col++) {
+        this.tierSlots[rankCursor] = {
+          row: r,
+          col,
+          count,
+          numRows,
+          rowHalfSpanX,
+          rowCenterZ,
+          archHeight
+        };
+        rankCursor++;
       }
-
-      samples.push({ x, z, nx, nz, angle, arcLen: totalLen });
     }
+  }
 
-    this.fanCurve = { samples, totalLen };
+  getTierPose(rank, shiftSlot = 0) {
+    if (this.tierSlots.length !== this.activeCount) {
+      this.buildTiersLayout();
+    }
+    const info = this.tierSlots[clamp(Math.round(rank), 0, this.activeCount - 1)];
+    if (!info) return { x: 0, z: 0, nx: 0, nz: -1, angle: 0, row: 0 };
+
+    const denom = Math.max(1, info.count - 1);
+    const virtualCol = clamp(info.col + shiftSlot, -0.35, info.count - 1 + 0.35);
+    const u = info.count > 1 ? (virtualCol / denom) * 2 - 1 : 0; // [-1, +1]
+
+    const x = u * info.rowHalfSpanX;
+    const z = info.rowCenterZ - info.archHeight * (1 - u * u);
+
+    // 拋物線切線 (rowHalfSpanX, 2 * archHeight * u)，外法線 (tz, -tx)
+    const tx = info.rowHalfSpanX;
+    const tz = 2 * info.archHeight * u;
+    const nLen = Math.hypot(tx, tz) || 1;
+    const nx = tz / nLen;
+    const nz = -tx / nLen;
+    const angle = Math.atan2(-nx, -nz);
+
+    return { x, z, nx, nz, angle, row: info.row };
+  }
+
+  getSpreadPose(rank, shiftSlot = 0) {
+    if (this.spreadStyle === 'wheel') {
+      return this.getWheelPose(rank + shiftSlot);
+    }
+    return this.getTierPose(rank, shiftSlot);
   }
 
   /**
-   * 依等弧長參數 u ∈ [0, 1] 取樣扇形軌跡上的位置、外法線與角度
+   * 啟動牌陣推開動畫（支援由收攏堆展開，或原地切換排法時平滑重組）
    */
-  sampleFanCurve(u) {
-    if (!this.fanCurve) this.buildFanCurve();
-    const { samples, totalLen } = this.fanCurve;
-    const clampedU = clamp(u, 0, 1);
-    const targetLen = clampedU * totalLen;
-
-    let lo = 0;
-    let hi = samples.length - 1;
-    while (lo < hi - 1) {
-      const mid = (lo + hi) >> 1;
-      if (samples[mid].arcLen <= targetLen) lo = mid;
-      else hi = mid;
-    }
-
-    const a = samples[lo];
-    const b = samples[hi];
-    const segLen = b.arcLen - a.arcLen;
-    const t = segLen > 1e-6 ? (targetLen - a.arcLen) / segLen : 0;
-
-    return {
-      x: lerp(a.x, b.x, t),
-      z: lerp(a.z, b.z, t),
-      nx: lerp(a.nx, b.nx, t),
-      nz: lerp(a.nz, b.nz, t),
-      angle: lerp(a.angle, b.angle, t)
-    };
-  }
-
-  /**
-   * 啟動扇形推開動畫（整疊先移至左端起點，再沿圓弧將整副牌抹開成扇形）
-   */
-  startFanning() {
+  startFanning(isQuickMorph = false) {
     this.pointers.clear();
     this.normalizeRanks();
-    this.buildFanCurve();
+    this.wheelScrollRank = (this.activeCount - 1) * 0.5;
+    this.wheelScrollVel = 0;
+    this.selectedFanRank = -1;
+    this.highlightedCard = null;
+    this.buildSpreadLayout();
     this.fanElapsed = 0;
+    this.isQuickMorph = isQuickMorph;
     this.setMode('FANNING');
-
-    const startPose = this.sampleFanCurve(0);
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -424,6 +496,8 @@ export class TarotShufflePhysics {
       c.omega = 0;
       c.hoverLift = 0;
       c.fanPull = 0;
+      c.fanPullVel = 0;
+      c.fanShiftU = 0;
 
       c.angle = normalizeAngle(c.angle);
       c.fanStartX = c.x;
@@ -431,10 +505,11 @@ export class TarotShufflePhysics {
       c.fanStartZ = c.z;
       c.fanStartAngle = c.angle;
 
+      const finalPose = this.getSpreadPose(c.rank, 0);
       // 保持收牌時決定的正逆位，選擇最近轉向角避免多轉 360°
       if (c.isReversed) {
-        const optPlus = startPose.angle + Math.PI;
-        const optMinus = startPose.angle - Math.PI;
+        const optPlus = finalPose.angle + Math.PI;
+        const optMinus = finalPose.angle - Math.PI;
         c.fanRevOffset =
           Math.abs(optPlus - c.fanStartAngle) <= Math.abs(optMinus - c.fanStartAngle)
             ? Math.PI
@@ -497,18 +572,28 @@ export class TarotShufflePhysics {
       return { hitCard: null };
     }
 
-    // 扇形展示狀態：記錄觸控點以驅動預選牌柔慢波動抽出；點擊空白處則收起預選牌
+    // 展開展示狀態：支援大轉盤左右慣性撥動 + 點選／上拉抽牌，以及多排階梯滑動波浪
     if (this.mode === 'FANNED') {
       const hitRank = this.findFanCardRankAt(worldX, worldZ);
-      this.selectedFanRank = hitRank;
+      if (this.spreadStyle === 'tiers') {
+        this.selectedFanRank = hitRank;
+      } else {
+        // 大轉盤模式：按下瞬間先停住轉盤慣性，待判斷是「左右撥轉盤」還是「點選／上拉單張牌」
+        this.wheelScrollVel = 0;
+      }
       this.pointers.set(pointerId, {
         id: pointerId,
         x: worldX,
         z: worldZ,
+        startX: worldX,
+        startZ: worldZ,
+        framePrevX: worldX,
+        framePrevZ: worldZ,
         prevX: worldX,
         prevZ: worldZ,
         vx: 0,
         vz: 0,
+        isWheelScrolling: false,
         pinnedCard: null,
         lastFanRank: hitRank,
         downTime: performance.now()
@@ -579,6 +664,19 @@ export class TarotShufflePhysics {
   onPointerUp(pointerId) {
     const p = this.pointers.get(pointerId);
     if (!p) return;
+
+    // 大轉盤模式下，若為輕點（未進入左右滑動轉盤），直接選取點到的牌（點空白處則收起）
+    if (this.mode === 'FANNED' && this.spreadStyle === 'wheel' && !p.isWheelScrolling) {
+      const moveDist = Math.hypot(p.x - p.startX, p.z - p.startZ);
+      if (moveDist < 0.14) {
+        const hitRank = this.findFanCardRankAt(p.x, p.z);
+        this.selectedFanRank = hitRank;
+        if (hitRank >= 0) {
+          this.fanSweepActivity = Math.min(1, this.fanSweepActivity + 0.35);
+        }
+      }
+    }
+
     if (p.pinnedCard && p.pinnedCard.pinnedBy === pointerId) {
       p.pinnedCard.pinnedBy = null;
     }
@@ -830,80 +928,109 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 兩段式扇形展開動畫：
-   * 1) 0.00s ~ 0.34s：整疊牌平移對齊至扇弧左端起點
-   * 2) 0.34s ~ 1.22s：模擬手掌沿弧線抹開牌堆，底牌依序留在絨布弧線上，層序高度 100% 嚴格遞增
+   * 牌陣展開動畫（同時支援 'wheel' 中央向兩側綻放 與 'tiers' 多排絲帶同步推展，以及原地切換排法）
    */
   stepFanningAnimation(dt) {
     this.fanElapsed += dt;
-    const moveDur = 0.34;
-    const sweepStart = 0.34;
-    const sweepDur = 0.88;
 
-    const startPose = this.sampleFanCurve(0);
+    if (this.isQuickMorph) {
+      // 原地切換排法：0.52 秒流暢過渡至新幾何位置
+      const dur = 0.52;
+      const t = 1 - Math.pow(1 - clamp(this.fanElapsed / dur, 0, 1), 3);
+      for (let i = 0; i < this.activeCount; i++) {
+        const c = this.cards[i];
+        const pose = this.getSpreadPose(c.rank, 0);
+        const flatY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+        c.x = lerp(c.fanStartX, pose.x, t);
+        c.z = lerp(c.fanStartZ, pose.z, t);
+        c.y = lerp(c.fanStartY, flatY, t);
+        c.angle = lerp(c.fanStartAngle, pose.angle + c.fanRevOffset, t);
+        c.tiltX = 0;
+        c.tiltZ = 0;
+      }
+      if (this.fanElapsed >= dur) {
+        this.finishFanningToRest();
+      }
+      return;
+    }
+
+    const moveDur = 0.32;
+    const sweepStart = 0.32;
+    const sweepDur = 0.86;
     const moveT = smoothstep(clamp(this.fanElapsed / moveDur, 0, 1));
     const rawSweep = clamp((this.fanElapsed - sweepStart) / sweepDur, 0, 1);
-    // Ease out cubic 讓扇形尾端優雅減速停定
-    const handU = 1 - Math.pow(1 - rawSweep, 3);
+    const sweepEase = 1 - Math.pow(1 - rawSweep, 3);
 
-    const denom = Math.max(1, this.activeCount - 1);
+    const centerRank = (this.activeCount - 1) * 0.5;
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
-      const targetU = c.rank / denom;
-
       const stackY = (c.rank + 0.5) * CARD_THICKNESS;
       const flatY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
 
-      if (this.fanElapsed <= sweepStart) {
-        // 第一段：整疊移向扇形左端起點
-        const liftArc = Math.sin(moveT * Math.PI) * 0.08;
-        c.x = lerp(c.fanStartX, startPose.x, moveT);
-        c.z = lerp(c.fanStartZ, startPose.z, moveT);
-        c.y = lerp(c.fanStartY, stackY, moveT) + liftArc;
-        c.angle = lerp(c.fanStartAngle, startPose.angle + c.fanRevOffset, moveT);
+      let anchorPose;
+      let currentPose;
+      if (this.spreadStyle === 'wheel') {
+        // 大轉盤：先移至中央頂點，再向左右兩翼對稱展開成寬幅轉盤扇弧
+        anchorPose = this.getWheelPose(centerRank);
+        const curSlot = lerp(centerRank, c.rank, sweepEase);
+        currentPose = this.getWheelPose(curSlot);
       } else {
-        // 第二段：手掌沿弧線推展至 handU，尚未落定的上層牌隨手掌一起沿曲線前進
-        const currentU = Math.min(handU, targetU);
-        const pose = this.sampleFanCurve(currentU);
+        // 多排階梯：依排數分組移至各排左端起點，再由上而下微錯開同步向右抹開
+        const info = this.tierSlots[c.rank];
+        const rowDelay = info ? info.row * 0.07 : 0;
+        const rowSweep = 1 - Math.pow(1 - clamp((this.fanElapsed - sweepStart - rowDelay) / (sweepDur - 0.12), 0, 1), 3);
+        const startRankOfRow = c.rank - (info ? info.col : 0);
+        anchorPose = this.getTierPose(startRankOfRow, 0);
+        const targetCol = info ? info.col : 0;
+        const maxCol = info ? Math.max(1, info.count - 1) : 1;
+        const curCol = Math.min(rowSweep * maxCol, targetCol);
+        currentPose = this.getTierPose(startRankOfRow, curCol);
+      }
 
-        // 若第一段尾端與第二段前 0.04s 交疊，平滑收斂至曲線位置
-        c.x = lerp(c.fanStartX, pose.x, moveT);
-        c.z = lerp(c.fanStartZ, pose.z, moveT);
-        c.angle = lerp(c.fanStartAngle, pose.angle + c.fanRevOffset, moveT);
-
-        // 隨 handU 推進，落定的牌平滑貼合絨布高度（flatten 隨 rank 遞減，保證 Y 嚴格遞增零穿透）
-        const flatten = smoothstep(clamp((handU - targetU * 0.82) / 0.22, 0, 1));
-        c.y = lerp(stackY, flatY, flatten);
+      if (this.fanElapsed <= sweepStart) {
+        const liftArc = Math.sin(moveT * Math.PI) * 0.08;
+        c.x = lerp(c.fanStartX, anchorPose.x, moveT);
+        c.z = lerp(c.fanStartZ, anchorPose.z, moveT);
+        c.y = lerp(c.fanStartY, stackY, moveT) + liftArc;
+        c.angle = lerp(c.fanStartAngle, anchorPose.angle + c.fanRevOffset, moveT);
+      } else {
+        c.x = currentPose.x;
+        c.z = currentPose.z;
+        c.angle = currentPose.angle + c.fanRevOffset;
+        c.y = lerp(stackY, flatY, sweepEase);
       }
 
       c.tiltX = 0;
       c.tiltZ = 0;
     }
 
-    if (this.fanElapsed >= sweepStart + sweepDur + 0.05) {
-      for (let i = 0; i < this.activeCount; i++) {
-        const c = this.cards[i];
-        const pose = this.sampleFanCurve(c.rank / denom);
-        c.x = pose.x;
-        c.z = pose.z;
-        c.y = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
-        c.angle = pose.angle + c.fanRevOffset;
-        c.fanPull = 0;
-        c.fanPullVel = 0;
-        c.fanShiftU = 0;
-      }
-      this.lastHoverRank = -1;
-      this.fanSweepActivity = 0;
-      this.setMode('FANNED');
+    if (this.fanElapsed >= sweepStart + sweepDur + 0.08) {
+      this.finishFanningToRest();
     }
   }
 
+  finishFanningToRest() {
+    for (let i = 0; i < this.activeCount; i++) {
+      const c = this.cards[i];
+      const pose = this.getSpreadPose(c.rank, 0);
+      c.x = pose.x;
+      c.z = pose.z;
+      c.y = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      c.angle = pose.angle + c.fanRevOffset;
+      c.fanPull = 0;
+      c.fanPullVel = 0;
+      c.fanShiftU = 0;
+    }
+    this.lastHoverRank = -1;
+    this.fanSweepActivity = 0;
+    this.setMode('FANNED');
+  }
+
   /**
-   * 依據靜態基準扇形曲線檢測指尖對應的卡牌 rank（避免鄰牌讓位或牌滑出時造成邊界來回跳動）
+   * 依據目前牌陣模式（大轉盤／多排階梯）的基準位置檢測指尖對應的卡牌 rank
    */
   findFanCardRankAt(wx, wz) {
-    const denom = Math.max(1, this.activeCount - 1);
     let bestRank = -1;
 
     // 1) 若目前已有一張大幅抽出的預選牌，優先檢查是否直接點在該張突出牌身上
@@ -924,10 +1051,11 @@ export class TarotShufflePhysics {
       }
     }
 
-    // 2) 對靜態扇弧基準位置做精確 OBB 檢測（上層蓋下層，取最高 rank）
+    // 2) 對基準位置做精確 OBB 檢測（上層蓋下層，取最高 rank）
+    const outerReach = this.spreadStyle === 'wheel' ? 0.38 : 0.24;
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
-      const basePose = this.sampleFanCurve(c.rank / denom);
+      const basePose = this.getSpreadPose(c.rank, 0);
       const dx = wx - basePose.x;
       const dz = wz - basePose.z;
       if (dx * dx + dz * dz > (CARD_RADIUS + 0.45) * (CARD_RADIUS + 0.45)) continue;
@@ -937,37 +1065,26 @@ export class TarotShufflePhysics {
       const lx = dx * cos - dz * sin;
       const lz = dx * sin + dz * cos;
 
-      // 外側給予適度觸控延伸區，手指沿牌尖外緣滑動也能順暢選牌
-      if (Math.abs(lx) <= HALF_W + 0.025 && lz >= -(HALF_L + 0.36) && lz <= HALF_L + 0.10) {
+      if (Math.abs(lx) <= HALF_W + 0.03 && lz >= -(HALF_L + outerReach) && lz <= HALF_L + 0.10) {
         if (c.rank > bestRank) {
           bestRank = c.rank;
         }
       }
     }
 
-    if (bestRank >= 0) return bestRank;
-
-    // 3) 邊緣容錯：找距離基準扇弧中心最近的一張牌
-    let bestDistSq = 0.55 * 0.55;
-    for (let i = 0; i < this.activeCount; i++) {
-      const c = this.cards[i];
-      const basePose = this.sampleFanCurve(c.rank / denom);
-      const dx = wx - basePose.x;
-      const dz = wz - basePose.z;
-      const dSq = dx * dx + dz * dz;
-      if (dSq < bestDistSq) {
-        bestDistSq = dSq;
-        bestRank = c.rank;
-      }
-    }
     return bestRank;
   }
 
   /**
    * 對手指單幀連續滑過的區間 [r1..r2] 注入柔和向外波動速度，避免快速滑動漏牌斷波
    */
-  injectFanSweepWave(r1, r2) {
-    if (r1 < 0 || r2 < 0 || r1 === r2) return;
+  injectFanSweepWave(r1, r2, waveScale = 1.0) {
+    if (r1 < 0 || r2 < 0) return;
+    // 多排模式下若跨排移動手指，僅觸發新排當下那張牌，不跨排拉出假波浪
+    if (this.spreadStyle === 'tiers' && this.tierSlots[r1]?.row !== this.tierSlots[r2]?.row) {
+      r1 = r2;
+    }
+
     const span = Math.abs(r2 - r1);
     if (span > 26) return;
 
@@ -975,9 +1092,8 @@ export class TarotShufflePhysics {
     const hi = Math.max(r1, r2);
     const pullDist = this.params.fanPullDist;
     const waveSpeed = this.params.fanWaveSpeed;
-    // 滑過時賦予優雅的初速脈衝，形成琴弦／海浪般的尾韻波峰
     const attenuation = 1 / (1 + span * 0.055);
-    const impulseVel = pullDist * waveSpeed * 0.76 * attenuation;
+    const impulseVel = pullDist * waveSpeed * 0.68 * attenuation * waveScale;
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -987,85 +1103,173 @@ export class TarotShufflePhysics {
         }
       }
     }
-    this.fanSweepActivity = Math.min(1, this.fanSweepActivity + span * 0.22);
+    this.fanSweepActivity = Math.min(1, this.fanSweepActivity + Math.max(1, span) * 0.18 * waveScale);
   }
 
   /**
-   * 扇形抽牌預選與波動互動：
-   * - 採用二階阻尼彈簧（慢速柔順浮出 + 更悠長的回落阻尼），讓手指滑過整排牌時呈現流暢波浪尾韻
-   * - 手指停在要抽的那張牌上時，波浪平息、目標牌緩緩推至最大突出距離 (params.fanPullDist) 並讓鄰牌微幅讓位
+   * 扇形抽牌預選與波動互動（同時支援 'wheel' 大轉盤慣性滑動 與 'tiers' 多排波浪滑選）
    */
   stepFannedInteraction(dt) {
-    const denom = Math.max(1, this.activeCount - 1);
-
     let activeTouch = null;
     for (const p of this.pointers.values()) {
       activeTouch = p;
     }
 
     let targetRank = this.selectedFanRank;
-    if (activeTouch) {
-      const hitRank = this.findFanCardRankAt(activeTouch.x, activeTouch.z);
-      if (hitRank >= 0) {
-        if (activeTouch.lastFanRank >= 0 && activeTouch.lastFanRank !== hitRank) {
-          this.injectFanSweepWave(activeTouch.lastFanRank, hitRank);
+
+    if (this.spreadStyle === 'wheel') {
+      // ===== 模式 A：大轉盤滑動扇形 =====
+      const maxRank = this.activeCount - 1;
+      if (activeTouch) {
+        const totalDx = activeTouch.x - activeTouch.startX;
+        const totalDz = activeTouch.z - activeTouch.startZ;
+
+        if (!activeTouch.isWheelScrolling) {
+          if (Math.abs(totalDx) > 0.075 && Math.abs(totalDx) >= Math.abs(totalDz) * 0.65) {
+            // 進入左右撥動轉盤模式
+            activeTouch.isWheelScrolling = true;
+            this.selectedFanRank = -1;
+            targetRank = -1;
+          } else if (totalDz < -0.13 && Math.abs(totalDz) > Math.abs(totalDx) * 1.15) {
+            // 手指對準某張牌直接向上拉出 -> 立即鎖定預選該張牌！
+            const pullHit = this.findFanCardRankAt(activeTouch.startX, activeTouch.startZ);
+            if (pullHit >= 0) {
+              this.selectedFanRank = pullHit;
+              targetRank = pullHit;
+            }
+          }
         }
-        activeTouch.lastFanRank = hitRank;
-        this.selectedFanRank = hitRank;
-        targetRank = hitRank;
-      }
-    } else if (this.hoverPoint) {
-      const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
-      if (hoverRank >= 0) {
-        if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
-          this.injectFanSweepWave(this.lastHoverRank, hoverRank);
+
+        if (activeTouch.isWheelScrolling) {
+          const stepDx = activeTouch.x - activeTouch.framePrevX;
+          const prevCenter = Math.round(clamp(this.wheelScrollRank, 0, maxRank));
+
+          // 邊界橡皮筋緩衝手感
+          const outOfBounds = this.wheelScrollRank < 0 || this.wheelScrollRank > maxRank;
+          const resist = outOfBounds ? 0.32 : 1.0;
+          const deltaRanks = (-stepDx / WHEEL_SLOT_SPACING) * resist;
+
+          this.wheelScrollRank += deltaRanks;
+          const instVel = deltaRanks / Math.max(0.004, dt);
+          this.wheelScrollVel = lerp(this.wheelScrollVel, clamp(instVel, -85, 85), 0.55);
+
+          const newCenter = Math.round(clamp(this.wheelScrollRank, 0, maxRank));
+          if (newCenter !== prevCenter) {
+            // 轉盤轉動經過中央時，經過的牌產生輕柔豎琴起伏波浪！
+            this.injectFanSweepWave(prevCenter, newCenter, 0.52);
+          }
         }
-        this.lastHoverRank = hoverRank;
-        targetRank = hoverRank;
+
+        activeTouch.framePrevX = activeTouch.x;
+        activeTouch.framePrevZ = activeTouch.z;
       } else {
-        this.lastHoverRank = -1;
+        // 放手後的絲絨轉盤慣性滑行與邊界回彈
+        if (Math.abs(this.wheelScrollVel) > 0.05) {
+          const prevCenter = Math.round(clamp(this.wheelScrollRank, 0, maxRank));
+          this.wheelScrollRank += this.wheelScrollVel * dt;
+          this.wheelScrollVel *= Math.exp(-5.0 * dt);
+          const newCenter = Math.round(clamp(this.wheelScrollRank, 0, maxRank));
+          if (newCenter !== prevCenter && Math.abs(this.wheelScrollVel) > 1.2) {
+            this.injectFanSweepWave(prevCenter, newCenter, 0.42);
+          }
+          if (Math.abs(this.wheelScrollVel) < 0.06) this.wheelScrollVel = 0;
+        }
+
+        // 超出左右頭尾時柔順回彈至 [0, maxRank]
+        if (this.wheelScrollRank < 0) {
+          this.wheelScrollRank = lerp(this.wheelScrollRank, 0, Math.min(1, dt * 12));
+          this.wheelScrollVel *= 0.7;
+        } else if (this.wheelScrollRank > maxRank) {
+          this.wheelScrollRank = lerp(this.wheelScrollRank, maxRank, Math.min(1, dt * 12));
+          this.wheelScrollVel *= 0.7;
+        }
+
+        // 電腦版滑鼠懸停在靜止轉盤上也可柔和波紋預覽
+        if (this.hoverPoint && Math.abs(this.wheelScrollVel) < 0.5 && this.selectedFanRank < 0) {
+          const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
+          if (hoverRank >= 0) {
+            if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
+              this.injectFanSweepWave(this.lastHoverRank, hoverRank, 0.65);
+            }
+            this.lastHoverRank = hoverRank;
+            targetRank = hoverRank;
+          } else {
+            this.lastHoverRank = -1;
+          }
+        }
+      }
+    } else {
+      // ===== 模式 B：多排階梯微拱形 =====
+      if (activeTouch) {
+        const hitRank = this.findFanCardRankAt(activeTouch.x, activeTouch.z);
+        if (hitRank >= 0) {
+          if (activeTouch.lastFanRank >= 0 && activeTouch.lastFanRank !== hitRank) {
+            this.injectFanSweepWave(activeTouch.lastFanRank, hitRank, 1.0);
+          } else if (activeTouch.lastFanRank < 0) {
+            this.injectFanSweepWave(hitRank, hitRank, 0.7);
+          }
+          activeTouch.lastFanRank = hitRank;
+          this.selectedFanRank = hitRank;
+          targetRank = hitRank;
+        }
+      } else if (this.hoverPoint) {
+        const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
+        if (hoverRank >= 0) {
+          if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
+            this.injectFanSweepWave(this.lastHoverRank, hoverRank, 0.85);
+          }
+          this.lastHoverRank = hoverRank;
+          targetRank = hoverRank;
+        } else {
+          this.lastHoverRank = -1;
+        }
       }
     }
 
-    // 滑動活躍度隨時間柔和衰減：滑動中鄰牌共享柔和鐘形波峰，停下手指時收斂聚焦至單一預選牌
+    // 滑動活躍度隨時間柔和衰減
     this.fanSweepActivity = Math.max(0, this.fanSweepActivity - dt * 2.8);
 
     const pullDist = this.params.fanPullDist;
     const waveSpeed = this.params.fanWaveSpeed;
 
-    // 二階彈簧參數：上升溫潤不突兀，回落更慢以保留優雅波浪長尾
     const omegaRise = waveSpeed;
     const dampRise = 2 * 0.94 * omegaRise;
     const stiffRise = omegaRise * omegaRise;
 
-    const omegaFall = waveSpeed * 0.60;
+    const omegaFall = waveSpeed * 0.58;
     const dampFall = 2 * 0.96 * omegaFall;
     const stiffFall = omegaFall * omegaFall;
 
     const shiftEase = Math.min(1, dt * (waveSpeed * 1.25));
     let currentHighlighted = null;
+    const targetRow =
+      this.spreadStyle === 'tiers' && targetRank >= 0 ? this.tierSlots[targetRank]?.row : 0;
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
-      const diff = targetRank >= 0 ? c.rank - targetRank : 999;
+      const sameRow =
+        this.spreadStyle === 'wheel' ||
+        (targetRank >= 0 && this.tierSlots[c.rank]?.row === targetRow);
+      const diff = targetRank >= 0 && sameRow ? c.rank - targetRank : 999;
       const absDiff = Math.abs(diff);
 
       let targetPull = 0;
-      let targetShiftU = 0;
+      let targetShiftSlot = 0;
 
-      if (targetRank >= 0) {
+      if (targetRank >= 0 && sameRow) {
         if (absDiff === 0) {
           targetPull = pullDist;
           currentHighlighted = c;
         } else {
-          // 滑動瞬間帶起鐘形鄰牌波浪，手指停定後收斂至極小值以凸顯單張待抽牌
-          const rippleBell = Math.exp(-absDiff * absDiff * 0.38) * pullDist * 0.56 * this.fanSweepActivity;
-          const steadyNeighbor = absDiff === 1 ? 0.04 : 0;
+          const rippleBell =
+            Math.exp(-absDiff * absDiff * 0.38) * pullDist * 0.50 * this.fanSweepActivity;
+          const steadyNeighbor = absDiff === 1 ? 0.035 : 0;
           targetPull = Math.max(steadyNeighbor, rippleBell);
 
           const sign = diff > 0 ? 1 : -1;
-          const partStrength = 0.016 * (1 - this.fanSweepActivity * 0.55);
-          targetShiftU = sign * partStrength * Math.exp(-(absDiff - 1) * 0.42);
+          const basePart = this.spreadStyle === 'wheel' ? 0.44 : 0.68;
+          const partStrength = basePart * (1 - this.fanSweepActivity * 0.5);
+          targetShiftSlot = sign * partStrength * Math.exp(-(absDiff - 1) * 0.45);
         }
       }
 
@@ -1085,11 +1289,8 @@ export class TarotShufflePhysics {
         if (c.fanPullVel > 0) c.fanPullVel = 0;
       }
 
-      c.fanShiftU += (targetShiftU - c.fanShiftU) * shiftEase;
-
-      const baseU = c.rank / denom;
-      const shiftedU = clamp(baseU + c.fanShiftU, 0, 1);
-      const pose = this.sampleFanCurve(shiftedU);
+      c.fanShiftU += (targetShiftSlot - c.fanShiftU) * shiftEase;
+      const pose = this.getSpreadPose(c.rank, c.fanShiftU);
 
       c.x = pose.x + pose.nx * c.fanPull;
       c.z = pose.z + pose.nz * c.fanPull;
