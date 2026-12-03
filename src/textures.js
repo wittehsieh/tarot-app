@@ -278,6 +278,39 @@ export function createCardShadowTexture() {
 }
 
 /**
+ * 建立扇形預選牌的金色微光外框貼圖
+ */
+export function createCardHighlightTexture() {
+  const w = 256;
+  const h = 420;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 外層柔和金光暈
+  ctx.save();
+  ctx.filter = 'blur(10px)';
+  ctx.strokeStyle = 'rgba(255, 216, 125, 0.95)';
+  ctx.lineWidth = 14;
+  roundRectPath(ctx, 24, 24, w - 48, h - 48, 22);
+  ctx.stroke();
+  ctx.restore();
+
+  // 內層銳利亮金邊線
+  ctx.strokeStyle = '#fff3c4';
+  ctx.lineWidth = 4.5;
+  roundRectPath(ctx, 24, 24, w - 48, h - 48, 22);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
  * 建立圓角矩形 3D 塔羅牌幾何體（躺在 XZ 平面上，+Y 為朝上的牌背，側邊帶燙金 UV）
  */
 export function createRoundedCardGeometry(width, length, thickness, cornerRadius = 0.065) {

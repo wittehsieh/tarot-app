@@ -3,6 +3,7 @@ import {
   createTarotBackTextures,
   createTableTexture,
   createCardShadowTexture,
+  createCardHighlightTexture,
   createRoundedCardGeometry,
   createDebugCardAtlas
 } from './textures.js';
@@ -159,6 +160,22 @@ debugInstanced.frustumCulled = false;
 debugInstanced.renderOrder = 3;
 debugInstanced.visible = false;
 scene.add(debugInstanced);
+
+// 扇形預選抽牌時的金色微光高亮外框（深度測試開啟，自然受上層牌遮擋且清楚標示要抽的那張牌）
+const highlightTex = createCardHighlightTexture();
+const highlightGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.18, CARD_LENGTH * 1.12);
+highlightGeo.rotateX(-Math.PI / 2);
+const highlightMat = new THREE.MeshBasicMaterial({
+  map: highlightTex,
+  transparent: true,
+  opacity: 0.92,
+  depthTest: true,
+  depthWrite: false
+});
+const highlightMesh = new THREE.Mesh(highlightGeo, highlightMat);
+highlightMesh.renderOrder = 4;
+highlightMesh.visible = false;
+scene.add(highlightMesh);
 
 // ==================== 5. 物理系統與指尖碰撞體視覺物件 ====================
 const physics = new TarotShufflePhysics(MAX_CARDS);
@@ -439,6 +456,7 @@ const defaultParams = {
   pushForce: 0.30,
   dragStiffness: 11,
   cardToCard: 0.10,
+  fanPullDist: 0.62,
   cardCount: 78,
   showCollider: true
 };
@@ -464,6 +482,7 @@ const controls = {
   pushForce: bindRange('pushForce', 'pushForce', (v) => v.toFixed(2)),
   dragStiffness: bindRange('dragStiffness', 'dragStiffness', (v) => String(Math.round(v))),
   cardToCard: bindRange('cardToCard', 'cardToCard', (v) => v.toFixed(2)),
+  fanPullDist: bindRange('fanPullDist', 'fanPullDist', (v) => v.toFixed(2)),
   cardCount: bindRange('cardCount', null, (v) => String(Math.round(v)), (v) => {
     physics.setActiveCardCount(v);
   })
@@ -479,12 +498,13 @@ chkShowDebug.addEventListener('change', () => {
   debugInstanced.visible = chkShowDebug.checked;
 });
 
-btnResetParams.addEventListener('click', () => {
+  btnResetParams.addEventListener('click', () => {
   physics.params.colliderRadius = defaultParams.colliderRadius;
   physics.params.friction = defaultParams.friction;
   physics.params.pushForce = defaultParams.pushForce;
   physics.params.dragStiffness = defaultParams.dragStiffness;
   physics.params.cardToCard = defaultParams.cardToCard;
+  physics.params.fanPullDist = defaultParams.fanPullDist;
   physics.setActiveCardCount(defaultParams.cardCount);
   showColliderVisual = defaultParams.showCollider;
   chkShowCollider.checked = showColliderVisual;
@@ -551,6 +571,18 @@ function animate(now) {
   shadowInstanced.instanceMatrix.needsUpdate = true;
   if (debugInstanced.visible) {
     debugInstanced.instanceMatrix.needsUpdate = true;
+  }
+
+  // 更新扇形預選抽牌金色微光外框
+  const hl = physics.highlightedCard;
+  if (physics.mode === 'FANNED' && hl && hl.fanPull > 0.05) {
+    highlightMesh.visible = true;
+    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.5 + 0.0004, hl.z);
+    highlightMesh.rotation.set(0, hl.angle, 0);
+    const pullRatio = Math.min(1, hl.fanPull / Math.max(0.2, physics.params.fanPullDist));
+    highlightMat.opacity = 0.85 * pullRatio;
+  } else {
+    highlightMesh.visible = false;
   }
 
   // 更新指尖碰撞體光圈視覺（僅在搓牌階段顯示大推牌光圈，扇形階段改由卡牌滑出波紋回饋）
