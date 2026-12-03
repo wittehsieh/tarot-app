@@ -314,7 +314,6 @@ let autoScatterTimer = null;
 
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
-const spreadQuickSwitch = document.getElementById('spread-quick-switch');
 const allSpreadBtns = document.querySelectorAll('[data-spread]');
 const tuningPanel = document.getElementById('tuning-panel');
 const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
@@ -340,8 +339,6 @@ for (const btn of allSpreadBtns) {
 
 function syncHudByMode() {
   const mode = physics.mode;
-  const showQuickSwitch = mode === 'FANNED' || mode === 'FANNING';
-  spreadQuickSwitch.classList.toggle('hidden', !showQuickSwitch);
 
   if (mode === 'STACKED') {
     statusHint.textContent = '點擊牌堆或下方「打散牌堆」，將塔羅牌攤開洗牌';
@@ -547,6 +544,8 @@ chkShowDebug.addEventListener('change', () => {
   physics.params.cardToCard = defaultParams.cardToCard;
   physics.params.fanPullDist = defaultParams.fanPullDist;
   physics.params.fanWaveSpeed = defaultParams.fanWaveSpeed;
+  physics.setSpreadStyle('tiers');
+  syncSpreadButtons();
   physics.setActiveCardCount(defaultParams.cardCount);
   showColliderVisual = defaultParams.showCollider;
   chkShowCollider.checked = showColliderVisual;

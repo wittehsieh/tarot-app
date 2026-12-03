@@ -33,8 +33,8 @@ export class TarotShufflePhysics {
       fanWaveSpeed: 9.6       // 扇形彈出與波動回落速度
     };
 
-    // 牌陣展開模式：'wheel' (大轉盤滑動扇形) | 'tiers' (多排階梯微拱形)
-    this.spreadStyle = 'wheel';
+    // 牌陣展開模式：預設採用 'tiers' (多排階梯微拱形)，亦可於調校面板切換 'wheel'
+    this.spreadStyle = 'tiers';
     this.wheelScrollRank = (maxCards - 1) * 0.5;
     this.wheelScrollVel = 0;
     this.tierSlots = [];
@@ -410,11 +410,11 @@ export class TarotShufflePhysics {
     }
 
     const maxHalfSpanX = Math.max(1.0, Math.min(this.visibleHalfX - HALF_W - 0.16, 4.7));
-    const topSafeZ = -this.visibleHalfZ + HALF_L + 0.48;
-    const botSafeZ = this.visibleHalfZ - HALF_L - 0.44;
-    const maxGap = aspect < 0.95 ? 1.80 : 1.48;
+    const topSafeZ = -this.visibleHalfZ + HALF_L + 0.50;
+    const botSafeZ = this.visibleHalfZ - HALF_L - 0.22;
+    const maxGap = aspect < 0.95 ? 1.88 : 1.52;
     const rowGap = numRows > 1 ? Math.min(maxGap, (botSafeZ - topSafeZ) / (numRows - 1)) : 0;
-    const blockCenterZ = (topSafeZ + botSafeZ) * 0.5 - 0.06;
+    const blockCenterZ = (topSafeZ + botSafeZ) * 0.5 + 0.04;
     const archHeight = aspect < 0.95 ? 0.16 : 0.24;
 
     this.tierSlots = new Array(n);
