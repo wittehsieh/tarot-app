@@ -369,7 +369,7 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
     indices.push(0, next, curr);
   }
 
-  // 2. 底面 (-Y 朝下)
+  // 2. 底面 (-Y 朝下 = 翻開後的塔羅牌正面！繞 Z 軸翻轉 180° 後 +x 變左、-x 變右，因此 u = 0.5 - p.x / width 確保圖案與文字正向不鏡像)
   const botCenterIdx = positions.length / 3;
   positions.push(0, yBot, 0);
   normals.push(0, -1, 0);
@@ -379,7 +379,7 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
     const p = perimeter[i];
     positions.push(p.x, yBot, p.z);
     normals.push(0, -1, 0);
-    uvs.push(p.x / width + 0.5, 0.5 - p.z / length);
+    uvs.push(0.5 - p.x / width, 0.5 - p.z / length);
   }
 
   for (let i = 0; i < n; i++) {
@@ -388,7 +388,7 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
     indices.push(botCenterIdx, curr, next);
   }
 
-  // 3. 燙金側邊 (Side Rim)：UV 取樣貼圖左上角純金區塊 (0.005, 0.995)
+  // 3. 燙金側邊 (Side Rim)：取樣牌背貼圖上方正中央的古典純金邊框區 (u=0.50, v=0.985)
   const sideStartIdx = positions.length / 3;
   for (let i = 0; i < n; i++) {
     const p1 = perimeter[i];
@@ -398,8 +398,6 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
     const dx = p2.x - p1.x;
     const dz = p2.z - p1.z;
     const len = Math.hypot(dx, dz) || 1;
-    // p1 -> p2 在 XZ 平面順時針(從+Y往下看)，外法線為 (-dz, 0, dx) / len？
-    // 驗證：p1=(+1,+1) -> p2=(-1,+1), dx=-2, dz=0 => 外法線應為 (0, 0, +1)。(-dz, 0, -dx) = (0, 0, +2)！
     const nx = dz / len;
     const nz = -dx / len;
 
@@ -416,12 +414,11 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
       nx, 0, nz,
       nx, 0, nz
     );
-    // 對應貼圖左上角 y=0..12px => UV v ≈ 0.992, u ≈ 0.008
     uvs.push(
-      0.008, 0.992,
-      0.012, 0.992,
-      0.012, 0.988,
-      0.008, 0.988
+      0.495, 0.986,
+      0.505, 0.986,
+      0.505, 0.982,
+      0.495, 0.982
     );
 
     indices.push(base, base + 1, base + 2);
@@ -433,7 +430,38 @@ export function createRoundedCardGeometry(width, length, thickness, cornerRadius
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
+
+  // 定義多材質分組：0=牌背(+Y), 1=牌面(-Y), 2=燙金側邊（單一材質 InstancedMesh 亦完全相容）
+  geo.addGroup(0, n * 3, 0);
+  geo.addGroup(n * 3, n * 3, 1);
+  geo.addGroup(n * 6, n * 6, 2);
+
   return geo;
+}
+
+/**
+ * 建立暗場開牌時的柔和聚光燈光暈貼圖
+ */
+export function createSpotlightPoolTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const c = size / 2;
+
+  const grad = ctx.createRadialGradient(c, c, 12, c, c, c);
+  grad.addColorStop(0, 'rgba(255, 232, 175, 0.34)');
+  grad.addColorStop(0.45, 'rgba(218, 172, 92, 0.14)');
+  grad.addColorStop(0.78, 'rgba(120, 82, 42, 0.04)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /**

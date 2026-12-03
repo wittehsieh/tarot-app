@@ -4,6 +4,7 @@ import {
   createTableTexture,
   createCardShadowTexture,
   createCardHighlightTexture,
+  createSpotlightPoolTexture,
   createRoundedCardGeometry,
   createDebugCardAtlas
 } from './textures.js';
@@ -14,17 +15,24 @@ import {
   CARD_THICKNESS,
   CARD_CORNER_R
 } from './physics.js';
+import { pickRandomSpread } from './spreads.js';
+import { RevealTheater } from './revealTheater.js';
 
 const MAX_CARDS = 78;
 
 // ==================== 1. 初始化場景、相機與渲染器 ====================
 const container = document.getElementById('canvas-container');
+const spreadTitleEl = document.getElementById('spread-title');
 const statusHint = document.getElementById('status-hint');
+const slotPillsEl = document.getElementById('slot-pills');
+const vignetteEl = document.getElementById('spotlight-vignette');
+const slotLabelsContainer = document.getElementById('spread-slot-labels');
+const closeupBannerEl = document.getElementById('closeup-card-banner');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0d0814');
+scene.background = new THREE.Color('#070913');
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 3.5, 26);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 2.5, 26);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -33,39 +41,59 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.12;
 container.appendChild(renderer.domElement);
 
 // ==================== 2. 燈光配置（溫暖燭光 + 星月冷光邊緣反光） ====================
-const ambientLight = new THREE.AmbientLight('#cbb8e8', 1.15);
+const ambientLight = new THREE.AmbientLight('#cbd0f0', 1.15);
 scene.add(ambientLight);
 
-const mainSpot = new THREE.DirectionalLight('#ffe4b5', 2.4);
+const mainSpot = new THREE.DirectionalLight('#ffe5b8', 2.35);
 mainSpot.position.set(2.2, 11.5, 3.8);
 scene.add(mainSpot);
 
-const rimLight = new THREE.DirectionalLight('#90a8ff', 0.9);
+const rimLight = new THREE.DirectionalLight('#8ca6ff', 0.9);
 rimLight.position.set(-4.5, 8.0, -5.0);
 scene.add(rimLight);
 
-// ==================== 3. 絲絨牌桌與邊界框線 ====================
-const tableTex = createTableTexture();
-const tableGeo = new THREE.PlaneGeometry(26, 26);
-tableGeo.rotateX(-Math.PI / 2);
-const tableMat = new THREE.MeshStandardMaterial({
-  map: tableTex,
-  roughness: 0.92,
+// ==================== 3. 牌桌底層與真實桌布貼圖 (desktop.png) ====================
+const baseFloorGeo = new THREE.PlaneGeometry(36, 36);
+baseFloorGeo.rotateX(-Math.PI / 2);
+const baseFloorMat = new THREE.MeshStandardMaterial({
+  color: '#080c18',
+  roughness: 0.95,
   metalness: 0.05
 });
-const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+const baseFloorMesh = new THREE.Mesh(baseFloorGeo, baseFloorMat);
+baseFloorMesh.position.y = -0.002;
+scene.add(baseFloorMesh);
+
+const fallbackTableTex = createTableTexture();
+const tableClothGeo = new THREE.PlaneGeometry(1, 1);
+tableClothGeo.rotateX(-Math.PI / 2);
+const tableMat = new THREE.MeshStandardMaterial({
+  map: fallbackTableTex,
+  roughness: 0.88,
+  metalness: 0.08
+});
+const tableMesh = new THREE.Mesh(tableClothGeo, tableMat);
 tableMesh.position.y = 0;
 scene.add(tableMesh);
 
-// 桌面有效範圍淡金內框（隨螢幕比例自動縮放，標示防飛出邊界）
+// 載入真實大理石金紋桌布與古典巴洛克牌背貼圖
+const texLoader = new THREE.TextureLoader();
+texLoader.load('./assets/cards/desktop_web.jpg', (tex) => {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tableMat.map = tex;
+  tableMat.needsUpdate = true;
+});
+
+// 桌面有效範圍淡金內框
 const borderLineMat = new THREE.LineBasicMaterial({
   color: '#d8ab58',
   transparent: true,
-  opacity: 0.28
+  opacity: 0.22
 });
 const borderPoints = [
   new THREE.Vector3(-1, 0.003, -1),
@@ -78,14 +106,20 @@ const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPoints);
 const borderLine = new THREE.Line(borderGeo, borderLineMat);
 scene.add(borderLine);
 
-// ==================== 4. 塔羅牌 InstancedMesh 與柔和接觸陰影 ====================
-const { colorTex, metalTex } = createTarotBackTextures();
+// ==================== 4. 塔羅牌 InstancedMesh 與真實牌背貼圖 ====================
+const { colorTex: fallbackBackTex } = createTarotBackTextures();
 const cardGeo = createRoundedCardGeometry(CARD_WIDTH, CARD_LENGTH, CARD_THICKNESS, CARD_CORNER_R);
 const cardMat = new THREE.MeshStandardMaterial({
-  map: colorTex,
-  metalnessMap: metalTex,
-  metalness: 0.62,
-  roughness: 0.36
+  map: fallbackBackTex,
+  metalness: 0.24,
+  roughness: 0.38
+});
+
+texLoader.load('./assets/cards/card_back_web.jpg', (tex) => {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  cardMat.map = tex;
+  cardMat.needsUpdate = true;
 });
 
 const cardInstanced = new THREE.InstancedMesh(cardGeo, cardMat, MAX_CARDS);
@@ -94,7 +128,7 @@ cardInstanced.frustumCulled = false;
 cardInstanced.renderOrder = 2;
 scene.add(cardInstanced);
 
-// 接觸陰影 InstancedMesh（1 個 Draw Call 呈現立體層次，手機零負擔）
+// 接觸陰影 InstancedMesh
 const shadowTex = createCardShadowTexture();
 const shadowGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.24, CARD_LENGTH * 1.18);
 shadowGeo.rotateX(-Math.PI / 2);
@@ -110,18 +144,27 @@ shadowInstanced.frustumCulled = false;
 shadowInstanced.renderOrder = 1;
 scene.add(shadowInstanced);
 
-// 測試驗證用：78 張牌號 (01~78) 與正逆位 (↑/↓) 圖集疊層（單一 Draw Call，預設隱藏）
+// ==================== 5. 物理系統、驗證圖集與開牌聚光燈劇場 ====================
+const physics = new TarotShufflePhysics(MAX_CARDS);
+let showColliderVisual = true;
+
+// 測試驗證用：78 張牌號 (01=愚者 .. 78=錢幣國王) 與正逆位 (↑/↓) 圖集疊層
 const debugAtlas = createDebugCardAtlas(MAX_CARDS);
 const debugGeo = new THREE.PlaneGeometry(CARD_WIDTH * 0.92, CARD_LENGTH * 0.94);
 debugGeo.rotateX(-Math.PI / 2);
 debugGeo.translate(0, CARD_THICKNESS * 0.5 + 0.00025, 0);
 
 const cellOffsets = new Float32Array(MAX_CARDS * 2);
-for (let i = 0; i < MAX_CARDS; i++) {
-  cellOffsets[i * 2] = i % debugAtlas.cols;
-  cellOffsets[i * 2 + 1] = Math.floor(i / debugAtlas.cols);
+function syncDebugCellOffsets() {
+  for (let i = 0; i < MAX_CARDS; i++) {
+    const id = physics.cards[i].deckId;
+    cellOffsets[i * 2] = id % debugAtlas.cols;
+    cellOffsets[i * 2 + 1] = Math.floor(id / debugAtlas.cols);
+  }
 }
-debugGeo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cellOffsets, 2));
+syncDebugCellOffsets();
+const cellAttr = new THREE.InstancedBufferAttribute(cellOffsets, 2);
+debugGeo.setAttribute('aCell', cellAttr);
 
 const debugMat = new THREE.ShaderMaterial({
   uniforms: {
@@ -161,7 +204,7 @@ debugInstanced.renderOrder = 3;
 debugInstanced.visible = false;
 scene.add(debugInstanced);
 
-// 扇形預選抽牌時的金色微光高亮外框（深度測試開啟，自然受上層牌遮擋且清楚標示要抽的那張牌）
+// 扇形預選抽牌時的金色微光高亮外框
 const highlightTex = createCardHighlightTexture();
 const highlightGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.18, CARD_LENGTH * 1.12);
 highlightGeo.rotateX(-Math.PI / 2);
@@ -177,11 +220,30 @@ highlightMesh.renderOrder = 4;
 highlightMesh.visible = false;
 scene.add(highlightMesh);
 
-// ==================== 5. 物理系統與指尖碰撞體視覺物件 ====================
-const physics = new TarotShufflePhysics(MAX_CARDS);
-let showColliderVisual = true;
+// 建立開牌劇場控制器（管理已抽出的雙面卡牌、暗場聚光燈與逐張拿近翻開流程）
+const spotlightPoolTex = createSpotlightPoolTexture();
+const theater = new RevealTheater({
+  scene,
+  camera,
+  cardGeo,
+  backMat: cardMat,
+  shadowGeo,
+  shadowMat,
+  spotlightPoolTex,
+  lights: { ambientLight, mainSpot, rimLight },
+  slotLabelsContainer,
+  closeupBannerEl,
+  onStateChange: (info) => {
+    if (info.stage === 'INTRO_DIM') {
+      deckDismissProgress = 0.001;
+      physics.setMode('REVEAL');
+      vignetteEl.classList.add('active');
+    }
+    syncHudByMode();
+  }
+});
 
-// 建立可複用的碰撞體光圈池（支援手機多指同時洗牌）
+// 建立可複用的碰撞體光圈池
 const colliderVisualPool = [];
 const ringBaseGeo = new THREE.RingGeometry(0.93, 1.0, 48);
 ringBaseGeo.rotateX(-Math.PI / 2);
@@ -245,53 +307,10 @@ const tablePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const tempNdc = new THREE.Vector2();
 const tempHit = new THREE.Vector3();
 
-function updateCameraAndBounds() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const aspect = w / Math.max(1, h);
-
-  camera.aspect = aspect;
-
-  // 針對直向手機螢幕自動拉高相機距離，確保 78 張牌有寬敞的洗牌空間
-  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const minWorldWidth = 5.6;
-  const minWorldHeight = 7.4;
-
-  const distForHeight = minWorldHeight / (2 * Math.tan(vFovRad / 2));
-  const distForWidth = minWorldWidth / (2 * Math.tan(vFovRad / 2) * aspect);
-  const camDist = Math.max(9.2, distForHeight, distForWidth);
-
-  // 略帶 7° 微傾視角讓燙金牌邊與金屬光澤更立體，同時維持近乎正俯視的精準操控感
-  const tiltRad = THREE.MathUtils.degToRad(7);
-  camera.position.set(0, Math.cos(tiltRad) * camDist, Math.sin(tiltRad) * camDist);
-  camera.lookAt(0, 0, 0);
-  camera.updateMatrixWorld();
-
-  // 量測畫面上下左右安全可視範圍（避開頂部標題與底部按鈕）
-  const rightHit = screenNdcToTable(0.94, 0);
-  const topHit = screenNdcToTable(0, 0.80);
-  const bottomHit = screenNdcToTable(0, -0.80);
-
-  const visibleHalfX = rightHit ? Math.abs(rightHit.x) : 2.8;
-  const visibleHalfZ = topHit && bottomHit
-    ? Math.min(Math.abs(topHit.z), Math.abs(bottomHit.z))
-    : 3.6;
-
-  physics.setBounds(visibleHalfX, visibleHalfZ);
-
-  // 更新桌面防飛出提示內框
-  const frameX = physics.bounds.halfX + CARD_WIDTH * 0.52;
-  const frameZ = physics.bounds.halfZ + CARD_LENGTH * 0.52;
-  borderLine.scale.set(frameX, 1, frameZ);
-
-  renderer.setSize(w, h);
-}
-
 function screenNdcToTable(ndcX, ndcY) {
   tempNdc.set(ndcX, ndcY);
   raycaster.setFromCamera(tempNdc, camera);
-  const hit = raycaster.ray.intersectPlane(tablePlane, new THREE.Vector3());
-  return hit;
+  return raycaster.ray.intersectPlane(tablePlane, new THREE.Vector3());
 }
 
 function clientEventToTable(clientX, clientY) {
@@ -305,13 +324,60 @@ function clientEventToTable(clientX, clientY) {
   return null;
 }
 
+function updateCameraAndBounds() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / Math.max(1, h);
+
+  camera.aspect = aspect;
+
+  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+  const minWorldWidth = 5.6;
+  const minWorldHeight = 7.4;
+
+  const distForHeight = minWorldHeight / (2 * Math.tan(vFovRad / 2));
+  const distForWidth = minWorldWidth / (2 * Math.tan(vFovRad / 2) * aspect);
+  const camDist = Math.max(9.2, distForHeight, distForWidth);
+
+  const tiltRad = THREE.MathUtils.degToRad(7);
+  camera.position.set(0, Math.cos(tiltRad) * camDist, Math.sin(tiltRad) * camDist);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+
+  // 量測全螢幕鋪滿範圍讓 desktop.png 四角金邊完美貼合畫面
+  const fullRight = screenNdcToTable(1.0, 0);
+  const fullTop = screenNdcToTable(0, 1.0);
+  const fullBot = screenNdcToTable(0, -1.0);
+  const fullW = fullRight ? Math.abs(fullRight.x) * 2.06 : 12;
+  const fullH = fullTop && fullBot ? (Math.abs(fullTop.z) + Math.abs(fullBot.z)) * 1.04 : 14;
+  tableMesh.scale.set(fullW, 1, fullH);
+
+  // 量測避開上下 HUD 的安全可視桌面範圍
+  const rightHit = screenNdcToTable(0.94, 0);
+  const topHit = screenNdcToTable(0, 0.76);
+  const bottomHit = screenNdcToTable(0, -0.78);
+
+  const visibleHalfX = rightHit ? Math.abs(rightHit.x) : 2.8;
+  const visibleHalfZ =
+    topHit && bottomHit
+      ? Math.min(Math.abs(topHit.z), Math.abs(bottomHit.z))
+      : 3.6;
+
+  physics.setBounds(visibleHalfX, visibleHalfZ);
+  theater.setViewportBounds(visibleHalfX, visibleHalfZ);
+
+  const frameX = physics.bounds.halfX + CARD_WIDTH * 0.52;
+  const frameZ = physics.bounds.halfZ + CARD_LENGTH * 0.52;
+  borderLine.scale.set(frameX, 1, frameZ);
+
+  renderer.setSize(w, h);
+}
+
 window.addEventListener('resize', updateCameraAndBounds);
 updateCameraAndBounds();
 
-// ==================== 7. 滑鼠與手機多點觸控事件 (Pointer Events) ====================
+// ==================== 7. 牌陣隨機抽選與完整占卜流程控制 ====================
 const canvasEl = renderer.domElement;
-let autoScatterTimer = null;
-
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
 const allSpreadBtns = document.querySelectorAll('[data-spread]');
@@ -320,8 +386,158 @@ const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
 const closeTuningBtn = document.getElementById('close-tuning-btn');
 const btnResetParams = document.getElementById('btn-reset-params');
 
+let currentSpread = null;
+let autoScatterTimer = null;
 let pendingScatterTimeout = null;
+let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
 
+function renderSlotPills() {
+  if (!currentSpread) return;
+  const drawnCount = theater.drawnItems.length;
+  const mode = physics.mode;
+  const showPills = mode === 'FANNED' || mode === 'FANNING' || mode === 'REVEAL';
+  slotPillsEl.classList.toggle('hidden', !showPills);
+  if (!showPills) return;
+
+  slotPillsEl.innerHTML = currentSpread.slots
+    .map((s, idx) => {
+      let cls = 'slot-pill';
+      let prefix = `${idx + 1}.`;
+      if (idx < drawnCount) {
+        cls += ' done';
+        prefix = '✓ ';
+      } else if (idx === drawnCount && mode === 'FANNED') {
+        cls += ' current';
+      }
+      return `<span class="${cls}">${prefix}${s.label}</span>`;
+    })
+    .join('');
+}
+
+function syncHudByMode() {
+  const mode = physics.mode;
+  const totalSlots = currentSpread ? currentSpread.slots.length : 3;
+  const drawnCount = theater.drawnItems.length;
+
+  if (currentSpread) {
+    spreadTitleEl.textContent = `${currentSpread.name}（共 ${totalSlots} 張）`;
+  }
+  renderSlotPills();
+
+  btnSecondary.style.display = '';
+  btnPrimary.style.display = '';
+
+  if (mode === 'STACKED') {
+    statusHint.textContent = `${currentSpread.desc} · 點擊牌堆或「打散洗牌」開始`;
+    btnSecondary.textContent = '換個牌陣';
+    btnPrimary.textContent = '✦ 打散洗牌';
+    borderLineMat.opacity = 0.20;
+  } else if (mode === 'SHUFFLING') {
+    statusHint.textContent = `默想問題並搓洗塔羅牌，完成後點擊下方「✦ 收牌並展開」`;
+    btnSecondary.textContent = '換個牌陣';
+    btnPrimary.textContent = '✦ 收牌並展開';
+    borderLineMat.opacity = 0.24;
+  } else if (mode === 'GATHERING' || mode === 'STACK_PAUSE') {
+    statusHint.textContent = '正在依桌面位置收攏塔羅牌並整理正逆位…';
+    borderLineMat.opacity = 0.14;
+  } else if (mode === 'FANNING') {
+    statusHint.textContent = '正在展開牌列，準備依序抽取牌陣…';
+    borderLineMat.opacity = 0.08;
+  } else if (mode === 'FANNED') {
+    borderLineMat.opacity = 0.08;
+    btnSecondary.textContent = '重新洗牌';
+    btnPrimary.style.display = 'none'; // 抽牌階段直接點擊預選牌抽出，避免底部按鈕干擾
+
+    if (drawnCount < totalSlots) {
+      const nextSlot = currentSpread.slots[drawnCount];
+      if (physics.selectedFanRank >= 0) {
+        statusHint.textContent = `已停在此牌 — 再點一次該張牌，抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
+      } else {
+        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：${nextSlot.hint}`;
+      }
+    }
+  } else if (mode === 'REVEAL') {
+    borderLineMat.opacity = 0.0;
+    if (theater.stage === 'INTRO_DIM') {
+      statusHint.textContent = '牌陣已就位，聚光燈準備揭曉牌面…';
+      btnSecondary.style.display = 'none';
+      btnPrimary.style.display = 'none';
+    } else if (theater.stage === 'SEQUENTIAL_FLIP') {
+      const idx = theater.currentRevealIdx;
+      const slot = currentSpread.slots[Math.min(idx, totalSlots - 1)];
+      statusHint.textContent = `正在揭曉第 ${idx + 1}/${totalSlots} 張【${slot.label}】（輕點畫面可加速）`;
+      btnSecondary.style.display = 'none';
+      btnPrimary.style.display = 'none';
+    } else if (theater.stage === 'COMPLETE') {
+      statusHint.textContent = '全部揭曉完成！點擊桌上任一張牌可拿近細看';
+      btnSecondary.style.display = 'none';
+      btnPrimary.textContent = '✦ 隨機新牌陣・再測一局';
+    }
+  }
+}
+
+/**
+ * 開啟全新一局（隨機抽選新牌陣 -> 恢復燈光與 78 張牌 -> 打散洗牌）
+ */
+function startNewRandomRound(immediateScatter = true) {
+  if (autoScatterTimer) clearTimeout(autoScatterTimer);
+  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+
+  currentSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
+  vignetteEl.classList.remove('active');
+  deckDismissProgress = 0;
+  cardInstanced.visible = true;
+  shadowInstanced.visible = true;
+  debugInstanced.visible = chkShowDebug ? chkShowDebug.checked : false;
+
+  physics.restoreAllDrawnCards();
+  physics.canDrawCards = true;
+  theater.resetWithSpread(currentSpread);
+
+  if (immediateScatter) {
+    physics.initNeatStack();
+    syncHudByMode();
+    autoScatterTimer = setTimeout(() => {
+      if (physics.mode === 'STACKED') {
+        physics.scatterDeck();
+      }
+    }, 550);
+  } else {
+    physics.initNeatStack();
+    syncHudByMode();
+  }
+}
+
+physics.onModeChange = () => {
+  syncHudByMode();
+};
+
+physics.onPreselectChange = () => {
+  if (physics.mode === 'FANNED') {
+    syncHudByMode();
+  }
+};
+
+physics.onCardDraw = (card) => {
+  theater.addDrawnCard(card);
+  if (theater.drawnItems.length >= currentSpread.slots.length) {
+    physics.canDrawCards = false;
+  }
+  syncHudByMode();
+};
+
+// 初始化第一局隨機牌陣！
+const chkShowCollider = document.getElementById('inp-showCollider');
+const chkShowDebug = document.getElementById('inp-showDebug');
+
+startNewRandomRound(false);
+autoScatterTimer = setTimeout(() => {
+  if (physics.mode === 'STACKED') {
+    physics.scatterDeck();
+  }
+}, 850);
+
+// ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================
 function syncSpreadButtons() {
   for (const btn of allSpreadBtns) {
     btn.classList.toggle('active', btn.dataset.spread === physics.spreadStyle);
@@ -337,45 +553,7 @@ for (const btn of allSpreadBtns) {
   });
 }
 
-function syncHudByMode() {
-  const mode = physics.mode;
-
-  if (mode === 'STACKED') {
-    statusHint.textContent = '點擊牌堆或下方「打散牌堆」，將塔羅牌攤開洗牌';
-    btnSecondary.textContent = '展開牌陣';
-    btnPrimary.textContent = '✦ 打散牌堆';
-    borderLineMat.opacity = 0.24;
-  } else if (mode === 'SHUFFLING') {
-    statusHint.textContent = '搓牌完成後，點擊下方「✦ 收牌並展開」陳列抽牌';
-    btnSecondary.textContent = '重新打散';
-    btnPrimary.textContent = '✦ 收牌並展開';
-    borderLineMat.opacity = 0.28;
-  } else if (mode === 'GATHERING' || mode === 'STACK_PAUSE') {
-    statusHint.textContent = '正在收攏塔羅牌並整理正逆位…';
-    borderLineMat.opacity = 0.16;
-  } else if (mode === 'FANNING') {
-    statusHint.textContent =
-      physics.spreadStyle === 'wheel'
-        ? '正在展開大轉盤滑動扇形…'
-        : '正在展開多排階梯微拱牌列…';
-    borderLineMat.opacity = 0.10;
-  } else if (mode === 'FANNED') {
-    statusHint.textContent =
-      physics.spreadStyle === 'wheel'
-        ? '左右滑動可轉動全副 78 張牌；輕點或上拉單張牌即可抽出預覽'
-        : '手指在任一排橫向滑過可波動選牌，停在目標牌上即抽出預覽';
-    btnSecondary.textContent = '重播展開';
-    btnPrimary.textContent = '✦ 重新洗牌';
-    borderLineMat.opacity = 0.10;
-  }
-}
-
-physics.onModeChange = () => {
-  syncHudByMode();
-};
-
 canvasEl.addEventListener('pointerdown', (e) => {
-  // 僅左鍵或觸控筆/手指
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
 
@@ -384,11 +562,17 @@ canvasEl.addEventListener('pointerdown', (e) => {
     autoScatterTimer = null;
   }
 
-  canvasEl.setPointerCapture(e.pointerId);
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (!pt) return;
 
-  physics.onPointerDown(e.pointerId, pt.x, pt.z);
+  // 若在開牌劇場階段，交由劇場處理（加速停頓或點擊牌面放大端詳）
+  if (physics.mode === 'REVEAL') {
+    theater.handleTap(pt.x, pt.z);
+    return;
+  }
+
+  canvasEl.setPointerCapture(e.pointerId);
+  physics.onPointerDown(e.pointerId, pt.x, pt.z, e.pointerType);
   syncHudByMode();
 });
 
@@ -396,6 +580,7 @@ canvasEl.addEventListener('pointermove', (e) => {
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (e.pointerType === 'mouse' && physics.mode === 'FANNED' && pt) {
     physics.setHoverPoint(pt.x, pt.z);
+    syncHudByMode();
   }
   if (!physics.pointers.has(e.pointerId)) return;
   e.preventDefault();
@@ -413,12 +598,12 @@ function handlePointerEnd(e) {
   if (canvasEl.hasPointerCapture(e.pointerId)) {
     canvasEl.releasePointerCapture(e.pointerId);
   }
+  syncHudByMode();
 }
 
 canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
 
-// 電腦版滾輪／觸控板雙指滑動也可順暢轉動大轉盤扇形
 canvasEl.addEventListener(
   'wheel',
   (e) => {
@@ -431,35 +616,28 @@ canvasEl.addEventListener(
   { passive: false }
 );
 
-// 防止手機長按跳出選單或雙指縮放頁面
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-
-function triggerReshuffle() {
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-
-  if (physics.mode === 'STACKED') {
-    physics.scatterDeck();
-  } else {
-    physics.gatherToStack(false);
-    statusHint.textContent = '重新收牌並打散…';
-    pendingScatterTimeout = setTimeout(() => {
-      physics.scatterDeck();
-    }, 520);
-  }
-}
 
 btnSecondary.addEventListener('click', () => {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
-  if (physics.mode === 'SHUFFLING') {
-    // 洗牌中點左側「重新打散」
-    triggerReshuffle();
-  } else {
-    // 成疊或已扇形展開時：執行／重播「收牌 -> 扇形展開」
-    physics.gatherAndFan();
+  if (physics.mode === 'STACKED' || physics.mode === 'SHUFFLING') {
+    // 換一個隨機牌陣並重新打散
+    startNewRandomRound(true);
+  } else if (physics.mode === 'FANNED') {
+    // 抽牌中途想重洗本局
+    vignetteEl.classList.remove('active');
+    deckDismissProgress = 0;
+    physics.restoreAllDrawnCards();
+    physics.canDrawCards = true;
+    theater.resetWithSpread(currentSpread);
+    physics.gatherToStack(false);
+    statusHint.textContent = '重新收牌並打散…';
+    pendingScatterTimeout = setTimeout(() => {
+      physics.scatterDeck();
+    }, 520);
   }
 });
 
@@ -467,16 +645,15 @@ btnPrimary.addEventListener('click', () => {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
-  if (physics.mode === 'SHUFFLING') {
-    // 洗牌完成 -> 收牌成疊並扇形展開！
+  if (physics.mode === 'STACKED') {
+    physics.scatterDeck();
+  } else if (physics.mode === 'SHUFFLING') {
     physics.gatherAndFan();
-  } else {
-    // 成疊或扇形狀態 -> 重新打散洗牌
-    triggerReshuffle();
+  } else if (physics.mode === 'REVEAL') {
+    // 開牌結束 -> 隨機換下一個牌陣再玩一局！
+    startNewRandomRound(true);
   }
 });
-
-syncHudByMode();
 
 toggleTuningBtn.addEventListener('click', () => {
   tuningPanel.classList.toggle('hidden');
@@ -526,17 +703,16 @@ const controls = {
   })
 };
 
-const chkShowCollider = document.getElementById('inp-showCollider');
-chkShowCollider.addEventListener('change', () => {
+const chkShowColliderInit = chkShowCollider;
+chkShowColliderInit.addEventListener('change', () => {
   showColliderVisual = chkShowCollider.checked;
 });
 
-const chkShowDebug = document.getElementById('inp-showDebug');
 chkShowDebug.addEventListener('change', () => {
-  debugInstanced.visible = chkShowDebug.checked;
+  debugInstanced.visible = chkShowDebug.checked && physics.mode !== 'REVEAL';
 });
 
-  btnResetParams.addEventListener('click', () => {
+btnResetParams.addEventListener('click', () => {
   physics.params.colliderRadius = defaultParams.colliderRadius;
   physics.params.friction = defaultParams.friction;
   physics.params.pushForce = defaultParams.pushForce;
@@ -557,13 +733,6 @@ chkShowDebug.addEventListener('change', () => {
   }
 });
 
-// 進場展示：先呈現背面朝上整齊一疊塔羅牌 0.85 秒，接著自動打散成一攤供玩家直接體驗搓牌！
-autoScatterTimer = setTimeout(() => {
-  if (physics.mode === 'STACKED') {
-    physics.scatterDeck();
-  }
-}, 850);
-
 // ==================== 9. 渲染迴圈 ====================
 const dummyObj = new THREE.Object3D();
 const shadowDummy = new THREE.Object3D();
@@ -577,56 +746,76 @@ function animate(now) {
   prevTime = now;
 
   physics.step(dt);
+  theater.update(dt, now);
 
   const activeCount = physics.activeCount;
 
-  // 更新 78 張塔羅牌與接觸陰影矩陣
-  for (let i = 0; i < MAX_CARDS; i++) {
-    if (i >= activeCount) {
-      cardInstanced.setMatrixAt(i, hiddenMatrix);
-      shadowInstanced.setMatrixAt(i, hiddenMatrix);
-      debugInstanced.setMatrixAt(i, hiddenMatrix);
-      continue;
+  // 若已抽齊進入暗場開牌，剩餘未抽的牌列在 0.65 秒內優雅向兩側退場隱藏
+  if (physics.mode === 'REVEAL' && deckDismissProgress > 0 && deckDismissProgress < 1) {
+    deckDismissProgress = Math.min(1, deckDismissProgress + Math.min(dt, 0.05) * 1.65);
+    if (deckDismissProgress >= 1) {
+      cardInstanced.visible = false;
+      shadowInstanced.visible = false;
+      debugInstanced.visible = false;
+    }
+  }
+
+  if (cardInstanced.visible) {
+    const dismissEase = deckDismissProgress > 0 ? deckDismissProgress * deckDismissProgress : 0;
+
+    for (let i = 0; i < MAX_CARDS; i++) {
+      const c = physics.cards[i];
+      if (i >= activeCount || c.isDrawn) {
+        cardInstanced.setMatrixAt(i, hiddenMatrix);
+        shadowInstanced.setMatrixAt(i, hiddenMatrix);
+        if (debugInstanced.visible) debugInstanced.setMatrixAt(i, hiddenMatrix);
+        continue;
+      }
+
+      // 退場時未抽的牌往外滑開並縮小淡離舞台中央
+      const outDirX = c.x >= 0 ? 1 : -1;
+      const rx = c.x + outDirX * dismissEase * 3.8;
+      const rz = c.z + (c.z >= 0 ? 1 : -1) * dismissEase * 2.2;
+      const sc = Math.max(0.001, 1 - dismissEase);
+
+      dummyObj.position.set(rx, c.y, rz);
+      dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
+      dummyObj.scale.setScalar(sc);
+      dummyObj.updateMatrix();
+      cardInstanced.setMatrixAt(i, dummyObj.matrix);
+      if (debugInstanced.visible) {
+        debugInstanced.setMatrixAt(i, dummyObj.matrix);
+      }
+
+      const shadowOffset = Math.min(0.08, c.y * 0.35);
+      shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0015, rz + shadowOffset);
+      shadowDummy.rotation.set(0, c.angle, 0);
+      const sScale = (1.0 + Math.min(0.06, c.y * 0.25)) * sc;
+      shadowDummy.scale.set(sScale, 1, sScale);
+      shadowDummy.updateMatrix();
+      shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
     }
 
-    const c = physics.cards[i];
-    dummyObj.position.set(c.x, c.y, c.z);
-    dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
-    dummyObj.updateMatrix();
-    cardInstanced.setMatrixAt(i, dummyObj.matrix);
+    cardInstanced.instanceMatrix.needsUpdate = true;
+    shadowInstanced.instanceMatrix.needsUpdate = true;
     if (debugInstanced.visible) {
-      debugInstanced.setMatrixAt(i, dummyObj.matrix);
+      debugInstanced.instanceMatrix.needsUpdate = true;
     }
-
-    // 陰影貼在桌面上，隨高度微幅偏移，營造懸浮與疊牌厚度感
-    const shadowOffset = Math.min(0.08, c.y * 0.35);
-    shadowDummy.position.set(c.x + shadowOffset * 0.6, 0.0015, c.z + shadowOffset);
-    shadowDummy.rotation.set(0, c.angle, 0);
-    const sScale = 1.0 + Math.min(0.06, c.y * 0.25);
-    shadowDummy.scale.set(sScale, 1, sScale);
-    shadowDummy.updateMatrix();
-    shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
   }
 
-  cardInstanced.instanceMatrix.needsUpdate = true;
-  shadowInstanced.instanceMatrix.needsUpdate = true;
-  if (debugInstanced.visible) {
-    debugInstanced.instanceMatrix.needsUpdate = true;
-  }
-
-  // 更新扇形預選抽牌金色微光外框
+  // 更新預選抽牌金色微光外框
   const hl = physics.highlightedCard;
-  if (physics.mode === 'FANNED' && hl && hl.fanPull > 0.05) {
+  if (physics.mode === 'FANNED' && hl && !hl.isDrawn && hl.fanPull > 0.05) {
     highlightMesh.visible = true;
     highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.5 + 0.0004, hl.z);
     highlightMesh.rotation.set(0, hl.angle, 0);
     const pullRatio = Math.min(1, hl.fanPull / Math.max(0.2, physics.params.fanPullDist));
-    highlightMat.opacity = 0.85 * pullRatio;
+    highlightMat.opacity = 0.88 * pullRatio;
   } else {
     highlightMesh.visible = false;
   }
 
-  // 更新指尖碰撞體光圈視覺（僅在搓牌階段顯示大推牌光圈，扇形階段改由卡牌滑出波紋回饋）
+  // 更新指尖碰撞體光圈視覺
   let ptrIdx = 0;
   if (showColliderVisual && physics.mode === 'SHUFFLING') {
     for (const p of physics.pointers.values()) {
@@ -639,7 +828,6 @@ function animate(now) {
       vis.ring.scale.set(r * pulse, 1, r * pulse);
       vis.disc.scale.set(r, 1, r);
 
-      // 若壓住了某張牌，中心亮點呈現琥珀金吸附狀態
       const hasPinned = p.pinnedCard !== null;
       vis.dot.scale.setScalar(hasPinned ? 1.35 : 0.85);
       vis.ring.material.opacity = hasPinned ? 0.88 : 0.62;

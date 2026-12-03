@@ -35,6 +35,176 @@ body {
   touch-action: none;
 }
 
+/* 暗場聚光燈四周壓暗漸層 */
+#spotlight-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 26%,
+    rgba(4, 2, 10, 0.58) 72%,
+    rgba(2, 1, 6, 0.86) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  z-index: 4;
+}
+
+#spotlight-vignette.active {
+  opacity: 1;
+}
+
+/* 桌面牌陣各牌位投影標籤 */
+#spread-slot-labels {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.spread-slot-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(12, 9, 22, 0.78);
+  border: 1px solid rgba(218, 181, 109, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spread-slot-label .slot-role {
+  font-size: 11px;
+  color: rgba(244, 224, 182, 0.78);
+  letter-spacing: 0.03em;
+}
+
+.spread-slot-label .slot-card-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.spread-slot-label .slot-card-name.revealed.up {
+  color: #ffe29c;
+}
+
+.spread-slot-label .slot-card-name.revealed.rev {
+  color: #b7caff;
+}
+
+/* 拿近到眼前時的牌名展示橫幅 */
+.closeup-banner {
+  position: fixed;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 22px;
+  border-radius: 16px;
+  background: rgba(14, 10, 26, 0.88);
+  border: 1px solid rgba(236, 196, 118, 0.55);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72), 0 0 24px rgba(218, 172, 90, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
+  z-index: 15;
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.closeup-banner.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+.closeup-banner .cb-slot {
+  font-size: 12px;
+  color: #e2be78;
+  letter-spacing: 0.05em;
+}
+
+.closeup-banner .cb-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff6e0;
+}
+
+.closeup-banner .cb-name span {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(244, 232, 200, 0.72);
+  margin-left: 4px;
+}
+
+.closeup-banner .cb-orient {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.closeup-banner .cb-orient.up-tag {
+  background: rgba(218, 174, 88, 0.24);
+  color: #ffe39e;
+  border: 1px solid rgba(238, 198, 118, 0.5);
+}
+
+.closeup-banner .cb-orient.rev-tag {
+  background: rgba(132, 158, 235, 0.22);
+  color: #c6d6ff;
+  border: 1px solid rgba(152, 178, 245, 0.45);
+}
+
+/* 抽牌進度小膠囊列 */
+.slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.slot-pills.hidden {
+  display: none;
+}
+
+.slot-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(244, 232, 200, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.slot-pill.done {
+  background: rgba(212, 168, 86, 0.20);
+  color: #ebd099;
+  border-color: rgba(212, 168, 86, 0.42);
+}
+
+.slot-pill.current {
+  background: rgba(228, 180, 92, 0.34);
+  color: #fff6df;
+  border-color: #f6cf7d;
+  font-weight: 600;
+  box-shadow: 0 0 10px rgba(228, 180, 92, 0.35);
+}
+
 /* 頂部資訊列 */
 #hud-top {
   position: fixed;

@@ -13,21 +13,27 @@
   </head>
   <body>
     <div id="canvas-container"></div>
+    <div id="spotlight-vignette"></div>
+    <div id="spread-slot-labels"></div>
 
-    <!-- 頂部狀態與操作列 -->
+    <!-- 頂部狀態與牌陣引導列 -->
     <header id="hud-top">
       <div class="title-badge">
         <span class="star-icon">✦</span>
         <div>
-          <h1>塔羅洗牌手感測試</h1>
+          <h1 id="spread-title">塔羅占卜流程測試</h1>
           <p id="status-hint">點擊牌堆或下方按鈕，將牌打散成一攤</p>
+          <div id="slot-pills" class="slot-pills hidden"></div>
         </div>
       </div>
 
       <button id="toggle-tuning-btn" class="glass-btn icon-btn" aria-label="手感參數">
-        ⚙ 手感調校
+        ⚙ 調校
       </button>
     </header>
+
+    <!-- 拿近到眼前翻牌時的牌名與正逆位橫幅 -->
+    <div id="closeup-card-banner" class="closeup-banner hidden"></div>
 
     <!-- 底部核心流程控制列 -->
     <div id="hud-bottom-wrap">
