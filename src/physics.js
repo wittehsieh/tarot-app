@@ -27,7 +27,8 @@ export class TarotShufflePhysics {
       pushForce: 0.30,        // 碰撞體推牌力道
       dragStiffness: 11.0,    // 壓住牌時的彈簧跟手度
       cardToCard: 0.10,       // 牌推牌連鎖反應強度
-      fanPullDist: 0.62       // 扇形抽牌預選突出距離
+      fanPullDist: 0.62,      // 扇形抽牌預選突出距離
+      fanWaveSpeed: 5.2       // 扇形彈出與波動回落速度（越小越柔慢具波浪尾韻）
     };
 
     // 桌面安全邊界（由相機視角動態更新）
@@ -49,6 +50,8 @@ export class TarotShufflePhysics {
     this.fanCurve = null;
     this.selectedFanRank = -1;
     this.highlightedCard = null;
+    this.lastHoverRank = -1;
+    this.fanSweepActivity = 0;
 
     // 建立所有卡牌剛體資料
     this.cards = [];
@@ -63,6 +66,7 @@ export class TarotShufflePhysics {
         tiltZ: 0,
         hoverLift: 0,
         fanPull: 0,
+        fanPullVel: 0,
         fanShiftU: 0,
         isReversed: false,      // 洗牌後收牌決定的正逆位
         vx: 0,
@@ -493,7 +497,7 @@ export class TarotShufflePhysics {
       return { hitCard: null };
     }
 
-    // 扇形展示狀態：記錄觸控點以驅動預選牌大幅抽出；點擊空白處則收起預選牌
+    // 扇形展示狀態：記錄觸控點以驅動預選牌柔慢波動抽出；點擊空白處則收起預選牌
     if (this.mode === 'FANNED') {
       const hitRank = this.findFanCardRankAt(worldX, worldZ);
       this.selectedFanRank = hitRank;
@@ -506,6 +510,7 @@ export class TarotShufflePhysics {
         vx: 0,
         vz: 0,
         pinnedCard: null,
+        lastFanRank: hitRank,
         downTime: performance.now()
       });
       const hitCard = hitRank >= 0 ? this.cards.find((c) => c.rank === hitRank) : null;
@@ -821,6 +826,7 @@ export class TarotShufflePhysics {
 
   clearHoverPoint() {
     this.hoverPoint = null;
+    this.lastHoverRank = -1;
   }
 
   /**
@@ -884,8 +890,11 @@ export class TarotShufflePhysics {
         c.y = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
         c.angle = pose.angle + c.fanRevOffset;
         c.fanPull = 0;
+        c.fanPullVel = 0;
         c.fanShiftU = 0;
       }
+      this.lastHoverRank = -1;
+      this.fanSweepActivity = 0;
       this.setMode('FANNED');
     }
   }
@@ -955,9 +964,36 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 扇形抽牌預選互動：
-   * - 要抽的那一張牌明顯向外抽出約半張牌身 (params.fanPullDist = 0.62)
-   * - 兩側鄰牌微幅向左右讓開縫隙，凸顯目標牌，手指放開後仍保持預選突出方便檢視
+   * 對手指單幀連續滑過的區間 [r1..r2] 注入柔和向外波動速度，避免快速滑動漏牌斷波
+   */
+  injectFanSweepWave(r1, r2) {
+    if (r1 < 0 || r2 < 0 || r1 === r2) return;
+    const span = Math.abs(r2 - r1);
+    if (span > 26) return;
+
+    const lo = Math.min(r1, r2);
+    const hi = Math.max(r1, r2);
+    const pullDist = this.params.fanPullDist;
+    const waveSpeed = this.params.fanWaveSpeed;
+    // 滑過時賦予優雅的初速脈衝，形成琴弦／海浪般的尾韻波峰
+    const attenuation = 1 / (1 + span * 0.055);
+    const impulseVel = pullDist * waveSpeed * 0.76 * attenuation;
+
+    for (let i = 0; i < this.activeCount; i++) {
+      const c = this.cards[i];
+      if (c.rank >= lo && c.rank <= hi) {
+        if (c.fanPullVel < impulseVel) {
+          c.fanPullVel = impulseVel;
+        }
+      }
+    }
+    this.fanSweepActivity = Math.min(1, this.fanSweepActivity + span * 0.22);
+  }
+
+  /**
+   * 扇形抽牌預選與波動互動：
+   * - 採用二階阻尼彈簧（慢速柔順浮出 + 更悠長的回落阻尼），讓手指滑過整排牌時呈現流暢波浪尾韻
+   * - 手指停在要抽的那張牌上時，波浪平息、目標牌緩緩推至最大突出距離 (params.fanPullDist) 並讓鄰牌微幅讓位
    */
   stepFannedInteraction(dt) {
     const denom = Math.max(1, this.activeCount - 1);
@@ -971,18 +1007,42 @@ export class TarotShufflePhysics {
     if (activeTouch) {
       const hitRank = this.findFanCardRankAt(activeTouch.x, activeTouch.z);
       if (hitRank >= 0) {
+        if (activeTouch.lastFanRank >= 0 && activeTouch.lastFanRank !== hitRank) {
+          this.injectFanSweepWave(activeTouch.lastFanRank, hitRank);
+        }
+        activeTouch.lastFanRank = hitRank;
         this.selectedFanRank = hitRank;
         targetRank = hitRank;
       }
     } else if (this.hoverPoint) {
       const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
       if (hoverRank >= 0) {
+        if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
+          this.injectFanSweepWave(this.lastHoverRank, hoverRank);
+        }
+        this.lastHoverRank = hoverRank;
         targetRank = hoverRank;
+      } else {
+        this.lastHoverRank = -1;
       }
     }
 
+    // 滑動活躍度隨時間柔和衰減：滑動中鄰牌共享柔和鐘形波峰，停下手指時收斂聚焦至單一預選牌
+    this.fanSweepActivity = Math.max(0, this.fanSweepActivity - dt * 2.8);
+
     const pullDist = this.params.fanPullDist;
-    const ease = Math.min(1, dt * 18);
+    const waveSpeed = this.params.fanWaveSpeed;
+
+    // 二階彈簧參數：上升溫潤不突兀，回落更慢以保留優雅波浪長尾
+    const omegaRise = waveSpeed;
+    const dampRise = 2 * 0.94 * omegaRise;
+    const stiffRise = omegaRise * omegaRise;
+
+    const omegaFall = waveSpeed * 0.60;
+    const dampFall = 2 * 0.96 * omegaFall;
+    const stiffFall = omegaFall * omegaFall;
+
+    const shiftEase = Math.min(1, dt * (waveSpeed * 1.25));
     let currentHighlighted = null;
 
     for (let i = 0; i < this.activeCount; i++) {
@@ -998,15 +1058,34 @@ export class TarotShufflePhysics {
           targetPull = pullDist;
           currentHighlighted = c;
         } else {
-          // 鄰牌不跟著大幅突出，改為沿扇弧向左右微幅讓開，讓要抽的那張牌鶴立雞群！
-          targetPull = absDiff === 1 ? 0.035 : 0;
+          // 滑動瞬間帶起鐘形鄰牌波浪，手指停定後收斂至極小值以凸顯單張待抽牌
+          const rippleBell = Math.exp(-absDiff * absDiff * 0.38) * pullDist * 0.56 * this.fanSweepActivity;
+          const steadyNeighbor = absDiff === 1 ? 0.04 : 0;
+          targetPull = Math.max(steadyNeighbor, rippleBell);
+
           const sign = diff > 0 ? 1 : -1;
-          targetShiftU = sign * 0.016 * Math.exp(-(absDiff - 1) * 0.42);
+          const partStrength = 0.016 * (1 - this.fanSweepActivity * 0.55);
+          targetShiftU = sign * partStrength * Math.exp(-(absDiff - 1) * 0.42);
         }
       }
 
-      c.fanPull += (targetPull - c.fanPull) * ease;
-      c.fanShiftU += (targetShiftU - c.fanShiftU) * ease;
+      const isRising = targetPull > c.fanPull;
+      const k = isRising ? stiffRise : stiffFall;
+      const d = isRising ? dampRise : dampFall;
+
+      const accel = k * (targetPull - c.fanPull) - d * c.fanPullVel;
+      c.fanPullVel += accel * dt;
+      c.fanPull += c.fanPullVel * dt;
+
+      if (c.fanPull < 0) {
+        c.fanPull = 0;
+        if (c.fanPullVel < 0) c.fanPullVel = 0;
+      } else if (c.fanPull > pullDist * 1.12) {
+        c.fanPull = pullDist * 1.12;
+        if (c.fanPullVel > 0) c.fanPullVel = 0;
+      }
+
+      c.fanShiftU += (targetShiftU - c.fanShiftU) * shiftEase;
 
       const baseU = c.rank / denom;
       const shiftedU = clamp(baseU + c.fanShiftU, 0, 1);

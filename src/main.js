@@ -457,6 +457,7 @@ const defaultParams = {
   dragStiffness: 11,
   cardToCard: 0.10,
   fanPullDist: 0.62,
+  fanWaveSpeed: 5.2,
   cardCount: 78,
   showCollider: true
 };
@@ -483,6 +484,7 @@ const controls = {
   dragStiffness: bindRange('dragStiffness', 'dragStiffness', (v) => String(Math.round(v))),
   cardToCard: bindRange('cardToCard', 'cardToCard', (v) => v.toFixed(2)),
   fanPullDist: bindRange('fanPullDist', 'fanPullDist', (v) => v.toFixed(2)),
+  fanWaveSpeed: bindRange('fanWaveSpeed', 'fanWaveSpeed', (v) => v.toFixed(1)),
   cardCount: bindRange('cardCount', null, (v) => String(Math.round(v)), (v) => {
     physics.setActiveCardCount(v);
   })
@@ -505,6 +507,7 @@ chkShowDebug.addEventListener('change', () => {
   physics.params.dragStiffness = defaultParams.dragStiffness;
   physics.params.cardToCard = defaultParams.cardToCard;
   physics.params.fanPullDist = defaultParams.fanPullDist;
+  physics.params.fanWaveSpeed = defaultParams.fanWaveSpeed;
   physics.setActiveCardCount(defaultParams.cardCount);
   showColliderVisual = defaultParams.showCollider;
   chkShowCollider.checked = showColliderVisual;
