@@ -451,9 +451,9 @@ function syncHudByMode() {
     if (drawnCount < totalSlots) {
       const nextSlot = currentSpread.slots[drawnCount];
       if (physics.selectedFanRank >= 0) {
-        statusHint.textContent = `已停在此牌 — 再點一次該張牌，抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
+        statusHint.textContent = `持續往上拉即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
       } else {
-        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：${nextSlot.hint}`;
+        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：手指滑過牌列，持續按著往上拉出`;
       }
     }
   } else if (mode === 'REVEAL') {
@@ -780,14 +780,16 @@ function animate(now) {
     }
   }
 
-  // 更新預選抽牌金色微光外框
+  // 更新預選／慢拉抽牌金色微光外框
   const hl = physics.highlightedCard;
   if (physics.mode === 'FANNED' && hl && !hl.isDrawn && hl.fanPull > 0.05) {
     highlightMesh.visible = true;
     highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.5 + 0.0004, hl.z);
     highlightMesh.rotation.set(0, hl.angle, 0);
     const pullRatio = Math.min(1, hl.fanPull / Math.max(0.2, physics.params.fanPullDist));
-    highlightMat.opacity = 0.88 * pullRatio;
+    const extraGlow = hl.pullProgress || 0;
+    highlightMesh.scale.setScalar(1.0 + extraGlow * 0.045);
+    highlightMat.opacity = Math.min(1.0, 0.86 * pullRatio + extraGlow * 0.14);
   } else {
     highlightMesh.visible = false;
   }

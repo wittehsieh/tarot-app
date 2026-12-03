@@ -442,10 +442,11 @@ export class RevealTheater {
         item.shadow.visible = false;
         continue;
       }
-      item.awayAnim = Math.min(1, item.awayAnim + clampedDt * 1.85);
-      // 先微幅浮起再滑順加速往正上方移出畫面（像被對面塔羅師抽走）
-      const t = easeInOutCubic(item.awayAnim);
-      const liftY = Math.sin(item.awayAnim * Math.PI) * 0.22;
+      item.awayAnim = Math.min(1, item.awayAnim + clampedDt * 2.05);
+      // 保留手指往上拉出時的初速直接無縫往畫面頂端滑出（零停頓銜接，模擬塔羅師順手收走）
+      const a = item.awayAnim;
+      const t = a * (0.48 + 0.52 * a);
+      const liftY = Math.sin(a * Math.PI) * 0.16;
 
       const x = lerp(item.fromX, item.awayX, t);
       const z = lerp(item.fromZ, item.awayZ, t);
