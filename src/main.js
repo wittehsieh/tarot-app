@@ -19,6 +19,10 @@ import { TAROT_SPREADS, pickRandomSpread } from './spreads.js';
 import { RevealTheater } from './revealTheater.js';
 import { SorayaStage2D } from './sorayaAnimator.js';
 import { sorayaConsult, sorayaReadSpread } from './sorayaEngine.js';
+import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
+import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
+import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
+import uiOilPatchUrl from './assets/ui/oil_canvas_patch.webp';
 
 const MAX_CARDS = 78;
 
@@ -942,13 +946,24 @@ resetConsultationSession(false);
     tableReady = true;
     syncLoadingUi();
   });
+  const uiAssetsPromise = Promise.all(
+    [uiDialogueFrameUrl, uiPlaqueGoldUrl, uiPlaqueDarkUrl, uiOilPatchUrl].map(
+      (src) =>
+        new Promise((resolve) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = resolve;
+          img.src = src;
+        })
+    )
+  );
 
-  // 給予兩行直書文字最少 2.3 秒的從容閱讀時間，同時確保四層油畫貼圖與牌桌貼圖皆已上傳至 GPU（最長 7 秒保護）
+  // 給予兩行直書文字最少 2.3 秒的從容閱讀時間，同時確保四層油畫貼圖、手繪鑲金介面與牌桌貼圖皆已就緒（最長 7 秒保護）
   const minReadDelay = new Promise((r) => setTimeout(r, 2300));
   const safetyTimeout = new Promise((r) => setTimeout(r, 7000));
 
   await Promise.race([
-    Promise.all([sorayaPromise, tablePromise, minReadDelay]),
+    Promise.all([sorayaPromise, tablePromise, uiAssetsPromise, minReadDelay]),
     safetyTimeout
   ]);
 

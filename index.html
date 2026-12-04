@@ -9,6 +9,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>星光塔羅帳篷 — 索拉雅占卜室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="sanctuary-mode is-loading">
@@ -39,8 +45,16 @@
       <canvas id="soraya-fx-canvas"></canvas>
 
       <div id="sanctuary-layout">
-        <!-- 上方留空透出四層 WebGL 舞台中的索拉雅、聚光桌面金邊與置於桌上的手肘雙手 -->
-        <div id="soraya-stage-top"></div>
+        <!-- 上方留空透出四層 WebGL 舞台中的索拉雅、聚光桌面金邊與置於桌上的手肘雙手，頂端點綴手繪鑲金門楣徽飾 -->
+        <div id="soraya-stage-top">
+          <div class="sanctuary-top-crest" aria-hidden="true">
+            <span class="crest-wing left"></span>
+            <span class="crest-gem">✦</span>
+            <span class="crest-title">星光塔羅帳篷</span>
+            <span class="crest-gem">✦</span>
+            <span class="crest-wing right"></span>
+          </div>
+        </div>
 
         <!-- 下半部 A：階段一「純文字聊天釐清問題」對話框 -->
         <div id="consult-panel" class="sanctuary-card">

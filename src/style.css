@@ -1,3 +1,14 @@
+:root {
+  --font-serif: "Noto Serif TC", "Songti TC", "STSong", "PMingLiU", Georgia, serif;
+  --font-sans: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --gold-bright: #ffe6a8;
+  --gold-leaf: #dfb15b;
+  --gold-antique: #b58334;
+  --gold-deep: #734e1a;
+  --ink-ivory: #f8ecd2;
+  --ink-muted: rgba(238, 216, 174, 0.74);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -13,11 +24,24 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #090610;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
-  color: #f4e8c8;
+  background-color: #08050f;
+  font-family: var(--font-serif);
+  color: var(--ink-ivory);
   touch-action: none;
   overscroll-behavior: none;
+}
+
+/* 古典細鎏金捲軸條 */
+*::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: rgba(10, 6, 16, 0.35);
+}
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #8b6226, #dfaf58, #8b6226);
+  border-radius: 2px;
 }
 
 #canvas-container {
@@ -35,26 +59,25 @@ body {
   touch-action: none;
 }
 
-/* ==================== 小說扉頁風全畫面直書迎賓 Loading 遮罩 ==================== */
+/* ==================== 厚塗油畫星象鑲金扉頁 Loading 遮罩 ==================== */
 #loading-curtain {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100dvh;
   z-index: 9999;
-  background: radial-gradient(
-    ellipse at 50% 44%,
-    #181129 0%,
-    #0c0817 58%,
-    #06040c 100%
-  );
+  background-color: #08050e;
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(16, 10, 26, 0.52) 0%, rgba(5, 3, 10, 0.94) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 420px auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   opacity: 1;
-  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.98s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #loading-curtain.fade-out {
@@ -65,49 +88,56 @@ body {
 .loading-book-frame {
   width: 100%;
   height: 100%;
-  max-width: 560px;
-  max-height: 860px;
-  border: 1px solid rgba(218, 181, 109, 0.26);
-  box-shadow: inset 0 0 0 4px rgba(10, 7, 20, 0.95), inset 0 0 0 5px rgba(218, 181, 109, 0.12);
-  border-radius: 6px;
+  max-width: 540px;
+  max-height: 850px;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/loading_bookplate.webp');
+  border-image-slice: 288 228 288 228 fill;
+  border-image-width: clamp(92px, 23vw, 134px) clamp(73px, 18.2vw, 106px);
+  border-image-repeat: stretch;
+  box-shadow:
+    0 26px 68px rgba(0, 0, 0, 0.94),
+    0 0 0 1px rgba(196, 150, 72, 0.34);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 36px 24px;
+  padding: 58px 42px 84px;
 }
 
 .novel-vertical-poem {
   writing-mode: vertical-rl;
   -webkit-writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: "Songti TC", "STSong", "Noto Serif TC", "PMingLiU", Georgia, serif;
+  font-family: var(--font-serif);
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  min-height: 290px;
-  color: #f5e6c6;
-  letter-spacing: 0.22em;
+  gap: 30px;
+  min-height: 296px;
+  color: #faecd0;
+  letter-spacing: 0.24em;
 }
 
 .poem-line {
-  font-size: clamp(17px, 4.3vw, 21px);
-  font-weight: 400;
-  line-height: 1.9;
-  text-shadow: 0 0 18px rgba(232, 190, 112, 0.28);
+  font-size: clamp(17.5px, 4.4vw, 22px);
+  font-weight: 600;
+  line-height: 1.95;
+  text-shadow:
+    0 2px 6px rgba(4, 2, 8, 0.96),
+    0 0 22px rgba(235, 186, 98, 0.38);
   opacity: 0;
   transform: translateY(10px);
 }
 
 .poem-line.line-first {
-  animation: poemReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  animation: poemReveal 1.18s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
 }
 
 .poem-line.line-second {
-  padding-top: 2.4em;
-  color: rgba(244, 226, 188, 0.86);
-  animation: poemReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+  padding-top: 2.3em;
+  color: rgba(247, 229, 190, 0.9);
+  animation: poemReveal 1.28s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
 }
 
 @keyframes poemReveal {
@@ -125,7 +155,7 @@ body {
 
 .loading-progress-wrap {
   position: absolute;
-  bottom: 34px;
+  bottom: clamp(46px, 8vh, 62px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -134,26 +164,43 @@ body {
   gap: 9px;
 }
 
+/* 手工鍛敲凹槽鑲金進度條 */
 .loading-bar-track {
-  width: 132px;
-  height: 2px;
-  border-radius: 999px;
-  background: rgba(218, 181, 109, 0.16);
+  width: 156px;
+  height: 7px;
+  padding: 1px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0b0711 0%, #1c1322 100%);
+  border: 1px solid rgba(208, 162, 82, 0.62);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 228, 166, 0.25),
+    0 0 14px rgba(212, 162, 76, 0.2);
   overflow: hidden;
 }
 
 .loading-bar-fill {
   width: 8%;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(218, 174, 88, 0.55), #ffe29e);
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    #8c5e1e 0%,
+    #cfa04b 45%,
+    #ffe7a8 85%,
+    #fff6dc 100%
+  );
+  box-shadow: 0 0 10px rgba(255, 220, 138, 0.75);
   transition: width 0.28s ease;
 }
 
 .loading-status-label {
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  color: rgba(232, 206, 156, 0.68);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #ecd19a;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
   white-space: nowrap;
 }
 
@@ -188,7 +235,7 @@ body.sanctuary-mode #sanctuary-screen {
   z-index: 1;
 }
 
-/* 四周暗角聚光氛圍（不遮擋中央聚光桌面與索拉雅，強化神秘感） */
+/* 四周暗角聚光氛圍（不遮擋中央聚光桌面與索拉雅，強化神秘油畫光影） */
 #sanctuary-screen::after {
   content: "";
   position: absolute;
@@ -217,8 +264,8 @@ body.sanctuary-mode #sanctuary-screen {
   z-index: 4;
   width: 100%;
   height: 100%;
-  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -228,25 +275,71 @@ body.sanctuary-mode #sanctuary-screen {
 #soraya-stage-top {
   flex: 1 1 auto;
   width: 100%;
-  min-height: 140px;
+  min-height: 136px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 2px;
   pointer-events: none;
 }
 
-/* 問診與解牌共用深紫鎏金玻璃面板（置於桌面下半部，完整露出桌沿上的雙肘、雙手與桌面中央聚光區） */
+/* 開場介面頂端手繪鎏金門楣徽飾 */
+.sanctuary-top-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 18px;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 7px 13px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.85));
+  opacity: 0.92;
+}
+
+.crest-wing {
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4b963, #fff0be);
+}
+
+.crest-wing.right {
+  background: linear-gradient(90deg, #fff0be, #e4b963, transparent);
+}
+
+.crest-gem {
+  font-size: 10px;
+  color: #f4cb76;
+  text-shadow: 0 0 8px rgba(244, 203, 118, 0.75);
+}
+
+.crest-title {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #f9e8c4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* ==================== 厚塗油畫紅寶石立體鑲金對話框面板 ==================== */
 .sanctuary-card {
   flex: 0 0 auto;
-  width: min(520px, 100%);
-  max-height: 41dvh;
+  width: min(532px, 100%);
+  max-height: 42dvh;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: rgba(9, 6, 18, 0.78);
-  border: 1px solid rgba(226, 186, 110, 0.38);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 232, 182, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: 8px;
+  padding: 16px 19px 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
+  border-image-slice: 180 196 180 196 fill;
+  border-image-width: 36px 40px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.9));
 }
 
 .sanctuary-card.hidden {
@@ -254,16 +347,35 @@ body.sanctuary-mode #sanctuary-screen {
 }
 
 .reading-card {
-  max-height: 67dvh;
+  max-height: 68dvh;
 }
 
+/* 對話框頂部人物銘牌列＋手繪鎏金雙線分隔飾紋 */
 .sanctuary-card-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid rgba(218, 181, 109, 0.2);
+  padding-bottom: 8px;
+}
+
+.sanctuary-card-header::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(181, 131, 52, 0.08) 0%,
+    rgba(223, 177, 91, 0.78) 28%,
+    #ffe8ab 50%,
+    rgba(223, 177, 91, 0.78) 72%,
+    rgba(181, 131, 52, 0.08) 100%
+  );
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
 }
 
 .persona-badge {
@@ -272,58 +384,97 @@ body.sanctuary-mode #sanctuary-screen {
   gap: 7px;
 }
 
+/* 鑲金四角星芒狀態燈 */
 .persona-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f3c86f;
-  box-shadow: 0 0 8px rgba(243, 200, 111, 0.85);
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  background: radial-gradient(circle, #fff8dc 0%, #f3c668 55%, #a87224 100%);
+  clip-path: polygon(
+    50% 0%,
+    64% 36%,
+    100% 50%,
+    64% 64%,
+    50% 100%,
+    36% 64%,
+    0% 50%,
+    36% 36%
+  );
+  filter: drop-shadow(0 0 5px rgba(245, 200, 108, 0.9));
 }
 
 .persona-dot.thinking {
-  background: #b9ceff;
-  box-shadow: 0 0 10px rgba(185, 206, 255, 0.9);
-  animation: pulseDot 1.1s ease-in-out infinite;
+  background: radial-gradient(circle, #ffffff 0%, #bfd4ff 58%, #6d8ad8 100%);
+  filter: drop-shadow(0 0 7px rgba(185, 206, 255, 0.95));
+  animation: pulseDot 1.15s ease-in-out infinite;
 }
 
 @keyframes pulseDot {
-  0%, 100% { transform: scale(0.88); opacity: 0.65; }
-  50% { transform: scale(1.2); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.22) rotate(12deg);
+    opacity: 1;
+  }
 }
 
 .persona-name {
-  font-size: 13.5px;
+  font-family: var(--font-serif);
+  font-size: 14px;
   font-weight: 700;
-  color: #f9e7c2;
-  letter-spacing: 0.04em;
+  color: #ffeac0;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(220, 170, 82, 0.25);
 }
 
 .persona-state {
+  font-family: var(--font-serif);
   font-size: 11.5px;
-  color: rgba(236, 214, 172, 0.68);
+  color: rgba(240, 216, 170, 0.76);
+  letter-spacing: 0.04em;
 }
 
+/* 右上角「直接隨機洗牌」深色油畫鑲金小牌匾 */
 .ghost-link-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(218, 181, 109, 0.28);
-  color: rgba(244, 226, 188, 0.82);
+  font-family: var(--font-serif);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 6px 11px;
+  border-image-repeat: stretch;
+  color: #f6e2b6;
   font-size: 11.5px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 5px 13px;
   cursor: pointer;
   pointer-events: auto;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.ghost-link-btn:hover {
+  filter: brightness(1.1) drop-shadow(0 3px 8px rgba(218, 174, 88, 0.28));
 }
 
 .ghost-link-btn:active {
-  transform: scale(0.96);
+  transform: translateY(1px) scale(0.97);
 }
 
-/* 純文字聊天訊息捲動區 */
+/* ==================== 油畫筆觸手稿風對話訊息區 ==================== */
 .chat-messages {
   flex: 1 1 auto;
-  min-height: 110px;
-  max-height: 28dvh;
+  min-height: 104px;
+  max-height: 26dvh;
   overflow-y: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -331,89 +482,146 @@ body.sanctuary-mode #sanctuary-screen {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding-right: 3px;
+  padding: 2px 4px 2px 2px;
 }
 
 .chat-bubble {
-  max-width: 88%;
+  max-width: 90%;
   padding: 9px 13px;
-  border-radius: 15px;
+  font-family: var(--font-serif);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.62;
+  letter-spacing: 0.02em;
   word-break: break-word;
   user-select: text;
   -webkit-user-select: text;
+  position: relative;
 }
 
+/* 索拉雅話語：深靛褐油畫畫布肌理＋左側立體鑲金箔飾條 */
 .chat-bubble.assistant {
   align-self: flex-start;
-  background: rgba(32, 23, 52, 0.86);
-  border: 1px solid rgba(224, 186, 112, 0.32);
-  border-top-left-radius: 4px;
-  color: #f8ecd2;
+  border-radius: 2px 9px 7px 2px;
+  background-image:
+    linear-gradient(135deg, rgba(22, 15, 34, 0.9) 0%, rgba(36, 23, 28, 0.86) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 280px auto;
+  border-top: 1px solid rgba(222, 178, 96, 0.42);
+  border-right: 1px solid rgba(204, 158, 78, 0.28);
+  border-bottom: 1px solid rgba(156, 114, 48, 0.38);
+  border-left: 3.5px solid #dfaf56;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 236, 186, 0.22),
+    inset 0 0 18px rgba(6, 3, 12, 0.55),
+    0 5px 14px rgba(0, 0, 0, 0.55);
+  color: #faeed5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
 }
 
+/* 提問者話語：暖赭金厚塗油畫牌箋＋右側鍛敲金箔邊條 */
 .chat-bubble.user {
   align-self: flex-end;
-  background: linear-gradient(135deg, rgba(176, 130, 58, 0.88), rgba(126, 84, 32, 0.88));
-  border: 1px solid rgba(252, 220, 154, 0.55);
-  border-top-right-radius: 4px;
-  color: #fff9ec;
+  border-radius: 9px 2px 2px 7px;
+  background-image:
+    linear-gradient(135deg, rgba(134, 88, 34, 0.88) 0%, rgba(86, 52, 18, 0.92) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 260px auto;
+  background-blend-mode: normal, soft-light;
+  border-top: 1px solid rgba(255, 228, 164, 0.58);
+  border-left: 1px solid rgba(232, 190, 110, 0.36);
+  border-bottom: 1px solid rgba(120, 76, 24, 0.65);
+  border-right: 3.5px solid #ffd985;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 196, 0.32),
+    0 5px 14px rgba(0, 0, 0, 0.58);
+  color: #fff9eb;
+  text-shadow: 0 1px 2px rgba(20, 10, 2, 0.92);
 }
 
 .chat-bubble.typing-indicator {
-  color: rgba(244, 224, 182, 0.75);
+  color: rgba(246, 224, 180, 0.82);
   font-size: 13px;
   font-style: italic;
 }
 
-/* 純文字輸入列（16px 避免 iOS Safari 點擊輸入框時自動放大畫面） */
+/* ==================== 凹雕鑲金輸入槽與 24K 鍛敲金箔按鈕 ==================== */
 .chat-input-bar {
   display: flex;
   gap: 8px;
-  align-items: center;
+  align-items: stretch;
+  padding-top: 2px;
 }
 
 .chat-input-bar.hidden {
   display: none;
 }
 
+/* 16px 避免 iOS Safari 點擊輸入框自動縮放，外框套用深色油畫鉚釘鑲金凹槽 */
 #consult-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(224, 187, 117, 0.42);
-  background: rgba(8, 6, 18, 0.78);
-  color: #fff6e2;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 9px 15px;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 8px 14px;
+  border-image-repeat: stretch;
+  font-family: var(--font-serif);
+  color: #fff7e4;
   font-size: 16px;
-  line-height: 1.3;
+  line-height: 1.32;
   outline: none;
   user-select: text;
   -webkit-user-select: text;
   touch-action: manipulation;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+  transition: filter 0.18s ease;
 }
 
 #consult-input::placeholder {
-  color: rgba(236, 218, 182, 0.42);
+  color: rgba(232, 210, 168, 0.48);
+  font-family: var(--font-serif);
 }
 
 #consult-input:focus {
-  border-color: rgba(248, 210, 134, 0.85);
-  box-shadow: 0 0 0 2px rgba(224, 178, 92, 0.22);
+  filter: brightness(1.08) drop-shadow(0 0 10px rgba(232, 186, 94, 0.42));
 }
 
 .send-btn {
   flex: 0 0 auto;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 224, 158, 0.72);
-  background: linear-gradient(135deg, rgba(190, 142, 66, 0.95), rgba(134, 88, 32, 0.95));
-  color: #fff8eb;
+  min-width: 86px;
+  padding: 9px 24px;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/plaque_gold.webp');
+  border-image-slice: 30 92 30 92 fill;
+  border-image-width: 8px 24px;
+  border-image-repeat: stretch;
+  font-family: var(--font-serif);
+  color: #fff9ec;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 1px 2px rgba(18, 8, 2, 0.96),
+    0 0 8px rgba(38, 18, 4, 0.85);
   cursor: pointer;
   touch-action: manipulation;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.72));
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+  filter: brightness(1.07) drop-shadow(0 5px 14px rgba(226, 178, 88, 0.36));
+}
+
+.send-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
 }
 
 .send-btn:disabled {
@@ -421,7 +629,7 @@ body.sanctuary-mode #sanctuary-screen {
   cursor: default;
 }
 
-/* 定題完成確認列 */
+/* ==================== 定題完成確認鑲金牌箋 ==================== */
 .ready-bar {
   display: flex;
   flex-direction: column;
@@ -434,10 +642,17 @@ body.sanctuary-mode #sanctuary-screen {
 }
 
 .ready-question-box {
-  padding: 9px 12px;
-  border-radius: 13px;
-  background: rgba(218, 174, 88, 0.12);
-  border: 1px solid rgba(236, 196, 118, 0.42);
+  padding: 10px 14px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(135deg, rgba(64, 42, 18, 0.62), rgba(28, 18, 34, 0.82)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 300px auto;
+  border: 1px solid rgba(232, 190, 108, 0.56);
+  box-shadow:
+    inset 0 0 0 2px rgba(14, 9, 20, 0.78),
+    inset 0 0 0 3px rgba(218, 172, 86, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -445,20 +660,22 @@ body.sanctuary-mode #sanctuary-screen {
 
 .rq-label {
   font-size: 11px;
-  color: #e6c177;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: #f0ca7a;
+  letter-spacing: 0.08em;
 }
 
 .rq-question {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #fff7e4;
-  line-height: 1.45;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff8e6;
+  line-height: 1.48;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .rq-spread {
   font-size: 12px;
-  color: #f3d596;
+  color: #f5d89a;
 }
 
 .ready-actions {
@@ -469,12 +686,19 @@ body.sanctuary-mode #sanctuary-screen {
 
 /* ==================== 階段四：解牌結果面板 ==================== */
 .reading-spread-pill {
+  font-family: var(--font-serif);
   font-size: 11.5px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(218, 174, 88, 0.18);
-  border: 1px solid rgba(236, 196, 118, 0.4);
-  color: #f6dc9f;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 6px 11px;
+  border-image-repeat: stretch;
+  color: #ffe3a4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .reading-cards-strip {
@@ -486,16 +710,22 @@ body.sanctuary-mode #sanctuary-screen {
 }
 
 .reading-mini-card {
-  flex: 1 0 68px;
-  max-width: 96px;
+  flex: 1 0 70px;
+  max-width: 98px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 5px 4px;
-  border-radius: 10px;
-  background: rgba(22, 16, 38, 0.76);
-  border: 1px solid rgba(218, 181, 109, 0.28);
+  padding: 6px 5px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(180deg, rgba(24, 16, 36, 0.88), rgba(14, 9, 22, 0.92)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 200px auto;
+  border: 1px solid rgba(220, 178, 98, 0.44);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 232, 178, 0.12),
+    0 4px 10px rgba(0, 0, 0, 0.55);
   text-align: center;
 }
 
@@ -503,8 +733,9 @@ body.sanctuary-mode #sanctuary-screen {
   width: 38px;
   height: 66px;
   object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid rgba(236, 198, 120, 0.55);
+  border-radius: 2px;
+  border: 1px solid #e6bc6a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
 .reading-mini-card img.rev {
@@ -513,19 +744,19 @@ body.sanctuary-mode #sanctuary-screen {
 
 .reading-mini-card .rmc-slot {
   font-size: 10px;
-  color: rgba(244, 224, 182, 0.72);
+  color: rgba(244, 224, 182, 0.76);
   line-height: 1.2;
 }
 
 .reading-mini-card .rmc-name {
   font-size: 11px;
-  font-weight: 600;
-  color: #ffe5a6;
-  line-height: 1.2;
+  font-weight: 700;
+  color: #ffe6a8;
+  line-height: 1.22;
 }
 
 .reading-mini-card .rmc-name.rev {
-  color: #c2d3ff;
+  color: #c8d8ff;
 }
 
 .reading-scroll {
@@ -537,7 +768,7 @@ body.sanctuary-mode #sanctuary-screen {
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   padding-right: 4px;
 }
 
@@ -545,8 +776,8 @@ body.sanctuary-mode #sanctuary-screen {
   padding: 22px 12px;
   text-align: center;
   font-size: 13.5px;
-  color: #ebd099;
-  line-height: 1.6;
+  color: #f0d39a;
+  line-height: 1.65;
 }
 
 .reading-loading.hidden {
@@ -554,10 +785,17 @@ body.sanctuary-mode #sanctuary-screen {
 }
 
 .reading-section {
-  padding: 10px 12px;
-  border-radius: 13px;
-  background: rgba(24, 17, 40, 0.72);
-  border: 1px solid rgba(218, 181, 109, 0.22);
+  padding: 11px 14px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(135deg, rgba(22, 15, 34, 0.88), rgba(32, 20, 26, 0.86)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 320px auto;
+  border: 1px solid rgba(214, 170, 88, 0.36);
+  border-left: 3px solid #d9aa52;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 188, 0.14),
+    0 5px 14px rgba(0, 0, 0, 0.48);
   margin-bottom: 9px;
 }
 
@@ -566,17 +804,18 @@ body.sanctuary-mode #sanctuary-screen {
 }
 
 .reading-section h3 {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
-  color: #f0ca7d;
+  color: #f6d184;
   margin-bottom: 6px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .reading-section p {
   font-size: 13.5px;
-  line-height: 1.65;
-  color: #f7ebd2;
+  line-height: 1.68;
+  color: #f8ecd4;
   white-space: pre-line;
   user-select: text;
   -webkit-user-select: text;
@@ -584,7 +823,7 @@ body.sanctuary-mode #sanctuary-screen {
 
 .obs-item {
   padding: 8px 0;
-  border-top: 1px solid rgba(218, 181, 109, 0.14);
+  border-top: 1px solid rgba(218, 178, 98, 0.2);
 }
 
 .obs-item:first-of-type {
@@ -603,22 +842,22 @@ body.sanctuary-mode #sanctuary-screen {
 .obs-card-tag {
   font-size: 12px;
   font-weight: 700;
-  color: #ffe39e;
+  color: #ffe5a3;
 }
 
 .obs-elem-tag {
   font-size: 11.5px;
   padding: 1px 8px;
-  border-radius: 999px;
-  background: rgba(218, 174, 88, 0.2);
-  border: 1px solid rgba(236, 196, 118, 0.42);
-  color: #fff2d2;
+  border-radius: 2px;
+  background: rgba(206, 158, 72, 0.22);
+  border: 1px solid rgba(236, 196, 118, 0.48);
+  color: #fff3d4;
 }
 
 .obs-text {
   font-size: 13px;
-  line-height: 1.58;
-  color: rgba(247, 235, 210, 0.9);
+  line-height: 1.62;
+  color: rgba(248, 236, 212, 0.92);
 }
 
 .reading-footer {
@@ -629,7 +868,7 @@ body.sanctuary-mode #sanctuary-screen {
   padding-top: 2px;
 }
 
-/* ==================== 3D 牌桌暗場與 HUD 介面 ==================== */
+/* ==================== 3D 牌桌暗場與手繪鑲金 HUD 介面 ==================== */
 #spotlight-vignette {
   position: fixed;
   inset: 0;
@@ -653,25 +892,27 @@ body.closeup-active #spotlight-vignette.active {
   opacity: 0.45;
 }
 
-/* 拿近到眼前時的牌名與繁中牌義展示橫幅（永遠置於最上層） */
+/* 拿近到眼前時的牌名與牌義展示鑲金油畫牌匾（永遠置於最上層） */
 .closeup-banner {
   position: fixed;
-  bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: min(360px, calc(100vw - 28px));
+  max-width: min(376px, calc(100vw - 24px));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 12px 20px;
-  border-radius: 16px;
-  background: rgba(14, 10, 26, 0.92);
-  border: 1px solid rgba(236, 196, 118, 0.6);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78), 0 0 24px rgba(218, 172, 90, 0.24);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 17px 24px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
+  border-image-slice: 180 196 180 196 fill;
+  border-image-width: 30px 34px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.92));
   pointer-events: none;
   z-index: 50;
   text-align: center;
@@ -686,52 +927,54 @@ body.closeup-active #spotlight-vignette.active {
 
 .closeup-banner .cb-slot {
   font-size: 12px;
-  color: #e2be78;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: #ebd6a3;
+  letter-spacing: 0.08em;
 }
 
 .closeup-banner .cb-name {
   font-size: 18px;
   font-weight: 700;
-  color: #fff6e0;
-  line-height: 1.25;
+  color: #fff7e2;
+  line-height: 1.28;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .closeup-banner .cb-name span {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(244, 232, 200, 0.74);
+  color: rgba(244, 230, 196, 0.78);
   margin-left: 4px;
 }
 
 .closeup-banner .cb-orient {
   font-size: 12px;
-  font-weight: 600;
-  padding: 2px 11px;
-  border-radius: 999px;
+  font-weight: 700;
+  padding: 2px 12px;
+  border-radius: 2px;
   margin-top: 1px;
 }
 
 .closeup-banner .cb-orient.up-tag {
-  background: rgba(218, 174, 88, 0.24);
-  color: #ffe39e;
-  border: 1px solid rgba(238, 198, 118, 0.5);
+  background: rgba(212, 166, 78, 0.28);
+  color: #ffe6a6;
+  border: 1px solid rgba(240, 198, 114, 0.62);
 }
 
 .closeup-banner .cb-orient.rev-tag {
-  background: rgba(132, 158, 235, 0.22);
-  color: #c6d6ff;
-  border: 1px solid rgba(152, 178, 245, 0.45);
+  background: rgba(124, 150, 228, 0.24);
+  color: #ccdafe;
+  border: 1px solid rgba(156, 182, 246, 0.52);
 }
 
 .closeup-banner .cb-desc {
   font-size: 12.5px;
-  line-height: 1.48;
-  color: rgba(248, 236, 208, 0.88);
+  line-height: 1.52;
+  color: rgba(249, 237, 210, 0.92);
   margin-top: 2px;
 }
 
-/* 抽牌進度小膠囊列 */
+/* 抽牌進度小銘牌列 */
 .slot-pills {
   display: flex;
   flex-wrap: wrap;
@@ -746,32 +989,32 @@ body.closeup-active #spotlight-vignette.active {
 .slot-pill {
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(244, 232, 200, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  background: rgba(16, 11, 24, 0.72);
+  color: rgba(242, 226, 190, 0.56);
+  border: 1px solid rgba(208, 168, 92, 0.24);
 }
 
 .slot-pill.done {
-  background: rgba(212, 168, 86, 0.2);
-  color: #ebd099;
-  border-color: rgba(212, 168, 86, 0.42);
+  background: rgba(188, 142, 62, 0.24);
+  color: #f0d59d;
+  border-color: rgba(224, 180, 96, 0.52);
 }
 
 .slot-pill.current {
-  background: rgba(228, 180, 92, 0.34);
-  color: #fff6df;
-  border-color: #f6cf7d;
-  font-weight: 600;
-  box-shadow: 0 0 10px rgba(228, 180, 92, 0.35);
+  background: linear-gradient(135deg, rgba(196, 146, 62, 0.48), rgba(132, 88, 28, 0.55));
+  color: #fff8e5;
+  border-color: #f8d280;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(228, 180, 92, 0.4);
 }
 
 /* 3D 牌桌頂部資訊列 */
 #hud-top {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  left: max(14px, env(safe-area-inset-left));
-  right: max(14px, env(safe-area-inset-right));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -797,21 +1040,24 @@ body.sanctuary-mode #hud-top .glass-btn {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 8px 14px;
-  max-width: calc(100vw - 104px);
-  background: rgba(18, 12, 28, 0.76);
-  border: 1px solid rgba(218, 181, 109, 0.34);
-  border-radius: 14px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  padding: 10px 16px;
+  max-width: calc(100vw - 110px);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 9px 16px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.78));
 }
 
 .star-icon {
-  color: #e4be74;
-  font-size: 16px;
-  line-height: 1.3;
+  color: #f0c874;
+  font-size: 15px;
+  line-height: 1.35;
   flex: 0 0 auto;
+  text-shadow: 0 0 8px rgba(240, 200, 116, 0.65);
 }
 
 .title-text-wrap {
@@ -819,15 +1065,17 @@ body.sanctuary-mode #hud-top .glass-btn {
 }
 
 .title-badge h1 {
+  font-family: var(--font-serif);
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #f7e6c4;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #faeccb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 
 .question-sub {
   font-size: 11.5px;
-  color: #ebd094;
+  color: #efd296;
   margin-top: 2px;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -841,7 +1089,7 @@ body.sanctuary-mode #hud-top .glass-btn {
 
 .title-badge p#status-hint {
   font-size: 12px;
-  color: rgba(244, 232, 200, 0.76);
+  color: rgba(246, 232, 200, 0.82);
   margin-top: 2px;
 }
 
@@ -878,65 +1126,84 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   pointer-events: none;
 }
 
+/* 共用鍛敲鑲金與深色油畫牌匾按鈕 */
 .glass-btn {
   pointer-events: auto;
   cursor: pointer;
-  border: 1px solid rgba(224, 187, 117, 0.4);
-  background: rgba(24, 16, 38, 0.8);
-  color: #f6e7c6;
+  font-family: var(--font-serif);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 8px 15px;
+  border-image-repeat: stretch;
+  color: #f8e8c6;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  padding: 10px 18px;
-  border-radius: 999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 10px 20px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.75));
+  transition: transform 0.14s ease, filter 0.18s ease;
   white-space: nowrap;
 }
 
-.glass-btn:active {
-  transform: scale(0.95);
+.glass-btn:hover {
+  filter: brightness(1.08) drop-shadow(0 6px 16px rgba(224, 178, 90, 0.3));
 }
 
+.glass-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+/* 主行動按鈕：24K 立體鍛敲金箔星芒牌匾 */
 .primary-btn {
-  background: linear-gradient(135deg, rgba(188, 141, 66, 0.92), rgba(132, 88, 32, 0.92));
-  border-color: rgba(255, 224, 158, 0.75);
-  color: #fff8ea;
-  box-shadow: 0 6px 22px rgba(188, 141, 66, 0.32);
+  border-image-source: url('./assets/ui/plaque_gold.webp');
+  border-image-slice: 30 92 30 92 fill;
+  border-image-width: 9px 26px;
+  padding: 10px 28px;
+  color: #fff9eb;
+  text-shadow:
+    0 1px 2px rgba(18, 8, 2, 0.96),
+    0 0 9px rgba(40, 18, 4, 0.86);
+  filter: drop-shadow(0 7px 18px rgba(0, 0, 0, 0.82));
 }
 
 .secondary-btn {
-  background: rgba(26, 18, 40, 0.82);
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 8px 15px;
 }
 
 .compact-btn {
-  padding: 9px 14px;
+  padding: 9px 17px;
   font-size: 13px;
 }
 
 .icon-btn {
-  padding: 9px 14px;
+  padding: 9px 15px;
   font-size: 13px;
 }
 
-/* 手感調校面板 */
+/* 手感調校面板（套用同款紅寶石鑲金油畫畫框） */
 #tuning-panel {
   position: fixed;
-  top: calc(max(12px, env(safe-area-inset-top)) + 54px);
-  right: max(14px, env(safe-area-inset-right));
-  width: min(300px, calc(100vw - 28px));
+  top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+  right: max(12px, env(safe-area-inset-right));
+  width: min(306px, calc(100vw - 24px));
   max-height: calc(100vh - 150px);
   overflow-y: auto;
   touch-action: pan-y;
-  background: rgba(19, 13, 30, 0.92);
-  border: 1px solid rgba(218, 181, 109, 0.38);
-  border-radius: 16px;
-  padding: 16px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
+  border-image-slice: 180 196 180 196 fill;
+  border-image-width: 32px 36px;
+  border-image-repeat: stretch;
+  padding: 18px 20px;
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.88));
   z-index: 60;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -953,19 +1220,19 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   align-items: center;
   margin-bottom: 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(218, 181, 109, 0.2);
+  border-bottom: 1px solid rgba(218, 181, 109, 0.3);
 }
 
 .panel-header h2 {
   font-size: 14px;
-  font-weight: 600;
-  color: #ecd095;
+  font-weight: 700;
+  color: #f2d496;
 }
 
 .close-btn {
   background: transparent;
   border: none;
-  color: rgba(244, 232, 200, 0.75);
+  color: rgba(244, 232, 200, 0.82);
   font-size: 16px;
   cursor: pointer;
   padding: 2px 6px;
@@ -979,13 +1246,13 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: rgba(246, 233, 204, 0.88);
+  color: rgba(246, 233, 204, 0.9);
   margin-bottom: 5px;
 }
 
 .control-group input[type="range"] {
   width: 100%;
-  accent-color: #d9aa55;
+  accent-color: #dfaf56;
   height: 6px;
   cursor: pointer;
   touch-action: pan-x;
@@ -1001,21 +1268,19 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   gap: 8px;
   font-size: 12.5px;
   cursor: pointer;
-  color: rgba(246, 233, 204, 0.9);
+  color: rgba(246, 233, 204, 0.92);
 }
 
 .checkbox-label input[type="checkbox"] {
-  accent-color: #d9aa55;
+  accent-color: #dfaf56;
   width: 16px;
   height: 16px;
 }
 
 .reset-btn {
   width: 100%;
-  padding: 8px 12px;
+  padding: 9px 14px;
   font-size: 12.5px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
 }
 
 @media (max-width: 480px) {
@@ -1027,14 +1292,24 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   }
   .glass-btn {
     font-size: 13px;
-    padding: 9px 15px;
+    padding: 9px 17px;
+  }
+  .primary-btn {
+    padding: 9px 24px;
+    border-image-width: 8px 23px;
   }
   .sanctuary-card {
-    padding: 11px 13px;
-    border-radius: 17px;
+    padding: 15px 16px 15px;
+    border-image-width: 32px 35px;
   }
   .chat-bubble {
     font-size: 13.5px;
-    padding: 8px 12px;
+    padding: 8px 11px;
+  }
+  .sanctuary-top-crest {
+    padding: 4px 14px;
+  }
+  .crest-title {
+    font-size: 11.5px;
   }
 }
