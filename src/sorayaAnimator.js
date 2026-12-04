@@ -144,7 +144,7 @@ const CHAR_RIG_VERT = `
   }
 `;
 
-// Layer 1 & Layer 3 角色片段著色器（uIsArmsPass=0 時啟用零跳動眼皮捲簾眨眼；uIsArmsPass=1 時渲染前景手肘與雙手）
+// Layer 1 & Layer 3 角色片段著色器（uIsArmsPass=0 時啟用 Live2D 式解剖曲線眼皮與睫毛變形眨眼；uIsArmsPass=1 時渲染前景手肘與雙手）
 const CHAR_RIG_FRAG = `
   precision highp float;
   varying vec2 vUv;
@@ -155,15 +155,96 @@ const CHAR_RIG_FRAG = `
   uniform float uBlink;
   uniform float uTableGlow;
 
-  vec3 evalEyeSocket(vec2 uv, vec2 center, vec2 radii, float tiltRad) {
-    vec2 d = uv - center;
-    float c = cos(tiltRad);
-    float s = sin(tiltRad);
-    vec2 local = vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
-    vec2 norm = local / radii;
-    float dist = length(norm);
-    float mask = 1.0 - smoothstep(0.66, 1.02, dist);
-    return vec3(mask, norm.x, norm.y);
+  float evalCubic(vec4 c, float t) {
+    return c.x + t * (c.y + t * (c.z + t * c.w));
+  }
+
+  vec4 sampleAnatomicalEye(
+    vec2 px,
+    float xc,
+    float hw,
+    vec4 cTop,
+    vec4 cOpen,
+    vec4 cClose,
+    vec4 cBot,
+    float b,
+    out float outMask
+  ) {
+    outMask = 0.0;
+    float t = (px.x - xc) / hw;
+    if (abs(t) >= 1.20) {
+      return vec4(0.0);
+    }
+
+    float horizMask = 1.0 - smoothstep(0.88, 1.18, abs(t));
+    float tc = clamp(t, -1.06, 1.06);
+
+    float yTop = evalCubic(cTop, tc);
+    float yOpen = evalCubic(cOpen, tc);
+    float yClose = max(yOpen, evalCubic(cClose, tc));
+    float yBot = evalCubic(cBot, tc);
+
+    if (px.y <= yTop - 2.0 || px.y >= yBot + 2.0) {
+      return vec4(0.0);
+    }
+
+    float vertMask =
+      smoothstep(yTop - 1.5, yTop + 2.5, px.y) *
+      (1.0 - smoothstep(yBot - 2.5, yBot + 1.5, px.y));
+    float mask = horizMask * vertMask;
+    if (mask <= 0.001) {
+      return vec4(0.0);
+    }
+    outMask = mask;
+
+    // 內外眼角錨定不動，上眼瞼弧線隨眨眼進度由上拱平滑過渡為半闔直線再轉為下彎新月線
+    float be = b * horizMask;
+    float yLid = mix(yOpen, yClose, be);
+    float dy = px.y - yLid;
+
+    // 1. 眼瞼線上方：眉下固定不動，上眼皮與上睫毛根部同步向下延展（睜閉眼睫毛根部 100% 重合無斷裂）
+    float denomTop = max(1.5, yLid - yTop);
+    float sTop = clamp((px.y - yTop) / denomTop, 0.0, 1.15);
+    float sClamped = min(1.0, sTop);
+    float sExtra = max(0.0, sTop - 1.0) * denomTop;
+    float yoUp = yTop + sClamped * (yOpen - yTop) + sExtra;
+    float ycUp = yTop + sClamped * (yClose - yTop) + sExtra;
+
+    vec4 colOpenUp = texture2D(uTexPrimary, vec2(px.x, yoUp) / 1024.0);
+    vec4 colCloseUp = texture2D(uTexClose, vec2(px.x, ycUp) / 1024.0);
+    vec4 colUp = mix(colOpenUp, colCloseUp, smoothstep(0.05, 0.85, b));
+
+    if (dy <= -1.2) {
+      return colUp;
+    }
+
+    // 2. 眼瞼線下方：金色瞳孔留駐眼窩，下眼瞼微幅自然上提，閉眼長睫毛隨眼皮下翻透視展開
+    float denomBot = max(1.5, yBot - yLid);
+    float uBot = clamp(max(0.0, dy) / denomBot, 0.0, 1.0);
+    float lowerLift = 1.5 * be * (1.0 - uBot);
+    float yoLo = px.y + lowerLift;
+
+    float lashProj = 0.36 + 0.64 * b;
+    float ycLo = yClose + max(0.0, dy) / lashProj;
+
+    vec4 colOpenLo = texture2D(uTexPrimary, vec2(px.x, yoLo) / 1024.0);
+    vec4 colCloseLo = texture2D(uTexClose, vec2(px.x, ycLo) / 1024.0);
+
+    float lumaC = dot(colCloseLo.rgb, vec3(0.299, 0.587, 0.114));
+    float lashDarkness = 1.0 - smoothstep(0.18, 0.48, lumaC);
+    float lashReach = 2.0 + 6.5 * b;
+    float lashBand = 1.0 - smoothstep(0.0, lashReach, max(0.0, dy));
+
+    float wLashes = lashBand * (0.30 + 0.70 * lashDarkness) * smoothstep(0.08, 0.72, b);
+    float wSettle = smoothstep(0.62, 0.98, b);
+    vec4 colLo = mix(colOpenLo, colCloseLo, max(wLashes, wSettle));
+
+    if (dy >= 1.2) {
+      return colLo;
+    }
+
+    float seam = smoothstep(-1.2, 1.2, dy);
+    return mix(colUp, colLo, seam);
   }
 
   void main() {
@@ -177,25 +258,44 @@ const CHAR_RIG_FRAG = `
       if (col.a <= 0.003) discard;
     } else {
       float b = clamp(uBlink, 0.0, 1.0);
-      // 原角色油畫版 (1024x1024) 精準雙眼 UV：左眼 (438/1024, 313/1024)、右眼 (535/1024, 326/1024)，傾角 +8 度
-      vec3 leftEye = evalEyeSocket(vUv, vec2(0.4277, 0.3057), vec2(0.0445, 0.0240), 0.14);
-      vec3 rightEye = evalEyeSocket(vUv, vec2(0.5225, 0.3184), vec2(0.0435, 0.0240), 0.14);
+      vec4 colBase = texture2D(uTexPrimary, vUv);
 
-      float eyeMask = max(leftEye.x, rightEye.x);
-      float localY = leftEye.x >= rightEye.x ? leftEye.z : rightEye.z;
-
-      if (b <= 0.002 || eyeMask <= 0.001) {
-        col = texture2D(uTexPrimary, vUv);
+      if (b <= 0.001 || vUv.y < 0.26 || vUv.y > 0.36 || vUv.x < 0.38 || vUv.x > 0.58) {
+        col = colBase;
       } else {
-        // 不透明眼皮捲簾式自然下闔 (Eyelid Curtain)：零全圖跳動、零半透明白霧疊影
-        float lidEdge = mix(-0.84, 0.88, b);
-        float curtain = (1.0 - smoothstep(lidEdge - 0.18, lidEdge + 0.12, localY)) * eyeMask;
+        vec2 px = vUv * 1024.0;
+        float eyeMask = 0.0;
+        vec4 eyeCol = vec4(0.0);
 
-        vec4 colOpen = texture2D(uTexPrimary, vUv);
-        vec2 closeUv = vec2(vUv.x, clamp(vUv.y + (1.0 - b) * 0.019, 0.0, 1.0));
-        vec4 colClose = texture2D(uTexClose, closeUv);
+        if (px.x < 492.0) {
+          // 畫面左眼 (1024x1024 像素座標三次解剖曲線擬合)
+          eyeCol = sampleAnatomicalEye(
+            px,
+            442.5,
+            26.5,
+            vec4(293.0503, 12.1498, 5.9595, 1.3497),
+            vec4(303.5427, 10.0153, 7.8199, 2.3390),
+            vec4(321.8789, 2.4083, -9.9046, 8.4706),
+            vec4(333.4345, 2.0950, -8.8596, 7.4101),
+            b,
+            eyeMask
+          );
+        } else {
+          // 畫面右眼 (1024x1024 像素座標三次解剖曲線擬合)
+          eyeCol = sampleAnatomicalEye(
+            px,
+            542.5,
+            28.5,
+            vec4(315.0080, 0.0873, 5.7434, -0.3373),
+            vec4(324.7838, 1.0556, 7.0856, -2.1505),
+            vec4(341.3328, 1.4592, -10.0228, -3.1888),
+            vec4(352.9995, 0.8215, -8.9974, -1.8214),
+            b,
+            eyeMask
+          );
+        }
 
-        col = mix(colOpen, colClose, curtain);
+        col = eyeMask > 0.001 ? mix(colBase, eyeCol, eyeMask) : colBase;
       }
       if (col.a <= 0.003) discard;
     }
@@ -498,17 +598,24 @@ export class SorayaStage2D {
     // 1. 平滑視線與微視差追蹤
     this.pointerSmoothX += (this.pointerTargetX - this.pointerSmoothX) * Math.min(1, clampedDt * 2.4);
 
-    // 2. 自然眨眼與思考閉眼
+    // 2. 自然眨眼與思考閉眼（全程 C1 連續零初速突跳曲線）
     const targetThinkClose = this.state === 'THINKING' ? 1.0 : 0.0;
-    this.thinkCloseBlend += (targetThinkClose - this.thinkCloseBlend) * Math.min(1, clampedDt * 3.8);
+    const thinkStep = (this.state === 'THINKING' ? 2.4 : 2.1) * clampedDt;
+    if (this.thinkCloseBlend < targetThinkClose) {
+      this.thinkCloseBlend = Math.min(1.0, this.thinkCloseBlend + thinkStep);
+    } else if (this.thinkCloseBlend > targetThinkClose) {
+      this.thinkCloseBlend = Math.max(0.0, this.thinkCloseBlend - thinkStep);
+    }
+    const tc = this.thinkCloseBlend;
+    const smoothThinkClose = tc * tc * (3 - 2 * tc);
 
     this.blinkTimer -= clampedDt;
     if (this.blinkTimer <= 0 && this.blinkQueue.length === 0 && this.state !== 'THINKING') {
-      this.blinkQueue.push({ elapsed: 0, dur: 0.23 });
-      if (Math.random() < 0.16) {
-        this.blinkQueue.push({ elapsed: -0.10, dur: 0.21 });
+      this.blinkQueue.push({ elapsed: 0, dur: 0.36 + Math.random() * 0.05 });
+      if (Math.random() < 0.15) {
+        this.blinkQueue.push({ elapsed: -0.12, dur: 0.31 });
       }
-      this.blinkTimer = 3.4 + Math.random() * 3.4;
+      this.blinkTimer = 3.6 + Math.random() * 3.5;
     }
 
     let autoBlink = 0;
@@ -519,18 +626,21 @@ export class SorayaStage2D {
         const u = cur.elapsed / cur.dur;
         if (u >= 1) {
           this.blinkQueue.shift();
-        } else if (u < 0.36) {
-          const k = u / 0.36;
-          autoBlink = k * k * (3 - 2 * k);
-        } else if (u < 0.48) {
+        } else if (u < 0.38) {
+          // 柔和加速再輕觸下眼瞼（零瞬移感）
+          const k = u / 0.38;
+          autoBlink = 0.5 - 0.5 * Math.cos(Math.PI * k);
+        } else if (u < 0.45) {
           autoBlink = 1.0;
         } else {
-          const k = (u - 0.48) / 0.52;
-          autoBlink = 1.0 - k * (2 - k);
+          // 零斜率突跳柔和張開，尾段放慢讓上眼皮自然歸位
+          const k = (u - 0.45) / 0.55;
+          const kw = k * (1.45 - 0.45 * k);
+          autoBlink = 1.0 - kw * kw * (3 - 2 * kw);
         }
       }
     }
-    this.blinkValue = Math.max(this.thinkCloseBlend, autoBlink);
+    this.blinkValue = Math.max(smoothThinkClose, autoBlink);
 
     // 3. 偶發溫暖歪頭凝視慢速小動作
     if (this.gesturePhase > 0) {
