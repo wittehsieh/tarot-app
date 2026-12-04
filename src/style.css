@@ -35,6 +35,128 @@ body {
   touch-action: none;
 }
 
+/* ==================== 小說扉頁風全畫面直書迎賓 Loading 遮罩 ==================== */
+#loading-curtain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 9999;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    #181129 0%,
+    #0c0817 58%,
+    #06040c 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  opacity: 1;
+  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#loading-curtain.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-book-frame {
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  max-height: 860px;
+  border: 1px solid rgba(218, 181, 109, 0.26);
+  box-shadow: inset 0 0 0 4px rgba(10, 7, 20, 0.95), inset 0 0 0 5px rgba(218, 181, 109, 0.12);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 36px 24px;
+}
+
+.novel-vertical-poem {
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Songti TC", "STSong", "Noto Serif TC", "PMingLiU", Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 290px;
+  color: #f5e6c6;
+  letter-spacing: 0.22em;
+}
+
+.poem-line {
+  font-size: clamp(17px, 4.3vw, 21px);
+  font-weight: 400;
+  line-height: 1.9;
+  text-shadow: 0 0 18px rgba(232, 190, 112, 0.28);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.poem-line.line-first {
+  animation: poemReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.poem-line.line-second {
+  padding-top: 2.4em;
+  color: rgba(244, 226, 188, 0.86);
+  animation: poemReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+@keyframes poemReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.loading-progress-wrap {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.loading-bar-track {
+  width: 132px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(218, 181, 109, 0.16);
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  width: 8%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(218, 174, 88, 0.55), #ffe29e);
+  transition: width 0.28s ease;
+}
+
+.loading-status-label {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: rgba(232, 206, 156, 0.68);
+  white-space: nowrap;
+}
+
 /* ==================== 索拉雅 2D 星光帳篷環境 (問診 & 解牌) ==================== */
 #sanctuary-screen {
   position: fixed;
@@ -124,14 +246,14 @@ body.reading-view #soraya-stage-top {
 
 #soraya-char-wrap {
   height: 100%;
-  max-height: 410px;
-  max-width: min(92vw, 460px);
-  aspect-ratio: 951 / 827;
+  max-height: 420px;
+  max-width: min(92vw, 440px);
+  aspect-ratio: 960 / 975;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: -10px;
-  filter: drop-shadow(0 12px 28px rgba(5, 3, 12, 0.72));
+  margin-bottom: -8px;
+  filter: drop-shadow(0 14px 30px rgba(4, 2, 10, 0.78));
 }
 
 #soraya-char-canvas {

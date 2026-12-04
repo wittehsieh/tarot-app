@@ -11,7 +11,24 @@
     <title>星光塔羅帳篷 — 索拉雅占卜室</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body class="sanctuary-mode">
+  <body class="sanctuary-mode is-loading">
+    <!-- 小說扉頁風全畫面直書迎賓 Loading 遮罩 -->
+    <div id="loading-curtain" aria-live="polite">
+      <div class="loading-book-frame">
+        <div class="novel-vertical-poem">
+          <p class="poem-line line-first">推開星夜微光下的絨布帷幕</p>
+          <p class="poem-line line-second">讓心底的疑問，在燭火間慢慢顯影</p>
+        </div>
+
+        <div class="loading-progress-wrap">
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+          <span id="loading-status-label" class="loading-status-label">✦ 點亮星光帳篷中</span>
+        </div>
+      </div>
+    </div>
+
     <!-- 3D 塔羅洗牌、抽牌與暗場聚光燈開牌畫布 -->
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>

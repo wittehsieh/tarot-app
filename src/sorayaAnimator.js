@@ -1,13 +1,9 @@
 /**
  * 索拉雅 (Soraya) 2D 網格骨架即時動畫器 (Live2D 風格 WebGL Mesh-Deformation Rig)
  *
- * 將透明去背立繪 (soraya_open.webp / soraya_close.webp) 切分為高密度 2D 柔性網格：
- * - 手肘與前臂穩貼牌桌邊緣（底部錨定不動）
- * - 胸口與雙肩隨呼吸柔和起伏
- * - 頭部與上身帶雙頻自然微晃與溫暖歪頭傾聽動作
- * - 兩側捲髮、披肩與耳環具相位延遲的柔和擺動慣性
- * - 自然單眨眼、偶發雙眨眼、思考時閉眼深呼吸、說話時微幅前傾點頭節奏
- * - 搭配燭光搖曳光暈與漂浮星塵粒子
+ * - 全身單一基準立繪零跳動：身體、臉龐、五官、髮絲與雙手 100% 鎖定同一張高解析度座標系
+ * - 局部眼窩遮罩 + 上眼瞼下垂滾動變形 (Live2D Eyelid Roll)：眨眼時僅眼瞼自然下闔與抬起，絕無全圖位移或閃動
+ * - 雙肘穩貼牌桌前緣，胸肩隨呼吸起伏、上身與頭部柔和微晃、髮絲與耳環具相位延遲擺動慣性
  */
 
 const VERT_SRC = `
@@ -36,12 +32,12 @@ const VERT_SRC = `
 
     // 1. 身體以桌面雙肘中點 (0.5, 0.94) 為支點柔和左右微晃
     float heightFromTable = max(0.0, 0.94 - p.y);
-    p.x += uSway * heightFromTable * 1.15 * tableFree;
+    p.x += uSway * heightFromTable * 1.12 * tableFree;
 
-    // 2. 頭部與頸肩溫暖歪頭傾聽（以雙手托腮處 (0.5, 0.44) 為柔和旋轉支點）
-    float headMask = (1.0 - sstep(0.34, 0.62, p.y)) * tableFree;
+    // 2. 頭部與頸肩溫暖歪頭傾聽（以雙手托腮處 (0.5, 0.48) 為柔和旋轉支點）
+    float headMask = (1.0 - sstep(0.36, 0.64, p.y)) * tableFree;
     if (headMask > 0.001) {
-      vec2 pivot = vec2(0.5, 0.44);
+      vec2 pivot = vec2(0.5, 0.48);
       vec2 rel = p - pivot;
       float ang = uHeadTilt * headMask;
       float c = cos(ang);
@@ -52,21 +48,21 @@ const VERT_SRC = `
 
     // 3. 呼吸起伏：雙肩與胸口柔和抬升與微幅外擴
     float torsoMask = sstep(0.05, 0.25, p.y) * (1.0 - sstep(0.76, 0.96, p.y));
-    p.y -= uBreath * 0.0085 * tableFree;
-    p.x += (p.x - 0.5) * uBreath * 0.011 * torsoMask;
+    p.y -= uBreath * 0.0080 * tableFree;
+    p.x += (p.x - 0.5) * uBreath * 0.010 * torsoMask;
 
-    // 4. 說話／眨眼／傾聽時的細微點頭律動
+    // 4. 說話與傾聽時的細微呼吸頷首（已完全移除眨眼連帶點頭，確保眨眼時頭部零跳動）
     float upperMask = (1.0 - sstep(0.28, 0.68, p.y)) * tableFree;
     p.y += (uNod + uSpeakBob) * upperMask;
 
     // 5. 兩側長捲髮、頭紗與披肩的相位延遲柔波擺動（跟隨慣性）
     float sideDist = abs(aUv.x - 0.5);
     float hairMask = sstep(0.15, 0.36, sideDist) * sstep(0.14, 0.48, aUv.y) * tableFree;
-    float hairWave = sin(uTime * 1.15 - aUv.y * 5.2) * 0.0038 + sin(uTime * 0.68 - 0.95) * 0.0046;
+    float hairWave = sin(uTime * 1.12 - aUv.y * 5.0) * 0.0036 + sin(uTime * 0.64 - 0.95) * 0.0042;
     p.x += hairWave * hairMask;
-    p.y += cos(uTime * 1.05 - sideDist * 4.0) * 0.0018 * hairMask;
+    p.y += cos(uTime * 1.02 - sideDist * 4.0) * 0.0016 * hairMask;
 
-    // 6. 說話或專注傾聽時以桌面支點微幅前傾放大
+    // 6. 說話或專注傾聽時以桌面支點微幅前傾
     vec2 basePivot = vec2(0.5, 0.96);
     p = basePivot + (p - basePivot) * uLeanScale;
 
@@ -77,7 +73,7 @@ const VERT_SRC = `
 `;
 
 const FRAG_SRC = `
-  precision mediump float;
+  precision highp float;
   varying vec2 vUv;
 
   uniform sampler2D uTexOpen;
@@ -85,13 +81,48 @@ const FRAG_SRC = `
   uniform float uBlink;
   uniform float uCandleGlow;
 
+  // 計算單側眼窩的局部座標與柔和遮罩
+  vec3 evalEyeSocket(vec2 uv, vec2 center, vec2 radii, float tiltRad) {
+    vec2 d = uv - center;
+    float c = cos(tiltRad);
+    float s = sin(tiltRad);
+    vec2 local = vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
+    vec2 norm = local / radii;
+    float dist = length(norm);
+    float mask = 1.0 - smoothstep(0.68, 1.02, dist);
+    return vec3(mask, norm.x, norm.y);
+  }
+
   void main() {
     if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) {
       discard;
     }
-    vec4 colOpen = texture2D(uTexOpen, vUv);
-    vec4 colClose = texture2D(uTexClose, vUv);
-    vec4 col = mix(colOpen, colClose, clamp(uBlink, 0.0, 1.0));
+
+    float b = clamp(uBlink, 0.0, 1.0);
+
+    // 油畫版索拉雅雙眼精準 UV 座標：(960x975) 左眼 (0.4406, 0.2779)、右眼 (0.5677, 0.2759)
+    vec3 leftEye = evalEyeSocket(vUv, vec2(0.4406, 0.2779), vec2(0.052, 0.033), 0.03);
+    vec3 rightEye = evalEyeSocket(vUv, vec2(0.5677, 0.2759), vec2(0.052, 0.033), -0.03);
+
+    float eyeMask = max(leftEye.x, rightEye.x);
+    float localY = leftEye.x >= rightEye.x ? leftEye.z : rightEye.z;
+
+    // 眼窩以外 99% 區域完全只取基準睜眼圖，100% 杜絕任何像素跳動或壓縮色差！
+    vec4 col;
+    if (b <= 0.002 || eyeMask <= 0.001) {
+      col = texture2D(uTexOpen, vUv);
+    } else {
+      // 不透明上眼皮捲簾式自然下闔 (Eyelid Curtain)：
+      // 睫毛邊緣隨 b 由上眼褶 (-0.82) 往下滑至下眼瞼 (+0.86)，完全消除半透明疊影且眉眼周圍零位移
+      float lidEdge = mix(-0.82, 0.86, b);
+      float curtain = (1.0 - smoothstep(lidEdge - 0.16, lidEdge + 0.12, localY)) * eyeMask;
+
+      vec4 colOpen = texture2D(uTexOpen, vUv);
+      vec2 closeUv = vec2(vUv.x, clamp(vUv.y + (1.0 - b) * 0.022, 0.0, 1.0));
+      vec4 colClose = texture2D(uTexClose, closeUv);
+
+      col = mix(colOpen, colClose, curtain);
+    }
 
     // 溫暖燭光微幅呼吸提亮（髮絲與肩頭泛起柔和暖金光澤）
     float topWarmth = (1.0 - vUv.y * 0.55) * uCandleGlow;
@@ -116,15 +147,16 @@ export class SorayaStage2D {
     this.state = 'IDLE';
     this.active = true;
     this.loadedCount = 0;
+    this.readyResolvers = [];
 
     // 視線與微動作狀態
     this.pointerTargetX = 0; // [-1, 1]
     this.pointerSmoothX = 0;
     this.blinkValue = 0;
-    this.blinkTimer = 2.4;
-    this.blinkQueue = []; // 支援單眨與偶發雙眨
-    this.gestureTimer = 6.5;
-    this.gesturePhase = 0; // 偶發溫暖歪頭微笑小動作
+    this.blinkTimer = 2.6;
+    this.blinkQueue = []; // 支援自然單眨與偶發輕柔雙眨
+    this.gestureTimer = 7.0;
+    this.gesturePhase = 0; // 偶發溫暖歪頭傾聽小動作
     this.gestureDir = 1;
     this.leanCurrent = 1.0;
     this.thinkCloseBlend = 0;
@@ -251,9 +283,29 @@ export class SorayaStage2D {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       this.loadedCount++;
+      if (this.loadedCount >= 2) {
+        for (const resolve of this.readyResolvers) resolve();
+        this.readyResolvers = [];
+      }
+    };
+    img.onerror = () => {
+      this.loadedCount++;
+      if (this.loadedCount >= 2) {
+        for (const resolve of this.readyResolvers) resolve();
+        this.readyResolvers = [];
+      }
     };
     img.src = url;
     return tex;
+  }
+
+  whenReady() {
+    if (!this.gl || this.loadedCount >= 2) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.readyResolvers.push(resolve);
+    });
   }
 
   bindEvents() {
@@ -269,7 +321,6 @@ export class SorayaStage2D {
     if (!this.charCanvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // 角色畫布維持 951:827 比例並給予微幅擺動安全邊距
     const rect = this.charCanvas.getBoundingClientRect();
     const cw = Math.max(320, Math.round((rect.width || 420) * dpr));
     const ch = Math.max(280, Math.round((rect.height || 365) * dpr));
@@ -292,7 +343,6 @@ export class SorayaStage2D {
     if (this.state === nextState) return;
     const prev = this.state;
     this.state = nextState;
-    // 從思考閉眼轉為開口說話時，觸發一次溫柔抬眼與微傾小動作
     if (prev === 'THINKING' && nextState === 'SPEAKING') {
       this.triggerWarmGesture();
     }
@@ -318,20 +368,19 @@ export class SorayaStage2D {
     const t = nowMs * 0.001;
 
     // 1. 平滑追蹤玩家視線／指尖水平位置
-    this.pointerSmoothX += (this.pointerTargetX - this.pointerSmoothX) * Math.min(1, clampedDt * 2.8);
+    this.pointerSmoothX += (this.pointerTargetX - this.pointerSmoothX) * Math.min(1, clampedDt * 2.4);
 
-    // 2. 處理自然眨眼佇列與思考閉眼冥想狀態
+    // 2. 處理自然眨眼佇列（輕快閉合 -> 微停 -> 柔和睜開）與思考時緩慢閉眼
     const targetThinkClose = this.state === 'THINKING' ? 1.0 : 0.0;
-    this.thinkCloseBlend += (targetThinkClose - this.thinkCloseBlend) * Math.min(1, clampedDt * 5.2);
+    this.thinkCloseBlend += (targetThinkClose - this.thinkCloseBlend) * Math.min(1, clampedDt * 3.8);
 
     this.blinkTimer -= clampedDt;
     if (this.blinkTimer <= 0 && this.blinkQueue.length === 0 && this.state !== 'THINKING') {
-      // 排程一次柔和單眨，18% 機率排程靈動雙眨眼
-      this.blinkQueue.push({ elapsed: 0, dur: 0.28 });
-      if (Math.random() < 0.18) {
-        this.blinkQueue.push({ elapsed: -0.09, dur: 0.24 });
+      this.blinkQueue.push({ elapsed: 0, dur: 0.23 });
+      if (Math.random() < 0.16) {
+        this.blinkQueue.push({ elapsed: -0.10, dur: 0.21 });
       }
-      this.blinkTimer = 2.8 + Math.random() * 3.2;
+      this.blinkTimer = 3.4 + Math.random() * 3.4;
     }
 
     let autoBlink = 0;
@@ -342,21 +391,29 @@ export class SorayaStage2D {
         const u = cur.elapsed / cur.dur;
         if (u >= 1) {
           this.blinkQueue.shift();
+        } else if (u < 0.36) {
+          // 輕快自然下闔 (0 -> 0.36)
+          const k = u / 0.36;
+          autoBlink = k * k * (3 - 2 * k);
+        } else if (u < 0.48) {
+          // 睫毛輕觸微停 (0.36 -> 0.48)
+          autoBlink = 1.0;
         } else {
-          // 快速輕闔、柔和睜開曲線
-          autoBlink = u < 0.42 ? Math.sin((u / 0.42) * (Math.PI * 0.5)) : Math.cos(((u - 0.42) / 0.58) * (Math.PI * 0.5));
+          // 柔和睜眼 (0.48 -> 1.0)
+          const k = (u - 0.48) / 0.52;
+          autoBlink = 1.0 - k * (2 - k);
         }
       }
     }
 
     this.blinkValue = Math.max(this.thinkCloseBlend, autoBlink);
 
-    // 3. 偶發「溫暖歪頭凝視／輕輕頷首」小動作（每 8~13 秒自然出現一次）
+    // 3. 偶發「溫暖歪頭凝視」慢速小動作（極平緩正弦曲線，絕不突兀跳動）
     if (this.gesturePhase > 0) {
-      this.gesturePhase += clampedDt * 0.42;
+      this.gesturePhase += clampedDt * 0.28;
       if (this.gesturePhase >= 1) {
         this.gesturePhase = 0;
-        this.gestureTimer = 7.5 + Math.random() * 5.5;
+        this.gestureTimer = 8.5 + Math.random() * 5.5;
       }
     } else {
       this.gestureTimer -= clampedDt;
@@ -364,38 +421,39 @@ export class SorayaStage2D {
         this.triggerWarmGesture();
       }
     }
-    const gestureCurve = this.gesturePhase > 0 ? Math.sin(this.gesturePhase * Math.PI) : 0;
+    // 使用 sin^2 半週期平滑曲線（起點與終點斜率皆為 0，完全無頓點）
+    const sHalf = this.gesturePhase > 0 ? Math.sin(this.gesturePhase * Math.PI) : 0;
+    const gestureCurve = sHalf * sHalf;
 
-    // 4. 計算骨架運動參數
-    const breathSpeed = this.state === 'THINKING' ? 1.1 : 1.48;
+    // 4. 計算骨架運動參數（全程連續平滑，與眨眼完全解耦）
+    const breathSpeed = this.state === 'THINKING' ? 1.1 : 1.42;
     const breath = Math.sin(t * breathSpeed) * 0.5 + 0.5;
 
     const sway =
-      Math.sin(t * 0.64) * 0.0105 +
-      Math.sin(t * 1.13 + 1.4) * 0.0042 +
-      this.pointerSmoothX * 0.0085;
+      Math.sin(t * 0.58) * 0.0092 +
+      Math.sin(t * 1.07 + 1.4) * 0.0036 +
+      this.pointerSmoothX * 0.0075;
 
     const headTilt =
-      Math.sin(t * 0.52 + 0.6) * 0.018 +
-      gestureCurve * 0.032 * this.gestureDir +
-      this.thinkCloseBlend * 0.022 +
-      this.pointerSmoothX * 0.014;
+      Math.sin(t * 0.48 + 0.6) * 0.016 +
+      gestureCurve * 0.026 * this.gestureDir +
+      this.thinkCloseBlend * 0.018 +
+      this.pointerSmoothX * 0.012;
 
     const nod =
-      this.blinkValue * 0.0022 +
-      gestureCurve * 0.0036 +
-      Math.sin(t * 0.88) * 0.0014;
+      gestureCurve * 0.0028 +
+      Math.sin(t * 0.82) * 0.0014;
 
     const speakBob =
       this.state === 'SPEAKING'
-        ? (Math.sin(t * 6.4) * 0.5 + 0.5) * 0.0028 + Math.sin(t * 2.7) * 0.0015
+        ? (Math.sin(t * 5.6) * 0.5 + 0.5) * 0.0022 + Math.sin(t * 2.4) * 0.0012
         : 0;
 
-    const targetLean = this.state === 'SPEAKING' ? 1.016 : this.state === 'THINKING' ? 0.996 : 1.0;
-    this.leanCurrent += (targetLean - this.leanCurrent) * Math.min(1, clampedDt * 3.5);
+    const targetLean = this.state === 'SPEAKING' ? 1.013 : this.state === 'THINKING' ? 0.997 : 1.0;
+    this.leanCurrent += (targetLean - this.leanCurrent) * Math.min(1, clampedDt * 3.0);
 
     const candleGlow =
-      0.65 + Math.sin(t * 3.1) * 0.18 + Math.sin(t * 7.3) * 0.08 + (this.state === 'SPEAKING' ? 0.15 : 0);
+      0.65 + Math.sin(t * 2.8) * 0.16 + Math.sin(t * 6.5) * 0.07 + (this.state === 'SPEAKING' ? 0.14 : 0);
 
     this.renderCharacter({
       t,
@@ -450,14 +508,12 @@ export class SorayaStage2D {
     const h = this.fxCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // 頂部吊燈與兩側燭燈的柔和呼吸暖光暈
     const gradTop = ctx.createRadialGradient(w * 0.5, h * 0.24, 10, w * 0.5, h * 0.28, w * 0.52);
     gradTop.addColorStop(0, `rgba(255, 214, 138, ${(0.12 * candleGlow).toFixed(3)})`);
     gradTop.addColorStop(1, 'rgba(255, 190, 100, 0)');
     ctx.fillStyle = gradTop;
     ctx.fillRect(0, 0, w, h * 0.7);
 
-    // 漂浮金色星塵微粒
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       p.x += p.vx * dt + Math.sin(t * 0.8 + p.phase) * 0.00025;

@@ -82,14 +82,36 @@ const tableMesh = new THREE.Mesh(tableClothGeo, tableMat);
 tableMesh.position.y = 0;
 scene.add(tableMesh);
 
-// 載入真實大理石金紋桌布與古典巴洛克牌背貼圖
+// 載入真實大理石金紋桌布與古典巴洛克牌背貼圖（支援初始 Loading 進度追蹤）
 const texLoader = new THREE.TextureLoader();
-texLoader.load('./assets/cards/desktop_web.jpg', (tex) => {
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tableMat.map = tex;
-  tableMat.needsUpdate = true;
-});
+let core3DTexturesLoaded = 0;
+let core3DReadyResolvers = [];
+
+function markCore3DTextureStep() {
+  core3DTexturesLoaded++;
+  if (core3DTexturesLoaded >= 2) {
+    for (const r of core3DReadyResolvers) r();
+    core3DReadyResolvers = [];
+  }
+}
+
+function whenCore3DTexturesReady() {
+  if (core3DTexturesLoaded >= 2) return Promise.resolve();
+  return new Promise((resolve) => core3DReadyResolvers.push(resolve));
+}
+
+texLoader.load(
+  './assets/cards/desktop_web.jpg',
+  (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tableMat.map = tex;
+    tableMat.needsUpdate = true;
+    markCore3DTextureStep();
+  },
+  undefined,
+  () => markCore3DTextureStep()
+);
 
 // 桌面有效範圍淡金內框
 const borderLineMat = new THREE.LineBasicMaterial({
@@ -117,12 +139,18 @@ const cardMat = new THREE.MeshStandardMaterial({
   roughness: 0.38
 });
 
-texLoader.load('./assets/cards/card_back_web.jpg', (tex) => {
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  cardMat.map = tex;
-  cardMat.needsUpdate = true;
-});
+texLoader.load(
+  './assets/cards/card_back_web.jpg',
+  (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    cardMat.map = tex;
+    cardMat.needsUpdate = true;
+    markCore3DTextureStep();
+  },
+  undefined,
+  () => markCore3DTextureStep()
+);
 
 const cardInstanced = new THREE.InstancedMesh(cardGeo, cardMat, MAX_CARDS);
 cardInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -498,7 +526,7 @@ function typewriteAssistantBubble(fullText, onDone) {
   }, 28);
 }
 
-function resetConsultationSession() {
+function resetConsultationSession(playGreetingImmediately = true) {
   if (typewriterTimer) clearInterval(typewriterTimer);
   if (speakEndTimeout) clearTimeout(speakEndTimeout);
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
@@ -527,6 +555,13 @@ function resetConsultationSession() {
   sorayaStage.setActive(true);
   setTimeout(() => sorayaStage.resize(), 30);
 
+  if (playGreetingImmediately) {
+    startSorayaOpeningGreeting();
+  }
+}
+
+function startSorayaOpeningGreeting() {
+  if (chatHistory.length > 0) return;
   const greeting =
     '歡迎來到星光帳篷，我是索拉雅。先深呼吸一下，跟我說說——今天你心裡帶著什麼想釐清的事來到這裡呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
@@ -867,14 +902,78 @@ physics.onCardDraw = (card) => {
   }
 };
 
-// 初始化：先準備好底層 3D 牌桌，並開啟第一階段「索拉雅對坐問診」
+// 初始化：先準備好底層 3D 牌桌，等待小說風直書 Loading 遮罩預載全部核心圖檔後優雅揭幕
 const chkShowCollider = document.getElementById('inp-showCollider');
 const chkShowDebug = document.getElementById('inp-showDebug');
+const loadingCurtainEl = document.getElementById('loading-curtain');
+const loadingBarFillEl = document.getElementById('loading-bar-fill');
+const loadingStatusLabelEl = document.getElementById('loading-status-label');
+const sanctuaryBgImgEl = document.getElementById('sanctuary-bg-img');
 
 currentSpread = TAROT_SPREADS[0];
 theater.resetWithSpread(currentSpread);
 physics.initNeatStack();
-resetConsultationSession();
+renderer.render(scene, camera);
+resetConsultationSession(false);
+
+(async function runInitialLoadingSequence() {
+  const startMs = performance.now();
+  let completedTasks = 0;
+  const totalTasks = 3;
+
+  function bumpProgress() {
+    completedTasks++;
+    const pct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+    if (loadingBarFillEl) loadingBarFillEl.style.width = `${pct}%`;
+    if (loadingStatusLabelEl) {
+      loadingStatusLabelEl.textContent = `✦ 點亮星光帳篷中 · ${pct}%`;
+    }
+  }
+
+  const bgPromise = new Promise((resolve) => {
+    if (!sanctuaryBgImgEl || (sanctuaryBgImgEl.complete && sanctuaryBgImgEl.naturalWidth > 0)) {
+      resolve();
+      return;
+    }
+    sanctuaryBgImgEl.addEventListener('load', resolve, { once: true });
+    sanctuaryBgImgEl.addEventListener('error', resolve, { once: true });
+  }).then(bumpProgress);
+
+  const sorayaPromise = sorayaStage.whenReady().then(bumpProgress);
+  const tablePromise = whenCore3DTexturesReady().then(bumpProgress);
+
+  // 給予兩行直書文字最少 2.3 秒的從容閱讀時間，同時確保所有貼圖皆已上傳至 GPU（最長 7 秒保護）
+  const minReadDelay = new Promise((r) => setTimeout(r, 2300));
+  const safetyTimeout = new Promise((r) => setTimeout(r, 7000));
+
+  await Promise.race([
+    Promise.all([bgPromise, sorayaPromise, tablePromise, minReadDelay]),
+    safetyTimeout
+  ]);
+
+  if (loadingBarFillEl) loadingBarFillEl.style.width = '100%';
+  if (loadingStatusLabelEl) loadingStatusLabelEl.textContent = '✦ 燭火已亮，請入座';
+
+  const elapsed = performance.now() - startMs;
+  if (elapsed < 2300) {
+    await new Promise((r) => setTimeout(r, 2300 - elapsed));
+  }
+
+  document.body.classList.remove('is-loading');
+  if (loadingCurtainEl) {
+    loadingCurtainEl.classList.add('fade-out');
+    setTimeout(() => {
+      if (loadingCurtainEl.parentNode) {
+        loadingCurtainEl.parentNode.removeChild(loadingCurtainEl);
+      }
+    }, 1050);
+  }
+
+  // 帷幕緩緩拉開的同時，索拉雅開口迎接玩家
+  setTimeout(() => {
+    startSorayaOpeningGreeting();
+  }, 380);
+})();
 
 // ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================
 canvasEl.addEventListener('pointerdown', (e) => {
