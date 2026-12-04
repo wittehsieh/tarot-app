@@ -1,0 +1,4112 @@
+[
+  {
+    "name": "Ace of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 1,
+    "rank": null,
+    "visual_elements": [
+      [
+        "hand from cloud",
+        "gesture"
+      ],
+      [
+        "upright sword",
+        "object"
+      ],
+      [
+        "crown",
+        "object"
+      ],
+      [
+        "laurel",
+        "plant/symbol"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "sword points upward",
+      "crown sits near blade"
+    ],
+    "visual_semantics": [
+      "clarity",
+      "truth",
+      "decision",
+      "new idea",
+      "breakthrough",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "decision",
+      "communication",
+      "conflict"
+    ],
+    "contextual_associations": [
+      "upright sword as decisive clarity"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c51_e01",
+        "label": "hand from cloud",
+        "category": "action",
+        "visual_fact": "A hand emerges from a cloud and raises a large upright sword.",
+        "traditional_symbolism": [
+          "offered opportunity",
+          "divine or unseen agency",
+          "gift",
+          "emergence"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "receptive",
+          "mysterious"
+        ],
+        "spatial": {
+          "region": "upper_left",
+          "depth": "foreground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight offered opportunity and divine or unseen agency within a situation centered on clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "career": [
+            "Can emphasize offered opportunity and divine or unseen agency in work, especially when the broader issue is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "money": [
+            "Can point to offered opportunity and divine or unseen agency around resources while the card's wider theme is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "decision": [
+            "Suggests weighing offered opportunity and divine or unseen agency before acting on the card's theme of clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "self": [
+            "Reflects a need to notice offered opportunity and divine or unseen agency while moving through clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "general": [
+            "Draws attention to offered opportunity and divine or unseen agency as part of the card's wider pattern of clarity, truth, decisive thought, and a new mental beginning."
+          ]
+        }
+      },
+      {
+        "id": "c51_e02",
+        "label": "upright sword",
+        "category": "object",
+        "visual_fact": "A double-edged sword is held vertically, point upward, dominating the center.",
+        "traditional_symbolism": [
+          "truth",
+          "clarity",
+          "decision",
+          "intellect"
+        ],
+        "emotional_tones": [
+          "sharp",
+          "clear",
+          "decisive"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight truth and clarity within a situation centered on clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "career": [
+            "Can emphasize truth and clarity in work, especially when the broader issue is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "money": [
+            "Can point to truth and clarity around resources while the card's wider theme is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "decision": [
+            "Suggests weighing truth and clarity before acting on the card's theme of clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "self": [
+            "Reflects a need to notice truth and clarity while moving through clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "general": [
+            "Draws attention to truth and clarity as part of the card's wider pattern of clarity, truth, decisive thought, and a new mental beginning."
+          ]
+        }
+      },
+      {
+        "id": "c51_e03",
+        "label": "crown",
+        "category": "object",
+        "visual_fact": "A crown hangs from the upper part of the raised sword.",
+        "traditional_symbolism": [
+          "authority",
+          "victory",
+          "achievement"
+        ],
+        "emotional_tones": [
+          "proud",
+          "elevated",
+          "assured"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and victory within a situation centered on clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "career": [
+            "Can emphasize authority and victory in work, especially when the broader issue is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "money": [
+            "Can point to authority and victory around resources while the card's wider theme is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "decision": [
+            "Suggests weighing authority and victory before acting on the card's theme of clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "self": [
+            "Reflects a need to notice authority and victory while moving through clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "general": [
+            "Draws attention to authority and victory as part of the card's wider pattern of clarity, truth, decisive thought, and a new mental beginning."
+          ]
+        }
+      },
+      {
+        "id": "c51_e04",
+        "label": "laurel",
+        "category": "plant",
+        "visual_fact": "A laurel branch and a palm branch hang from the sword near the crown.",
+        "traditional_symbolism": [
+          "victory",
+          "honor",
+          "success"
+        ],
+        "emotional_tones": [
+          "triumphant",
+          "celebratory",
+          "assured"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight victory and honor within a situation centered on clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "career": [
+            "Can emphasize victory and honor in work, especially when the broader issue is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "money": [
+            "Can point to victory and honor around resources while the card's wider theme is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "decision": [
+            "Suggests weighing victory and honor before acting on the card's theme of clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "self": [
+            "Reflects a need to notice victory and honor while moving through clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "general": [
+            "Draws attention to victory and honor as part of the card's wider pattern of clarity, truth, decisive thought, and a new mental beginning."
+          ]
+        }
+      },
+      {
+        "id": "c51_e05",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Sharp mountains form the distant background beneath the sword.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through clarity, truth, decisive thought, and a new mental beginning."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of clarity, truth, decisive thought, and a new mental beginning."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Two of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 2,
+    "rank": null,
+    "visual_elements": [
+      [
+        "blindfolded woman",
+        "person"
+      ],
+      [
+        "two swords",
+        "objects"
+      ],
+      [
+        "moon",
+        "celestial"
+      ],
+      [
+        "sea",
+        "environment"
+      ],
+      [
+        "rocks",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "swords cross in front",
+      "eyes covered",
+      "figure faces viewer"
+    ],
+    "visual_semantics": [
+      "stalemate",
+      "avoidance",
+      "indecision",
+      "mental defense",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "relationship",
+      "career",
+      "decision"
+    ],
+    "contextual_associations": [
+      "blindfold as refusal/ inability to see"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c52_e01",
+        "label": "blindfolded woman",
+        "category": "person",
+        "visual_fact": "A seated woman with a blindfold holds two swords crossed before her chest.",
+        "traditional_symbolism": [
+          "suspended judgment",
+          "avoidance",
+          "inner conflict"
+        ],
+        "emotional_tones": [
+          "guarded",
+          "uncertain",
+          "tense"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight suspended judgment and avoidance within a situation centered on stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "career": [
+            "Can emphasize suspended judgment and avoidance in work, especially when the broader issue is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "money": [
+            "Can point to suspended judgment and avoidance around resources while the card's wider theme is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "decision": [
+            "Suggests weighing suspended judgment and avoidance before acting on the card's theme of stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "self": [
+            "Reflects a need to notice suspended judgment and avoidance while moving through stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "general": [
+            "Draws attention to suspended judgment and avoidance as part of the card's wider pattern of stalemate, difficult choice, guardedness, and suspended judgment."
+          ]
+        }
+      },
+      {
+        "id": "c52_e02",
+        "label": "two swords",
+        "category": "object",
+        "visual_fact": "Two long swords are held symmetrically, crossing in front of the woman's body.",
+        "traditional_symbolism": [
+          "stalemate",
+          "choice",
+          "balanced opposition"
+        ],
+        "emotional_tones": [
+          "tense",
+          "guarded",
+          "ambivalent"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight stalemate and choice within a situation centered on stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "career": [
+            "Can emphasize stalemate and choice in work, especially when the broader issue is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "money": [
+            "Can point to stalemate and choice around resources while the card's wider theme is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "decision": [
+            "Suggests weighing stalemate and choice before acting on the card's theme of stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "self": [
+            "Reflects a need to notice stalemate and choice while moving through stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "general": [
+            "Draws attention to stalemate and choice as part of the card's wider pattern of stalemate, difficult choice, guardedness, and suspended judgment."
+          ]
+        }
+      },
+      {
+        "id": "c52_e03",
+        "label": "moon",
+        "category": "celestial",
+        "visual_fact": "A crescent moon hangs low over the water behind the woman.",
+        "traditional_symbolism": [
+          "intuition",
+          "uncertainty",
+          "inner journey",
+          "cycles"
+        ],
+        "emotional_tones": [
+          "mysterious",
+          "melancholic",
+          "introspective"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight intuition and uncertainty within a situation centered on stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "career": [
+            "Can emphasize intuition and uncertainty in work, especially when the broader issue is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "money": [
+            "Can point to intuition and uncertainty around resources while the card's wider theme is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "decision": [
+            "Suggests weighing intuition and uncertainty before acting on the card's theme of stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "self": [
+            "Reflects a need to notice intuition and uncertainty while moving through stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "general": [
+            "Draws attention to intuition and uncertainty as part of the card's wider pattern of stalemate, difficult choice, guardedness, and suspended judgment."
+          ]
+        }
+      },
+      {
+        "id": "c52_e04",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "Dark water stretches behind the seated figure.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of stalemate, difficult choice, guardedness, and suspended judgment."
+          ]
+        }
+      },
+      {
+        "id": "c52_e05",
+        "label": "rocks",
+        "category": "environment",
+        "visual_fact": "Rocks protrude from the water around the distant shoreline.",
+        "traditional_symbolism": [
+          "obstacle",
+          "difficulty",
+          "fixed condition"
+        ],
+        "emotional_tones": [
+          "tense",
+          "unyielding",
+          "isolated"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight obstacle and difficulty within a situation centered on stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "career": [
+            "Can emphasize obstacle and difficulty in work, especially when the broader issue is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "money": [
+            "Can point to obstacle and difficulty around resources while the card's wider theme is stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "decision": [
+            "Suggests weighing obstacle and difficulty before acting on the card's theme of stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "self": [
+            "Reflects a need to notice obstacle and difficulty while moving through stalemate, difficult choice, guardedness, and suspended judgment."
+          ],
+          "general": [
+            "Draws attention to obstacle and difficulty as part of the card's wider pattern of stalemate, difficult choice, guardedness, and suspended judgment."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Three of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 3,
+    "rank": null,
+    "visual_elements": [
+      [
+        "heart",
+        "symbol"
+      ],
+      [
+        "three swords",
+        "objects"
+      ],
+      [
+        "rain",
+        "weather"
+      ],
+      [
+        "clouds",
+        "weather"
+      ]
+    ],
+    "visual_relations": [
+      "three swords pierce heart",
+      "rain surrounds symbol"
+    ],
+    "visual_semantics": [
+      "heartbreak",
+      "grief",
+      "separation",
+      "pain",
+      "clear hurt",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "relationship",
+      "loss",
+      "conflict"
+    ],
+    "contextual_associations": [
+      "literal piercing as direct emotional wound"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c53_e01",
+        "label": "heart",
+        "category": "symbol",
+        "visual_fact": "A large red heart floats in the center of the card.",
+        "traditional_symbolism": [
+          "love",
+          "vulnerability",
+          "emotional core",
+          "feeling"
+        ],
+        "emotional_tones": [
+          "tender",
+          "hurt",
+          "exposed"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight love and vulnerability within a situation centered on heartbreak, painful truth, separation, and sorrow."
+          ],
+          "career": [
+            "Can emphasize love and vulnerability in work, especially when the broader issue is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "money": [
+            "Can point to love and vulnerability around resources while the card's wider theme is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "decision": [
+            "Suggests weighing love and vulnerability before acting on the card's theme of heartbreak, painful truth, separation, and sorrow."
+          ],
+          "self": [
+            "Reflects a need to notice love and vulnerability while moving through heartbreak, painful truth, separation, and sorrow."
+          ],
+          "general": [
+            "Draws attention to love and vulnerability as part of the card's wider pattern of heartbreak, painful truth, separation, and sorrow."
+          ]
+        }
+      },
+      {
+        "id": "c53_e02",
+        "label": "three swords",
+        "category": "object",
+        "visual_fact": "Three swords pierce directly through the heart.",
+        "traditional_symbolism": [
+          "conflict",
+          "victory at a cost",
+          "mental tension"
+        ],
+        "emotional_tones": [
+          "tense",
+          "competitive",
+          "unsettled"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight conflict and victory at a cost within a situation centered on heartbreak, painful truth, separation, and sorrow."
+          ],
+          "career": [
+            "Can emphasize conflict and victory at a cost in work, especially when the broader issue is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "money": [
+            "Can point to conflict and victory at a cost around resources while the card's wider theme is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "decision": [
+            "Suggests weighing conflict and victory at a cost before acting on the card's theme of heartbreak, painful truth, separation, and sorrow."
+          ],
+          "self": [
+            "Reflects a need to notice conflict and victory at a cost while moving through heartbreak, painful truth, separation, and sorrow."
+          ],
+          "general": [
+            "Draws attention to conflict and victory at a cost as part of the card's wider pattern of heartbreak, painful truth, separation, and sorrow."
+          ]
+        }
+      },
+      {
+        "id": "c53_e03",
+        "label": "rain",
+        "category": "weather",
+        "visual_fact": "Heavy rain falls across the background.",
+        "traditional_symbolism": [
+          "grief",
+          "release",
+          "emotional aftermath"
+        ],
+        "emotional_tones": [
+          "sorrowful",
+          "cleansing",
+          "somber"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight grief and release within a situation centered on heartbreak, painful truth, separation, and sorrow."
+          ],
+          "career": [
+            "Can emphasize grief and release in work, especially when the broader issue is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "money": [
+            "Can point to grief and release around resources while the card's wider theme is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "decision": [
+            "Suggests weighing grief and release before acting on the card's theme of heartbreak, painful truth, separation, and sorrow."
+          ],
+          "self": [
+            "Reflects a need to notice grief and release while moving through heartbreak, painful truth, separation, and sorrow."
+          ],
+          "general": [
+            "Draws attention to grief and release as part of the card's wider pattern of heartbreak, painful truth, separation, and sorrow."
+          ]
+        }
+      },
+      {
+        "id": "c53_e04",
+        "label": "clouds",
+        "category": "weather",
+        "visual_fact": "Dark storm clouds fill the sky behind the heart.",
+        "traditional_symbolism": [
+          "uncertainty",
+          "mental atmosphere",
+          "obscured clarity"
+        ],
+        "emotional_tones": [
+          "gloomy",
+          "uncertain",
+          "restless"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight uncertainty and mental atmosphere within a situation centered on heartbreak, painful truth, separation, and sorrow."
+          ],
+          "career": [
+            "Can emphasize uncertainty and mental atmosphere in work, especially when the broader issue is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "money": [
+            "Can point to uncertainty and mental atmosphere around resources while the card's wider theme is heartbreak, painful truth, separation, and sorrow."
+          ],
+          "decision": [
+            "Suggests weighing uncertainty and mental atmosphere before acting on the card's theme of heartbreak, painful truth, separation, and sorrow."
+          ],
+          "self": [
+            "Reflects a need to notice uncertainty and mental atmosphere while moving through heartbreak, painful truth, separation, and sorrow."
+          ],
+          "general": [
+            "Draws attention to uncertainty and mental atmosphere as part of the card's wider pattern of heartbreak, painful truth, separation, and sorrow."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Four of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 4,
+    "rank": null,
+    "visual_elements": [
+      [
+        "reclining figure",
+        "person"
+      ],
+      [
+        "three swords on wall",
+        "objects"
+      ],
+      [
+        "one sword nearby",
+        "object"
+      ],
+      [
+        "church",
+        "architecture"
+      ],
+      [
+        "stained glass",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "figure lies motionless",
+      "three swords separated from figure",
+      "one sword lies beside"
+    ],
+    "visual_semantics": [
+      "rest",
+      "recovery",
+      "pause",
+      "withdrawal",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "conflict",
+      "recovery",
+      "decision"
+    ],
+    "contextual_associations": [
+      "weapons at rest as suspension"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c54_e01",
+        "label": "reclining figure",
+        "category": "person",
+        "visual_fact": "An armored figure lies horizontally on a stone tomb or bier with hands held in prayer.",
+        "traditional_symbolism": [
+          "rest",
+          "recovery",
+          "withdrawal",
+          "contemplation"
+        ],
+        "emotional_tones": [
+          "quiet",
+          "weary",
+          "relieved"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight rest and recovery within a situation centered on rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "career": [
+            "Can emphasize rest and recovery in work, especially when the broader issue is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "money": [
+            "Can point to rest and recovery around resources while the card's wider theme is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "decision": [
+            "Suggests weighing rest and recovery before acting on the card's theme of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "self": [
+            "Reflects a need to notice rest and recovery while moving through rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "general": [
+            "Draws attention to rest and recovery as part of the card's wider pattern of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ]
+        }
+      },
+      {
+        "id": "c54_e02",
+        "label": "three swords on wall",
+        "category": "object",
+        "visual_fact": "Three swords are mounted vertically on the wall above the reclining figure.",
+        "traditional_symbolism": [
+          "past conflict",
+          "pain remembered",
+          "mental burden"
+        ],
+        "emotional_tones": [
+          "somber",
+          "reflective",
+          "wounded"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight past conflict and pain remembered within a situation centered on rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "career": [
+            "Can emphasize past conflict and pain remembered in work, especially when the broader issue is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "money": [
+            "Can point to past conflict and pain remembered around resources while the card's wider theme is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "decision": [
+            "Suggests weighing past conflict and pain remembered before acting on the card's theme of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "self": [
+            "Reflects a need to notice past conflict and pain remembered while moving through rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "general": [
+            "Draws attention to past conflict and pain remembered as part of the card's wider pattern of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ]
+        }
+      },
+      {
+        "id": "c54_e03",
+        "label": "one sword nearby",
+        "category": "object",
+        "visual_fact": "A fourth sword lies horizontally beside the figure on the tomb.",
+        "traditional_symbolism": [
+          "readiness",
+          "discernment",
+          "mental resource"
+        ],
+        "emotional_tones": [
+          "calm",
+          "alert",
+          "prepared"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight readiness and discernment within a situation centered on rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "career": [
+            "Can emphasize readiness and discernment in work, especially when the broader issue is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "money": [
+            "Can point to readiness and discernment around resources while the card's wider theme is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "decision": [
+            "Suggests weighing readiness and discernment before acting on the card's theme of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "self": [
+            "Reflects a need to notice readiness and discernment while moving through rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "general": [
+            "Draws attention to readiness and discernment as part of the card's wider pattern of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ]
+        }
+      },
+      {
+        "id": "c54_e04",
+        "label": "church",
+        "category": "architecture",
+        "visual_fact": "The scene is inside a stone church or chapel.",
+        "traditional_symbolism": [
+          "sanctuary",
+          "tradition",
+          "rest",
+          "spiritual refuge"
+        ],
+        "emotional_tones": [
+          "quiet",
+          "solemn",
+          "safe"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight sanctuary and tradition within a situation centered on rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "career": [
+            "Can emphasize sanctuary and tradition in work, especially when the broader issue is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "money": [
+            "Can point to sanctuary and tradition around resources while the card's wider theme is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "decision": [
+            "Suggests weighing sanctuary and tradition before acting on the card's theme of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "self": [
+            "Reflects a need to notice sanctuary and tradition while moving through rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "general": [
+            "Draws attention to sanctuary and tradition as part of the card's wider pattern of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ]
+        }
+      },
+      {
+        "id": "c54_e05",
+        "label": "stained glass",
+        "category": "architecture",
+        "visual_fact": "A stained-glass window with a religious scene appears on the wall.",
+        "traditional_symbolism": [
+          "faith",
+          "meaning",
+          "perspective",
+          "spiritual framing"
+        ],
+        "emotional_tones": [
+          "reverent",
+          "hopeful",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight faith and meaning within a situation centered on rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "career": [
+            "Can emphasize faith and meaning in work, especially when the broader issue is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "money": [
+            "Can point to faith and meaning around resources while the card's wider theme is rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "decision": [
+            "Suggests weighing faith and meaning before acting on the card's theme of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "self": [
+            "Reflects a need to notice faith and meaning while moving through rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ],
+          "general": [
+            "Draws attention to faith and meaning as part of the card's wider pattern of rest, retreat, recovery, contemplation, and temporary withdrawal."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Five of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 5,
+    "rank": null,
+    "visual_elements": [
+      [
+        "central victor",
+        "person"
+      ],
+      [
+        "two departing figures",
+        "people"
+      ],
+      [
+        "three swords",
+        "objects"
+      ],
+      [
+        "sea",
+        "environment"
+      ],
+      [
+        "clouds",
+        "weather"
+      ]
+    ],
+    "visual_relations": [
+      "victor collects swords",
+      "others walk away",
+      "winner and losers separated"
+    ],
+    "visual_semantics": [
+      "conflict",
+      "hollow victory",
+      "power struggle",
+      "defeat",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "relationship",
+      "competition"
+    ],
+    "contextual_associations": [
+      "victory without harmony"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c55_e01",
+        "label": "central victor",
+        "category": "person",
+        "visual_fact": "A man stands in the foreground holding swords he has taken, looking toward the others.",
+        "traditional_symbolism": [
+          "winning at a cost",
+          "dominance",
+          "conflict"
+        ],
+        "emotional_tones": [
+          "proud",
+          "uneasy",
+          "dominant"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight winning at a cost and dominance within a situation centered on conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "career": [
+            "Can emphasize winning at a cost and dominance in work, especially when the broader issue is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "money": [
+            "Can point to winning at a cost and dominance around resources while the card's wider theme is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "decision": [
+            "Suggests weighing winning at a cost and dominance before acting on the card's theme of conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "self": [
+            "Reflects a need to notice winning at a cost and dominance while moving through conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "general": [
+            "Draws attention to winning at a cost and dominance as part of the card's wider pattern of conflict, victory at a cost, tension, and difficult consequences."
+          ]
+        }
+      },
+      {
+        "id": "c55_e02",
+        "label": "two departing figures",
+        "category": "object",
+        "visual_fact": "Two figures walk away from the victor with lowered heads.",
+        "traditional_symbolism": [
+          "withdrawal",
+          "loss",
+          "consequence",
+          "moving on"
+        ],
+        "emotional_tones": [
+          "disappointed",
+          "weary",
+          "resigned"
+        ],
+        "spatial": {
+          "region": "midground",
+          "depth": "midground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight withdrawal and loss within a situation centered on conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "career": [
+            "Can emphasize withdrawal and loss in work, especially when the broader issue is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "money": [
+            "Can point to withdrawal and loss around resources while the card's wider theme is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "decision": [
+            "Suggests weighing withdrawal and loss before acting on the card's theme of conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "self": [
+            "Reflects a need to notice withdrawal and loss while moving through conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "general": [
+            "Draws attention to withdrawal and loss as part of the card's wider pattern of conflict, victory at a cost, tension, and difficult consequences."
+          ]
+        }
+      },
+      {
+        "id": "c55_e03",
+        "label": "three swords",
+        "category": "object",
+        "visual_fact": "Three swords are held or gathered by the central figure while other swords lie nearby.",
+        "traditional_symbolism": [
+          "conflict",
+          "victory at a cost",
+          "mental tension"
+        ],
+        "emotional_tones": [
+          "tense",
+          "competitive",
+          "unsettled"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight conflict and victory at a cost within a situation centered on conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "career": [
+            "Can emphasize conflict and victory at a cost in work, especially when the broader issue is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "money": [
+            "Can point to conflict and victory at a cost around resources while the card's wider theme is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "decision": [
+            "Suggests weighing conflict and victory at a cost before acting on the card's theme of conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "self": [
+            "Reflects a need to notice conflict and victory at a cost while moving through conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "general": [
+            "Draws attention to conflict and victory at a cost as part of the card's wider pattern of conflict, victory at a cost, tension, and difficult consequences."
+          ]
+        }
+      },
+      {
+        "id": "c55_e04",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "A gray-blue body of water extends behind the figures.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of conflict, victory at a cost, tension, and difficult consequences."
+          ]
+        }
+      },
+      {
+        "id": "c55_e05",
+        "label": "clouds",
+        "category": "weather",
+        "visual_fact": "Wind-swept clouds fill the sky over the conflict.",
+        "traditional_symbolism": [
+          "uncertainty",
+          "mental atmosphere",
+          "obscured clarity"
+        ],
+        "emotional_tones": [
+          "gloomy",
+          "uncertain",
+          "restless"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight uncertainty and mental atmosphere within a situation centered on conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "career": [
+            "Can emphasize uncertainty and mental atmosphere in work, especially when the broader issue is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "money": [
+            "Can point to uncertainty and mental atmosphere around resources while the card's wider theme is conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "decision": [
+            "Suggests weighing uncertainty and mental atmosphere before acting on the card's theme of conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "self": [
+            "Reflects a need to notice uncertainty and mental atmosphere while moving through conflict, victory at a cost, tension, and difficult consequences."
+          ],
+          "general": [
+            "Draws attention to uncertainty and mental atmosphere as part of the card's wider pattern of conflict, victory at a cost, tension, and difficult consequences."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Six of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 6,
+    "rank": null,
+    "visual_elements": [
+      [
+        "boatman",
+        "person"
+      ],
+      [
+        "woman",
+        "person"
+      ],
+      [
+        "child",
+        "person"
+      ],
+      [
+        "six swords",
+        "objects"
+      ],
+      [
+        "water",
+        "environment"
+      ],
+      [
+        "distant shore",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "swords travel inside boat",
+      "boat moves from rough to calmer water"
+    ],
+    "visual_semantics": [
+      "transition",
+      "departure",
+      "recovery",
+      "moving away",
+      "necessary journey",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "travel",
+      "career",
+      "relationship",
+      "recovery"
+    ],
+    "contextual_associations": [
+      "rough-to-calm water as transition"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c56_e01",
+        "label": "boatman",
+        "category": "person",
+        "visual_fact": "A boatman stands at the stern and poles a small boat across the water.",
+        "traditional_symbolism": [
+          "guidance",
+          "transition",
+          "passage",
+          "practical help"
+        ],
+        "emotional_tones": [
+          "steady",
+          "protective",
+          "transitional"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight guidance and transition within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize guidance and transition in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to guidance and transition around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing guidance and transition before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice guidance and transition while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to guidance and transition as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      },
+      {
+        "id": "c56_e02",
+        "label": "woman",
+        "category": "person",
+        "visual_fact": "A cloaked woman sits in the boat with her back turned, accompanied by a child.",
+        "traditional_symbolism": [
+          "self-sufficiency",
+          "cultivation",
+          "refinement"
+        ],
+        "emotional_tones": [
+          "confident",
+          "peaceful",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight self-sufficiency and cultivation within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize self-sufficiency and cultivation in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to self-sufficiency and cultivation around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing self-sufficiency and cultivation before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice self-sufficiency and cultivation while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to self-sufficiency and cultivation as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      },
+      {
+        "id": "c56_e03",
+        "label": "child",
+        "category": "person",
+        "visual_fact": "A small child sits beside the cloaked woman in the boat.",
+        "traditional_symbolism": [
+          "innocence",
+          "dependence",
+          "new beginning"
+        ],
+        "emotional_tones": [
+          "tender",
+          "vulnerable",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight innocence and dependence within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize innocence and dependence in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to innocence and dependence around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing innocence and dependence before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice innocence and dependence while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to innocence and dependence as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      },
+      {
+        "id": "c56_e04",
+        "label": "six swords",
+        "category": "object",
+        "visual_fact": "Six upright swords are planted in the front of the boat.",
+        "traditional_symbolism": [
+          "transition",
+          "moving on",
+          "mental passage"
+        ],
+        "emotional_tones": [
+          "quiet",
+          "melancholic",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight transition and moving on within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize transition and moving on in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to transition and moving on around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing transition and moving on before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice transition and moving on while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to transition and moving on as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      },
+      {
+        "id": "c56_e05",
+        "label": "water",
+        "category": "environment",
+        "visual_fact": "The boat crosses calm but dark water.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "depth",
+          "flow"
+        ],
+        "emotional_tones": [
+          "calm",
+          "reflective",
+          "open"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      },
+      {
+        "id": "c56_e06",
+        "label": "distant shore",
+        "category": "environment",
+        "visual_fact": "A muted shoreline lies ahead in the distance.",
+        "traditional_symbolism": [
+          "destination",
+          "recovery",
+          "future stability"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "distant",
+          "calm"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight destination and recovery within a situation centered on transition, passage away from difficulty, and gradual recovery."
+          ],
+          "career": [
+            "Can emphasize destination and recovery in work, especially when the broader issue is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "money": [
+            "Can point to destination and recovery around resources while the card's wider theme is transition, passage away from difficulty, and gradual recovery."
+          ],
+          "decision": [
+            "Suggests weighing destination and recovery before acting on the card's theme of transition, passage away from difficulty, and gradual recovery."
+          ],
+          "self": [
+            "Reflects a need to notice destination and recovery while moving through transition, passage away from difficulty, and gradual recovery."
+          ],
+          "general": [
+            "Draws attention to destination and recovery as part of the card's wider pattern of transition, passage away from difficulty, and gradual recovery."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Seven of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 7,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "five swords",
+        "objects"
+      ],
+      [
+        "two swords left behind",
+        "objects"
+      ],
+      [
+        "camp",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "man looks back while carrying swords away",
+      "two swords remain"
+    ],
+    "visual_semantics": [
+      "strategy",
+      "secrecy",
+      "avoidance",
+      "independent action",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "relationship",
+      "conflict"
+    ],
+    "contextual_associations": [
+      "looking back as awareness of consequences"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c57_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A man sneaks away from a camp carrying a bundle of swords while glancing back.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of strategy, secrecy, independence, and acting outside the obvious path."
+          ]
+        }
+      },
+      {
+        "id": "c57_e02",
+        "label": "five swords",
+        "category": "object",
+        "visual_fact": "The central figure carries five swords in his arms.",
+        "traditional_symbolism": [
+          "strategy",
+          "conflict",
+          "contested victory"
+        ],
+        "emotional_tones": [
+          "tense",
+          "calculating",
+          "uneasy"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight strategy and conflict within a situation centered on strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "career": [
+            "Can emphasize strategy and conflict in work, especially when the broader issue is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "money": [
+            "Can point to strategy and conflict around resources while the card's wider theme is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "decision": [
+            "Suggests weighing strategy and conflict before acting on the card's theme of strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "self": [
+            "Reflects a need to notice strategy and conflict while moving through strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "general": [
+            "Draws attention to strategy and conflict as part of the card's wider pattern of strategy, secrecy, independence, and acting outside the obvious path."
+          ]
+        }
+      },
+      {
+        "id": "c57_e03",
+        "label": "two swords left behind",
+        "category": "object",
+        "visual_fact": "Two swords remain standing in the ground behind him at the camp.",
+        "traditional_symbolism": [
+          "unfinished conflict",
+          "choice",
+          "withheld options"
+        ],
+        "emotional_tones": [
+          "ambivalent",
+          "uneasy",
+          "secretive"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight unfinished conflict and choice within a situation centered on strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "career": [
+            "Can emphasize unfinished conflict and choice in work, especially when the broader issue is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "money": [
+            "Can point to unfinished conflict and choice around resources while the card's wider theme is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "decision": [
+            "Suggests weighing unfinished conflict and choice before acting on the card's theme of strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "self": [
+            "Reflects a need to notice unfinished conflict and choice while moving through strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "general": [
+            "Draws attention to unfinished conflict and choice as part of the card's wider pattern of strategy, secrecy, independence, and acting outside the obvious path."
+          ]
+        }
+      },
+      {
+        "id": "c57_e04",
+        "label": "camp",
+        "category": "environment",
+        "visual_fact": "Tents and figures form a small encampment in the background.",
+        "traditional_symbolism": [
+          "social context",
+          "group conflict",
+          "temporary base"
+        ],
+        "emotional_tones": [
+          "restless",
+          "uncertain",
+          "watchful"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight social context and group conflict within a situation centered on strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "career": [
+            "Can emphasize social context and group conflict in work, especially when the broader issue is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "money": [
+            "Can point to social context and group conflict around resources while the card's wider theme is strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "decision": [
+            "Suggests weighing social context and group conflict before acting on the card's theme of strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "self": [
+            "Reflects a need to notice social context and group conflict while moving through strategy, secrecy, independence, and acting outside the obvious path."
+          ],
+          "general": [
+            "Draws attention to social context and group conflict as part of the card's wider pattern of strategy, secrecy, independence, and acting outside the obvious path."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Eight of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 8,
+    "rank": null,
+    "visual_elements": [
+      [
+        "blindfolded woman",
+        "person"
+      ],
+      [
+        "bound hands",
+        "gesture"
+      ],
+      [
+        "eight swords",
+        "objects"
+      ],
+      [
+        "castle",
+        "architecture"
+      ],
+      [
+        "mud/wet ground",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "swords form enclosure",
+      "figure appears trapped but space is not completely sealed"
+    ],
+    "visual_semantics": [
+      "self-limitation",
+      "fear",
+      "helplessness",
+      "mental prison",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "anxiety",
+      "decision",
+      "relationship",
+      "career"
+    ],
+    "contextual_associations": [
+      "apparent prison with possible escape"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c58_e01",
+        "label": "blindfolded woman",
+        "category": "person",
+        "visual_fact": "A blindfolded woman stands trapped between swords with her arms bound.",
+        "traditional_symbolism": [
+          "suspended judgment",
+          "avoidance",
+          "inner conflict"
+        ],
+        "emotional_tones": [
+          "guarded",
+          "uncertain",
+          "tense"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight suspended judgment and avoidance within a situation centered on restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "career": [
+            "Can emphasize suspended judgment and avoidance in work, especially when the broader issue is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "money": [
+            "Can point to suspended judgment and avoidance around resources while the card's wider theme is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "decision": [
+            "Suggests weighing suspended judgment and avoidance before acting on the card's theme of restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "self": [
+            "Reflects a need to notice suspended judgment and avoidance while moving through restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "general": [
+            "Draws attention to suspended judgment and avoidance as part of the card's wider pattern of restriction, fear, mental entrapment, and perceived helplessness."
+          ]
+        }
+      },
+      {
+        "id": "c58_e02",
+        "label": "bound hands",
+        "category": "action",
+        "visual_fact": "The woman's hands are tied behind her back.",
+        "traditional_symbolism": [
+          "restriction",
+          "powerlessness",
+          "blocked agency"
+        ],
+        "emotional_tones": [
+          "helpless",
+          "tense",
+          "frustrated"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight restriction and powerlessness within a situation centered on restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "career": [
+            "Can emphasize restriction and powerlessness in work, especially when the broader issue is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "money": [
+            "Can point to restriction and powerlessness around resources while the card's wider theme is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "decision": [
+            "Suggests weighing restriction and powerlessness before acting on the card's theme of restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "self": [
+            "Reflects a need to notice restriction and powerlessness while moving through restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "general": [
+            "Draws attention to restriction and powerlessness as part of the card's wider pattern of restriction, fear, mental entrapment, and perceived helplessness."
+          ]
+        }
+      },
+      {
+        "id": "c58_e03",
+        "label": "eight swords",
+        "category": "object",
+        "visual_fact": "Eight swords are planted around the woman in a restrictive ring.",
+        "traditional_symbolism": [
+          "mental restriction",
+          "fear",
+          "entrapment"
+        ],
+        "emotional_tones": [
+          "anxious",
+          "trapped",
+          "frustrated"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight mental restriction and fear within a situation centered on restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "career": [
+            "Can emphasize mental restriction and fear in work, especially when the broader issue is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "money": [
+            "Can point to mental restriction and fear around resources while the card's wider theme is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "decision": [
+            "Suggests weighing mental restriction and fear before acting on the card's theme of restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "self": [
+            "Reflects a need to notice mental restriction and fear while moving through restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "general": [
+            "Draws attention to mental restriction and fear as part of the card's wider pattern of restriction, fear, mental entrapment, and perceived helplessness."
+          ]
+        }
+      },
+      {
+        "id": "c58_e04",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "A castle rises on higher ground behind the trapped figure.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "status",
+          "establishment"
+        ],
+        "emotional_tones": [
+          "secure",
+          "distant",
+          "stable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of restriction, fear, mental entrapment, and perceived helplessness."
+          ]
+        }
+      },
+      {
+        "id": "c58_e05",
+        "label": "mud/wet ground",
+        "category": "environment",
+        "visual_fact": "The ground around the woman is muddy and waterlogged.",
+        "traditional_symbolism": [
+          "instability",
+          "difficulty moving",
+          "emotional heaviness"
+        ],
+        "emotional_tones": [
+          "stuck",
+          "uncomfortable",
+          "weary"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight instability and difficulty moving within a situation centered on restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "career": [
+            "Can emphasize instability and difficulty moving in work, especially when the broader issue is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "money": [
+            "Can point to instability and difficulty moving around resources while the card's wider theme is restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "decision": [
+            "Suggests weighing instability and difficulty moving before acting on the card's theme of restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "self": [
+            "Reflects a need to notice instability and difficulty moving while moving through restriction, fear, mental entrapment, and perceived helplessness."
+          ],
+          "general": [
+            "Draws attention to instability and difficulty moving as part of the card's wider pattern of restriction, fear, mental entrapment, and perceived helplessness."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Nine of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 9,
+    "rank": null,
+    "visual_elements": [
+      [
+        "person in bed",
+        "person"
+      ],
+      [
+        "nine swords",
+        "objects"
+      ],
+      [
+        "dark room",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "person sits with head in hands",
+      "swords line wall above"
+    ],
+    "visual_semantics": [
+      "anxiety",
+      "nightmare",
+      "rumination",
+      "mental suffering",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "stress",
+      "decision",
+      "relationship",
+      "work"
+    ],
+    "contextual_associations": [
+      "night setting as internal distress"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c59_e01",
+        "label": "person in bed",
+        "category": "person",
+        "visual_fact": "A person sits upright in bed with their face covered by their hands in distress.",
+        "traditional_symbolism": [
+          "anxiety",
+          "private suffering",
+          "rumination"
+        ],
+        "emotional_tones": [
+          "distressed",
+          "lonely",
+          "exhausted"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight anxiety and private suffering within a situation centered on anxiety, worry, guilt, and troubled thought."
+          ],
+          "career": [
+            "Can emphasize anxiety and private suffering in work, especially when the broader issue is anxiety, worry, guilt, and troubled thought."
+          ],
+          "money": [
+            "Can point to anxiety and private suffering around resources while the card's wider theme is anxiety, worry, guilt, and troubled thought."
+          ],
+          "decision": [
+            "Suggests weighing anxiety and private suffering before acting on the card's theme of anxiety, worry, guilt, and troubled thought."
+          ],
+          "self": [
+            "Reflects a need to notice anxiety and private suffering while moving through anxiety, worry, guilt, and troubled thought."
+          ],
+          "general": [
+            "Draws attention to anxiety and private suffering as part of the card's wider pattern of anxiety, worry, guilt, and troubled thought."
+          ]
+        }
+      },
+      {
+        "id": "c59_e02",
+        "label": "nine swords",
+        "category": "object",
+        "visual_fact": "Nine swords hang horizontally on the dark wall above the bed.",
+        "traditional_symbolism": [
+          "worry",
+          "night thoughts",
+          "guilt",
+          "mental burden"
+        ],
+        "emotional_tones": [
+          "anxious",
+          "haunted",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight worry and night thoughts within a situation centered on anxiety, worry, guilt, and troubled thought."
+          ],
+          "career": [
+            "Can emphasize worry and night thoughts in work, especially when the broader issue is anxiety, worry, guilt, and troubled thought."
+          ],
+          "money": [
+            "Can point to worry and night thoughts around resources while the card's wider theme is anxiety, worry, guilt, and troubled thought."
+          ],
+          "decision": [
+            "Suggests weighing worry and night thoughts before acting on the card's theme of anxiety, worry, guilt, and troubled thought."
+          ],
+          "self": [
+            "Reflects a need to notice worry and night thoughts while moving through anxiety, worry, guilt, and troubled thought."
+          ],
+          "general": [
+            "Draws attention to worry and night thoughts as part of the card's wider pattern of anxiety, worry, guilt, and troubled thought."
+          ]
+        }
+      },
+      {
+        "id": "c59_e03",
+        "label": "dark room",
+        "category": "environment",
+        "visual_fact": "The bedroom is dim and enclosed, with the swords dominating the wall.",
+        "traditional_symbolism": [
+          "isolation",
+          "inner distress",
+          "withdrawal"
+        ],
+        "emotional_tones": [
+          "somber",
+          "lonely",
+          "oppressed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight isolation and inner distress within a situation centered on anxiety, worry, guilt, and troubled thought."
+          ],
+          "career": [
+            "Can emphasize isolation and inner distress in work, especially when the broader issue is anxiety, worry, guilt, and troubled thought."
+          ],
+          "money": [
+            "Can point to isolation and inner distress around resources while the card's wider theme is anxiety, worry, guilt, and troubled thought."
+          ],
+          "decision": [
+            "Suggests weighing isolation and inner distress before acting on the card's theme of anxiety, worry, guilt, and troubled thought."
+          ],
+          "self": [
+            "Reflects a need to notice isolation and inner distress while moving through anxiety, worry, guilt, and troubled thought."
+          ],
+          "general": [
+            "Draws attention to isolation and inner distress as part of the card's wider pattern of anxiety, worry, guilt, and troubled thought."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Ten of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 10,
+    "rank": null,
+    "visual_elements": [
+      [
+        "fallen figure",
+        "person"
+      ],
+      [
+        "ten swords",
+        "objects"
+      ],
+      [
+        "dark sky",
+        "weather"
+      ],
+      [
+        "distant dawn",
+        "celestial"
+      ],
+      [
+        "sea",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "body lies face down",
+      "swords cover back",
+      "light appears on horizon"
+    ],
+    "visual_semantics": [
+      "ending",
+      "finality",
+      "collapse",
+      "release",
+      "dawn after crisis",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "relationship",
+      "career",
+      "crisis",
+      "transition"
+    ],
+    "contextual_associations": [
+      "dawn as possibility after ending"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c60_e01",
+        "label": "fallen figure",
+        "category": "person",
+        "visual_fact": "A person lies face down on the ground with ten swords visibly piercing the back.",
+        "traditional_symbolism": [
+          "ending",
+          "defeat",
+          "surrender",
+          "completion"
+        ],
+        "emotional_tones": [
+          "shocked",
+          "exhausted",
+          "final"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight ending and defeat within a situation centered on ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "career": [
+            "Can emphasize ending and defeat in work, especially when the broader issue is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "money": [
+            "Can point to ending and defeat around resources while the card's wider theme is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "decision": [
+            "Suggests weighing ending and defeat before acting on the card's theme of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "self": [
+            "Reflects a need to notice ending and defeat while moving through ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "general": [
+            "Draws attention to ending and defeat as part of the card's wider pattern of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ]
+        }
+      },
+      {
+        "id": "c60_e02",
+        "label": "ten swords",
+        "category": "object",
+        "visual_fact": "Ten swords are embedded in the fallen figure, arranged across the back.",
+        "traditional_symbolism": [
+          "finality",
+          "painful ending",
+          "release"
+        ],
+        "emotional_tones": [
+          "devastated",
+          "resigned",
+          "cleared"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight finality and painful ending within a situation centered on ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "career": [
+            "Can emphasize finality and painful ending in work, especially when the broader issue is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "money": [
+            "Can point to finality and painful ending around resources while the card's wider theme is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "decision": [
+            "Suggests weighing finality and painful ending before acting on the card's theme of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "self": [
+            "Reflects a need to notice finality and painful ending while moving through ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "general": [
+            "Draws attention to finality and painful ending as part of the card's wider pattern of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ]
+        }
+      },
+      {
+        "id": "c60_e03",
+        "label": "dark sky",
+        "category": "weather",
+        "visual_fact": "Heavy dark clouds fill the sky above the fallen body.",
+        "traditional_symbolism": [
+          "crisis",
+          "uncertainty",
+          "emotional darkness"
+        ],
+        "emotional_tones": [
+          "somber",
+          "threatened",
+          "uncertain"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight crisis and uncertainty within a situation centered on ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "career": [
+            "Can emphasize crisis and uncertainty in work, especially when the broader issue is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "money": [
+            "Can point to crisis and uncertainty around resources while the card's wider theme is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "decision": [
+            "Suggests weighing crisis and uncertainty before acting on the card's theme of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "self": [
+            "Reflects a need to notice crisis and uncertainty while moving through ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "general": [
+            "Draws attention to crisis and uncertainty as part of the card's wider pattern of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ]
+        }
+      },
+      {
+        "id": "c60_e04",
+        "label": "distant dawn",
+        "category": "celestial",
+        "visual_fact": "A strip of pale light appears at the horizon beneath the dark clouds.",
+        "traditional_symbolism": [
+          "hope",
+          "ending of darkness",
+          "renewal"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "relieved",
+          "quiet"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight hope and ending of darkness within a situation centered on ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "career": [
+            "Can emphasize hope and ending of darkness in work, especially when the broader issue is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "money": [
+            "Can point to hope and ending of darkness around resources while the card's wider theme is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "decision": [
+            "Suggests weighing hope and ending of darkness before acting on the card's theme of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "self": [
+            "Reflects a need to notice hope and ending of darkness while moving through ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "general": [
+            "Draws attention to hope and ending of darkness as part of the card's wider pattern of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ]
+        }
+      },
+      {
+        "id": "c60_e05",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "A calm sea and distant shoreline extend behind the figure.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of ending, defeat, painful completion, and the possibility of dawn after darkness."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Page of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 11,
+    "rank": "Page",
+    "visual_elements": [
+      [
+        "young person",
+        "person"
+      ],
+      [
+        "sword",
+        "object"
+      ],
+      [
+        "wind",
+        "weather"
+      ],
+      [
+        "clouds",
+        "weather"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "figure watches while holding sword",
+      "wind disturbs background"
+    ],
+    "visual_semantics": [
+      "curiosity",
+      "vigilance",
+      "news",
+      "analysis",
+      "skepticism",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "communication",
+      "career",
+      "learning"
+    ],
+    "contextual_associations": [
+      "wind as active thought"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c61_e01",
+        "label": "young person",
+        "category": "person",
+        "visual_fact": "A young figure stands alert on uneven ground, holding a sword upright and looking to the side.",
+        "traditional_symbolism": [
+          "curiosity",
+          "learning",
+          "message",
+          "new perspective"
+        ],
+        "emotional_tones": [
+          "alert",
+          "curious",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight curiosity and learning within a situation centered on vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "career": [
+            "Can emphasize curiosity and learning in work, especially when the broader issue is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "money": [
+            "Can point to curiosity and learning around resources while the card's wider theme is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "decision": [
+            "Suggests weighing curiosity and learning before acting on the card's theme of vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "self": [
+            "Reflects a need to notice curiosity and learning while moving through vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "general": [
+            "Draws attention to curiosity and learning as part of the card's wider pattern of vigilance, curiosity, observation, and a message requiring attention."
+          ]
+        }
+      },
+      {
+        "id": "c61_e02",
+        "label": "sword",
+        "category": "object",
+        "visual_fact": "The figure grips a raised sword as though ready to respond.",
+        "traditional_symbolism": [
+          "truth",
+          "action",
+          "discernment",
+          "readiness"
+        ],
+        "emotional_tones": [
+          "alert",
+          "decisive",
+          "energetic"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight truth and action within a situation centered on vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "career": [
+            "Can emphasize truth and action in work, especially when the broader issue is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "money": [
+            "Can point to truth and action around resources while the card's wider theme is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "decision": [
+            "Suggests weighing truth and action before acting on the card's theme of vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "self": [
+            "Reflects a need to notice truth and action while moving through vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "general": [
+            "Draws attention to truth and action as part of the card's wider pattern of vigilance, curiosity, observation, and a message requiring attention."
+          ]
+        }
+      },
+      {
+        "id": "c61_e03",
+        "label": "wind",
+        "category": "weather",
+        "visual_fact": "Strong wind blows through the figure's clothing and hair.",
+        "traditional_symbolism": [
+          "change",
+          "mental activity",
+          "movement"
+        ],
+        "emotional_tones": [
+          "restless",
+          "energized",
+          "unsettled"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight change and mental activity within a situation centered on vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "career": [
+            "Can emphasize change and mental activity in work, especially when the broader issue is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "money": [
+            "Can point to change and mental activity around resources while the card's wider theme is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "decision": [
+            "Suggests weighing change and mental activity before acting on the card's theme of vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "self": [
+            "Reflects a need to notice change and mental activity while moving through vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "general": [
+            "Draws attention to change and mental activity as part of the card's wider pattern of vigilance, curiosity, observation, and a message requiring attention."
+          ]
+        }
+      },
+      {
+        "id": "c61_e04",
+        "label": "clouds",
+        "category": "weather",
+        "visual_fact": "Clouds move across the sky behind the figure.",
+        "traditional_symbolism": [
+          "uncertainty",
+          "mental atmosphere",
+          "obscured clarity"
+        ],
+        "emotional_tones": [
+          "gloomy",
+          "uncertain",
+          "restless"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight uncertainty and mental atmosphere within a situation centered on vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "career": [
+            "Can emphasize uncertainty and mental atmosphere in work, especially when the broader issue is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "money": [
+            "Can point to uncertainty and mental atmosphere around resources while the card's wider theme is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "decision": [
+            "Suggests weighing uncertainty and mental atmosphere before acting on the card's theme of vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "self": [
+            "Reflects a need to notice uncertainty and mental atmosphere while moving through vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "general": [
+            "Draws attention to uncertainty and mental atmosphere as part of the card's wider pattern of vigilance, curiosity, observation, and a message requiring attention."
+          ]
+        }
+      },
+      {
+        "id": "c61_e05",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Low mountains rise in the background.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through vigilance, curiosity, observation, and a message requiring attention."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of vigilance, curiosity, observation, and a message requiring attention."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Knight of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 12,
+    "rank": "Knight",
+    "visual_elements": [
+      [
+        "knight",
+        "person"
+      ],
+      [
+        "horse",
+        "animal"
+      ],
+      [
+        "sword",
+        "object"
+      ],
+      [
+        "wind",
+        "weather"
+      ],
+      [
+        "trees",
+        "plant"
+      ]
+    ],
+    "visual_relations": [
+      "horse charges forward",
+      "sword points directly ahead"
+    ],
+    "visual_semantics": [
+      "speed",
+      "directness",
+      "attack",
+      "impulsiveness",
+      "decisive communication",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "conflict",
+      "career",
+      "communication"
+    ],
+    "contextual_associations": [
+      "forward sword as single-minded action"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c62_e01",
+        "label": "knight",
+        "category": "person",
+        "visual_fact": "An armored knight charges forward with his sword raised, leaning aggressively into the motion.",
+        "traditional_symbolism": [
+          "pursuit",
+          "movement",
+          "action",
+          "messenger"
+        ],
+        "emotional_tones": [
+          "bold",
+          "restless",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight pursuit and movement within a situation centered on rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "career": [
+            "Can emphasize pursuit and movement in work, especially when the broader issue is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "money": [
+            "Can point to pursuit and movement around resources while the card's wider theme is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "decision": [
+            "Suggests weighing pursuit and movement before acting on the card's theme of rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "self": [
+            "Reflects a need to notice pursuit and movement while moving through rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "general": [
+            "Draws attention to pursuit and movement as part of the card's wider pattern of rapid action, determination, confrontation, and forceful pursuit."
+          ]
+        }
+      },
+      {
+        "id": "c62_e02",
+        "label": "horse",
+        "category": "animal",
+        "visual_fact": "A pale horse surges forward at speed with its mane blown back.",
+        "traditional_symbolism": [
+          "movement",
+          "vitality",
+          "instinct",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "confident",
+          "restless"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight movement and vitality within a situation centered on rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "career": [
+            "Can emphasize movement and vitality in work, especially when the broader issue is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "money": [
+            "Can point to movement and vitality around resources while the card's wider theme is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "decision": [
+            "Suggests weighing movement and vitality before acting on the card's theme of rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "self": [
+            "Reflects a need to notice movement and vitality while moving through rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "general": [
+            "Draws attention to movement and vitality as part of the card's wider pattern of rapid action, determination, confrontation, and forceful pursuit."
+          ]
+        }
+      },
+      {
+        "id": "c62_e03",
+        "label": "sword",
+        "category": "object",
+        "visual_fact": "The knight holds a sword extended toward the direction of travel.",
+        "traditional_symbolism": [
+          "truth",
+          "action",
+          "discernment",
+          "readiness"
+        ],
+        "emotional_tones": [
+          "alert",
+          "decisive",
+          "energetic"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight truth and action within a situation centered on rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "career": [
+            "Can emphasize truth and action in work, especially when the broader issue is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "money": [
+            "Can point to truth and action around resources while the card's wider theme is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "decision": [
+            "Suggests weighing truth and action before acting on the card's theme of rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "self": [
+            "Reflects a need to notice truth and action while moving through rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "general": [
+            "Draws attention to truth and action as part of the card's wider pattern of rapid action, determination, confrontation, and forceful pursuit."
+          ]
+        }
+      },
+      {
+        "id": "c62_e04",
+        "label": "wind",
+        "category": "weather",
+        "visual_fact": "Strong wind bends the trees and streams the knight's cloak.",
+        "traditional_symbolism": [
+          "change",
+          "mental activity",
+          "movement"
+        ],
+        "emotional_tones": [
+          "restless",
+          "energized",
+          "unsettled"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight change and mental activity within a situation centered on rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "career": [
+            "Can emphasize change and mental activity in work, especially when the broader issue is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "money": [
+            "Can point to change and mental activity around resources while the card's wider theme is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "decision": [
+            "Suggests weighing change and mental activity before acting on the card's theme of rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "self": [
+            "Reflects a need to notice change and mental activity while moving through rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "general": [
+            "Draws attention to change and mental activity as part of the card's wider pattern of rapid action, determination, confrontation, and forceful pursuit."
+          ]
+        }
+      },
+      {
+        "id": "c62_e05",
+        "label": "trees",
+        "category": "plant",
+        "visual_fact": "Tall trees in the background bend under the force of the wind.",
+        "traditional_symbolism": [
+          "growth",
+          "environmental force",
+          "adaptation"
+        ],
+        "emotional_tones": [
+          "agitated",
+          "resilient",
+          "alive"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight growth and environmental force within a situation centered on rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "career": [
+            "Can emphasize growth and environmental force in work, especially when the broader issue is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "money": [
+            "Can point to growth and environmental force around resources while the card's wider theme is rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "decision": [
+            "Suggests weighing growth and environmental force before acting on the card's theme of rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "self": [
+            "Reflects a need to notice growth and environmental force while moving through rapid action, determination, confrontation, and forceful pursuit."
+          ],
+          "general": [
+            "Draws attention to growth and environmental force as part of the card's wider pattern of rapid action, determination, confrontation, and forceful pursuit."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Queen of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 13,
+    "rank": "Queen",
+    "visual_elements": [
+      [
+        "queen",
+        "person"
+      ],
+      [
+        "upright sword",
+        "object"
+      ],
+      [
+        "clouds",
+        "weather"
+      ],
+      [
+        "wind",
+        "weather"
+      ],
+      [
+        "stone throne",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "queen faces forward",
+      "sword upright",
+      "one hand extended outward"
+    ],
+    "visual_semantics": [
+      "clarity",
+      "boundaries",
+      "independence",
+      "truth",
+      "discernment",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "relationship",
+      "decision"
+    ],
+    "contextual_associations": [
+      "extended hand as boundary"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c63_e01",
+        "label": "queen",
+        "category": "person",
+        "visual_fact": "A crowned queen sits upright on a stone throne and raises a sword in one hand.",
+        "traditional_symbolism": [
+          "mature agency",
+          "receptive authority",
+          "self-possession"
+        ],
+        "emotional_tones": [
+          "confident",
+          "composed",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight mature agency and receptive authority within a situation centered on clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "career": [
+            "Can emphasize mature agency and receptive authority in work, especially when the broader issue is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "money": [
+            "Can point to mature agency and receptive authority around resources while the card's wider theme is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "decision": [
+            "Suggests weighing mature agency and receptive authority before acting on the card's theme of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "self": [
+            "Reflects a need to notice mature agency and receptive authority while moving through clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "general": [
+            "Draws attention to mature agency and receptive authority as part of the card's wider pattern of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ]
+        }
+      },
+      {
+        "id": "c63_e02",
+        "label": "upright sword",
+        "category": "object",
+        "visual_fact": "The queen holds a long sword vertically beside her body.",
+        "traditional_symbolism": [
+          "truth",
+          "clarity",
+          "decision",
+          "intellect"
+        ],
+        "emotional_tones": [
+          "sharp",
+          "clear",
+          "decisive"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight truth and clarity within a situation centered on clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "career": [
+            "Can emphasize truth and clarity in work, especially when the broader issue is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "money": [
+            "Can point to truth and clarity around resources while the card's wider theme is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "decision": [
+            "Suggests weighing truth and clarity before acting on the card's theme of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "self": [
+            "Reflects a need to notice truth and clarity while moving through clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "general": [
+            "Draws attention to truth and clarity as part of the card's wider pattern of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ]
+        }
+      },
+      {
+        "id": "c63_e03",
+        "label": "clouds",
+        "category": "weather",
+        "visual_fact": "Clouds gather behind the queen across the sky.",
+        "traditional_symbolism": [
+          "uncertainty",
+          "mental atmosphere",
+          "obscured clarity"
+        ],
+        "emotional_tones": [
+          "gloomy",
+          "uncertain",
+          "restless"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight uncertainty and mental atmosphere within a situation centered on clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "career": [
+            "Can emphasize uncertainty and mental atmosphere in work, especially when the broader issue is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "money": [
+            "Can point to uncertainty and mental atmosphere around resources while the card's wider theme is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "decision": [
+            "Suggests weighing uncertainty and mental atmosphere before acting on the card's theme of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "self": [
+            "Reflects a need to notice uncertainty and mental atmosphere while moving through clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "general": [
+            "Draws attention to uncertainty and mental atmosphere as part of the card's wider pattern of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ]
+        }
+      },
+      {
+        "id": "c63_e04",
+        "label": "wind",
+        "category": "weather",
+        "visual_fact": "Wind moves the queen's hair and clothing.",
+        "traditional_symbolism": [
+          "change",
+          "mental activity",
+          "movement"
+        ],
+        "emotional_tones": [
+          "restless",
+          "energized",
+          "unsettled"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight change and mental activity within a situation centered on clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "career": [
+            "Can emphasize change and mental activity in work, especially when the broader issue is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "money": [
+            "Can point to change and mental activity around resources while the card's wider theme is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "decision": [
+            "Suggests weighing change and mental activity before acting on the card's theme of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "self": [
+            "Reflects a need to notice change and mental activity while moving through clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "general": [
+            "Draws attention to change and mental activity as part of the card's wider pattern of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ]
+        }
+      },
+      {
+        "id": "c63_e05",
+        "label": "stone throne",
+        "category": "architecture",
+        "visual_fact": "The queen sits on a substantial stone throne carved with symbolic details.",
+        "traditional_symbolism": [
+          "authority",
+          "firm boundaries",
+          "judgment"
+        ],
+        "emotional_tones": [
+          "composed",
+          "stern",
+          "secure"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and firm boundaries within a situation centered on clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "career": [
+            "Can emphasize authority and firm boundaries in work, especially when the broader issue is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "money": [
+            "Can point to authority and firm boundaries around resources while the card's wider theme is clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "decision": [
+            "Suggests weighing authority and firm boundaries before acting on the card's theme of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "self": [
+            "Reflects a need to notice authority and firm boundaries while moving through clear judgment, independence, truthfulness, and perceptive boundaries."
+          ],
+          "general": [
+            "Draws attention to authority and firm boundaries as part of the card's wider pattern of clear judgment, independence, truthfulness, and perceptive boundaries."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "King of Swords",
+    "arcana": "minor_arcana",
+    "suit": "Swords",
+    "number": 14,
+    "rank": "King",
+    "visual_elements": [
+      [
+        "king",
+        "person"
+      ],
+      [
+        "upright sword",
+        "object"
+      ],
+      [
+        "throne",
+        "architecture"
+      ],
+      [
+        "pillars",
+        "architecture"
+      ],
+      [
+        "clouds",
+        "weather"
+      ]
+    ],
+    "visual_relations": [
+      "king sits centered",
+      "sword held upright",
+      "rigid architecture frames figure"
+    ],
+    "visual_semantics": [
+      "logic",
+      "authority",
+      "law",
+      "judgment",
+      "rational leadership",
+      "thought",
+      "truth",
+      "conflict",
+      "communication",
+      "decision"
+    ],
+    "question_domains": [
+      "career",
+      "legal",
+      "decision",
+      "leadership"
+    ],
+    "contextual_associations": [
+      "symmetry and upright sword as structured judgment"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c64_e01",
+        "label": "king",
+        "category": "person",
+        "visual_fact": "A crowned king sits upright and faces forward while holding an upright sword.",
+        "traditional_symbolism": [
+          "authority",
+          "leadership",
+          "mastery",
+          "responsibility"
+        ],
+        "emotional_tones": [
+          "confident",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and leadership within a situation centered on reason, authority, judgment, law, and disciplined thought."
+          ],
+          "career": [
+            "Can emphasize authority and leadership in work, especially when the broader issue is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "money": [
+            "Can point to authority and leadership around resources while the card's wider theme is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "decision": [
+            "Suggests weighing authority and leadership before acting on the card's theme of reason, authority, judgment, law, and disciplined thought."
+          ],
+          "self": [
+            "Reflects a need to notice authority and leadership while moving through reason, authority, judgment, law, and disciplined thought."
+          ],
+          "general": [
+            "Draws attention to authority and leadership as part of the card's wider pattern of reason, authority, judgment, law, and disciplined thought."
+          ]
+        }
+      },
+      {
+        "id": "c64_e02",
+        "label": "upright sword",
+        "category": "object",
+        "visual_fact": "The king holds a sword vertically in his right hand.",
+        "traditional_symbolism": [
+          "truth",
+          "clarity",
+          "decision",
+          "intellect"
+        ],
+        "emotional_tones": [
+          "sharp",
+          "clear",
+          "decisive"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight truth and clarity within a situation centered on reason, authority, judgment, law, and disciplined thought."
+          ],
+          "career": [
+            "Can emphasize truth and clarity in work, especially when the broader issue is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "money": [
+            "Can point to truth and clarity around resources while the card's wider theme is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "decision": [
+            "Suggests weighing truth and clarity before acting on the card's theme of reason, authority, judgment, law, and disciplined thought."
+          ],
+          "self": [
+            "Reflects a need to notice truth and clarity while moving through reason, authority, judgment, law, and disciplined thought."
+          ],
+          "general": [
+            "Draws attention to truth and clarity as part of the card's wider pattern of reason, authority, judgment, law, and disciplined thought."
+          ]
+        }
+      },
+      {
+        "id": "c64_e03",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "The king sits on a formal stone throne.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on reason, authority, judgment, law, and disciplined thought."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of reason, authority, judgment, law, and disciplined thought."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through reason, authority, judgment, law, and disciplined thought."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of reason, authority, judgment, law, and disciplined thought."
+          ]
+        }
+      },
+      {
+        "id": "c64_e04",
+        "label": "pillars",
+        "category": "architecture",
+        "visual_fact": "Stone pillars frame the throne on either side.",
+        "traditional_symbolism": [
+          "structure",
+          "law",
+          "order",
+          "support"
+        ],
+        "emotional_tones": [
+          "formal",
+          "stable",
+          "commanding"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight structure and law within a situation centered on reason, authority, judgment, law, and disciplined thought."
+          ],
+          "career": [
+            "Can emphasize structure and law in work, especially when the broader issue is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "money": [
+            "Can point to structure and law around resources while the card's wider theme is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "decision": [
+            "Suggests weighing structure and law before acting on the card's theme of reason, authority, judgment, law, and disciplined thought."
+          ],
+          "self": [
+            "Reflects a need to notice structure and law while moving through reason, authority, judgment, law, and disciplined thought."
+          ],
+          "general": [
+            "Draws attention to structure and law as part of the card's wider pattern of reason, authority, judgment, law, and disciplined thought."
+          ]
+        }
+      },
+      {
+        "id": "c64_e05",
+        "label": "clouds",
+        "category": "weather",
+        "visual_fact": "Clouds fill the background behind the king.",
+        "traditional_symbolism": [
+          "uncertainty",
+          "mental atmosphere",
+          "obscured clarity"
+        ],
+        "emotional_tones": [
+          "gloomy",
+          "uncertain",
+          "restless"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight uncertainty and mental atmosphere within a situation centered on reason, authority, judgment, law, and disciplined thought."
+          ],
+          "career": [
+            "Can emphasize uncertainty and mental atmosphere in work, especially when the broader issue is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "money": [
+            "Can point to uncertainty and mental atmosphere around resources while the card's wider theme is reason, authority, judgment, law, and disciplined thought."
+          ],
+          "decision": [
+            "Suggests weighing uncertainty and mental atmosphere before acting on the card's theme of reason, authority, judgment, law, and disciplined thought."
+          ],
+          "self": [
+            "Reflects a need to notice uncertainty and mental atmosphere while moving through reason, authority, judgment, law, and disciplined thought."
+          ],
+          "general": [
+            "Draws attention to uncertainty and mental atmosphere as part of the card's wider pattern of reason, authority, judgment, law, and disciplined thought."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  }
+]

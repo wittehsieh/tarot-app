@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TAROT_DECK } from './spreads.js';
 import { CARD_WIDTH, CARD_LENGTH, CARD_THICKNESS } from './physics.js';
+import { getCardShortMeaningZh } from './sorayaEngine.js';
 
 /**
  * 負責管理：
@@ -406,11 +407,12 @@ export class RevealTheater {
     const total = this.drawnItems.length;
     const orientText = item.isReversed ? '逆位 Reversed' : '正位 Upright';
     const orientClass = item.isReversed ? 'rev-tag' : 'up-tag';
+    const meaningZh = getCardShortMeaningZh(item.deckCard.enName, item.isReversed) || item.slot.hint;
     this.closeupBannerEl.innerHTML = `
       <div class="cb-slot">第 ${item.slotIdx + 1}/${total} 張 · 【${item.slot.label}】</div>
       <div class="cb-name">${item.deckCard.zhName} <span>${item.deckCard.enName}</span></div>
       <div class="cb-orient ${orientClass}">${orientText}</div>
-      <div class="cb-desc">${item.slot.hint}</div>
+      <div class="cb-desc">${meaningZh}</div>
     `;
     this.closeupBannerEl.classList.remove('hidden');
   }

@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "single_card": {
+    "positions": {
+      "guidance": "What perspective, direction, or attitude is useful regarding the question?"
+    }
+  },
+  "three_card": {
+    "positions": {
+      "past": "Relevant past influence or background.",
+      "present": "Current state or central dynamic.",
+      "future": "Likely direction if current trajectory continues."
+    }
+  },
+  "custom": {
+    "note": "The frontend may send explicit position ids and labels. The backend should preserve them and use the supplied position meaning."
+  }
+}

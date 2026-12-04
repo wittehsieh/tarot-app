@@ -1,0 +1,4064 @@
+[
+  {
+    "name": "Ace of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 1,
+    "rank": null,
+    "visual_elements": [
+      [
+        "hand from cloud",
+        "gesture"
+      ],
+      [
+        "cup",
+        "object"
+      ],
+      [
+        "five streams",
+        "water"
+      ],
+      [
+        "dove",
+        "animal/symbol"
+      ],
+      [
+        "lotus",
+        "plant"
+      ],
+      [
+        "water",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "water overflows cup",
+      "dove descends into cup"
+    ],
+    "visual_semantics": [
+      "emotional beginning",
+      "love",
+      "openness",
+      "intuition",
+      "overflow",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "love",
+      "relationship",
+      "creativity",
+      "emotional recovery"
+    ],
+    "contextual_associations": [
+      "overflowing water as emotional abundance"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c37_e01",
+        "label": "hand from cloud",
+        "category": "action",
+        "visual_fact": "A hand emerges from a cloud and offers a large overflowing cup.",
+        "traditional_symbolism": [
+          "offered opportunity",
+          "divine or unseen agency",
+          "gift",
+          "emergence"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "receptive",
+          "mysterious"
+        ],
+        "spatial": {
+          "region": "upper_left",
+          "depth": "foreground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight offered opportunity and divine or unseen agency within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize offered opportunity and divine or unseen agency in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to offered opportunity and divine or unseen agency around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing offered opportunity and divine or unseen agency before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice offered opportunity and divine or unseen agency while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to offered opportunity and divine or unseen agency as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      },
+      {
+        "id": "c37_e02",
+        "label": "cup",
+        "category": "object",
+        "visual_fact": "A large chalice is held above the water and overflows with five streams.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "love",
+          "offering"
+        ],
+        "emotional_tones": [
+          "tender",
+          "receptive",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      },
+      {
+        "id": "c37_e03",
+        "label": "five streams",
+        "category": "element",
+        "visual_fact": "Five distinct streams pour from the cup into the water below.",
+        "traditional_symbolism": [
+          "overflow",
+          "emotional abundance",
+          "giving",
+          "release"
+        ],
+        "emotional_tones": [
+          "generous",
+          "overwhelmed",
+          "open"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "midground",
+          "orientation": "downward"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight overflow and emotional abundance within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize overflow and emotional abundance in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to overflow and emotional abundance around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing overflow and emotional abundance before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice overflow and emotional abundance while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to overflow and emotional abundance as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      },
+      {
+        "id": "c37_e04",
+        "label": "dove",
+        "category": "animal",
+        "visual_fact": "A white dove descends toward the cup with a small wafer-like object in its beak.",
+        "traditional_symbolism": [
+          "peace",
+          "spiritual blessing",
+          "purity",
+          "gentle message"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "tender",
+          "uplifted"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight peace and spiritual blessing within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize peace and spiritual blessing in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to peace and spiritual blessing around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing peace and spiritual blessing before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice peace and spiritual blessing while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to peace and spiritual blessing as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      },
+      {
+        "id": "c37_e05",
+        "label": "lotus",
+        "category": "plant",
+        "visual_fact": "Water lilies float on the surface of the pool below the cup.",
+        "traditional_symbolism": [
+          "emergence",
+          "purity",
+          "spiritual opening",
+          "renewal"
+        ],
+        "emotional_tones": [
+          "serene",
+          "hopeful",
+          "renewed"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emergence and purity within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize emergence and purity in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to emergence and purity around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing emergence and purity before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice emergence and purity while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to emergence and purity as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      },
+      {
+        "id": "c37_e06",
+        "label": "water",
+        "category": "environment",
+        "visual_fact": "A calm pool spreads across the lower part of the card beneath the overflowing cup.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "depth",
+          "flow"
+        ],
+        "emotional_tones": [
+          "calm",
+          "reflective",
+          "open"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through emotional opening, love, receptivity, and spiritual feeling."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of emotional opening, love, receptivity, and spiritual feeling."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Two of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 2,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "woman",
+        "person"
+      ],
+      [
+        "two cups",
+        "objects"
+      ],
+      [
+        "winged serpent staff",
+        "symbol"
+      ],
+      [
+        "lion motif",
+        "symbol"
+      ]
+    ],
+    "visual_relations": [
+      "two people face each other",
+      "cups exchanged between them"
+    ],
+    "visual_semantics": [
+      "mutuality",
+      "attraction",
+      "partnership",
+      "agreement",
+      "connection",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "love",
+      "relationship",
+      "business partnership"
+    ],
+    "contextual_associations": [
+      "face-to-face exchange as reciprocity"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c38_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A young man faces a woman while raising a cup toward her.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on mutual attraction, partnership, reciprocity, and union."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of mutual attraction, partnership, reciprocity, and union."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through mutual attraction, partnership, reciprocity, and union."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of mutual attraction, partnership, reciprocity, and union."
+          ]
+        }
+      },
+      {
+        "id": "c38_e02",
+        "label": "woman",
+        "category": "person",
+        "visual_fact": "A young woman faces the man and raises her cup in return.",
+        "traditional_symbolism": [
+          "self-sufficiency",
+          "cultivation",
+          "refinement"
+        ],
+        "emotional_tones": [
+          "confident",
+          "peaceful",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight self-sufficiency and cultivation within a situation centered on mutual attraction, partnership, reciprocity, and union."
+          ],
+          "career": [
+            "Can emphasize self-sufficiency and cultivation in work, especially when the broader issue is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "money": [
+            "Can point to self-sufficiency and cultivation around resources while the card's wider theme is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "decision": [
+            "Suggests weighing self-sufficiency and cultivation before acting on the card's theme of mutual attraction, partnership, reciprocity, and union."
+          ],
+          "self": [
+            "Reflects a need to notice self-sufficiency and cultivation while moving through mutual attraction, partnership, reciprocity, and union."
+          ],
+          "general": [
+            "Draws attention to self-sufficiency and cultivation as part of the card's wider pattern of mutual attraction, partnership, reciprocity, and union."
+          ]
+        }
+      },
+      {
+        "id": "c38_e03",
+        "label": "two cups",
+        "category": "object",
+        "visual_fact": "The two figures each hold a cup at chest height, facing one another.",
+        "traditional_symbolism": [
+          "reciprocity",
+          "mutual feeling",
+          "partnership",
+          "exchange"
+        ],
+        "emotional_tones": [
+          "tender",
+          "connected",
+          "harmonious"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight reciprocity and mutual feeling within a situation centered on mutual attraction, partnership, reciprocity, and union."
+          ],
+          "career": [
+            "Can emphasize reciprocity and mutual feeling in work, especially when the broader issue is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "money": [
+            "Can point to reciprocity and mutual feeling around resources while the card's wider theme is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "decision": [
+            "Suggests weighing reciprocity and mutual feeling before acting on the card's theme of mutual attraction, partnership, reciprocity, and union."
+          ],
+          "self": [
+            "Reflects a need to notice reciprocity and mutual feeling while moving through mutual attraction, partnership, reciprocity, and union."
+          ],
+          "general": [
+            "Draws attention to reciprocity and mutual feeling as part of the card's wider pattern of mutual attraction, partnership, reciprocity, and union."
+          ]
+        }
+      },
+      {
+        "id": "c38_e04",
+        "label": "winged serpent staff",
+        "category": "symbol",
+        "visual_fact": "A winged serpent emblem rises between the two figures above their cups.",
+        "traditional_symbolism": [
+          "union",
+          "vital exchange",
+          "integration",
+          "partnership"
+        ],
+        "emotional_tones": [
+          "magnetic",
+          "balanced",
+          "intense"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight union and vital exchange within a situation centered on mutual attraction, partnership, reciprocity, and union."
+          ],
+          "career": [
+            "Can emphasize union and vital exchange in work, especially when the broader issue is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "money": [
+            "Can point to union and vital exchange around resources while the card's wider theme is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "decision": [
+            "Suggests weighing union and vital exchange before acting on the card's theme of mutual attraction, partnership, reciprocity, and union."
+          ],
+          "self": [
+            "Reflects a need to notice union and vital exchange while moving through mutual attraction, partnership, reciprocity, and union."
+          ],
+          "general": [
+            "Draws attention to union and vital exchange as part of the card's wider pattern of mutual attraction, partnership, reciprocity, and union."
+          ]
+        }
+      },
+      {
+        "id": "c38_e05",
+        "label": "lion motif",
+        "category": "symbol",
+        "visual_fact": "A red lion head appears above the winged staff between the figures.",
+        "traditional_symbolism": [
+          "strength",
+          "passion",
+          "vitality",
+          "shared power"
+        ],
+        "emotional_tones": [
+          "powerful",
+          "passionate",
+          "confident"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight strength and passion within a situation centered on mutual attraction, partnership, reciprocity, and union."
+          ],
+          "career": [
+            "Can emphasize strength and passion in work, especially when the broader issue is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "money": [
+            "Can point to strength and passion around resources while the card's wider theme is mutual attraction, partnership, reciprocity, and union."
+          ],
+          "decision": [
+            "Suggests weighing strength and passion before acting on the card's theme of mutual attraction, partnership, reciprocity, and union."
+          ],
+          "self": [
+            "Reflects a need to notice strength and passion while moving through mutual attraction, partnership, reciprocity, and union."
+          ],
+          "general": [
+            "Draws attention to strength and passion as part of the card's wider pattern of mutual attraction, partnership, reciprocity, and union."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Three of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 3,
+    "rank": null,
+    "visual_elements": [
+      [
+        "three women",
+        "people"
+      ],
+      [
+        "three cups",
+        "objects"
+      ],
+      [
+        "fruit",
+        "plant"
+      ]
+    ],
+    "visual_relations": [
+      "three figures raise cups together",
+      "figures form social circle"
+    ],
+    "visual_semantics": [
+      "friendship",
+      "celebration",
+      "community",
+      "sharing",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "friendship",
+      "social life",
+      "celebration"
+    ],
+    "contextual_associations": [
+      "circle as community"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c39_e01",
+        "label": "three women",
+        "category": "object",
+        "visual_fact": "Three women stand together in a circle, raising their cups in a shared toast.",
+        "traditional_symbolism": [
+          "friendship",
+          "community",
+          "mutual support"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "connected",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight friendship and community within a situation centered on friendship, community, shared joy, and celebration."
+          ],
+          "career": [
+            "Can emphasize friendship and community in work, especially when the broader issue is friendship, community, shared joy, and celebration."
+          ],
+          "money": [
+            "Can point to friendship and community around resources while the card's wider theme is friendship, community, shared joy, and celebration."
+          ],
+          "decision": [
+            "Suggests weighing friendship and community before acting on the card's theme of friendship, community, shared joy, and celebration."
+          ],
+          "self": [
+            "Reflects a need to notice friendship and community while moving through friendship, community, shared joy, and celebration."
+          ],
+          "general": [
+            "Draws attention to friendship and community as part of the card's wider pattern of friendship, community, shared joy, and celebration."
+          ]
+        }
+      },
+      {
+        "id": "c39_e02",
+        "label": "three cups",
+        "category": "object",
+        "visual_fact": "Three cups are lifted toward the center of the women's circle.",
+        "traditional_symbolism": [
+          "shared joy",
+          "friendship",
+          "celebration"
+        ],
+        "emotional_tones": [
+          "festive",
+          "connected",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight shared joy and friendship within a situation centered on friendship, community, shared joy, and celebration."
+          ],
+          "career": [
+            "Can emphasize shared joy and friendship in work, especially when the broader issue is friendship, community, shared joy, and celebration."
+          ],
+          "money": [
+            "Can point to shared joy and friendship around resources while the card's wider theme is friendship, community, shared joy, and celebration."
+          ],
+          "decision": [
+            "Suggests weighing shared joy and friendship before acting on the card's theme of friendship, community, shared joy, and celebration."
+          ],
+          "self": [
+            "Reflects a need to notice shared joy and friendship while moving through friendship, community, shared joy, and celebration."
+          ],
+          "general": [
+            "Draws attention to shared joy and friendship as part of the card's wider pattern of friendship, community, shared joy, and celebration."
+          ]
+        }
+      },
+      {
+        "id": "c39_e03",
+        "label": "fruit",
+        "category": "plant",
+        "visual_fact": "Fruit and produce lie around the women's feet in the foreground.",
+        "traditional_symbolism": [
+          "abundance",
+          "harvest",
+          "pleasure",
+          "shared resources"
+        ],
+        "emotional_tones": [
+          "abundant",
+          "joyful",
+          "grounded"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight abundance and harvest within a situation centered on friendship, community, shared joy, and celebration."
+          ],
+          "career": [
+            "Can emphasize abundance and harvest in work, especially when the broader issue is friendship, community, shared joy, and celebration."
+          ],
+          "money": [
+            "Can point to abundance and harvest around resources while the card's wider theme is friendship, community, shared joy, and celebration."
+          ],
+          "decision": [
+            "Suggests weighing abundance and harvest before acting on the card's theme of friendship, community, shared joy, and celebration."
+          ],
+          "self": [
+            "Reflects a need to notice abundance and harvest while moving through friendship, community, shared joy, and celebration."
+          ],
+          "general": [
+            "Draws attention to abundance and harvest as part of the card's wider pattern of friendship, community, shared joy, and celebration."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Four of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 4,
+    "rank": null,
+    "visual_elements": [
+      [
+        "seated man",
+        "person"
+      ],
+      [
+        "three cups",
+        "objects"
+      ],
+      [
+        "fourth cup from cloud",
+        "object"
+      ],
+      [
+        "tree",
+        "plant"
+      ]
+    ],
+    "visual_relations": [
+      "man looks downward",
+      "arms crossed",
+      "offered cup is ignored"
+    ],
+    "visual_semantics": [
+      "apathy",
+      "dissatisfaction",
+      "missed opportunity",
+      "emotional withdrawal",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "career",
+      "decision"
+    ],
+    "contextual_associations": [
+      "hidden opportunity as overlooked cup"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c40_e01",
+        "label": "seated man",
+        "category": "person",
+        "visual_fact": "A seated man sits beneath a tree with his arms crossed, looking downward in contemplation.",
+        "traditional_symbolism": [
+          "withdrawal",
+          "reflection",
+          "agency paused"
+        ],
+        "emotional_tones": [
+          "bored",
+          "contemplative",
+          "withdrawn"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight withdrawal and reflection within a situation centered on withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "career": [
+            "Can emphasize withdrawal and reflection in work, especially when the broader issue is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "money": [
+            "Can point to withdrawal and reflection around resources while the card's wider theme is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "decision": [
+            "Suggests weighing withdrawal and reflection before acting on the card's theme of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "self": [
+            "Reflects a need to notice withdrawal and reflection while moving through withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "general": [
+            "Draws attention to withdrawal and reflection as part of the card's wider pattern of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ]
+        }
+      },
+      {
+        "id": "c40_e02",
+        "label": "three cups",
+        "category": "object",
+        "visual_fact": "Three cups stand on the ground directly in front of the seated man.",
+        "traditional_symbolism": [
+          "shared joy",
+          "friendship",
+          "celebration"
+        ],
+        "emotional_tones": [
+          "festive",
+          "connected",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight shared joy and friendship within a situation centered on withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "career": [
+            "Can emphasize shared joy and friendship in work, especially when the broader issue is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "money": [
+            "Can point to shared joy and friendship around resources while the card's wider theme is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "decision": [
+            "Suggests weighing shared joy and friendship before acting on the card's theme of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "self": [
+            "Reflects a need to notice shared joy and friendship while moving through withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "general": [
+            "Draws attention to shared joy and friendship as part of the card's wider pattern of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ]
+        }
+      },
+      {
+        "id": "c40_e03",
+        "label": "fourth cup from cloud",
+        "category": "object",
+        "visual_fact": "A hand from a cloud offers a fourth cup from the side, but the man does not reach for it.",
+        "traditional_symbolism": [
+          "offered possibility",
+          "unnoticed gift",
+          "emotional invitation"
+        ],
+        "emotional_tones": [
+          "pensive",
+          "hopeful",
+          "ambivalent"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight offered possibility and unnoticed gift within a situation centered on withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "career": [
+            "Can emphasize offered possibility and unnoticed gift in work, especially when the broader issue is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "money": [
+            "Can point to offered possibility and unnoticed gift around resources while the card's wider theme is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "decision": [
+            "Suggests weighing offered possibility and unnoticed gift before acting on the card's theme of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "self": [
+            "Reflects a need to notice offered possibility and unnoticed gift while moving through withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "general": [
+            "Draws attention to offered possibility and unnoticed gift as part of the card's wider pattern of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ]
+        }
+      },
+      {
+        "id": "c40_e04",
+        "label": "tree",
+        "category": "plant",
+        "visual_fact": "A broad tree shelters the seated figure with its trunk and branches.",
+        "traditional_symbolism": [
+          "shelter",
+          "stability",
+          "patience",
+          "contemplation"
+        ],
+        "emotional_tones": [
+          "quiet",
+          "sheltered",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight shelter and stability within a situation centered on withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "career": [
+            "Can emphasize shelter and stability in work, especially when the broader issue is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "money": [
+            "Can point to shelter and stability around resources while the card's wider theme is withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "decision": [
+            "Suggests weighing shelter and stability before acting on the card's theme of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "self": [
+            "Reflects a need to notice shelter and stability while moving through withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ],
+          "general": [
+            "Draws attention to shelter and stability as part of the card's wider pattern of withdrawal, contemplation, dissatisfaction, and an offered possibility."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Five of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 5,
+    "rank": null,
+    "visual_elements": [
+      [
+        "cloaked figure",
+        "person"
+      ],
+      [
+        "three spilled cups",
+        "objects"
+      ],
+      [
+        "two standing cups",
+        "objects"
+      ],
+      [
+        "river",
+        "environment"
+      ],
+      [
+        "bridge",
+        "architecture"
+      ],
+      [
+        "castle",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "figure looks toward spilled cups",
+      "standing cups remain behind",
+      "bridge connects sides"
+    ],
+    "visual_semantics": [
+      "loss",
+      "grief",
+      "regret",
+      "remaining possibility",
+      "transition",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "breakup",
+      "loss",
+      "recovery",
+      "relationship"
+    ],
+    "contextual_associations": [
+      "three fallen vs two standing as loss vs remaining resource"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c41_e01",
+        "label": "cloaked figure",
+        "category": "person",
+        "visual_fact": "cloaked figure",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      },
+      {
+        "id": "c41_e02",
+        "label": "three spilled cups",
+        "category": "object",
+        "visual_fact": "three spilled cups",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      },
+      {
+        "id": "c41_e03",
+        "label": "two standing cups",
+        "category": "object",
+        "visual_fact": "two standing cups",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      },
+      {
+        "id": "c41_e04",
+        "label": "river",
+        "category": "environment",
+        "visual_fact": "river",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      },
+      {
+        "id": "c41_e05",
+        "label": "bridge",
+        "category": "architecture",
+        "visual_fact": "bridge",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      },
+      {
+        "id": "c41_e06",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "castle",
+        "traditional_symbolism": [],
+        "emotional_tones": [],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.5,
+          "question_relevance": 0.5,
+          "contrast_salience": 0.0,
+          "narrative_potential": 0.5
+        },
+        "contextual_reading": {
+          "relationship": [],
+          "career": [],
+          "money": [],
+          "decision": [],
+          "self": [],
+          "general": []
+        },
+        "notes": "v2 placeholder fields: enrich from the card illustration and validated tarot scholarship before production use."
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ],
+    "golden_case_v3": {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "loss_vs_remaining_resource",
+          "attention_on_past_vs_possible_future",
+          "isolation_vs_connection"
+        ],
+        "attention_triggers": [
+          "three_spilled_cups",
+          "two_standing_cups",
+          "figure_gaze",
+          "bridge",
+          "castle"
+        ],
+        "default_emotional_field": [
+          "grief",
+          "regret",
+          "narrow_attention",
+          "possibility"
+        ]
+      },
+      "elements": [
+        {
+          "label": "cloaked figure",
+          "category": "person",
+          "visual_fact": "A cloaked figure stands with back turned and looks toward spilled cups.",
+          "spatial": {
+            "region": "center",
+            "depth": "foreground",
+            "orientation": "toward_spilled_cups"
+          },
+          "action": [
+            "looking_down",
+            "standing_still"
+          ],
+          "relations": [
+            "faces_spilled_cups",
+            "turns_away_from_standing_cups"
+          ],
+          "traditional_symbolism": [
+            "grief",
+            "regret",
+            "mourning"
+          ],
+          "emotional_tones": [
+            "sad",
+            "isolated",
+            "absorbed"
+          ],
+          "question_domains": [
+            "relationship",
+            "loss",
+            "career",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "The person may be emotionally fixed on what was lost rather than what remains."
+            ],
+            "career": [
+              "A setback may be occupying attention more than surviving opportunities."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "three spilled cups",
+          "category": "object",
+          "visual_fact": "Three cups lie overturned in front of the figure.",
+          "spatial": {
+            "region": "lower_center",
+            "depth": "foreground",
+            "orientation": "toward_viewer"
+          },
+          "action": [
+            "overturned"
+          ],
+          "relations": [
+            "contrasts_with_standing_cups"
+          ],
+          "traditional_symbolism": [
+            "loss",
+            "disappointment",
+            "past event"
+          ],
+          "emotional_tones": [
+            "sad",
+            "final"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "loss"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A concrete disappointment or rupture is central to the question."
+            ],
+            "career": [
+              "Three losses or failed expectations may dominate the interpretation."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.95,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "two standing cups",
+          "category": "object",
+          "visual_fact": "Two cups remain upright behind the figure.",
+          "spatial": {
+            "region": "upper_center",
+            "depth": "midground",
+            "orientation": "behind_figure"
+          },
+          "action": [
+            "standing"
+          ],
+          "relations": [
+            "contrasts_with_spilled_cups",
+            "behind_figure"
+          ],
+          "traditional_symbolism": [
+            "remaining_resource",
+            "possibility",
+            "what_is_still_available"
+          ],
+          "emotional_tones": [
+            "quiet",
+            "hopeful"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "recovery",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "Not everything is lost; an emotional connection or possibility may remain."
+            ],
+            "decision": [
+              "The key may be noticing what still exists rather than only what failed."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.98,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "bridge",
+          "category": "architecture",
+          "visual_fact": "A bridge connects the figure's side of the river with the distant side.",
+          "spatial": {
+            "region": "mid_background",
+            "depth": "background",
+            "orientation": "horizontal"
+          },
+          "action": [
+            "connects"
+          ],
+          "relations": [
+            "connects_present_to_distance"
+          ],
+          "traditional_symbolism": [
+            "transition",
+            "connection",
+            "route_forward"
+          ],
+          "emotional_tones": [
+            "neutral",
+            "hopeful"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "transition"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A route toward reconnection or a new stage exists, but it requires turning away from the immediate loss."
+            ],
+            "career": [
+              "There may be a practical route forward after disappointment."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.72,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "castle",
+          "category": "architecture",
+          "visual_fact": "A distant castle is visible across the river.",
+          "spatial": {
+            "region": "upper_background",
+            "depth": "background",
+            "orientation": "distant"
+          },
+          "action": [
+            "stands_in_distance"
+          ],
+          "relations": [
+            "beyond_bridge"
+          ],
+          "traditional_symbolism": [
+            "destination",
+            "security",
+            "future"
+          ],
+          "emotional_tones": [
+            "distant",
+            "stable"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "life_transition"
+          ],
+          "contextual_readings": {
+            "career": [
+              "A stable destination exists but is not immediately accessible."
+            ],
+            "relationship": [
+              "A different emotional home may be possible after crossing the transition."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.62,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "reconciliation",
+          "pattern": "The strongest observation is the contrast between what has fallen and what remains standing."
+        },
+        {
+          "trigger": "letting_go",
+          "pattern": "The figure's gaze can represent attention trapped by loss; the bridge becomes a possible route away from that fixation."
+        },
+        {
+          "trigger": "career_loss",
+          "pattern": "The card can describe disappointment without implying that the entire opportunity has disappeared."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Six of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 6,
+    "rank": null,
+    "visual_elements": [
+      [
+        "two children",
+        "people"
+      ],
+      [
+        "six cups",
+        "objects"
+      ],
+      [
+        "flowers",
+        "plant"
+      ],
+      [
+        "home/castle",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "one child offers flowers to another",
+      "scene evokes safe familiar environment"
+    ],
+    "visual_semantics": [
+      "nostalgia",
+      "innocence",
+      "memory",
+      "past",
+      "familiarity",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "past relationship",
+      "childhood",
+      "family"
+    ],
+    "contextual_associations": [
+      "gift as remembered affection"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c42_e01",
+        "label": "two children",
+        "category": "object",
+        "visual_fact": "Two children face one another in a village setting, with one offering flowers to the other.",
+        "traditional_symbolism": [
+          "innocence",
+          "memory",
+          "kindness",
+          "reunion"
+        ],
+        "emotional_tones": [
+          "tender",
+          "nostalgic",
+          "playful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "away_viewer"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight innocence and memory within a situation centered on memory, innocence, kindness, reunion, and the past."
+          ],
+          "career": [
+            "Can emphasize innocence and memory in work, especially when the broader issue is memory, innocence, kindness, reunion, and the past."
+          ],
+          "money": [
+            "Can point to innocence and memory around resources while the card's wider theme is memory, innocence, kindness, reunion, and the past."
+          ],
+          "decision": [
+            "Suggests weighing innocence and memory before acting on the card's theme of memory, innocence, kindness, reunion, and the past."
+          ],
+          "self": [
+            "Reflects a need to notice innocence and memory while moving through memory, innocence, kindness, reunion, and the past."
+          ],
+          "general": [
+            "Draws attention to innocence and memory as part of the card's wider pattern of memory, innocence, kindness, reunion, and the past."
+          ]
+        }
+      },
+      {
+        "id": "c42_e02",
+        "label": "six cups",
+        "category": "object",
+        "visual_fact": "Six cups contain flowers, arranged around the children and the surrounding scene.",
+        "traditional_symbolism": [
+          "memory",
+          "giving",
+          "past",
+          "innocence"
+        ],
+        "emotional_tones": [
+          "nostalgic",
+          "gentle",
+          "tender"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight memory and giving within a situation centered on memory, innocence, kindness, reunion, and the past."
+          ],
+          "career": [
+            "Can emphasize memory and giving in work, especially when the broader issue is memory, innocence, kindness, reunion, and the past."
+          ],
+          "money": [
+            "Can point to memory and giving around resources while the card's wider theme is memory, innocence, kindness, reunion, and the past."
+          ],
+          "decision": [
+            "Suggests weighing memory and giving before acting on the card's theme of memory, innocence, kindness, reunion, and the past."
+          ],
+          "self": [
+            "Reflects a need to notice memory and giving while moving through memory, innocence, kindness, reunion, and the past."
+          ],
+          "general": [
+            "Draws attention to memory and giving as part of the card's wider pattern of memory, innocence, kindness, reunion, and the past."
+          ]
+        }
+      },
+      {
+        "id": "c42_e03",
+        "label": "flowers",
+        "category": "plant",
+        "visual_fact": "White flowers bloom from several of the cups.",
+        "traditional_symbolism": [
+          "growth",
+          "beauty",
+          "care",
+          "abundance"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "warm",
+          "nurturing"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight growth and beauty within a situation centered on memory, innocence, kindness, reunion, and the past."
+          ],
+          "career": [
+            "Can emphasize growth and beauty in work, especially when the broader issue is memory, innocence, kindness, reunion, and the past."
+          ],
+          "money": [
+            "Can point to growth and beauty around resources while the card's wider theme is memory, innocence, kindness, reunion, and the past."
+          ],
+          "decision": [
+            "Suggests weighing growth and beauty before acting on the card's theme of memory, innocence, kindness, reunion, and the past."
+          ],
+          "self": [
+            "Reflects a need to notice growth and beauty while moving through memory, innocence, kindness, reunion, and the past."
+          ],
+          "general": [
+            "Draws attention to growth and beauty as part of the card's wider pattern of memory, innocence, kindness, reunion, and the past."
+          ]
+        }
+      },
+      {
+        "id": "c42_e04",
+        "label": "home/castle",
+        "category": "architecture",
+        "visual_fact": "Old buildings and a fortified-looking house form the background of the village.",
+        "traditional_symbolism": [
+          "home",
+          "belonging",
+          "security",
+          "memory"
+        ],
+        "emotional_tones": [
+          "safe",
+          "nostalgic",
+          "welcoming"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight home and belonging within a situation centered on memory, innocence, kindness, reunion, and the past."
+          ],
+          "career": [
+            "Can emphasize home and belonging in work, especially when the broader issue is memory, innocence, kindness, reunion, and the past."
+          ],
+          "money": [
+            "Can point to home and belonging around resources while the card's wider theme is memory, innocence, kindness, reunion, and the past."
+          ],
+          "decision": [
+            "Suggests weighing home and belonging before acting on the card's theme of memory, innocence, kindness, reunion, and the past."
+          ],
+          "self": [
+            "Reflects a need to notice home and belonging while moving through memory, innocence, kindness, reunion, and the past."
+          ],
+          "general": [
+            "Draws attention to home and belonging as part of the card's wider pattern of memory, innocence, kindness, reunion, and the past."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Seven of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 7,
+    "rank": null,
+    "visual_elements": [
+      [
+        "person",
+        "person"
+      ],
+      [
+        "seven cups",
+        "objects"
+      ],
+      [
+        "various visions",
+        "symbols"
+      ]
+    ],
+    "visual_relations": [
+      "cups float as separate options",
+      "figure faces choices"
+    ],
+    "visual_semantics": [
+      "fantasy",
+      "choice",
+      "illusion",
+      "desire",
+      "too many possibilities",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "career",
+      "decision",
+      "creativity"
+    ],
+    "contextual_associations": [
+      "different cup contents as competing desires"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c43_e01",
+        "label": "person",
+        "category": "person",
+        "visual_fact": "A lone figure stands in silhouette facing seven unusual cups displayed before him.",
+        "traditional_symbolism": [
+          "choice",
+          "attention",
+          "agency",
+          "self-reflection"
+        ],
+        "emotional_tones": [
+          "uncertain",
+          "curious",
+          "contemplative"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight choice and attention within a situation centered on choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "career": [
+            "Can emphasize choice and attention in work, especially when the broader issue is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "money": [
+            "Can point to choice and attention around resources while the card's wider theme is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "decision": [
+            "Suggests weighing choice and attention before acting on the card's theme of choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "self": [
+            "Reflects a need to notice choice and attention while moving through choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "general": [
+            "Draws attention to choice and attention as part of the card's wider pattern of choices, imagination, fantasy, temptation, and discernment."
+          ]
+        }
+      },
+      {
+        "id": "c43_e02",
+        "label": "seven cups",
+        "category": "object",
+        "visual_fact": "Seven cups float or stand in a cloud-like vision, each presenting a different object.",
+        "traditional_symbolism": [
+          "choices",
+          "fantasy",
+          "temptation",
+          "imagination"
+        ],
+        "emotional_tones": [
+          "dreamy",
+          "overwhelmed",
+          "intrigued"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight choices and fantasy within a situation centered on choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "career": [
+            "Can emphasize choices and fantasy in work, especially when the broader issue is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "money": [
+            "Can point to choices and fantasy around resources while the card's wider theme is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "decision": [
+            "Suggests weighing choices and fantasy before acting on the card's theme of choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "self": [
+            "Reflects a need to notice choices and fantasy while moving through choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "general": [
+            "Draws attention to choices and fantasy as part of the card's wider pattern of choices, imagination, fantasy, temptation, and discernment."
+          ]
+        }
+      },
+      {
+        "id": "c43_e03",
+        "label": "various visions",
+        "category": "symbol",
+        "visual_fact": "The cups contain contrasting visions including a figure, treasure, a castle, a wreath, a dragon-like creature, and a shrouded form.",
+        "traditional_symbolism": [
+          "possibility",
+          "fantasy",
+          "temptation",
+          "projection"
+        ],
+        "emotional_tones": [
+          "enchanted",
+          "confused",
+          "intrigued"
+        ],
+        "spatial": {
+          "region": "upper_center",
+          "depth": "midground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight possibility and fantasy within a situation centered on choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "career": [
+            "Can emphasize possibility and fantasy in work, especially when the broader issue is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "money": [
+            "Can point to possibility and fantasy around resources while the card's wider theme is choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "decision": [
+            "Suggests weighing possibility and fantasy before acting on the card's theme of choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "self": [
+            "Reflects a need to notice possibility and fantasy while moving through choices, imagination, fantasy, temptation, and discernment."
+          ],
+          "general": [
+            "Draws attention to possibility and fantasy as part of the card's wider pattern of choices, imagination, fantasy, temptation, and discernment."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Eight of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 8,
+    "rank": null,
+    "visual_elements": [
+      [
+        "walking figure",
+        "person"
+      ],
+      [
+        "eight cups",
+        "objects"
+      ],
+      [
+        "moon",
+        "celestial"
+      ],
+      [
+        "mountains",
+        "environment"
+      ],
+      [
+        "water",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "figure walks away from cups",
+      "cups remain stacked"
+    ],
+    "visual_semantics": [
+      "departure",
+      "search",
+      "dissatisfaction",
+      "letting go",
+      "deeper need",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "career",
+      "life transition"
+    ],
+    "contextual_associations": [
+      "back turned to cups as conscious departure"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c44_e01",
+        "label": "walking figure",
+        "category": "person",
+        "visual_fact": "A cloaked figure walks away from the cups toward the mountains.",
+        "traditional_symbolism": [
+          "departure",
+          "search",
+          "choice to leave",
+          "emotional independence"
+        ],
+        "emotional_tones": [
+          "lonely",
+          "determined",
+          "searching"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "away_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight departure and search within a situation centered on departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "career": [
+            "Can emphasize departure and search in work, especially when the broader issue is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "money": [
+            "Can point to departure and search around resources while the card's wider theme is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "decision": [
+            "Suggests weighing departure and search before acting on the card's theme of departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "self": [
+            "Reflects a need to notice departure and search while moving through departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "general": [
+            "Draws attention to departure and search as part of the card's wider pattern of departure, emotional searching, leaving what no longer fulfills."
+          ]
+        }
+      },
+      {
+        "id": "c44_e02",
+        "label": "eight cups",
+        "category": "object",
+        "visual_fact": "Eight cups stand in a carefully stacked arrangement, with a gap between the upper and lower rows.",
+        "traditional_symbolism": [
+          "departure",
+          "abandonment",
+          "emotional search",
+          "unfinished fulfillment"
+        ],
+        "emotional_tones": [
+          "melancholic",
+          "determined",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight departure and abandonment within a situation centered on departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "career": [
+            "Can emphasize departure and abandonment in work, especially when the broader issue is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "money": [
+            "Can point to departure and abandonment around resources while the card's wider theme is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "decision": [
+            "Suggests weighing departure and abandonment before acting on the card's theme of departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "self": [
+            "Reflects a need to notice departure and abandonment while moving through departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "general": [
+            "Draws attention to departure and abandonment as part of the card's wider pattern of departure, emotional searching, leaving what no longer fulfills."
+          ]
+        }
+      },
+      {
+        "id": "c44_e03",
+        "label": "moon",
+        "category": "celestial",
+        "visual_fact": "A large red or ochre moon with a face appears above the departing figure.",
+        "traditional_symbolism": [
+          "intuition",
+          "uncertainty",
+          "inner journey",
+          "cycles"
+        ],
+        "emotional_tones": [
+          "mysterious",
+          "melancholic",
+          "introspective"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight intuition and uncertainty within a situation centered on departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "career": [
+            "Can emphasize intuition and uncertainty in work, especially when the broader issue is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "money": [
+            "Can point to intuition and uncertainty around resources while the card's wider theme is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "decision": [
+            "Suggests weighing intuition and uncertainty before acting on the card's theme of departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "self": [
+            "Reflects a need to notice intuition and uncertainty while moving through departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "general": [
+            "Draws attention to intuition and uncertainty as part of the card's wider pattern of departure, emotional searching, leaving what no longer fulfills."
+          ]
+        }
+      },
+      {
+        "id": "c44_e04",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Tall mountains rise in the distance ahead of the traveler.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of departure, emotional searching, leaving what no longer fulfills."
+          ]
+        }
+      },
+      {
+        "id": "c44_e05",
+        "label": "water",
+        "category": "environment",
+        "visual_fact": "A body of water occupies the foreground between the cups and the mountains.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "depth",
+          "flow"
+        ],
+        "emotional_tones": [
+          "calm",
+          "reflective",
+          "open"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through departure, emotional searching, leaving what no longer fulfills."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of departure, emotional searching, leaving what no longer fulfills."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Nine of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 9,
+    "rank": null,
+    "visual_elements": [
+      [
+        "seated man",
+        "person"
+      ],
+      [
+        "nine cups",
+        "objects"
+      ]
+    ],
+    "visual_relations": [
+      "cups arranged behind man",
+      "man appears satisfied"
+    ],
+    "visual_semantics": [
+      "satisfaction",
+      "wish fulfillment",
+      "enjoyment",
+      "self-contentment",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "achievement",
+      "relationship",
+      "money",
+      "personal satisfaction"
+    ],
+    "contextual_associations": [
+      "ordered cups as fulfilled desires"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c45_e01",
+        "label": "seated man",
+        "category": "person",
+        "visual_fact": "A well-dressed man sits on a bench with his arms folded, facing forward with a satisfied expression.",
+        "traditional_symbolism": [
+          "withdrawal",
+          "reflection",
+          "agency paused"
+        ],
+        "emotional_tones": [
+          "bored",
+          "contemplative",
+          "withdrawn"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight withdrawal and reflection within a situation centered on contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "career": [
+            "Can emphasize withdrawal and reflection in work, especially when the broader issue is contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "money": [
+            "Can point to withdrawal and reflection around resources while the card's wider theme is contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "decision": [
+            "Suggests weighing withdrawal and reflection before acting on the card's theme of contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "self": [
+            "Reflects a need to notice withdrawal and reflection while moving through contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "general": [
+            "Draws attention to withdrawal and reflection as part of the card's wider pattern of contentment, pleasure, satisfaction, and wishes fulfilled."
+          ]
+        }
+      },
+      {
+        "id": "c45_e02",
+        "label": "nine cups",
+        "category": "object",
+        "visual_fact": "Nine cups are arranged in a row on a curved shelf behind the seated man.",
+        "traditional_symbolism": [
+          "satisfaction",
+          "pleasure",
+          "wish fulfillment",
+          "abundance"
+        ],
+        "emotional_tones": [
+          "content",
+          "pleased",
+          "self-satisfied"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight satisfaction and pleasure within a situation centered on contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "career": [
+            "Can emphasize satisfaction and pleasure in work, especially when the broader issue is contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "money": [
+            "Can point to satisfaction and pleasure around resources while the card's wider theme is contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "decision": [
+            "Suggests weighing satisfaction and pleasure before acting on the card's theme of contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "self": [
+            "Reflects a need to notice satisfaction and pleasure while moving through contentment, pleasure, satisfaction, and wishes fulfilled."
+          ],
+          "general": [
+            "Draws attention to satisfaction and pleasure as part of the card's wider pattern of contentment, pleasure, satisfaction, and wishes fulfilled."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Ten of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 10,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "woman",
+        "person"
+      ],
+      [
+        "two children",
+        "people"
+      ],
+      [
+        "rainbow",
+        "celestial"
+      ],
+      [
+        "ten cups",
+        "objects"
+      ],
+      [
+        "house",
+        "architecture"
+      ],
+      [
+        "river",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "family faces landscape",
+      "rainbow arches over home"
+    ],
+    "visual_semantics": [
+      "family happiness",
+      "belonging",
+      "emotional completion",
+      "long-term harmony",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "family",
+      "relationship",
+      "home"
+    ],
+    "contextual_associations": [
+      "rainbow as emotional wholeness"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c46_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A man raises one arm toward the sky beside his partner and children.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e02",
+        "label": "woman",
+        "category": "person",
+        "visual_fact": "A woman stands beside the man with her arms lifted in delight.",
+        "traditional_symbolism": [
+          "self-sufficiency",
+          "cultivation",
+          "refinement"
+        ],
+        "emotional_tones": [
+          "confident",
+          "peaceful",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight self-sufficiency and cultivation within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize self-sufficiency and cultivation in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to self-sufficiency and cultivation around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing self-sufficiency and cultivation before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice self-sufficiency and cultivation while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to self-sufficiency and cultivation as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e03",
+        "label": "two children",
+        "category": "object",
+        "visual_fact": "Two children play together in the foreground near the couple.",
+        "traditional_symbolism": [
+          "innocence",
+          "memory",
+          "kindness",
+          "reunion"
+        ],
+        "emotional_tones": [
+          "tender",
+          "nostalgic",
+          "playful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight innocence and memory within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize innocence and memory in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to innocence and memory around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing innocence and memory before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice innocence and memory while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to innocence and memory as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e04",
+        "label": "rainbow",
+        "category": "celestial",
+        "visual_fact": "A large rainbow arches across the sky and contains ten cups.",
+        "traditional_symbolism": [
+          "hope",
+          "harmony",
+          "promise",
+          "emotional fulfillment"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "hopeful",
+          "peaceful"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight hope and harmony within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize hope and harmony in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to hope and harmony around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing hope and harmony before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice hope and harmony while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to hope and harmony as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e05",
+        "label": "ten cups",
+        "category": "object",
+        "visual_fact": "Ten cups appear along the arc of the rainbow overhead.",
+        "traditional_symbolism": [
+          "family harmony",
+          "shared fulfillment",
+          "emotional abundance"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "secure",
+          "loving"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight family harmony and shared fulfillment within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize family harmony and shared fulfillment in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to family harmony and shared fulfillment around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing family harmony and shared fulfillment before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice family harmony and shared fulfillment while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to family harmony and shared fulfillment as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e06",
+        "label": "house",
+        "category": "architecture",
+        "visual_fact": "A comfortable house and its surrounding land sit in the background.",
+        "traditional_symbolism": [
+          "home",
+          "belonging",
+          "security",
+          "family life"
+        ],
+        "emotional_tones": [
+          "safe",
+          "content",
+          "welcoming"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight home and belonging within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize home and belonging in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to home and belonging around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing home and belonging before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice home and belonging while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to home and belonging as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      },
+      {
+        "id": "c46_e07",
+        "label": "river",
+        "category": "environment",
+        "visual_fact": "A river winds through the green landscape toward the house.",
+        "traditional_symbolism": [
+          "flow",
+          "transition",
+          "movement",
+          "passage"
+        ],
+        "emotional_tones": [
+          "calm",
+          "transitional",
+          "fluid"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight flow and transition within a situation centered on family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "career": [
+            "Can emphasize flow and transition in work, especially when the broader issue is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "money": [
+            "Can point to flow and transition around resources while the card's wider theme is family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "decision": [
+            "Suggests weighing flow and transition before acting on the card's theme of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "self": [
+            "Reflects a need to notice flow and transition while moving through family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ],
+          "general": [
+            "Draws attention to flow and transition as part of the card's wider pattern of family harmony, emotional fulfillment, belonging, and lasting happiness."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Page of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 11,
+    "rank": "Page",
+    "visual_elements": [
+      [
+        "young person",
+        "person"
+      ],
+      [
+        "cup",
+        "object"
+      ],
+      [
+        "fish",
+        "animal"
+      ],
+      [
+        "sea",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "person looks at cup",
+      "fish emerges unexpectedly"
+    ],
+    "visual_semantics": [
+      "surprise message",
+      "emotional curiosity",
+      "intuition",
+      "creative spark",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "creativity",
+      "news"
+    ],
+    "contextual_associations": [
+      "fish as unexpected emotional content"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c47_e01",
+        "label": "young person",
+        "category": "person",
+        "visual_fact": "A young figure in ornate clothing stands beside the water while looking down at a cup.",
+        "traditional_symbolism": [
+          "curiosity",
+          "learning",
+          "message",
+          "new perspective"
+        ],
+        "emotional_tones": [
+          "alert",
+          "curious",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight curiosity and learning within a situation centered on emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "career": [
+            "Can emphasize curiosity and learning in work, especially when the broader issue is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "money": [
+            "Can point to curiosity and learning around resources while the card's wider theme is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "decision": [
+            "Suggests weighing curiosity and learning before acting on the card's theme of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "self": [
+            "Reflects a need to notice curiosity and learning while moving through emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "general": [
+            "Draws attention to curiosity and learning as part of the card's wider pattern of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ]
+        }
+      },
+      {
+        "id": "c47_e02",
+        "label": "cup",
+        "category": "object",
+        "visual_fact": "The young figure holds a single cup out in front of the body.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "love",
+          "offering"
+        ],
+        "emotional_tones": [
+          "tender",
+          "receptive",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ]
+        }
+      },
+      {
+        "id": "c47_e03",
+        "label": "fish",
+        "category": "animal",
+        "visual_fact": "A small fish unexpectedly rises from the cup and faces the surprised figure.",
+        "traditional_symbolism": [
+          "unexpected message",
+          "intuition",
+          "emotional surprise",
+          "imagination"
+        ],
+        "emotional_tones": [
+          "surprised",
+          "curious",
+          "playful"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight unexpected message and intuition within a situation centered on emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "career": [
+            "Can emphasize unexpected message and intuition in work, especially when the broader issue is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "money": [
+            "Can point to unexpected message and intuition around resources while the card's wider theme is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "decision": [
+            "Suggests weighing unexpected message and intuition before acting on the card's theme of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "self": [
+            "Reflects a need to notice unexpected message and intuition while moving through emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "general": [
+            "Draws attention to unexpected message and intuition as part of the card's wider pattern of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ]
+        }
+      },
+      {
+        "id": "c47_e04",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "The figure stands beside a broad body of water.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of emotional curiosity, receptivity, gentle news, and imaginative openness."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Knight of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 12,
+    "rank": "Knight",
+    "visual_elements": [
+      [
+        "knight",
+        "person"
+      ],
+      [
+        "horse",
+        "animal"
+      ],
+      [
+        "cup",
+        "object"
+      ],
+      [
+        "river",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "rider advances slowly",
+      "cup held forward"
+    ],
+    "visual_semantics": [
+      "romance",
+      "proposal",
+      "idealism",
+      "gentle pursuit",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "love",
+      "relationship",
+      "creative proposal"
+    ],
+    "contextual_associations": [
+      "cup presented as emotional offer"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c48_e01",
+        "label": "knight",
+        "category": "person",
+        "visual_fact": "A mounted knight in armor rides calmly forward while holding a cup.",
+        "traditional_symbolism": [
+          "pursuit",
+          "movement",
+          "action",
+          "messenger"
+        ],
+        "emotional_tones": [
+          "bold",
+          "restless",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight pursuit and movement within a situation centered on romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "career": [
+            "Can emphasize pursuit and movement in work, especially when the broader issue is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "money": [
+            "Can point to pursuit and movement around resources while the card's wider theme is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "decision": [
+            "Suggests weighing pursuit and movement before acting on the card's theme of romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "self": [
+            "Reflects a need to notice pursuit and movement while moving through romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "general": [
+            "Draws attention to pursuit and movement as part of the card's wider pattern of romantic approach, invitation, idealism, and emotional movement."
+          ]
+        }
+      },
+      {
+        "id": "c48_e02",
+        "label": "horse",
+        "category": "animal",
+        "visual_fact": "A pale horse walks slowly through a watery landscape.",
+        "traditional_symbolism": [
+          "movement",
+          "vitality",
+          "instinct",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "confident",
+          "restless"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight movement and vitality within a situation centered on romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "career": [
+            "Can emphasize movement and vitality in work, especially when the broader issue is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "money": [
+            "Can point to movement and vitality around resources while the card's wider theme is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "decision": [
+            "Suggests weighing movement and vitality before acting on the card's theme of romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "self": [
+            "Reflects a need to notice movement and vitality while moving through romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "general": [
+            "Draws attention to movement and vitality as part of the card's wider pattern of romantic approach, invitation, idealism, and emotional movement."
+          ]
+        }
+      },
+      {
+        "id": "c48_e03",
+        "label": "cup",
+        "category": "object",
+        "visual_fact": "The knight extends a cup in front of him as though carrying an offer.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "love",
+          "offering"
+        ],
+        "emotional_tones": [
+          "tender",
+          "receptive",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of romantic approach, invitation, idealism, and emotional movement."
+          ]
+        }
+      },
+      {
+        "id": "c48_e04",
+        "label": "river",
+        "category": "environment",
+        "visual_fact": "A shallow river winds through the foreground and middle distance.",
+        "traditional_symbolism": [
+          "flow",
+          "transition",
+          "movement",
+          "passage"
+        ],
+        "emotional_tones": [
+          "calm",
+          "transitional",
+          "fluid"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight flow and transition within a situation centered on romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "career": [
+            "Can emphasize flow and transition in work, especially when the broader issue is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "money": [
+            "Can point to flow and transition around resources while the card's wider theme is romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "decision": [
+            "Suggests weighing flow and transition before acting on the card's theme of romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "self": [
+            "Reflects a need to notice flow and transition while moving through romantic approach, invitation, idealism, and emotional movement."
+          ],
+          "general": [
+            "Draws attention to flow and transition as part of the card's wider pattern of romantic approach, invitation, idealism, and emotional movement."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Queen of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 13,
+    "rank": "Queen",
+    "visual_elements": [
+      [
+        "queen",
+        "person"
+      ],
+      [
+        "ornate cup",
+        "object"
+      ],
+      [
+        "sea",
+        "environment"
+      ],
+      [
+        "shore",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "queen looks deeply at cup",
+      "figure sits beside water"
+    ],
+    "visual_semantics": [
+      "empathy",
+      "emotional depth",
+      "intuition",
+      "receptivity",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "self-understanding",
+      "care"
+    ],
+    "contextual_associations": [
+      "cup as inner emotional world"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c49_e01",
+        "label": "queen",
+        "category": "person",
+        "visual_fact": "A crowned queen sits alone on a throne at the water's edge, studying an ornate cup.",
+        "traditional_symbolism": [
+          "mature agency",
+          "receptive authority",
+          "self-possession"
+        ],
+        "emotional_tones": [
+          "confident",
+          "composed",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight mature agency and receptive authority within a situation centered on empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "career": [
+            "Can emphasize mature agency and receptive authority in work, especially when the broader issue is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "money": [
+            "Can point to mature agency and receptive authority around resources while the card's wider theme is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "decision": [
+            "Suggests weighing mature agency and receptive authority before acting on the card's theme of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "self": [
+            "Reflects a need to notice mature agency and receptive authority while moving through empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "general": [
+            "Draws attention to mature agency and receptive authority as part of the card's wider pattern of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ]
+        }
+      },
+      {
+        "id": "c49_e02",
+        "label": "ornate cup",
+        "category": "object",
+        "visual_fact": "The queen holds a large covered cup decorated with angelic or aquatic imagery.",
+        "traditional_symbolism": [
+          "emotional depth",
+          "sacred receptivity",
+          "inner life"
+        ],
+        "emotional_tones": [
+          "reverent",
+          "introspective",
+          "tender"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotional depth and sacred receptivity within a situation centered on empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "career": [
+            "Can emphasize emotional depth and sacred receptivity in work, especially when the broader issue is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "money": [
+            "Can point to emotional depth and sacred receptivity around resources while the card's wider theme is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "decision": [
+            "Suggests weighing emotional depth and sacred receptivity before acting on the card's theme of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "self": [
+            "Reflects a need to notice emotional depth and sacred receptivity while moving through empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "general": [
+            "Draws attention to emotional depth and sacred receptivity as part of the card's wider pattern of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ]
+        }
+      },
+      {
+        "id": "c49_e03",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "The sea extends behind the queen, filling much of the background.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ]
+        }
+      },
+      {
+        "id": "c49_e04",
+        "label": "shore",
+        "category": "environment",
+        "visual_fact": "The queen's throne rests on a rocky shore beside the water.",
+        "traditional_symbolism": [
+          "boundary",
+          "threshold",
+          "grounding beside emotion"
+        ],
+        "emotional_tones": [
+          "quiet",
+          "liminal",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight boundary and threshold within a situation centered on empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "career": [
+            "Can emphasize boundary and threshold in work, especially when the broader issue is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "money": [
+            "Can point to boundary and threshold around resources while the card's wider theme is empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "decision": [
+            "Suggests weighing boundary and threshold before acting on the card's theme of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "self": [
+            "Reflects a need to notice boundary and threshold while moving through empathy, emotional maturity, intuition, and compassionate receptivity."
+          ],
+          "general": [
+            "Draws attention to boundary and threshold as part of the card's wider pattern of empathy, emotional maturity, intuition, and compassionate receptivity."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "King of Cups",
+    "arcana": "minor_arcana",
+    "suit": "Cups",
+    "number": 14,
+    "rank": "King",
+    "visual_elements": [
+      [
+        "king",
+        "person"
+      ],
+      [
+        "cup",
+        "object"
+      ],
+      [
+        "sea",
+        "environment"
+      ],
+      [
+        "ship",
+        "object"
+      ],
+      [
+        "fish",
+        "animal"
+      ],
+      [
+        "throne",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "king remains seated despite moving water",
+      "sea surrounds stable throne"
+    ],
+    "visual_semantics": [
+      "emotional maturity",
+      "stability",
+      "compassion",
+      "regulation",
+      "emotion",
+      "relationships",
+      "intuition",
+      "connection",
+      "receptivity"
+    ],
+    "question_domains": [
+      "relationship",
+      "leadership",
+      "emotional support"
+    ],
+    "contextual_associations": [
+      "calm king amid sea as emotional steadiness"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c50_e01",
+        "label": "king",
+        "category": "person",
+        "visual_fact": "A crowned king sits calmly on a stone throne surrounded by water.",
+        "traditional_symbolism": [
+          "authority",
+          "leadership",
+          "mastery",
+          "responsibility"
+        ],
+        "emotional_tones": [
+          "confident",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and leadership within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize authority and leadership in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to authority and leadership around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing authority and leadership before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice authority and leadership while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to authority and leadership as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      },
+      {
+        "id": "c50_e02",
+        "label": "cup",
+        "category": "object",
+        "visual_fact": "The king holds a covered cup upright in one hand.",
+        "traditional_symbolism": [
+          "emotion",
+          "receptivity",
+          "love",
+          "offering"
+        ],
+        "emotional_tones": [
+          "tender",
+          "receptive",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight emotion and receptivity within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize emotion and receptivity in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to emotion and receptivity around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing emotion and receptivity before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice emotion and receptivity while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to emotion and receptivity as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      },
+      {
+        "id": "c50_e03",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "Waves and open sea surround the throne in the background.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      },
+      {
+        "id": "c50_e04",
+        "label": "ship",
+        "category": "object",
+        "visual_fact": "A small ship sails behind the king on the water.",
+        "traditional_symbolism": [
+          "journey",
+          "transition",
+          "enterprise",
+          "passage"
+        ],
+        "emotional_tones": [
+          "distant",
+          "hopeful",
+          "restless"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and transition within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize journey and transition in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to journey and transition around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing journey and transition before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice journey and transition while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to journey and transition as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      },
+      {
+        "id": "c50_e05",
+        "label": "fish",
+        "category": "animal",
+        "visual_fact": "A fish-like form appears near the king in the water.",
+        "traditional_symbolism": [
+          "unexpected message",
+          "intuition",
+          "emotional surprise",
+          "imagination"
+        ],
+        "emotional_tones": [
+          "surprised",
+          "curious",
+          "playful"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight unexpected message and intuition within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize unexpected message and intuition in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to unexpected message and intuition around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing unexpected message and intuition before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice unexpected message and intuition while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to unexpected message and intuition as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      },
+      {
+        "id": "c50_e06",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "The king sits on a stone throne that appears partly surrounded by the water.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through emotional mastery, compassion, diplomacy, and calm authority."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of emotional mastery, compassion, diplomacy, and calm authority."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  }
+]

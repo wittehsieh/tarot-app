@@ -1,0 +1,4077 @@
+[
+  {
+    "name": "Ace of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 1,
+    "rank": null,
+    "visual_elements": [
+      [
+        "hand from cloud",
+        "gesture"
+      ],
+      [
+        "large pentacle",
+        "object"
+      ],
+      [
+        "garden",
+        "environment"
+      ],
+      [
+        "archway",
+        "architecture"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "pentacle is offered above garden",
+      "path leads through arch toward mountains"
+    ],
+    "visual_semantics": [
+      "material opportunity",
+      "money",
+      "work",
+      "body",
+      "grounded beginning",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "money",
+      "home",
+      "health/wellbeing"
+    ],
+    "contextual_associations": [
+      "garden as cultivated opportunity",
+      "path as practical journey"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c65_e01",
+        "label": "hand from cloud",
+        "category": "action",
+        "visual_fact": "A hand emerges from a cloud and presents a large golden pentacle over a garden.",
+        "traditional_symbolism": [
+          "offered opportunity",
+          "divine or unseen agency",
+          "gift",
+          "emergence"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "receptive",
+          "mysterious"
+        ],
+        "spatial": {
+          "region": "upper_left",
+          "depth": "foreground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight offered opportunity and divine or unseen agency within a situation centered on material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "career": [
+            "Can emphasize offered opportunity and divine or unseen agency in work, especially when the broader issue is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "money": [
+            "Can point to offered opportunity and divine or unseen agency around resources while the card's wider theme is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "decision": [
+            "Suggests weighing offered opportunity and divine or unseen agency before acting on the card's theme of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "self": [
+            "Reflects a need to notice offered opportunity and divine or unseen agency while moving through material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "general": [
+            "Draws attention to offered opportunity and divine or unseen agency as part of the card's wider pattern of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ]
+        }
+      },
+      {
+        "id": "c65_e02",
+        "label": "large pentacle",
+        "category": "object",
+        "visual_fact": "A large gold pentacle is held centrally above the garden path.",
+        "traditional_symbolism": [
+          "material opportunity",
+          "prosperity",
+          "tangible potential"
+        ],
+        "emotional_tones": [
+          "grounded",
+          "hopeful",
+          "secure"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight material opportunity and prosperity within a situation centered on material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "career": [
+            "Can emphasize material opportunity and prosperity in work, especially when the broader issue is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "money": [
+            "Can point to material opportunity and prosperity around resources while the card's wider theme is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "decision": [
+            "Suggests weighing material opportunity and prosperity before acting on the card's theme of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "self": [
+            "Reflects a need to notice material opportunity and prosperity while moving through material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "general": [
+            "Draws attention to material opportunity and prosperity as part of the card's wider pattern of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ]
+        }
+      },
+      {
+        "id": "c65_e03",
+        "label": "garden",
+        "category": "environment",
+        "visual_fact": "A lush cultivated garden surrounds the path beneath the pentacle.",
+        "traditional_symbolism": [
+          "cultivation",
+          "abundance",
+          "care",
+          "growth"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "abundant",
+          "nurturing"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight cultivation and abundance within a situation centered on material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "career": [
+            "Can emphasize cultivation and abundance in work, especially when the broader issue is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "money": [
+            "Can point to cultivation and abundance around resources while the card's wider theme is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "decision": [
+            "Suggests weighing cultivation and abundance before acting on the card's theme of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "self": [
+            "Reflects a need to notice cultivation and abundance while moving through material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "general": [
+            "Draws attention to cultivation and abundance as part of the card's wider pattern of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ]
+        }
+      },
+      {
+        "id": "c65_e04",
+        "label": "archway",
+        "category": "architecture",
+        "visual_fact": "A flowering arch frames the garden path leading deeper into the scene.",
+        "traditional_symbolism": [
+          "threshold",
+          "opportunity",
+          "passage",
+          "access"
+        ],
+        "emotional_tones": [
+          "inviting",
+          "hopeful",
+          "liminal"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight threshold and opportunity within a situation centered on material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "career": [
+            "Can emphasize threshold and opportunity in work, especially when the broader issue is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "money": [
+            "Can point to threshold and opportunity around resources while the card's wider theme is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "decision": [
+            "Suggests weighing threshold and opportunity before acting on the card's theme of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "self": [
+            "Reflects a need to notice threshold and opportunity while moving through material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "general": [
+            "Draws attention to threshold and opportunity as part of the card's wider pattern of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ]
+        }
+      },
+      {
+        "id": "c65_e05",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Mountain peaks rise beyond the garden in the distance.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through material opportunity, grounded beginning, prosperity, and tangible potential."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of material opportunity, grounded beginning, prosperity, and tangible potential."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Two of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 2,
+    "rank": null,
+    "visual_elements": [
+      [
+        "juggler",
+        "person"
+      ],
+      [
+        "two pentacles",
+        "objects"
+      ],
+      [
+        "infinity loop",
+        "symbol"
+      ],
+      [
+        "ships",
+        "objects"
+      ],
+      [
+        "waves",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "person balances two pentacles",
+      "ships ride large waves in background"
+    ],
+    "visual_semantics": [
+      "balance",
+      "multitasking",
+      "adaptability",
+      "financial fluctuation",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "money",
+      "time management"
+    ],
+    "contextual_associations": [
+      "waves as changing conditions",
+      "infinity as ongoing balancing"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c66_e01",
+        "label": "juggler",
+        "category": "person",
+        "visual_fact": "A young man in a cap balances two pentacles while shifting his weight.",
+        "traditional_symbolism": [
+          "adaptation",
+          "balance",
+          "coordination",
+          "practical skill"
+        ],
+        "emotional_tones": [
+          "busy",
+          "agile",
+          "resourceful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight adaptation and balance within a situation centered on adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "career": [
+            "Can emphasize adaptation and balance in work, especially when the broader issue is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "money": [
+            "Can point to adaptation and balance around resources while the card's wider theme is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "decision": [
+            "Suggests weighing adaptation and balance before acting on the card's theme of adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "self": [
+            "Reflects a need to notice adaptation and balance while moving through adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "general": [
+            "Draws attention to adaptation and balance as part of the card's wider pattern of adaptation, balance, juggling demands, and practical flexibility."
+          ]
+        }
+      },
+      {
+        "id": "c66_e02",
+        "label": "two pentacles",
+        "category": "object",
+        "visual_fact": "Two large pentacles are held in the man's hands.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of adaptation, balance, juggling demands, and practical flexibility."
+          ]
+        }
+      },
+      {
+        "id": "c66_e03",
+        "label": "infinity loop",
+        "category": "symbol",
+        "visual_fact": "A looping green ribbon or cord connects the two pentacles in a figure-eight shape.",
+        "traditional_symbolism": [
+          "continuity",
+          "ongoing cycle",
+          "balance"
+        ],
+        "emotional_tones": [
+          "fluid",
+          "focused",
+          "playful"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight continuity and ongoing cycle within a situation centered on adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "career": [
+            "Can emphasize continuity and ongoing cycle in work, especially when the broader issue is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "money": [
+            "Can point to continuity and ongoing cycle around resources while the card's wider theme is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "decision": [
+            "Suggests weighing continuity and ongoing cycle before acting on the card's theme of adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "self": [
+            "Reflects a need to notice continuity and ongoing cycle while moving through adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "general": [
+            "Draws attention to continuity and ongoing cycle as part of the card's wider pattern of adaptation, balance, juggling demands, and practical flexibility."
+          ]
+        }
+      },
+      {
+        "id": "c66_e04",
+        "label": "ships",
+        "category": "object",
+        "visual_fact": "Two ships ride the water behind the juggler.",
+        "traditional_symbolism": [
+          "trade",
+          "journey",
+          "enterprise",
+          "distant results"
+        ],
+        "emotional_tones": [
+          "expectant",
+          "adventurous",
+          "expansive"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight trade and journey within a situation centered on adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "career": [
+            "Can emphasize trade and journey in work, especially when the broader issue is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "money": [
+            "Can point to trade and journey around resources while the card's wider theme is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "decision": [
+            "Suggests weighing trade and journey before acting on the card's theme of adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "self": [
+            "Reflects a need to notice trade and journey while moving through adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "general": [
+            "Draws attention to trade and journey as part of the card's wider pattern of adaptation, balance, juggling demands, and practical flexibility."
+          ]
+        }
+      },
+      {
+        "id": "c66_e05",
+        "label": "waves",
+        "category": "environment",
+        "visual_fact": "Large curling waves rise behind the figure and boats.",
+        "traditional_symbolism": [
+          "instability",
+          "change",
+          "external demands"
+        ],
+        "emotional_tones": [
+          "restless",
+          "unpredictable",
+          "energetic"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight instability and change within a situation centered on adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "career": [
+            "Can emphasize instability and change in work, especially when the broader issue is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "money": [
+            "Can point to instability and change around resources while the card's wider theme is adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "decision": [
+            "Suggests weighing instability and change before acting on the card's theme of adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "self": [
+            "Reflects a need to notice instability and change while moving through adaptation, balance, juggling demands, and practical flexibility."
+          ],
+          "general": [
+            "Draws attention to instability and change as part of the card's wider pattern of adaptation, balance, juggling demands, and practical flexibility."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Three of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 3,
+    "rank": null,
+    "visual_elements": [
+      [
+        "craftsman",
+        "person"
+      ],
+      [
+        "two observers",
+        "people"
+      ],
+      [
+        "three pentacles",
+        "objects"
+      ],
+      [
+        "cathedral",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "craftsman works while others observe/coordinate",
+      "pentacles embedded in architecture"
+    ],
+    "visual_semantics": [
+      "skill",
+      "collaboration",
+      "craft",
+      "professional recognition",
+      "building",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "teamwork",
+      "project"
+    ],
+    "contextual_associations": [
+      "architecture as durable work"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c67_e01",
+        "label": "craftsman",
+        "category": "person",
+        "visual_fact": "A craftsman stands on a bench inside a cathedral while working on the stone structure.",
+        "traditional_symbolism": [
+          "skill",
+          "apprenticeship",
+          "work",
+          "mastery"
+        ],
+        "emotional_tones": [
+          "focused",
+          "diligent",
+          "absorbed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight skill and apprenticeship within a situation centered on skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "career": [
+            "Can emphasize skill and apprenticeship in work, especially when the broader issue is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "money": [
+            "Can point to skill and apprenticeship around resources while the card's wider theme is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "decision": [
+            "Suggests weighing skill and apprenticeship before acting on the card's theme of skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "self": [
+            "Reflects a need to notice skill and apprenticeship while moving through skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "general": [
+            "Draws attention to skill and apprenticeship as part of the card's wider pattern of skill, collaboration, craftsmanship, and building something recognized."
+          ]
+        }
+      },
+      {
+        "id": "c67_e02",
+        "label": "two observers",
+        "category": "object",
+        "visual_fact": "Two other figures stand below, consulting the plan and watching the craftsman.",
+        "traditional_symbolism": [
+          "collaboration",
+          "feedback",
+          "evaluation"
+        ],
+        "emotional_tones": [
+          "attentive",
+          "cooperative",
+          "critical"
+        ],
+        "spatial": {
+          "region": "midground",
+          "depth": "midground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight collaboration and feedback within a situation centered on skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "career": [
+            "Can emphasize collaboration and feedback in work, especially when the broader issue is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "money": [
+            "Can point to collaboration and feedback around resources while the card's wider theme is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "decision": [
+            "Suggests weighing collaboration and feedback before acting on the card's theme of skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "self": [
+            "Reflects a need to notice collaboration and feedback while moving through skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "general": [
+            "Draws attention to collaboration and feedback as part of the card's wider pattern of skill, collaboration, craftsmanship, and building something recognized."
+          ]
+        }
+      },
+      {
+        "id": "c67_e03",
+        "label": "three pentacles",
+        "category": "object",
+        "visual_fact": "Three pentacles are carved into the cathedral wall above the workers.",
+        "traditional_symbolism": [
+          "craftsmanship",
+          "recognition",
+          "teamwork",
+          "building"
+        ],
+        "emotional_tones": [
+          "productive",
+          "proud",
+          "collaborative"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight craftsmanship and recognition within a situation centered on skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "career": [
+            "Can emphasize craftsmanship and recognition in work, especially when the broader issue is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "money": [
+            "Can point to craftsmanship and recognition around resources while the card's wider theme is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "decision": [
+            "Suggests weighing craftsmanship and recognition before acting on the card's theme of skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "self": [
+            "Reflects a need to notice craftsmanship and recognition while moving through skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "general": [
+            "Draws attention to craftsmanship and recognition as part of the card's wider pattern of skill, collaboration, craftsmanship, and building something recognized."
+          ]
+        }
+      },
+      {
+        "id": "c67_e04",
+        "label": "cathedral",
+        "category": "architecture",
+        "visual_fact": "The work takes place inside a high vaulted cathedral with architectural stonework.",
+        "traditional_symbolism": [
+          "institution",
+          "mastery",
+          "lasting work",
+          "shared structure"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "serious",
+          "grounded"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight institution and mastery within a situation centered on skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "career": [
+            "Can emphasize institution and mastery in work, especially when the broader issue is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "money": [
+            "Can point to institution and mastery around resources while the card's wider theme is skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "decision": [
+            "Suggests weighing institution and mastery before acting on the card's theme of skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "self": [
+            "Reflects a need to notice institution and mastery while moving through skill, collaboration, craftsmanship, and building something recognized."
+          ],
+          "general": [
+            "Draws attention to institution and mastery as part of the card's wider pattern of skill, collaboration, craftsmanship, and building something recognized."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Four of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 4,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "four pentacles",
+        "objects"
+      ],
+      [
+        "city",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "one pentacle held to chest",
+      "one under feet",
+      "one on head",
+      "body tightly contains resources"
+    ],
+    "visual_semantics": [
+      "control",
+      "security",
+      "possession",
+      "fear of loss",
+      "holding on",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "money",
+      "career",
+      "relationship"
+    ],
+    "contextual_associations": [
+      "body encasing pentacles as attachment"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c68_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A seated man clutches one pentacle to his chest and pins another beneath his feet.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on holding on, security, control, and attachment to resources."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is holding on, security, control, and attachment to resources."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is holding on, security, control, and attachment to resources."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of holding on, security, control, and attachment to resources."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through holding on, security, control, and attachment to resources."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of holding on, security, control, and attachment to resources."
+          ]
+        }
+      },
+      {
+        "id": "c68_e02",
+        "label": "four pentacles",
+        "category": "object",
+        "visual_fact": "Four pentacles are held or secured by the man: one at his chest, two under his feet, and one on his crown.",
+        "traditional_symbolism": [
+          "security",
+          "possession",
+          "control",
+          "holding on"
+        ],
+        "emotional_tones": [
+          "guarded",
+          "secure",
+          "tense"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and possession within a situation centered on holding on, security, control, and attachment to resources."
+          ],
+          "career": [
+            "Can emphasize security and possession in work, especially when the broader issue is holding on, security, control, and attachment to resources."
+          ],
+          "money": [
+            "Can point to security and possession around resources while the card's wider theme is holding on, security, control, and attachment to resources."
+          ],
+          "decision": [
+            "Suggests weighing security and possession before acting on the card's theme of holding on, security, control, and attachment to resources."
+          ],
+          "self": [
+            "Reflects a need to notice security and possession while moving through holding on, security, control, and attachment to resources."
+          ],
+          "general": [
+            "Draws attention to security and possession as part of the card's wider pattern of holding on, security, control, and attachment to resources."
+          ]
+        }
+      },
+      {
+        "id": "c68_e03",
+        "label": "city",
+        "category": "environment",
+        "visual_fact": "A walled city spreads across the background behind the seated figure.",
+        "traditional_symbolism": [
+          "society",
+          "resources",
+          "security",
+          "status"
+        ],
+        "emotional_tones": [
+          "grounded",
+          "distant",
+          "material"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight society and resources within a situation centered on holding on, security, control, and attachment to resources."
+          ],
+          "career": [
+            "Can emphasize society and resources in work, especially when the broader issue is holding on, security, control, and attachment to resources."
+          ],
+          "money": [
+            "Can point to society and resources around resources while the card's wider theme is holding on, security, control, and attachment to resources."
+          ],
+          "decision": [
+            "Suggests weighing society and resources before acting on the card's theme of holding on, security, control, and attachment to resources."
+          ],
+          "self": [
+            "Reflects a need to notice society and resources while moving through holding on, security, control, and attachment to resources."
+          ],
+          "general": [
+            "Draws attention to society and resources as part of the card's wider pattern of holding on, security, control, and attachment to resources."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Five of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 5,
+    "rank": null,
+    "visual_elements": [
+      [
+        "two poor figures",
+        "people"
+      ],
+      [
+        "crutch",
+        "object"
+      ],
+      [
+        "snow",
+        "environment"
+      ],
+      [
+        "stained-glass window",
+        "architecture"
+      ],
+      [
+        "pentacles",
+        "objects"
+      ]
+    ],
+    "visual_relations": [
+      "figures pass outside illuminated building",
+      "both appear physically vulnerable"
+    ],
+    "visual_semantics": [
+      "scarcity",
+      "exclusion",
+      "hardship",
+      "need",
+      "help nearby",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "money",
+      "work",
+      "support",
+      "recovery"
+    ],
+    "contextual_associations": [
+      "lit window as available but not accessed support"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c69_e01",
+        "label": "two poor figures",
+        "category": "object",
+        "visual_fact": "Two poorly clothed figures walk through snow outside a church, one leaning on the other.",
+        "traditional_symbolism": [
+          "hardship",
+          "exclusion",
+          "mutual support",
+          "vulnerability"
+        ],
+        "emotional_tones": [
+          "cold",
+          "vulnerable",
+          "weary"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight hardship and exclusion within a situation centered on material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "career": [
+            "Can emphasize hardship and exclusion in work, especially when the broader issue is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "money": [
+            "Can point to hardship and exclusion around resources while the card's wider theme is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "decision": [
+            "Suggests weighing hardship and exclusion before acting on the card's theme of material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "self": [
+            "Reflects a need to notice hardship and exclusion while moving through material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "general": [
+            "Draws attention to hardship and exclusion as part of the card's wider pattern of material hardship, exclusion, vulnerability, and seeking help."
+          ]
+        }
+      },
+      {
+        "id": "c69_e02",
+        "label": "crutch",
+        "category": "object",
+        "visual_fact": "One figure uses a wooden crutch while moving through the snow.",
+        "traditional_symbolism": [
+          "support",
+          "limitation",
+          "survival",
+          "dependence"
+        ],
+        "emotional_tones": [
+          "vulnerable",
+          "practical",
+          "weary"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight support and limitation within a situation centered on material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "career": [
+            "Can emphasize support and limitation in work, especially when the broader issue is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "money": [
+            "Can point to support and limitation around resources while the card's wider theme is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "decision": [
+            "Suggests weighing support and limitation before acting on the card's theme of material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "self": [
+            "Reflects a need to notice support and limitation while moving through material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "general": [
+            "Draws attention to support and limitation as part of the card's wider pattern of material hardship, exclusion, vulnerability, and seeking help."
+          ]
+        }
+      },
+      {
+        "id": "c69_e03",
+        "label": "snow",
+        "category": "environment",
+        "visual_fact": "Snow falls and covers the ground around the two figures.",
+        "traditional_symbolism": [
+          "scarcity",
+          "hard conditions",
+          "isolation"
+        ],
+        "emotional_tones": [
+          "cold",
+          "bleak",
+          "vulnerable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight scarcity and hard conditions within a situation centered on material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "career": [
+            "Can emphasize scarcity and hard conditions in work, especially when the broader issue is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "money": [
+            "Can point to scarcity and hard conditions around resources while the card's wider theme is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "decision": [
+            "Suggests weighing scarcity and hard conditions before acting on the card's theme of material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "self": [
+            "Reflects a need to notice scarcity and hard conditions while moving through material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "general": [
+            "Draws attention to scarcity and hard conditions as part of the card's wider pattern of material hardship, exclusion, vulnerability, and seeking help."
+          ]
+        }
+      },
+      {
+        "id": "c69_e04",
+        "label": "stained-glass window",
+        "category": "architecture",
+        "visual_fact": "A large illuminated stained-glass window containing five pentacles is set in the church wall.",
+        "traditional_symbolism": [
+          "help",
+          "institutional refuge",
+          "hope",
+          "spiritual support"
+        ],
+        "emotional_tones": [
+          "somber",
+          "hopeful",
+          "sheltered"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight help and institutional refuge within a situation centered on material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "career": [
+            "Can emphasize help and institutional refuge in work, especially when the broader issue is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "money": [
+            "Can point to help and institutional refuge around resources while the card's wider theme is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "decision": [
+            "Suggests weighing help and institutional refuge before acting on the card's theme of material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "self": [
+            "Reflects a need to notice help and institutional refuge while moving through material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "general": [
+            "Draws attention to help and institutional refuge as part of the card's wider pattern of material hardship, exclusion, vulnerability, and seeking help."
+          ]
+        }
+      },
+      {
+        "id": "c69_e05",
+        "label": "pentacles",
+        "category": "object",
+        "visual_fact": "Five pentacles appear arranged in the stained-glass window.",
+        "traditional_symbolism": [
+          "material resources",
+          "value",
+          "security"
+        ],
+        "emotional_tones": [
+          "grounded",
+          "practical",
+          "concerned"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight material resources and value within a situation centered on material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "career": [
+            "Can emphasize material resources and value in work, especially when the broader issue is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "money": [
+            "Can point to material resources and value around resources while the card's wider theme is material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "decision": [
+            "Suggests weighing material resources and value before acting on the card's theme of material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "self": [
+            "Reflects a need to notice material resources and value while moving through material hardship, exclusion, vulnerability, and seeking help."
+          ],
+          "general": [
+            "Draws attention to material resources and value as part of the card's wider pattern of material hardship, exclusion, vulnerability, and seeking help."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Six of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 6,
+    "rank": null,
+    "visual_elements": [
+      [
+        "wealthy giver",
+        "person"
+      ],
+      [
+        "two recipients",
+        "people"
+      ],
+      [
+        "scales",
+        "object"
+      ],
+      [
+        "coins",
+        "objects"
+      ]
+    ],
+    "visual_relations": [
+      "giver stands above recipients",
+      "scales measure distribution",
+      "coins pass downward"
+    ],
+    "visual_semantics": [
+      "giving",
+      "receiving",
+      "resource distribution",
+      "power imbalance",
+      "charity",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "money",
+      "career",
+      "relationship",
+      "support"
+    ],
+    "contextual_associations": [
+      "scales as measured generosity"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c70_e01",
+        "label": "wealthy giver",
+        "category": "person",
+        "visual_fact": "A well-dressed man stands holding a balance while distributing coins.",
+        "traditional_symbolism": [
+          "generosity",
+          "resources",
+          "power to allocate"
+        ],
+        "emotional_tones": [
+          "confident",
+          "generous",
+          "authoritative"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight generosity and resources within a situation centered on giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "career": [
+            "Can emphasize generosity and resources in work, especially when the broader issue is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "money": [
+            "Can point to generosity and resources around resources while the card's wider theme is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "decision": [
+            "Suggests weighing generosity and resources before acting on the card's theme of giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "self": [
+            "Reflects a need to notice generosity and resources while moving through giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "general": [
+            "Draws attention to generosity and resources as part of the card's wider pattern of giving, receiving, generosity, fairness, and material exchange."
+          ]
+        }
+      },
+      {
+        "id": "c70_e02",
+        "label": "two recipients",
+        "category": "object",
+        "visual_fact": "Two kneeling recipients extend their hands toward the giver for coins.",
+        "traditional_symbolism": [
+          "need",
+          "receiving",
+          "dependence",
+          "support"
+        ],
+        "emotional_tones": [
+          "vulnerable",
+          "hopeful",
+          "grateful"
+        ],
+        "spatial": {
+          "region": "midground",
+          "depth": "midground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight need and receiving within a situation centered on giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "career": [
+            "Can emphasize need and receiving in work, especially when the broader issue is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "money": [
+            "Can point to need and receiving around resources while the card's wider theme is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "decision": [
+            "Suggests weighing need and receiving before acting on the card's theme of giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "self": [
+            "Reflects a need to notice need and receiving while moving through giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "general": [
+            "Draws attention to need and receiving as part of the card's wider pattern of giving, receiving, generosity, fairness, and material exchange."
+          ]
+        }
+      },
+      {
+        "id": "c70_e03",
+        "label": "scales",
+        "category": "object",
+        "visual_fact": "The giver holds a small balance scale in one hand.",
+        "traditional_symbolism": [
+          "fairness",
+          "balance",
+          "distribution",
+          "judgment"
+        ],
+        "emotional_tones": [
+          "measured",
+          "fair",
+          "deliberate"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight fairness and balance within a situation centered on giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "career": [
+            "Can emphasize fairness and balance in work, especially when the broader issue is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "money": [
+            "Can point to fairness and balance around resources while the card's wider theme is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "decision": [
+            "Suggests weighing fairness and balance before acting on the card's theme of giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "self": [
+            "Reflects a need to notice fairness and balance while moving through giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "general": [
+            "Draws attention to fairness and balance as part of the card's wider pattern of giving, receiving, generosity, fairness, and material exchange."
+          ]
+        }
+      },
+      {
+        "id": "c70_e04",
+        "label": "coins",
+        "category": "object",
+        "visual_fact": "Coins are visibly handed down from the giver to the recipients.",
+        "traditional_symbolism": [
+          "money",
+          "resources",
+          "material exchange"
+        ],
+        "emotional_tones": [
+          "practical",
+          "hopeful",
+          "grounded"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight money and resources within a situation centered on giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "career": [
+            "Can emphasize money and resources in work, especially when the broader issue is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "money": [
+            "Can point to money and resources around resources while the card's wider theme is giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "decision": [
+            "Suggests weighing money and resources before acting on the card's theme of giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "self": [
+            "Reflects a need to notice money and resources while moving through giving, receiving, generosity, fairness, and material exchange."
+          ],
+          "general": [
+            "Draws attention to money and resources as part of the card's wider pattern of giving, receiving, generosity, fairness, and material exchange."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Seven of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 7,
+    "rank": null,
+    "visual_elements": [
+      [
+        "farmer",
+        "person"
+      ],
+      [
+        "seven pentacles",
+        "objects"
+      ],
+      [
+        "plant",
+        "environment"
+      ],
+      [
+        "tool",
+        "object"
+      ]
+    ],
+    "visual_relations": [
+      "farmer pauses and looks at crop",
+      "pentacles grow on plant"
+    ],
+    "visual_semantics": [
+      "patience",
+      "investment",
+      "assessment",
+      "long-term growth",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "money",
+      "project"
+    ],
+    "contextual_associations": [
+      "pause before harvest as evaluation"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c71_e01",
+        "label": "farmer",
+        "category": "person",
+        "visual_fact": "A man leans on his gardening tool and looks thoughtfully at the crop he has cultivated.",
+        "traditional_symbolism": [
+          "cultivation",
+          "patience",
+          "investment",
+          "evaluation"
+        ],
+        "emotional_tones": [
+          "patient",
+          "thoughtful",
+          "weary"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight cultivation and patience within a situation centered on assessment, patience, investment, and waiting for results."
+          ],
+          "career": [
+            "Can emphasize cultivation and patience in work, especially when the broader issue is assessment, patience, investment, and waiting for results."
+          ],
+          "money": [
+            "Can point to cultivation and patience around resources while the card's wider theme is assessment, patience, investment, and waiting for results."
+          ],
+          "decision": [
+            "Suggests weighing cultivation and patience before acting on the card's theme of assessment, patience, investment, and waiting for results."
+          ],
+          "self": [
+            "Reflects a need to notice cultivation and patience while moving through assessment, patience, investment, and waiting for results."
+          ],
+          "general": [
+            "Draws attention to cultivation and patience as part of the card's wider pattern of assessment, patience, investment, and waiting for results."
+          ]
+        }
+      },
+      {
+        "id": "c71_e02",
+        "label": "seven pentacles",
+        "category": "object",
+        "visual_fact": "Seven pentacles appear among the leaves of the growing plant.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on assessment, patience, investment, and waiting for results."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is assessment, patience, investment, and waiting for results."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is assessment, patience, investment, and waiting for results."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of assessment, patience, investment, and waiting for results."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through assessment, patience, investment, and waiting for results."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of assessment, patience, investment, and waiting for results."
+          ]
+        }
+      },
+      {
+        "id": "c71_e03",
+        "label": "plant",
+        "category": "environment",
+        "visual_fact": "A large leafy plant grows from the ground beside the farmer.",
+        "traditional_symbolism": [
+          "growth",
+          "investment",
+          "harvest",
+          "potential"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "grounded",
+          "patient"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight growth and investment within a situation centered on assessment, patience, investment, and waiting for results."
+          ],
+          "career": [
+            "Can emphasize growth and investment in work, especially when the broader issue is assessment, patience, investment, and waiting for results."
+          ],
+          "money": [
+            "Can point to growth and investment around resources while the card's wider theme is assessment, patience, investment, and waiting for results."
+          ],
+          "decision": [
+            "Suggests weighing growth and investment before acting on the card's theme of assessment, patience, investment, and waiting for results."
+          ],
+          "self": [
+            "Reflects a need to notice growth and investment while moving through assessment, patience, investment, and waiting for results."
+          ],
+          "general": [
+            "Draws attention to growth and investment as part of the card's wider pattern of assessment, patience, investment, and waiting for results."
+          ]
+        }
+      },
+      {
+        "id": "c71_e04",
+        "label": "tool",
+        "category": "object",
+        "visual_fact": "The farmer rests both hands on a long-handled gardening tool.",
+        "traditional_symbolism": [
+          "work",
+          "practical means",
+          "skill",
+          "effort"
+        ],
+        "emotional_tones": [
+          "focused",
+          "diligent",
+          "practical"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight work and practical means within a situation centered on assessment, patience, investment, and waiting for results."
+          ],
+          "career": [
+            "Can emphasize work and practical means in work, especially when the broader issue is assessment, patience, investment, and waiting for results."
+          ],
+          "money": [
+            "Can point to work and practical means around resources while the card's wider theme is assessment, patience, investment, and waiting for results."
+          ],
+          "decision": [
+            "Suggests weighing work and practical means before acting on the card's theme of assessment, patience, investment, and waiting for results."
+          ],
+          "self": [
+            "Reflects a need to notice work and practical means while moving through assessment, patience, investment, and waiting for results."
+          ],
+          "general": [
+            "Draws attention to work and practical means as part of the card's wider pattern of assessment, patience, investment, and waiting for results."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Eight of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 8,
+    "rank": null,
+    "visual_elements": [
+      [
+        "craftsman",
+        "person"
+      ],
+      [
+        "eight pentacles",
+        "objects"
+      ],
+      [
+        "workbench",
+        "object"
+      ],
+      [
+        "town",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "repeated pentacles show completed and ongoing work",
+      "craftsman focuses on one task"
+    ],
+    "visual_semantics": [
+      "practice",
+      "skill",
+      "dedication",
+      "repetition",
+      "mastery",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "learning",
+      "craft"
+    ],
+    "contextual_associations": [
+      "repetition as deliberate practice"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c72_e01",
+        "label": "craftsman",
+        "category": "person",
+        "visual_fact": "A craftsman sits at a bench and concentrates on carving a pentacle.",
+        "traditional_symbolism": [
+          "skill",
+          "apprenticeship",
+          "work",
+          "mastery"
+        ],
+        "emotional_tones": [
+          "focused",
+          "diligent",
+          "absorbed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight skill and apprenticeship within a situation centered on apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "career": [
+            "Can emphasize skill and apprenticeship in work, especially when the broader issue is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "money": [
+            "Can point to skill and apprenticeship around resources while the card's wider theme is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "decision": [
+            "Suggests weighing skill and apprenticeship before acting on the card's theme of apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "self": [
+            "Reflects a need to notice skill and apprenticeship while moving through apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "general": [
+            "Draws attention to skill and apprenticeship as part of the card's wider pattern of apprenticeship, focused work, repetition, and developing mastery."
+          ]
+        }
+      },
+      {
+        "id": "c72_e02",
+        "label": "eight pentacles",
+        "category": "object",
+        "visual_fact": "Eight completed pentacles are displayed vertically along a wall beside the worker.",
+        "traditional_symbolism": [
+          "practice",
+          "skill",
+          "craft",
+          "repetition"
+        ],
+        "emotional_tones": [
+          "absorbed",
+          "diligent",
+          "productive"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight practice and skill within a situation centered on apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "career": [
+            "Can emphasize practice and skill in work, especially when the broader issue is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "money": [
+            "Can point to practice and skill around resources while the card's wider theme is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "decision": [
+            "Suggests weighing practice and skill before acting on the card's theme of apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "self": [
+            "Reflects a need to notice practice and skill while moving through apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "general": [
+            "Draws attention to practice and skill as part of the card's wider pattern of apprenticeship, focused work, repetition, and developing mastery."
+          ]
+        }
+      },
+      {
+        "id": "c72_e03",
+        "label": "workbench",
+        "category": "object",
+        "visual_fact": "A simple workbench and carving tools occupy the foreground.",
+        "traditional_symbolism": [
+          "work",
+          "craft",
+          "process",
+          "discipline"
+        ],
+        "emotional_tones": [
+          "focused",
+          "practical",
+          "steady"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight work and craft within a situation centered on apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "career": [
+            "Can emphasize work and craft in work, especially when the broader issue is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "money": [
+            "Can point to work and craft around resources while the card's wider theme is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "decision": [
+            "Suggests weighing work and craft before acting on the card's theme of apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "self": [
+            "Reflects a need to notice work and craft while moving through apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "general": [
+            "Draws attention to work and craft as part of the card's wider pattern of apprenticeship, focused work, repetition, and developing mastery."
+          ]
+        }
+      },
+      {
+        "id": "c72_e04",
+        "label": "town",
+        "category": "environment",
+        "visual_fact": "A road leads away toward a small town in the background.",
+        "traditional_symbolism": [
+          "community",
+          "destination",
+          "ordinary life",
+          "social context"
+        ],
+        "emotional_tones": [
+          "grounded",
+          "familiar",
+          "distant"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight community and destination within a situation centered on apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "career": [
+            "Can emphasize community and destination in work, especially when the broader issue is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "money": [
+            "Can point to community and destination around resources while the card's wider theme is apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "decision": [
+            "Suggests weighing community and destination before acting on the card's theme of apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "self": [
+            "Reflects a need to notice community and destination while moving through apprenticeship, focused work, repetition, and developing mastery."
+          ],
+          "general": [
+            "Draws attention to community and destination as part of the card's wider pattern of apprenticeship, focused work, repetition, and developing mastery."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Nine of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 9,
+    "rank": null,
+    "visual_elements": [
+      [
+        "woman",
+        "person"
+      ],
+      [
+        "garden",
+        "environment"
+      ],
+      [
+        "grapes",
+        "plant"
+      ],
+      [
+        "falcon",
+        "animal"
+      ],
+      [
+        "nine pentacles",
+        "objects"
+      ],
+      [
+        "estate",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "woman stands among cultivated abundance",
+      "falcon rests on hand",
+      "garden is enclosed and prosperous"
+    ],
+    "visual_semantics": [
+      "independence",
+      "luxury",
+      "self-sufficiency",
+      "harvest",
+      "refinement",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "money",
+      "career",
+      "self-development"
+    ],
+    "contextual_associations": [
+      "garden as cultivated autonomy"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c73_e01",
+        "label": "woman",
+        "category": "person",
+        "visual_fact": "A richly dressed woman stands alone in a cultivated garden, looking toward a trained falcon.",
+        "traditional_symbolism": [
+          "self-sufficiency",
+          "cultivation",
+          "refinement"
+        ],
+        "emotional_tones": [
+          "confident",
+          "peaceful",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight self-sufficiency and cultivation within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize self-sufficiency and cultivation in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to self-sufficiency and cultivation around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing self-sufficiency and cultivation before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice self-sufficiency and cultivation while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to self-sufficiency and cultivation as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      },
+      {
+        "id": "c73_e02",
+        "label": "garden",
+        "category": "environment",
+        "visual_fact": "A carefully tended vineyard and garden surround the woman.",
+        "traditional_symbolism": [
+          "cultivation",
+          "abundance",
+          "care",
+          "growth"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "abundant",
+          "nurturing"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight cultivation and abundance within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize cultivation and abundance in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to cultivation and abundance around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing cultivation and abundance before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice cultivation and abundance while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to cultivation and abundance as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      },
+      {
+        "id": "c73_e03",
+        "label": "grapes",
+        "category": "plant",
+        "visual_fact": "Heavy bunches of grapes hang from the vines around the woman.",
+        "traditional_symbolism": [
+          "abundance",
+          "harvest",
+          "pleasure",
+          "cultivated wealth"
+        ],
+        "emotional_tones": [
+          "abundant",
+          "sensual",
+          "satisfied"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight abundance and harvest within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize abundance and harvest in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to abundance and harvest around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing abundance and harvest before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice abundance and harvest while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to abundance and harvest as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      },
+      {
+        "id": "c73_e04",
+        "label": "falcon",
+        "category": "animal",
+        "visual_fact": "A hooded falcon perches on the woman's gloved hand.",
+        "traditional_symbolism": [
+          "discipline",
+          "trained instinct",
+          "control",
+          "refinement"
+        ],
+        "emotional_tones": [
+          "alert",
+          "composed",
+          "proud"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight discipline and trained instinct within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize discipline and trained instinct in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to discipline and trained instinct around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing discipline and trained instinct before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice discipline and trained instinct while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to discipline and trained instinct as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      },
+      {
+        "id": "c73_e05",
+        "label": "nine pentacles",
+        "category": "object",
+        "visual_fact": "Nine pentacles are arranged among the vines.",
+        "traditional_symbolism": [
+          "prosperity",
+          "self-sufficiency",
+          "cultivated success"
+        ],
+        "emotional_tones": [
+          "content",
+          "secure",
+          "refined"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight prosperity and self-sufficiency within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize prosperity and self-sufficiency in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to prosperity and self-sufficiency around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing prosperity and self-sufficiency before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice prosperity and self-sufficiency while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to prosperity and self-sufficiency as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      },
+      {
+        "id": "c73_e06",
+        "label": "estate",
+        "category": "environment",
+        "visual_fact": "A large house or estate is visible in the distant background.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "independence",
+          "achievement"
+        ],
+        "emotional_tones": [
+          "secure",
+          "proud",
+          "peaceful"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through independence, cultivated prosperity, refinement, and self-sufficiency."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of independence, cultivated prosperity, refinement, and self-sufficiency."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Ten of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 10,
+    "rank": null,
+    "visual_elements": [
+      [
+        "elder",
+        "person"
+      ],
+      [
+        "couple",
+        "people"
+      ],
+      [
+        "child",
+        "person"
+      ],
+      [
+        "two dogs",
+        "animals"
+      ],
+      [
+        "ten pentacles",
+        "objects"
+      ],
+      [
+        "estate",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "multiple generations occupy same scene",
+      "dogs connect foreground family",
+      "pentacles form family wealth pattern"
+    ],
+    "visual_semantics": [
+      "legacy",
+      "inheritance",
+      "family wealth",
+      "stability",
+      "continuity",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "family",
+      "money",
+      "career",
+      "long-term planning"
+    ],
+    "contextual_associations": [
+      "generational grouping as continuity"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c74_e01",
+        "label": "elder",
+        "category": "person",
+        "visual_fact": "An elderly man sits beneath an arch inside a wealthy household scene.",
+        "traditional_symbolism": [
+          "inheritance",
+          "tradition",
+          "legacy",
+          "family authority"
+        ],
+        "emotional_tones": [
+          "wise",
+          "secure",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight inheritance and tradition within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize inheritance and tradition in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to inheritance and tradition around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing inheritance and tradition before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice inheritance and tradition while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to inheritance and tradition as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      },
+      {
+        "id": "c74_e02",
+        "label": "couple",
+        "category": "object",
+        "visual_fact": "A well-dressed couple stands together in the center of the family group.",
+        "traditional_symbolism": [
+          "partnership",
+          "family",
+          "continuity"
+        ],
+        "emotional_tones": [
+          "loving",
+          "secure",
+          "connected"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight partnership and family within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize partnership and family in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to partnership and family around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing partnership and family before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice partnership and family while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to partnership and family as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      },
+      {
+        "id": "c74_e03",
+        "label": "child",
+        "category": "person",
+        "visual_fact": "A young child plays at the feet of the adults.",
+        "traditional_symbolism": [
+          "innocence",
+          "dependence",
+          "new beginning"
+        ],
+        "emotional_tones": [
+          "tender",
+          "vulnerable",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight innocence and dependence within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize innocence and dependence in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to innocence and dependence around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing innocence and dependence before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice innocence and dependence while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to innocence and dependence as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      },
+      {
+        "id": "c74_e04",
+        "label": "two dogs",
+        "category": "animal",
+        "visual_fact": "Two small dogs sit near the family members in the foreground.",
+        "traditional_symbolism": [
+          "loyalty",
+          "family life",
+          "companionship"
+        ],
+        "emotional_tones": [
+          "warm",
+          "loyal",
+          "content"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight loyalty and family life within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize loyalty and family life in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to loyalty and family life around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing loyalty and family life before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice loyalty and family life while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to loyalty and family life as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      },
+      {
+        "id": "c74_e05",
+        "label": "ten pentacles",
+        "category": "object",
+        "visual_fact": "Ten pentacles are arranged across the upper part of the scene in a family-tree-like pattern.",
+        "traditional_symbolism": [
+          "legacy",
+          "inheritance",
+          "family wealth",
+          "continuity"
+        ],
+        "emotional_tones": [
+          "secure",
+          "abundant",
+          "rooted"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight legacy and inheritance within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize legacy and inheritance in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to legacy and inheritance around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing legacy and inheritance before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice legacy and inheritance while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to legacy and inheritance as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      },
+      {
+        "id": "c74_e06",
+        "label": "estate",
+        "category": "architecture",
+        "visual_fact": "A grand estate and courtyard fill the background.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "independence",
+          "achievement"
+        ],
+        "emotional_tones": [
+          "secure",
+          "proud",
+          "peaceful"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through inheritance, family wealth, legacy, stability, and enduring security."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of inheritance, family wealth, legacy, stability, and enduring security."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Page of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 11,
+    "rank": "Page",
+    "visual_elements": [
+      [
+        "young person",
+        "person"
+      ],
+      [
+        "pentacle",
+        "object"
+      ],
+      [
+        "field",
+        "environment"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "person studies pentacle closely",
+      "body is still and focused"
+    ],
+    "visual_semantics": [
+      "learning",
+      "new practical opportunity",
+      "study",
+      "attention",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "education",
+      "money"
+    ],
+    "contextual_associations": [
+      "focused gaze as deliberate learning"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c75_e01",
+        "label": "young person",
+        "category": "person",
+        "visual_fact": "A young figure stands alone in a green field, holding a pentacle up for close inspection.",
+        "traditional_symbolism": [
+          "curiosity",
+          "learning",
+          "message",
+          "new perspective"
+        ],
+        "emotional_tones": [
+          "alert",
+          "curious",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight curiosity and learning within a situation centered on study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "career": [
+            "Can emphasize curiosity and learning in work, especially when the broader issue is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "money": [
+            "Can point to curiosity and learning around resources while the card's wider theme is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "decision": [
+            "Suggests weighing curiosity and learning before acting on the card's theme of study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "self": [
+            "Reflects a need to notice curiosity and learning while moving through study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "general": [
+            "Draws attention to curiosity and learning as part of the card's wider pattern of study, practical opportunity, diligence, and a promising beginning."
+          ]
+        }
+      },
+      {
+        "id": "c75_e02",
+        "label": "pentacle",
+        "category": "object",
+        "visual_fact": "The figure holds a single large pentacle in both hands at chest level.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of study, practical opportunity, diligence, and a promising beginning."
+          ]
+        }
+      },
+      {
+        "id": "c75_e03",
+        "label": "field",
+        "category": "environment",
+        "visual_fact": "A cultivated green field spreads around the figure.",
+        "traditional_symbolism": [
+          "potential",
+          "cultivation",
+          "work",
+          "material beginning"
+        ],
+        "emotional_tones": [
+          "open",
+          "hopeful",
+          "grounded"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight potential and cultivation within a situation centered on study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "career": [
+            "Can emphasize potential and cultivation in work, especially when the broader issue is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "money": [
+            "Can point to potential and cultivation around resources while the card's wider theme is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "decision": [
+            "Suggests weighing potential and cultivation before acting on the card's theme of study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "self": [
+            "Reflects a need to notice potential and cultivation while moving through study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "general": [
+            "Draws attention to potential and cultivation as part of the card's wider pattern of study, practical opportunity, diligence, and a promising beginning."
+          ]
+        }
+      },
+      {
+        "id": "c75_e04",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Low mountains form the distant horizon.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through study, practical opportunity, diligence, and a promising beginning."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of study, practical opportunity, diligence, and a promising beginning."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Knight of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 12,
+    "rank": "Knight",
+    "visual_elements": [
+      [
+        "knight",
+        "person"
+      ],
+      [
+        "horse",
+        "animal"
+      ],
+      [
+        "pentacle",
+        "object"
+      ],
+      [
+        "fields",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "horse stands still",
+      "rider holds pentacle carefully",
+      "cultivated fields surround scene"
+    ],
+    "visual_semantics": [
+      "reliability",
+      "routine",
+      "slow progress",
+      "discipline",
+      "long-term work",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "career",
+      "money",
+      "project"
+    ],
+    "contextual_associations": [
+      "still horse as deliberate pace"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c76_e01",
+        "label": "knight",
+        "category": "person",
+        "visual_fact": "An armored knight sits still on a heavy horse, holding a pentacle and looking ahead.",
+        "traditional_symbolism": [
+          "pursuit",
+          "movement",
+          "action",
+          "messenger"
+        ],
+        "emotional_tones": [
+          "bold",
+          "restless",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight pursuit and movement within a situation centered on steadiness, reliability, routine, and patient progress."
+          ],
+          "career": [
+            "Can emphasize pursuit and movement in work, especially when the broader issue is steadiness, reliability, routine, and patient progress."
+          ],
+          "money": [
+            "Can point to pursuit and movement around resources while the card's wider theme is steadiness, reliability, routine, and patient progress."
+          ],
+          "decision": [
+            "Suggests weighing pursuit and movement before acting on the card's theme of steadiness, reliability, routine, and patient progress."
+          ],
+          "self": [
+            "Reflects a need to notice pursuit and movement while moving through steadiness, reliability, routine, and patient progress."
+          ],
+          "general": [
+            "Draws attention to pursuit and movement as part of the card's wider pattern of steadiness, reliability, routine, and patient progress."
+          ]
+        }
+      },
+      {
+        "id": "c76_e02",
+        "label": "horse",
+        "category": "animal",
+        "visual_fact": "A dark horse stands almost motionless in a cultivated field.",
+        "traditional_symbolism": [
+          "movement",
+          "vitality",
+          "instinct",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "confident",
+          "restless"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight movement and vitality within a situation centered on steadiness, reliability, routine, and patient progress."
+          ],
+          "career": [
+            "Can emphasize movement and vitality in work, especially when the broader issue is steadiness, reliability, routine, and patient progress."
+          ],
+          "money": [
+            "Can point to movement and vitality around resources while the card's wider theme is steadiness, reliability, routine, and patient progress."
+          ],
+          "decision": [
+            "Suggests weighing movement and vitality before acting on the card's theme of steadiness, reliability, routine, and patient progress."
+          ],
+          "self": [
+            "Reflects a need to notice movement and vitality while moving through steadiness, reliability, routine, and patient progress."
+          ],
+          "general": [
+            "Draws attention to movement and vitality as part of the card's wider pattern of steadiness, reliability, routine, and patient progress."
+          ]
+        }
+      },
+      {
+        "id": "c76_e03",
+        "label": "pentacle",
+        "category": "object",
+        "visual_fact": "The knight holds a single pentacle upright in front of him.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on steadiness, reliability, routine, and patient progress."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is steadiness, reliability, routine, and patient progress."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is steadiness, reliability, routine, and patient progress."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of steadiness, reliability, routine, and patient progress."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through steadiness, reliability, routine, and patient progress."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of steadiness, reliability, routine, and patient progress."
+          ]
+        }
+      },
+      {
+        "id": "c76_e04",
+        "label": "fields",
+        "category": "environment",
+        "visual_fact": "Plowed fields and green farmland extend across the landscape.",
+        "traditional_symbolism": [
+          "stability",
+          "cultivation",
+          "steady work",
+          "material progress"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "grounded",
+          "patient"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight stability and cultivation within a situation centered on steadiness, reliability, routine, and patient progress."
+          ],
+          "career": [
+            "Can emphasize stability and cultivation in work, especially when the broader issue is steadiness, reliability, routine, and patient progress."
+          ],
+          "money": [
+            "Can point to stability and cultivation around resources while the card's wider theme is steadiness, reliability, routine, and patient progress."
+          ],
+          "decision": [
+            "Suggests weighing stability and cultivation before acting on the card's theme of steadiness, reliability, routine, and patient progress."
+          ],
+          "self": [
+            "Reflects a need to notice stability and cultivation while moving through steadiness, reliability, routine, and patient progress."
+          ],
+          "general": [
+            "Draws attention to stability and cultivation as part of the card's wider pattern of steadiness, reliability, routine, and patient progress."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Queen of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 13,
+    "rank": "Queen",
+    "visual_elements": [
+      [
+        "queen",
+        "person"
+      ],
+      [
+        "pentacle",
+        "object"
+      ],
+      [
+        "garden",
+        "environment"
+      ],
+      [
+        "rabbit",
+        "animal"
+      ],
+      [
+        "throne",
+        "architecture"
+      ],
+      [
+        "flowers",
+        "plant"
+      ]
+    ],
+    "visual_relations": [
+      "queen cradles pentacle",
+      "lush environment surrounds her",
+      "rabbit appears nearby"
+    ],
+    "visual_semantics": [
+      "care",
+      "practical nurturing",
+      "abundance",
+      "home",
+      "body",
+      "stability",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "family",
+      "money",
+      "home",
+      "career"
+    ],
+    "contextual_associations": [
+      "garden and rabbit as life-supporting environment"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c77_e01",
+        "label": "queen",
+        "category": "person",
+        "visual_fact": "A richly dressed queen sits low on a throne in a lush garden, studying a pentacle.",
+        "traditional_symbolism": [
+          "mature agency",
+          "receptive authority",
+          "self-possession"
+        ],
+        "emotional_tones": [
+          "confident",
+          "composed",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight mature agency and receptive authority within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize mature agency and receptive authority in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to mature agency and receptive authority around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing mature agency and receptive authority before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice mature agency and receptive authority while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to mature agency and receptive authority as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      },
+      {
+        "id": "c77_e02",
+        "label": "pentacle",
+        "category": "object",
+        "visual_fact": "The queen holds a large pentacle securely in both hands.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      },
+      {
+        "id": "c77_e03",
+        "label": "garden",
+        "category": "environment",
+        "visual_fact": "A dense garden surrounds the queen with abundant plants.",
+        "traditional_symbolism": [
+          "cultivation",
+          "abundance",
+          "care",
+          "growth"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "abundant",
+          "nurturing"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight cultivation and abundance within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize cultivation and abundance in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to cultivation and abundance around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing cultivation and abundance before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice cultivation and abundance while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to cultivation and abundance as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      },
+      {
+        "id": "c77_e04",
+        "label": "rabbit",
+        "category": "animal",
+        "visual_fact": "A small rabbit appears near the queen's feet in the foreground.",
+        "traditional_symbolism": [
+          "fertility",
+          "abundance",
+          "vitality",
+          "domestic life"
+        ],
+        "emotional_tones": [
+          "gentle",
+          "playful",
+          "abundant"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight fertility and abundance within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize fertility and abundance in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to fertility and abundance around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing fertility and abundance before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice fertility and abundance while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to fertility and abundance as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      },
+      {
+        "id": "c77_e05",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "The queen sits on a stone throne surrounded by foliage.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      },
+      {
+        "id": "c77_e06",
+        "label": "flowers",
+        "category": "plant",
+        "visual_fact": "Flowers and leafy plants grow densely around the throne.",
+        "traditional_symbolism": [
+          "growth",
+          "beauty",
+          "care",
+          "abundance"
+        ],
+        "emotional_tones": [
+          "peaceful",
+          "warm",
+          "nurturing"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight growth and beauty within a situation centered on nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "career": [
+            "Can emphasize growth and beauty in work, especially when the broader issue is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "money": [
+            "Can point to growth and beauty around resources while the card's wider theme is nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "decision": [
+            "Suggests weighing growth and beauty before acting on the card's theme of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "self": [
+            "Reflects a need to notice growth and beauty while moving through nurturing practicality, comfort, resourcefulness, and grounded care."
+          ],
+          "general": [
+            "Draws attention to growth and beauty as part of the card's wider pattern of nurturing practicality, comfort, resourcefulness, and grounded care."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "King of Pentacles",
+    "arcana": "minor_arcana",
+    "suit": "Pentacles",
+    "number": 14,
+    "rank": "King",
+    "visual_elements": [
+      [
+        "king",
+        "person"
+      ],
+      [
+        "pentacle",
+        "object"
+      ],
+      [
+        "throne",
+        "architecture"
+      ],
+      [
+        "bull motifs",
+        "symbol/animal"
+      ],
+      [
+        "grapes",
+        "plant"
+      ],
+      [
+        "castle",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "king sits amid accumulated abundance",
+      "pentacle is held securely",
+      "bull motifs reinforce material strength"
+    ],
+    "visual_semantics": [
+      "wealth",
+      "stability",
+      "management",
+      "achievement",
+      "assets",
+      "practical authority",
+      "material reality",
+      "money",
+      "work",
+      "body",
+      "resources",
+      "stability"
+    ],
+    "question_domains": [
+      "money",
+      "career",
+      "business",
+      "leadership"
+    ],
+    "contextual_associations": [
+      "estate as accumulated result",
+      "bull as material strength"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c78_e01",
+        "label": "king",
+        "category": "person",
+        "visual_fact": "A richly dressed king sits on an ornate throne holding a pentacle.",
+        "traditional_symbolism": [
+          "authority",
+          "leadership",
+          "mastery",
+          "responsibility"
+        ],
+        "emotional_tones": [
+          "confident",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and leadership within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize authority and leadership in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to authority and leadership around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing authority and leadership before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice authority and leadership while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to authority and leadership as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      },
+      {
+        "id": "c78_e02",
+        "label": "pentacle",
+        "category": "object",
+        "visual_fact": "The king holds a large pentacle in front of his body.",
+        "traditional_symbolism": [
+          "visual emphasis"
+        ],
+        "emotional_tones": [
+          "neutral"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visual emphasis and visual emphasis within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize visual emphasis and visual emphasis in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to visual emphasis and visual emphasis around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing visual emphasis and visual emphasis before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice visual emphasis and visual emphasis while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to visual emphasis and visual emphasis as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      },
+      {
+        "id": "c78_e03",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "An ornate throne supports the king and is surrounded by abundant vegetation.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      },
+      {
+        "id": "c78_e04",
+        "label": "bull motifs",
+        "category": "animal",
+        "visual_fact": "Bull heads decorate the sides of the throne.",
+        "traditional_symbolism": [
+          "strength",
+          "stability",
+          "material power",
+          "fertility"
+        ],
+        "emotional_tones": [
+          "solid",
+          "commanding",
+          "abundant"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight strength and stability within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize strength and stability in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to strength and stability around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing strength and stability before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice strength and stability while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to strength and stability as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      },
+      {
+        "id": "c78_e05",
+        "label": "grapes",
+        "category": "plant",
+        "visual_fact": "Grapevines and clusters of grapes grow around the throne.",
+        "traditional_symbolism": [
+          "abundance",
+          "harvest",
+          "pleasure",
+          "cultivated wealth"
+        ],
+        "emotional_tones": [
+          "abundant",
+          "sensual",
+          "satisfied"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight abundance and harvest within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize abundance and harvest in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to abundance and harvest around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing abundance and harvest before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice abundance and harvest while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to abundance and harvest as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      },
+      {
+        "id": "c78_e06",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "A fortified castle or estate rises in the distant background.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "status",
+          "establishment"
+        ],
+        "emotional_tones": [
+          "secure",
+          "distant",
+          "stable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on material mastery, prosperity, stability, and established authority."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is material mastery, prosperity, stability, and established authority."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is material mastery, prosperity, stability, and established authority."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of material mastery, prosperity, stability, and established authority."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through material mastery, prosperity, stability, and established authority."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of material mastery, prosperity, stability, and established authority."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  }
+]

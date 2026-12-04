@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "purpose": "Rules for selecting 1-3 visually salient details in context.",
+  "scoring": {
+    "question_relevance": 0.4,
+    "visual_salience": 0.15,
+    "contrast": 0.15,
+    "relational_relevance": 0.15,
+    "narrative_potential": 0.1,
+    "novelty": 0.05
+  },
+  "rules": [
+    "Never invent a visual element.",
+    "Prefer a visual relationship or contrast over an isolated keyword.",
+    "The same symbol may receive different contextual meanings depending on the question.",
+    "Select 1-3 observations unless the user explicitly asks for exhaustive visual analysis.",
+    "Explain why each selected observation is relevant to the question.",
+    "Do not present contextual association as historical fact."
+  ],
+  "salience_boosters": [
+    "directly answers or complicates the user's question",
+    "strong visual contrast such as fallen vs standing, light vs dark, near vs far",
+    "a character looks toward or away from the element",
+    "an element interacts with the main subject",
+    "an element creates a meaningful spatial relationship",
+    "an element changes the narrative direction of the card"
+  ]
+}

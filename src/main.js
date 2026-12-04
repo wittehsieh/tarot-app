@@ -15,14 +15,17 @@ import {
   CARD_THICKNESS,
   CARD_CORNER_R
 } from './physics.js';
-import { pickRandomSpread } from './spreads.js';
+import { TAROT_SPREADS, pickRandomSpread } from './spreads.js';
 import { RevealTheater } from './revealTheater.js';
+import { SorayaStage2D } from './sorayaAnimator.js';
+import { sorayaConsult, sorayaReadSpread } from './sorayaEngine.js';
 
 const MAX_CARDS = 78;
 
 // ==================== 1. 初始化場景、相機與渲染器 ====================
 const container = document.getElementById('canvas-container');
 const spreadTitleEl = document.getElementById('spread-title');
+const questionSubEl = document.getElementById('question-sub');
 const statusHint = document.getElementById('status-hint');
 const slotPillsEl = document.getElementById('slot-pills');
 const vignetteEl = document.getElementById('spotlight-vignette');
@@ -377,7 +380,7 @@ function updateCameraAndBounds() {
 window.addEventListener('resize', updateCameraAndBounds);
 updateCameraAndBounds();
 
-// ==================== 7. 牌陣隨機抽選與完整占卜流程控制 ====================
+// ==================== 7. 索拉雅 2D 動畫問診、3D 牌桌與視覺解牌四階段控制 ====================
 const canvasEl = renderer.domElement;
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
@@ -386,13 +389,315 @@ const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
 const closeTuningBtn = document.getElementById('close-tuning-btn');
 const btnResetParams = document.getElementById('btn-reset-params');
 
+// 索拉雅星光帳篷 DOM 元素
+const sanctuaryScreen = document.getElementById('sanctuary-screen');
+const sorayaCharCanvas = document.getElementById('soraya-char-canvas');
+const sorayaFxCanvas = document.getElementById('soraya-fx-canvas');
+const sorayaStatusDot = document.getElementById('soraya-status-dot');
+const sorayaStatusText = document.getElementById('soraya-status-text');
+const consultPanel = document.getElementById('consult-panel');
+const consultMessagesEl = document.getElementById('consult-messages');
+const consultForm = document.getElementById('consult-form');
+const consultInput = document.getElementById('consult-input');
+const consultSendBtn = document.getElementById('consult-send-btn');
+const consultReadyBar = document.getElementById('consult-ready-bar');
+const readyQuestionText = document.getElementById('ready-question-text');
+const readySpreadTag = document.getElementById('ready-spread-tag');
+const btnSkipConsult = document.getElementById('btn-skip-consult');
+const btnContinueChat = document.getElementById('btn-continue-chat');
+const btnEnterTable = document.getElementById('btn-enter-table');
+
+const readingPanel = document.getElementById('reading-panel');
+const readingSpreadNameEl = document.getElementById('reading-spread-name');
+const readingCardsStripEl = document.getElementById('reading-cards-strip');
+const readingLoadingEl = document.getElementById('reading-loading');
+const readingContentEl = document.getElementById('reading-content');
+const btnBackToSpread = document.getElementById('btn-back-to-spread');
+const btnNewConsultation = document.getElementById('btn-new-consultation');
+
+// 建立索拉雅 2D WebGL 網格骨架動畫器
+const sorayaStage = new SorayaStage2D({
+  stageEl: sanctuaryScreen,
+  charCanvas: sorayaCharCanvas,
+  fxCanvas: sorayaFxCanvas
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => sorayaStage.resize());
+}
+
+// 'CONSULT' | 'TABLE' | 'READING'
+let appView = 'CONSULT';
 let currentSpread = null;
+let activeQuestionText = '';
+let cachedReadingResult = null;
+let chatHistory = [];
+let isConsultBusy = false;
+let typewriterTimer = null;
+let speakEndTimeout = null;
+
 let autoScatterTimer = null;
 let pendingScatterTimeout = null;
 let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
 let postDrawStage = 'NONE';
 let postDrawTimer = 0;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function scrollChatToBottom() {
+  consultMessagesEl.scrollTop = consultMessagesEl.scrollHeight;
+}
+
+function setSorayaUiState(mode) {
+  sorayaStage.setState(mode);
+  if (mode === 'THINKING') {
+    sorayaStatusDot.classList.add('thinking');
+    sorayaStatusText.textContent = '輕闔雙眼沉思中…';
+  } else if (mode === 'SPEAKING') {
+    sorayaStatusDot.classList.remove('thinking');
+    sorayaStatusText.textContent = '溫柔回應中';
+  } else {
+    sorayaStatusDot.classList.remove('thinking');
+    sorayaStatusText.textContent = '溫暖傾聽中';
+  }
+}
+
+function appendUserBubble(text) {
+  const el = document.createElement('div');
+  el.className = 'chat-bubble user';
+  el.textContent = text;
+  consultMessagesEl.appendChild(el);
+  scrollChatToBottom();
+}
+
+function typewriteAssistantBubble(fullText, onDone) {
+  if (typewriterTimer) clearInterval(typewriterTimer);
+  const el = document.createElement('div');
+  el.className = 'chat-bubble assistant';
+  consultMessagesEl.appendChild(el);
+
+  setSorayaUiState('SPEAKING');
+  let idx = 0;
+  const chars = Array.from(fullText);
+  typewriterTimer = setInterval(() => {
+    idx += 2;
+    el.textContent = chars.slice(0, idx).join('');
+    scrollChatToBottom();
+    if (idx >= chars.length) {
+      clearInterval(typewriterTimer);
+      typewriterTimer = null;
+      setSorayaUiState('IDLE');
+      if (typeof onDone === 'function') onDone();
+    }
+  }, 28);
+}
+
+function resetConsultationSession() {
+  if (typewriterTimer) clearInterval(typewriterTimer);
+  if (speakEndTimeout) clearTimeout(speakEndTimeout);
+  if (autoScatterTimer) clearTimeout(autoScatterTimer);
+  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+
+  appView = 'CONSULT';
+  activeQuestionText = '';
+  cachedReadingResult = null;
+  chatHistory = [];
+  isConsultBusy = false;
+
+  document.body.classList.add('sanctuary-mode');
+  document.body.classList.remove('reading-view', 'closeup-active');
+  vignetteEl.classList.remove('active');
+  tuningPanel.classList.add('hidden');
+
+  consultPanel.classList.remove('hidden');
+  readingPanel.classList.add('hidden');
+  consultForm.classList.remove('hidden');
+  consultReadyBar.classList.add('hidden');
+  consultInput.value = '';
+  consultInput.disabled = false;
+  consultSendBtn.disabled = false;
+  consultMessagesEl.innerHTML = '';
+
+  sorayaStage.setActive(true);
+  setTimeout(() => sorayaStage.resize(), 30);
+
+  const greeting =
+    '歡迎來到星光帳篷，我是索拉雅。先深呼吸一下，跟我說說——今天你心裡帶著什麼想釐清的事來到這裡呢？';
+  chatHistory.push({ role: 'assistant', text: greeting });
+  typewriteAssistantBubble(greeting);
+}
+
+consultForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (isConsultBusy) return;
+  const text = consultInput.value.trim();
+  if (!text) return;
+
+  isConsultBusy = true;
+  consultInput.value = '';
+  consultInput.disabled = true;
+  consultSendBtn.disabled = true;
+
+  chatHistory.push({ role: 'user', text });
+  appendUserBubble(text);
+
+  // 索拉雅閉眼沉思，同時在對話框顯示柔和提示氣泡
+  setSorayaUiState('THINKING');
+  const thinkingBubble = document.createElement('div');
+  thinkingBubble.className = 'chat-bubble assistant typing-indicator';
+  thinkingBubble.textContent = '索拉雅正傾聽並梳理你的心緒…';
+  consultMessagesEl.appendChild(thinkingBubble);
+  scrollChatToBottom();
+
+  const res = await sorayaConsult(chatHistory);
+  if (thinkingBubble.parentNode) {
+    thinkingBubble.parentNode.removeChild(thinkingBubble);
+  }
+
+  chatHistory.push({ role: 'assistant', text: res.reply });
+
+  if (res.status === 'ready') {
+    const matchedSpread =
+      TAROT_SPREADS.find((s) => s.id === res.recommendedSpreadId) || TAROT_SPREADS[0];
+    currentSpread = matchedSpread;
+    activeQuestionText = res.crystallizedQuestion || text;
+
+    typewriteAssistantBubble(res.reply, () => {
+      isConsultBusy = false;
+      readyQuestionText.textContent = activeQuestionText;
+      readySpreadTag.textContent = `推薦牌陣：${matchedSpread.name}（共 ${matchedSpread.slots.length} 張）`;
+      consultForm.classList.add('hidden');
+      consultReadyBar.classList.remove('hidden');
+      scrollChatToBottom();
+    });
+  } else {
+    typewriteAssistantBubble(res.reply, () => {
+      isConsultBusy = false;
+      consultInput.disabled = false;
+      consultSendBtn.disabled = false;
+      consultInput.focus();
+    });
+  }
+});
+
+btnContinueChat.addEventListener('click', () => {
+  consultReadyBar.classList.add('hidden');
+  consultForm.classList.remove('hidden');
+  consultInput.disabled = false;
+  consultSendBtn.disabled = false;
+  consultInput.placeholder = '想補充或調整哪個細節呢？';
+  consultInput.focus();
+});
+
+btnEnterTable.addEventListener('click', () => {
+  consultInput.blur();
+  enterTableWithSpread(currentSpread || pickRandomSpread(), activeQuestionText, true);
+});
+
+btnSkipConsult.addEventListener('click', () => {
+  consultInput.blur();
+  const rndSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
+  enterTableWithSpread(rndSpread, '', true);
+});
+
+async function openSorayaReadingView() {
+  if (speakEndTimeout) clearTimeout(speakEndTimeout);
+  appView = 'READING';
+  document.body.classList.add('sanctuary-mode', 'reading-view');
+  document.body.classList.remove('closeup-active');
+  consultPanel.classList.add('hidden');
+  readingPanel.classList.remove('hidden');
+
+  sorayaStage.setActive(true);
+  setTimeout(() => sorayaStage.resize(), 30);
+
+  readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
+
+  // 渲染抽出的真實牌陣縮圖列
+  readingCardsStripEl.innerHTML = theater.drawnItems
+    .map((it, idx) => {
+      const revCls = it.isReversed ? 'rev' : '';
+      const orientShort = it.isReversed ? '逆位' : '正位';
+      return `
+        <div class="reading-mini-card">
+          <span class="rmc-slot">${idx + 1}. ${escapeHtml(it.slot.label)}</span>
+          <img class="${revCls}" src="${it.deckCard.imageUrl}" alt="${escapeHtml(it.deckCard.zhName)}" />
+          <span class="rmc-name ${revCls}">${escapeHtml(it.deckCard.zhName)}·${orientShort}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  if (!cachedReadingResult) {
+    readingContentEl.innerHTML = '';
+    readingLoadingEl.classList.remove('hidden');
+    setSorayaUiState('THINKING');
+
+    cachedReadingResult = await sorayaReadSpread({
+      crystallizedQuestion: activeQuestionText,
+      spread: currentSpread,
+      drawnItems: theater.drawnItems
+    });
+  }
+
+  readingLoadingEl.classList.add('hidden');
+  setSorayaUiState('SPEAKING');
+  speakEndTimeout = setTimeout(() => {
+    setSorayaUiState('IDLE');
+  }, 2600);
+
+  const r = cachedReadingResult;
+  const obsHtml = r.observations
+    .map(
+      (o) => `
+      <div class="obs-item">
+        <div class="obs-head">
+          <span class="obs-card-tag">${escapeHtml(o.slotLabel)}｜${escapeHtml(o.cardTitle)}</span>
+          <span class="obs-elem-tag">✦ ${escapeHtml(o.element)}</span>
+        </div>
+        <div class="obs-text">${escapeHtml(o.reason)} ${escapeHtml(o.association)}</div>
+      </div>
+    `
+    )
+    .join('');
+
+  readingContentEl.innerHTML = `
+    <div class="reading-section">
+      <h3>✦ 核心總結</h3>
+      <p>${escapeHtml(r.summary)}</p>
+    </div>
+    <div class="reading-section">
+      <h3>✦ 牌面視覺細節觀察</h3>
+      ${obsHtml}
+    </div>
+    <div class="reading-section">
+      <h3>✦ 牌陣整體脈絡解讀</h3>
+      <p>${escapeHtml(r.interpretation)}</p>
+    </div>
+    <div class="reading-section">
+      <h3>✦ 索拉雅的溫柔建議</h3>
+      <p>${escapeHtml(r.advice)}</p>
+    </div>
+  `;
+  document.getElementById('reading-scroll').scrollTop = 0;
+}
+
+btnBackToSpread.addEventListener('click', () => {
+  appView = 'TABLE';
+  document.body.classList.remove('sanctuary-mode', 'reading-view');
+  sorayaStage.setActive(false);
+  syncHudByMode();
+});
+
+btnNewConsultation.addEventListener('click', () => {
+  resetConsultationSession();
+});
 
 function renderSlotPills() {
   if (!currentSpread) return;
@@ -425,26 +730,36 @@ function syncHudByMode() {
   if (currentSpread) {
     spreadTitleEl.textContent = `${currentSpread.name}（共 ${totalSlots} 張）`;
   }
+  if (activeQuestionText) {
+    questionSubEl.textContent = `問題：${activeQuestionText}`;
+    questionSubEl.classList.remove('hidden');
+  } else {
+    questionSubEl.classList.add('hidden');
+  }
   renderSlotPills();
 
   btnSecondary.style.display = '';
   btnPrimary.style.display = '';
 
   if (mode === 'STACKED') {
-    statusHint.textContent = `${currentSpread.desc} · 點擊牌堆或「打散洗牌」開始`;
-    btnSecondary.textContent = '換個牌陣';
+    statusHint.textContent = `${currentSpread ? currentSpread.desc : ''} · 點擊牌堆或「打散洗牌」開始`;
+    btnSecondary.textContent = '重新提問';
     btnPrimary.textContent = '✦ 打散洗牌';
     borderLineMat.opacity = 0.20;
   } else if (mode === 'SHUFFLING') {
     statusHint.textContent = `默想問題並搓洗塔羅牌，完成後點擊下方「✦ 收牌並展開」`;
-    btnSecondary.textContent = '換個牌陣';
+    btnSecondary.textContent = '重新提問';
     btnPrimary.textContent = '✦ 收牌並展開';
     borderLineMat.opacity = 0.24;
   } else if (mode === 'GATHERING' || mode === 'STACK_PAUSE') {
     statusHint.textContent = '正在依桌面位置收攏塔羅牌並整理正逆位…';
+    btnSecondary.style.display = 'none';
+    btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.14;
   } else if (mode === 'FANNING') {
     statusHint.textContent = '正在展開牌列，準備依序抽取牌陣…';
+    btnSecondary.style.display = 'none';
+    btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.08;
   } else if (mode === 'FANNED') {
     borderLineMat.opacity = 0.08;
@@ -483,21 +798,28 @@ function syncHudByMode() {
       btnSecondary.style.display = 'none';
       btnPrimary.style.display = 'none';
     } else if (theater.stage === 'COMPLETE') {
-      statusHint.textContent = '全部揭曉完成！點擊桌上任一張牌可拿近細看';
-      btnSecondary.style.display = 'none';
-      btnPrimary.textContent = '✦ 隨機新牌陣・再測一局';
+      statusHint.textContent = '全部揭曉完成！點擊任一張牌可拿近細看，或請索拉雅解牌';
+      btnSecondary.textContent = '重新提問';
+      btnPrimary.textContent = '✦ 請索拉雅解讀牌陣';
     }
   }
 }
 
 /**
- * 開啟全新一局（隨機抽選新牌陣 -> 恢復燈光與 78 張牌 -> 打散洗牌）
+ * 帶選定牌陣與問題進入 3D 牌桌洗牌階段
  */
-function startNewRandomRound(immediateScatter = true) {
+function enterTableWithSpread(spread, questionText = '', immediateScatter = true) {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
-  currentSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
+  appView = 'TABLE';
+  document.body.classList.remove('sanctuary-mode', 'reading-view', 'closeup-active');
+  sorayaStage.setActive(false);
+
+  currentSpread = spread || pickRandomSpread();
+  activeQuestionText = questionText;
+  cachedReadingResult = null;
+
   vignetteEl.classList.remove('active');
   deckDismissProgress = 0;
   postDrawStage = 'NONE';
@@ -509,18 +831,17 @@ function startNewRandomRound(immediateScatter = true) {
   physics.restoreAllDrawnCards();
   physics.canDrawCards = true;
   theater.resetWithSpread(currentSpread);
+  updateCameraAndBounds();
+
+  physics.initNeatStack();
+  syncHudByMode();
 
   if (immediateScatter) {
-    physics.initNeatStack();
-    syncHudByMode();
     autoScatterTimer = setTimeout(() => {
-      if (physics.mode === 'STACKED') {
+      if (appView === 'TABLE' && physics.mode === 'STACKED') {
         physics.scatterDeck();
       }
     }, 550);
-  } else {
-    physics.initNeatStack();
-    syncHudByMode();
   }
 }
 
@@ -546,19 +867,18 @@ physics.onCardDraw = (card) => {
   }
 };
 
-// 初始化第一局隨機牌陣！
+// 初始化：先準備好底層 3D 牌桌，並開啟第一階段「索拉雅對坐問診」
 const chkShowCollider = document.getElementById('inp-showCollider');
 const chkShowDebug = document.getElementById('inp-showDebug');
 
-startNewRandomRound(false);
-autoScatterTimer = setTimeout(() => {
-  if (physics.mode === 'STACKED') {
-    physics.scatterDeck();
-  }
-}, 850);
+currentSpread = TAROT_SPREADS[0];
+theater.resetWithSpread(currentSpread);
+physics.initNeatStack();
+resetConsultationSession();
 
 // ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================
 canvasEl.addEventListener('pointerdown', (e) => {
+  if (appView !== 'TABLE') return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
 
@@ -582,6 +902,7 @@ canvasEl.addEventListener('pointerdown', (e) => {
 });
 
 canvasEl.addEventListener('pointermove', (e) => {
+  if (appView !== 'TABLE') return;
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (e.pointerType === 'mouse' && physics.mode === 'FANNED' && pt) {
     physics.setHoverPoint(pt.x, pt.z);
@@ -609,16 +930,18 @@ function handlePointerEnd(e) {
 canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
 
-window.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('contextmenu', (e) => {
+  if (appView === 'TABLE') e.preventDefault();
+});
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 btnSecondary.addEventListener('click', () => {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
-  if (physics.mode === 'STACKED' || physics.mode === 'SHUFFLING') {
-    // 換一個隨機牌陣並重新打散
-    startNewRandomRound(true);
+  if (physics.mode === 'STACKED' || physics.mode === 'SHUFFLING' || physics.mode === 'REVEAL') {
+    // 回到索拉雅星光帳篷重新提問
+    resetConsultationSession();
   } else if (physics.mode === 'FANNED') {
     // 抽牌中途想重洗本局
     vignetteEl.classList.remove('active');
@@ -644,9 +967,9 @@ btnPrimary.addEventListener('click', () => {
     physics.scatterDeck();
   } else if (physics.mode === 'SHUFFLING') {
     physics.gatherAndFan();
-  } else if (physics.mode === 'REVEAL') {
-    // 開牌結束 -> 隨機換下一個牌陣再玩一局！
-    startNewRandomRound(true);
+  } else if (physics.mode === 'REVEAL' && theater.stage === 'COMPLETE') {
+    // 開牌結束 -> 進入索拉雅星光帳篷深度視覺解讀！
+    openSorayaReadingView();
   }
 });
 
@@ -737,6 +1060,12 @@ function animate(now) {
 
   const dt = (now - prevTime) / 1000;
   prevTime = now;
+
+  // 若目前處於索拉雅對坐帳篷模式（問診或解牌），更新 2D 網格骨架角色動畫與燭光粒子，暫停底層 3D 渲染節省效能
+  if (appView !== 'TABLE') {
+    sorayaStage.update(dt, now);
+    return;
+  }
 
   physics.step(dt);
   theater.update(dt, now);

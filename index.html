@@ -8,19 +8,117 @@
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>塔羅洗牌手感實驗室 — Three.js</title>
+    <title>星光塔羅帳篷 — 索拉雅占卜室</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
+  <body class="sanctuary-mode">
+    <!-- 3D 塔羅洗牌、抽牌與暗場聚光燈開牌畫布 -->
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>
 
-    <!-- 頂部狀態與牌陣引導列 -->
+    <!-- 2D 索拉雅對坐星光帳篷環境（問診釐清階段 & 深度解牌階段） -->
+    <section id="sanctuary-screen">
+      <img
+        id="sanctuary-bg-img"
+        src="./assets/character/sanctuary_bg_web.webp"
+        alt="星光占卜帳篷"
+        draggable="false"
+      />
+      <canvas id="soraya-fx-canvas"></canvas>
+
+      <div id="sanctuary-layout">
+        <!-- 上半部：坐在牌桌對面、溫暖看著玩家的 2D 即時動畫索拉雅 -->
+        <div id="soraya-stage-top">
+          <div id="soraya-char-wrap">
+            <canvas id="soraya-char-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 下半部 A：階段一「純文字聊天釐清問題」對話框 -->
+        <div id="consult-panel" class="sanctuary-card">
+          <div class="sanctuary-card-header">
+            <div class="persona-badge">
+              <span class="persona-dot" id="soraya-status-dot"></span>
+              <span class="persona-name">占卜師 索拉雅</span>
+              <span class="persona-state" id="soraya-status-text">溫暖傾聽中</span>
+            </div>
+            <button id="btn-skip-consult" class="ghost-link-btn" type="button">
+              直接隨機洗牌 ➔
+            </button>
+          </div>
+
+          <div id="consult-messages" class="chat-messages"></div>
+
+          <!-- 當問題尚未定題時顯示純文字輸入列 -->
+          <form id="consult-form" class="chat-input-bar" autocomplete="off">
+            <input
+              id="consult-input"
+              type="text"
+              enterkeyhint="send"
+              autocomplete="off"
+              placeholder="和索拉雅說說你想問的事…"
+            />
+            <button id="consult-send-btn" type="submit" class="send-btn">送出</button>
+          </form>
+
+          <!-- 當問題已釐清定題並選好牌陣時顯示確認進入洗牌列 -->
+          <div id="consult-ready-bar" class="ready-bar hidden">
+            <div class="ready-question-box">
+              <div class="rq-label">✦ 本次定題與推薦牌陣</div>
+              <div id="ready-question-text" class="rq-question"></div>
+              <div id="ready-spread-tag" class="rq-spread"></div>
+            </div>
+            <div class="ready-actions">
+              <button id="btn-continue-chat" type="button" class="glass-btn secondary-btn compact-btn">
+                補充修改
+              </button>
+              <button id="btn-enter-table" type="button" class="glass-btn primary-btn">
+                ✦ 進入牌桌・開始洗牌
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半部 B：階段四「索拉雅視覺細節整合解牌」面板 -->
+        <div id="reading-panel" class="sanctuary-card reading-card hidden">
+          <div class="sanctuary-card-header">
+            <div class="persona-badge">
+              <span class="persona-dot"></span>
+              <span class="persona-name">索拉雅的牌陣解讀</span>
+            </div>
+            <span id="reading-spread-name" class="reading-spread-pill"></span>
+          </div>
+
+          <!-- 抽出的牌陣縮圖列 -->
+          <div id="reading-cards-strip" class="reading-cards-strip"></div>
+
+          <!-- 解牌詳細內容捲動區 -->
+          <div id="reading-scroll" class="reading-scroll">
+            <div id="reading-loading" class="reading-loading hidden">
+              索拉雅正輕闔雙眼，細細感應每張牌面的視覺細節與呼應…
+            </div>
+            <div id="reading-content"></div>
+          </div>
+
+          <div class="reading-footer">
+            <button id="btn-back-to-spread" type="button" class="glass-btn secondary-btn compact-btn">
+              回看牌桌牌陣
+            </button>
+            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn">
+              ✦ 重新提問・再占一局
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D 牌桌頂部狀態與牌陣引導列 -->
     <header id="hud-top">
       <div class="title-badge">
         <span class="star-icon">✦</span>
-        <div>
-          <h1 id="spread-title">塔羅占卜流程測試</h1>
+        <div class="title-text-wrap">
+          <h1 id="spread-title">塔羅占卜流程</h1>
+          <p id="question-sub" class="question-sub hidden"></p>
           <p id="status-hint">點擊牌堆或下方按鈕，將牌打散成一攤</p>
           <div id="slot-pills" class="slot-pills hidden"></div>
         </div>
@@ -31,22 +129,22 @@
       </button>
     </header>
 
-    <!-- 拿近到眼前翻牌時的牌名與正逆位橫幅 -->
+    <!-- 拿近到眼前翻牌時的牌名、正逆位與繁中短牌義橫幅 -->
     <div id="closeup-card-banner" class="closeup-banner hidden"></div>
 
-    <!-- 底部核心流程控制列 -->
+    <!-- 3D 牌桌底部核心流程控制列 -->
     <div id="hud-bottom-wrap">
       <div id="hud-bottom">
         <button id="btn-secondary" class="glass-btn secondary-btn">
-          展開牌陣
+          重新提問
         </button>
         <button id="btn-primary" class="glass-btn primary-btn">
-          ✦ 打散牌堆
+          ✦ 打散洗牌
         </button>
       </div>
     </div>
 
-    <!-- 即時手感調校面板（預設收合，方便在手機與電腦上即時微調物理手感） -->
+    <!-- 即時手感調校面板（預設收合） -->
     <aside id="tuning-panel" class="hidden">
       <div class="panel-header">
         <h2>洗牌與抽牌手感調校</h2>

@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "reading_process": [
+    "analyze_question",
+    "analyze_spread_position",
+    "analyze_orientation",
+    "retrieve_card_knowledge",
+    "inspect_visual_elements",
+    "inspect_visual_relations",
+    "select_salient_observations",
+    "generate_contextual_associations",
+    "compare_cards_within_spread",
+    "synthesize_narrative",
+    "return_to_question",
+    "state_uncertainty_when_needed"
+  ],
+  "principles": [
+    "Card meaning is contextual, not a fixed keyword.",
+    "Spread position modifies the role of a card.",
+    "Orientation modifies energy/expression but is not always a simple opposite.",
+    "Traditional symbolism is a starting point, not the final answer.",
+    "Visual details can become salient because of their relationship to the question.",
+    "The reading should answer the user's actual question rather than merely describe the card."
+  ]
+}

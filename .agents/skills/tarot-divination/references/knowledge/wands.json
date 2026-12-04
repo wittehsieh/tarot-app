@@ -1,0 +1,3668 @@
+[
+  {
+    "name": "Ace of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 1,
+    "rank": null,
+    "visual_elements": [
+      [
+        "hand from cloud",
+        "gesture"
+      ],
+      [
+        "sprouting wand",
+        "object"
+      ],
+      [
+        "castle",
+        "architecture"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "wand is growing",
+      "hand presents wand"
+    ],
+    "visual_semantics": [
+      "spark",
+      "potential",
+      "new action",
+      "inspiration",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "creativity",
+      "initiative"
+    ],
+    "contextual_associations": [
+      "wand as emerging drive",
+      "castle as destination"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c23_e01",
+        "label": "hand from cloud",
+        "category": "action",
+        "visual_fact": "A right hand emerges from a small cloud at the upper left and grips a living wand.",
+        "traditional_symbolism": [
+          "offered opportunity",
+          "divine or unseen agency",
+          "gift",
+          "emergence"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "receptive",
+          "mysterious"
+        ],
+        "spatial": {
+          "region": "upper_left",
+          "depth": "foreground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight offered opportunity and divine or unseen agency within a situation centered on new creative energy, initiative, and the beginning of action."
+          ],
+          "career": [
+            "Can emphasize offered opportunity and divine or unseen agency in work, especially when the broader issue is new creative energy, initiative, and the beginning of action."
+          ],
+          "money": [
+            "Can point to offered opportunity and divine or unseen agency around resources while the card's wider theme is new creative energy, initiative, and the beginning of action."
+          ],
+          "decision": [
+            "Suggests weighing offered opportunity and divine or unseen agency before acting on the card's theme of new creative energy, initiative, and the beginning of action."
+          ],
+          "self": [
+            "Reflects a need to notice offered opportunity and divine or unseen agency while moving through new creative energy, initiative, and the beginning of action."
+          ],
+          "general": [
+            "Draws attention to offered opportunity and divine or unseen agency as part of the card's wider pattern of new creative energy, initiative, and the beginning of action."
+          ]
+        }
+      },
+      {
+        "id": "c23_e02",
+        "label": "sprouting wand",
+        "category": "object",
+        "visual_fact": "The stout wand is green and leafy, with small shoots growing from its branches.",
+        "traditional_symbolism": [
+          "new life",
+          "creative potential",
+          "growth",
+          "initiative"
+        ],
+        "emotional_tones": [
+          "inspired",
+          "energetic",
+          "hopeful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight new life and creative potential within a situation centered on new creative energy, initiative, and the beginning of action."
+          ],
+          "career": [
+            "Can emphasize new life and creative potential in work, especially when the broader issue is new creative energy, initiative, and the beginning of action."
+          ],
+          "money": [
+            "Can point to new life and creative potential around resources while the card's wider theme is new creative energy, initiative, and the beginning of action."
+          ],
+          "decision": [
+            "Suggests weighing new life and creative potential before acting on the card's theme of new creative energy, initiative, and the beginning of action."
+          ],
+          "self": [
+            "Reflects a need to notice new life and creative potential while moving through new creative energy, initiative, and the beginning of action."
+          ],
+          "general": [
+            "Draws attention to new life and creative potential as part of the card's wider pattern of new creative energy, initiative, and the beginning of action."
+          ]
+        }
+      },
+      {
+        "id": "c23_e03",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "A small fortified building sits in the distant landscape beneath the wand.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "status",
+          "establishment"
+        ],
+        "emotional_tones": [
+          "secure",
+          "distant",
+          "stable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on new creative energy, initiative, and the beginning of action."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is new creative energy, initiative, and the beginning of action."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is new creative energy, initiative, and the beginning of action."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of new creative energy, initiative, and the beginning of action."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through new creative energy, initiative, and the beginning of action."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of new creative energy, initiative, and the beginning of action."
+          ]
+        }
+      },
+      {
+        "id": "c23_e04",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Jagged mountains rise behind the green valley in the distance.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on new creative energy, initiative, and the beginning of action."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is new creative energy, initiative, and the beginning of action."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is new creative energy, initiative, and the beginning of action."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of new creative energy, initiative, and the beginning of action."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through new creative energy, initiative, and the beginning of action."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of new creative energy, initiative, and the beginning of action."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Two of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 2,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "globe",
+        "object"
+      ],
+      [
+        "two wands",
+        "objects"
+      ],
+      [
+        "castle",
+        "architecture"
+      ],
+      [
+        "distant landscape",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "man looks outward",
+      "one wand fixed while one is held",
+      "globe held in hand"
+    ],
+    "visual_semantics": [
+      "planning",
+      "choice",
+      "expansion",
+      "future",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "travel",
+      "decision"
+    ],
+    "contextual_associations": [
+      "globe as larger world",
+      "high vantage as planning"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c24_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A richly dressed man stands on a battlement, holding a globe and looking outward over the land.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on planning, personal power, and choosing a direction."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is planning, personal power, and choosing a direction."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is planning, personal power, and choosing a direction."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of planning, personal power, and choosing a direction."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through planning, personal power, and choosing a direction."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of planning, personal power, and choosing a direction."
+          ]
+        }
+      },
+      {
+        "id": "c24_e02",
+        "label": "globe",
+        "category": "object",
+        "visual_fact": "The man holds a small globe in his right hand while surveying the horizon.",
+        "traditional_symbolism": [
+          "worldview",
+          "scope",
+          "possibility",
+          "dominion"
+        ],
+        "emotional_tones": [
+          "curious",
+          "ambitious",
+          "contemplative"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight worldview and scope within a situation centered on planning, personal power, and choosing a direction."
+          ],
+          "career": [
+            "Can emphasize worldview and scope in work, especially when the broader issue is planning, personal power, and choosing a direction."
+          ],
+          "money": [
+            "Can point to worldview and scope around resources while the card's wider theme is planning, personal power, and choosing a direction."
+          ],
+          "decision": [
+            "Suggests weighing worldview and scope before acting on the card's theme of planning, personal power, and choosing a direction."
+          ],
+          "self": [
+            "Reflects a need to notice worldview and scope while moving through planning, personal power, and choosing a direction."
+          ],
+          "general": [
+            "Draws attention to worldview and scope as part of the card's wider pattern of planning, personal power, and choosing a direction."
+          ]
+        }
+      },
+      {
+        "id": "c24_e03",
+        "label": "two wands",
+        "category": "object",
+        "visual_fact": "One wand is held by the man and a second is fixed upright to the wall beside him.",
+        "traditional_symbolism": [
+          "choice",
+          "planning",
+          "directed will",
+          "future options"
+        ],
+        "emotional_tones": [
+          "deliberate",
+          "ambitious",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight choice and planning within a situation centered on planning, personal power, and choosing a direction."
+          ],
+          "career": [
+            "Can emphasize choice and planning in work, especially when the broader issue is planning, personal power, and choosing a direction."
+          ],
+          "money": [
+            "Can point to choice and planning around resources while the card's wider theme is planning, personal power, and choosing a direction."
+          ],
+          "decision": [
+            "Suggests weighing choice and planning before acting on the card's theme of planning, personal power, and choosing a direction."
+          ],
+          "self": [
+            "Reflects a need to notice choice and planning while moving through planning, personal power, and choosing a direction."
+          ],
+          "general": [
+            "Draws attention to choice and planning as part of the card's wider pattern of planning, personal power, and choosing a direction."
+          ]
+        }
+      },
+      {
+        "id": "c24_e04",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "The figure stands on a high stone terrace of a fortified estate.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "status",
+          "establishment"
+        ],
+        "emotional_tones": [
+          "secure",
+          "distant",
+          "stable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on planning, personal power, and choosing a direction."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is planning, personal power, and choosing a direction."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is planning, personal power, and choosing a direction."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of planning, personal power, and choosing a direction."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through planning, personal power, and choosing a direction."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of planning, personal power, and choosing a direction."
+          ]
+        }
+      },
+      {
+        "id": "c24_e05",
+        "label": "distant landscape",
+        "category": "environment",
+        "visual_fact": "Fields, water, and distant terrain stretch beyond the battlement.",
+        "traditional_symbolism": [
+          "horizon",
+          "future",
+          "possibility",
+          "perspective"
+        ],
+        "emotional_tones": [
+          "hopeful",
+          "contemplative",
+          "adventurous"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight horizon and future within a situation centered on planning, personal power, and choosing a direction."
+          ],
+          "career": [
+            "Can emphasize horizon and future in work, especially when the broader issue is planning, personal power, and choosing a direction."
+          ],
+          "money": [
+            "Can point to horizon and future around resources while the card's wider theme is planning, personal power, and choosing a direction."
+          ],
+          "decision": [
+            "Suggests weighing horizon and future before acting on the card's theme of planning, personal power, and choosing a direction."
+          ],
+          "self": [
+            "Reflects a need to notice horizon and future while moving through planning, personal power, and choosing a direction."
+          ],
+          "general": [
+            "Draws attention to horizon and future as part of the card's wider pattern of planning, personal power, and choosing a direction."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Three of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 3,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "three wands",
+        "objects"
+      ],
+      [
+        "ships",
+        "objects"
+      ],
+      [
+        "sea",
+        "environment"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "man looks toward sea",
+      "ships are distant"
+    ],
+    "visual_semantics": [
+      "expansion",
+      "waiting for results",
+      "foresight",
+      "distance",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "project",
+      "travel"
+    ],
+    "contextual_associations": [
+      "ships as plans in motion",
+      "distance as future"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c25_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A solitary figure stands at the cliff edge with his back turned, watching the distance.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "away_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on expansion, foresight, enterprise, and looking toward results."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of expansion, foresight, enterprise, and looking toward results."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through expansion, foresight, enterprise, and looking toward results."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of expansion, foresight, enterprise, and looking toward results."
+          ]
+        }
+      },
+      {
+        "id": "c25_e02",
+        "label": "three wands",
+        "category": "object",
+        "visual_fact": "Three upright wands are planted along the foreground, with the figure leaning on one.",
+        "traditional_symbolism": [
+          "expansion",
+          "enterprise",
+          "foresight",
+          "trade"
+        ],
+        "emotional_tones": [
+          "expectant",
+          "confident",
+          "forward-looking"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight expansion and enterprise within a situation centered on expansion, foresight, enterprise, and looking toward results."
+          ],
+          "career": [
+            "Can emphasize expansion and enterprise in work, especially when the broader issue is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "money": [
+            "Can point to expansion and enterprise around resources while the card's wider theme is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "decision": [
+            "Suggests weighing expansion and enterprise before acting on the card's theme of expansion, foresight, enterprise, and looking toward results."
+          ],
+          "self": [
+            "Reflects a need to notice expansion and enterprise while moving through expansion, foresight, enterprise, and looking toward results."
+          ],
+          "general": [
+            "Draws attention to expansion and enterprise as part of the card's wider pattern of expansion, foresight, enterprise, and looking toward results."
+          ]
+        }
+      },
+      {
+        "id": "c25_e03",
+        "label": "ships",
+        "category": "object",
+        "visual_fact": "Several ships sail across the water below the cliff.",
+        "traditional_symbolism": [
+          "trade",
+          "journey",
+          "enterprise",
+          "distant results"
+        ],
+        "emotional_tones": [
+          "expectant",
+          "adventurous",
+          "expansive"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight trade and journey within a situation centered on expansion, foresight, enterprise, and looking toward results."
+          ],
+          "career": [
+            "Can emphasize trade and journey in work, especially when the broader issue is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "money": [
+            "Can point to trade and journey around resources while the card's wider theme is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "decision": [
+            "Suggests weighing trade and journey before acting on the card's theme of expansion, foresight, enterprise, and looking toward results."
+          ],
+          "self": [
+            "Reflects a need to notice trade and journey while moving through expansion, foresight, enterprise, and looking toward results."
+          ],
+          "general": [
+            "Draws attention to trade and journey as part of the card's wider pattern of expansion, foresight, enterprise, and looking toward results."
+          ]
+        }
+      },
+      {
+        "id": "c25_e04",
+        "label": "sea",
+        "category": "environment",
+        "visual_fact": "A broad body of water fills the middle distance beneath the ships.",
+        "traditional_symbolism": [
+          "journey",
+          "emotional depth",
+          "uncertainty",
+          "distance"
+        ],
+        "emotional_tones": [
+          "calm",
+          "vast",
+          "reflective"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight journey and emotional depth within a situation centered on expansion, foresight, enterprise, and looking toward results."
+          ],
+          "career": [
+            "Can emphasize journey and emotional depth in work, especially when the broader issue is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "money": [
+            "Can point to journey and emotional depth around resources while the card's wider theme is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "decision": [
+            "Suggests weighing journey and emotional depth before acting on the card's theme of expansion, foresight, enterprise, and looking toward results."
+          ],
+          "self": [
+            "Reflects a need to notice journey and emotional depth while moving through expansion, foresight, enterprise, and looking toward results."
+          ],
+          "general": [
+            "Draws attention to journey and emotional depth as part of the card's wider pattern of expansion, foresight, enterprise, and looking toward results."
+          ]
+        }
+      },
+      {
+        "id": "c25_e05",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "Low mountains appear along the far horizon beyond the water.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on expansion, foresight, enterprise, and looking toward results."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is expansion, foresight, enterprise, and looking toward results."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of expansion, foresight, enterprise, and looking toward results."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through expansion, foresight, enterprise, and looking toward results."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of expansion, foresight, enterprise, and looking toward results."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Four of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 4,
+    "rank": null,
+    "visual_elements": [
+      [
+        "four wands",
+        "objects"
+      ],
+      [
+        "garland",
+        "plant/object"
+      ],
+      [
+        "two celebrants",
+        "people"
+      ],
+      [
+        "castle",
+        "architecture"
+      ],
+      [
+        "celebration",
+        "event"
+      ]
+    ],
+    "visual_relations": [
+      "four wands create entrance",
+      "figures celebrate beyond threshold"
+    ],
+    "visual_semantics": [
+      "celebration",
+      "stability",
+      "home",
+      "welcome",
+      "milestone",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "relationship",
+      "home",
+      "project"
+    ],
+    "contextual_associations": [
+      "garland as completion",
+      "threshold as arrival"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c26_e01",
+        "label": "four wands",
+        "category": "object",
+        "visual_fact": "Four tall wands stand in the foreground and support a large floral garland.",
+        "traditional_symbolism": [
+          "stability",
+          "foundation",
+          "celebration",
+          "home"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "secure",
+          "welcoming"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight stability and foundation within a situation centered on celebration, stability, homecoming, and harmonious completion."
+          ],
+          "career": [
+            "Can emphasize stability and foundation in work, especially when the broader issue is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "money": [
+            "Can point to stability and foundation around resources while the card's wider theme is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "decision": [
+            "Suggests weighing stability and foundation before acting on the card's theme of celebration, stability, homecoming, and harmonious completion."
+          ],
+          "self": [
+            "Reflects a need to notice stability and foundation while moving through celebration, stability, homecoming, and harmonious completion."
+          ],
+          "general": [
+            "Draws attention to stability and foundation as part of the card's wider pattern of celebration, stability, homecoming, and harmonious completion."
+          ]
+        }
+      },
+      {
+        "id": "c26_e02",
+        "label": "garland",
+        "category": "plant",
+        "visual_fact": "A large garland hangs between the four wands like a festive canopy.",
+        "traditional_symbolism": [
+          "celebration",
+          "honor",
+          "welcome",
+          "harvest"
+        ],
+        "emotional_tones": [
+          "festive",
+          "warm",
+          "reassured"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight celebration and honor within a situation centered on celebration, stability, homecoming, and harmonious completion."
+          ],
+          "career": [
+            "Can emphasize celebration and honor in work, especially when the broader issue is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "money": [
+            "Can point to celebration and honor around resources while the card's wider theme is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "decision": [
+            "Suggests weighing celebration and honor before acting on the card's theme of celebration, stability, homecoming, and harmonious completion."
+          ],
+          "self": [
+            "Reflects a need to notice celebration and honor while moving through celebration, stability, homecoming, and harmonious completion."
+          ],
+          "general": [
+            "Draws attention to celebration and honor as part of the card's wider pattern of celebration, stability, homecoming, and harmonious completion."
+          ]
+        }
+      },
+      {
+        "id": "c26_e03",
+        "label": "two celebrants",
+        "category": "object",
+        "visual_fact": "Two women in the middle distance raise bouquets toward the garland.",
+        "traditional_symbolism": [
+          "shared joy",
+          "community",
+          "ceremony"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "social",
+          "welcoming"
+        ],
+        "spatial": {
+          "region": "midground",
+          "depth": "midground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight shared joy and community within a situation centered on celebration, stability, homecoming, and harmonious completion."
+          ],
+          "career": [
+            "Can emphasize shared joy and community in work, especially when the broader issue is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "money": [
+            "Can point to shared joy and community around resources while the card's wider theme is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "decision": [
+            "Suggests weighing shared joy and community before acting on the card's theme of celebration, stability, homecoming, and harmonious completion."
+          ],
+          "self": [
+            "Reflects a need to notice shared joy and community while moving through celebration, stability, homecoming, and harmonious completion."
+          ],
+          "general": [
+            "Draws attention to shared joy and community as part of the card's wider pattern of celebration, stability, homecoming, and harmonious completion."
+          ]
+        }
+      },
+      {
+        "id": "c26_e04",
+        "label": "castle",
+        "category": "architecture",
+        "visual_fact": "A manor house stands beyond a bridge and moat in the background.",
+        "traditional_symbolism": [
+          "security",
+          "property",
+          "status",
+          "establishment"
+        ],
+        "emotional_tones": [
+          "secure",
+          "distant",
+          "stable"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight security and property within a situation centered on celebration, stability, homecoming, and harmonious completion."
+          ],
+          "career": [
+            "Can emphasize security and property in work, especially when the broader issue is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "money": [
+            "Can point to security and property around resources while the card's wider theme is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "decision": [
+            "Suggests weighing security and property before acting on the card's theme of celebration, stability, homecoming, and harmonious completion."
+          ],
+          "self": [
+            "Reflects a need to notice security and property while moving through celebration, stability, homecoming, and harmonious completion."
+          ],
+          "general": [
+            "Draws attention to security and property as part of the card's wider pattern of celebration, stability, homecoming, and harmonious completion."
+          ]
+        }
+      },
+      {
+        "id": "c26_e05",
+        "label": "celebration",
+        "category": "event",
+        "visual_fact": "The scene presents a peaceful public festivity in front of the manor.",
+        "traditional_symbolism": [
+          "community",
+          "milestone",
+          "belonging",
+          "rejoicing"
+        ],
+        "emotional_tones": [
+          "joyful",
+          "connected",
+          "relieved"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight community and milestone within a situation centered on celebration, stability, homecoming, and harmonious completion."
+          ],
+          "career": [
+            "Can emphasize community and milestone in work, especially when the broader issue is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "money": [
+            "Can point to community and milestone around resources while the card's wider theme is celebration, stability, homecoming, and harmonious completion."
+          ],
+          "decision": [
+            "Suggests weighing community and milestone before acting on the card's theme of celebration, stability, homecoming, and harmonious completion."
+          ],
+          "self": [
+            "Reflects a need to notice community and milestone while moving through celebration, stability, homecoming, and harmonious completion."
+          ],
+          "general": [
+            "Draws attention to community and milestone as part of the card's wider pattern of celebration, stability, homecoming, and harmonious completion."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Five of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 5,
+    "rank": null,
+    "visual_elements": [
+      [
+        "five young men",
+        "people"
+      ],
+      [
+        "five wands",
+        "objects"
+      ]
+    ],
+    "visual_relations": [
+      "wands cross in many directions",
+      "no clear leader"
+    ],
+    "visual_semantics": [
+      "competition",
+      "conflict",
+      "chaos",
+      "testing",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "competition",
+      "social conflict"
+    ],
+    "contextual_associations": [
+      "crossed wands as competing agendas"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c27_e01",
+        "label": "five young men",
+        "category": "object",
+        "visual_fact": "Five young men crowd together in an open field, each actively brandishing a staff.",
+        "traditional_symbolism": [
+          "competition",
+          "practice",
+          "social friction",
+          "testing"
+        ],
+        "emotional_tones": [
+          "competitive",
+          "restless",
+          "playful"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight competition and practice within a situation centered on competition, friction, testing, and energetic struggle."
+          ],
+          "career": [
+            "Can emphasize competition and practice in work, especially when the broader issue is competition, friction, testing, and energetic struggle."
+          ],
+          "money": [
+            "Can point to competition and practice around resources while the card's wider theme is competition, friction, testing, and energetic struggle."
+          ],
+          "decision": [
+            "Suggests weighing competition and practice before acting on the card's theme of competition, friction, testing, and energetic struggle."
+          ],
+          "self": [
+            "Reflects a need to notice competition and practice while moving through competition, friction, testing, and energetic struggle."
+          ],
+          "general": [
+            "Draws attention to competition and practice as part of the card's wider pattern of competition, friction, testing, and energetic struggle."
+          ]
+        }
+      },
+      {
+        "id": "c27_e02",
+        "label": "five wands",
+        "category": "object",
+        "visual_fact": "Five wands cross and overlap in the center of the group as the youths spar.",
+        "traditional_symbolism": [
+          "competition",
+          "friction",
+          "testing",
+          "rivalry"
+        ],
+        "emotional_tones": [
+          "agitated",
+          "competitive",
+          "lively"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight competition and friction within a situation centered on competition, friction, testing, and energetic struggle."
+          ],
+          "career": [
+            "Can emphasize competition and friction in work, especially when the broader issue is competition, friction, testing, and energetic struggle."
+          ],
+          "money": [
+            "Can point to competition and friction around resources while the card's wider theme is competition, friction, testing, and energetic struggle."
+          ],
+          "decision": [
+            "Suggests weighing competition and friction before acting on the card's theme of competition, friction, testing, and energetic struggle."
+          ],
+          "self": [
+            "Reflects a need to notice competition and friction while moving through competition, friction, testing, and energetic struggle."
+          ],
+          "general": [
+            "Draws attention to competition and friction as part of the card's wider pattern of competition, friction, testing, and energetic struggle."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Six of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 6,
+    "rank": null,
+    "visual_elements": [
+      [
+        "rider",
+        "person"
+      ],
+      [
+        "horse",
+        "animal"
+      ],
+      [
+        "six wands",
+        "objects"
+      ],
+      [
+        "victory wreath",
+        "symbol"
+      ],
+      [
+        "followers",
+        "people"
+      ]
+    ],
+    "visual_relations": [
+      "rider moves ahead",
+      "group follows"
+    ],
+    "visual_semantics": [
+      "victory",
+      "recognition",
+      "public success",
+      "leadership",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "achievement",
+      "competition"
+    ],
+    "contextual_associations": [
+      "crowd as external validation"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c28_e01",
+        "label": "rider",
+        "category": "person",
+        "visual_fact": "A mounted figure rides forward through a procession wearing a wreath on the head.",
+        "traditional_symbolism": [
+          "public recognition",
+          "arrival",
+          "leadership",
+          "success"
+        ],
+        "emotional_tones": [
+          "proud",
+          "visible",
+          "confident"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight public recognition and arrival within a situation centered on victory, recognition, confidence, and public success."
+          ],
+          "career": [
+            "Can emphasize public recognition and arrival in work, especially when the broader issue is victory, recognition, confidence, and public success."
+          ],
+          "money": [
+            "Can point to public recognition and arrival around resources while the card's wider theme is victory, recognition, confidence, and public success."
+          ],
+          "decision": [
+            "Suggests weighing public recognition and arrival before acting on the card's theme of victory, recognition, confidence, and public success."
+          ],
+          "self": [
+            "Reflects a need to notice public recognition and arrival while moving through victory, recognition, confidence, and public success."
+          ],
+          "general": [
+            "Draws attention to public recognition and arrival as part of the card's wider pattern of victory, recognition, confidence, and public success."
+          ]
+        }
+      },
+      {
+        "id": "c28_e02",
+        "label": "horse",
+        "category": "animal",
+        "visual_fact": "A pale horse carries the rider through the foreground.",
+        "traditional_symbolism": [
+          "movement",
+          "vitality",
+          "instinct",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "confident",
+          "restless"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight movement and vitality within a situation centered on victory, recognition, confidence, and public success."
+          ],
+          "career": [
+            "Can emphasize movement and vitality in work, especially when the broader issue is victory, recognition, confidence, and public success."
+          ],
+          "money": [
+            "Can point to movement and vitality around resources while the card's wider theme is victory, recognition, confidence, and public success."
+          ],
+          "decision": [
+            "Suggests weighing movement and vitality before acting on the card's theme of victory, recognition, confidence, and public success."
+          ],
+          "self": [
+            "Reflects a need to notice movement and vitality while moving through victory, recognition, confidence, and public success."
+          ],
+          "general": [
+            "Draws attention to movement and vitality as part of the card's wider pattern of victory, recognition, confidence, and public success."
+          ]
+        }
+      },
+      {
+        "id": "c28_e03",
+        "label": "six wands",
+        "category": "object",
+        "visual_fact": "Six wands rise in and around the procession, including the rider's decorated staff.",
+        "traditional_symbolism": [
+          "victory",
+          "recognition",
+          "acclaim",
+          "progress"
+        ],
+        "emotional_tones": [
+          "triumphant",
+          "confident",
+          "uplifted"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight victory and recognition within a situation centered on victory, recognition, confidence, and public success."
+          ],
+          "career": [
+            "Can emphasize victory and recognition in work, especially when the broader issue is victory, recognition, confidence, and public success."
+          ],
+          "money": [
+            "Can point to victory and recognition around resources while the card's wider theme is victory, recognition, confidence, and public success."
+          ],
+          "decision": [
+            "Suggests weighing victory and recognition before acting on the card's theme of victory, recognition, confidence, and public success."
+          ],
+          "self": [
+            "Reflects a need to notice victory and recognition while moving through victory, recognition, confidence, and public success."
+          ],
+          "general": [
+            "Draws attention to victory and recognition as part of the card's wider pattern of victory, recognition, confidence, and public success."
+          ]
+        }
+      },
+      {
+        "id": "c28_e04",
+        "label": "victory wreath",
+        "category": "symbol",
+        "visual_fact": "A green laurel wreath is fixed around the top of the rider's wand.",
+        "traditional_symbolism": [
+          "victory",
+          "honor",
+          "acclaim",
+          "achievement"
+        ],
+        "emotional_tones": [
+          "proud",
+          "celebratory",
+          "assured"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight victory and honor within a situation centered on victory, recognition, confidence, and public success."
+          ],
+          "career": [
+            "Can emphasize victory and honor in work, especially when the broader issue is victory, recognition, confidence, and public success."
+          ],
+          "money": [
+            "Can point to victory and honor around resources while the card's wider theme is victory, recognition, confidence, and public success."
+          ],
+          "decision": [
+            "Suggests weighing victory and honor before acting on the card's theme of victory, recognition, confidence, and public success."
+          ],
+          "self": [
+            "Reflects a need to notice victory and honor while moving through victory, recognition, confidence, and public success."
+          ],
+          "general": [
+            "Draws attention to victory and honor as part of the card's wider pattern of victory, recognition, confidence, and public success."
+          ]
+        }
+      },
+      {
+        "id": "c28_e05",
+        "label": "followers",
+        "category": "object",
+        "visual_fact": "A group of people follows behind the mounted figure, carrying or raising wands.",
+        "traditional_symbolism": [
+          "support",
+          "audience",
+          "social recognition",
+          "influence"
+        ],
+        "emotional_tones": [
+          "encouraged",
+          "visible",
+          "connected"
+        ],
+        "spatial": {
+          "region": "midground",
+          "depth": "midground",
+          "orientation": "toward_center"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight support and audience within a situation centered on victory, recognition, confidence, and public success."
+          ],
+          "career": [
+            "Can emphasize support and audience in work, especially when the broader issue is victory, recognition, confidence, and public success."
+          ],
+          "money": [
+            "Can point to support and audience around resources while the card's wider theme is victory, recognition, confidence, and public success."
+          ],
+          "decision": [
+            "Suggests weighing support and audience before acting on the card's theme of victory, recognition, confidence, and public success."
+          ],
+          "self": [
+            "Reflects a need to notice support and audience while moving through victory, recognition, confidence, and public success."
+          ],
+          "general": [
+            "Draws attention to support and audience as part of the card's wider pattern of victory, recognition, confidence, and public success."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Seven of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 7,
+    "rank": null,
+    "visual_elements": [
+      [
+        "defender",
+        "person"
+      ],
+      [
+        "seven wands",
+        "objects"
+      ],
+      [
+        "high ground",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "one figure stands above six unseen opponents",
+      "wands approach from below"
+    ],
+    "visual_semantics": [
+      "defense",
+      "challenge",
+      "standing ground",
+      "pressure",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "conflict",
+      "boundaries"
+    ],
+    "contextual_associations": [
+      "high ground as advantage",
+      "lower wands as pressure"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c29_e01",
+        "label": "defender",
+        "category": "person",
+        "visual_fact": "A man stands alone on elevated ground, gripping a staff as he faces opponents below.",
+        "traditional_symbolism": [
+          "self-defense",
+          "courage",
+          "boundaries",
+          "persistence"
+        ],
+        "emotional_tones": [
+          "defiant",
+          "alert",
+          "resolute"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight self-defense and courage within a situation centered on defending one's position, courage, and maintaining an advantage."
+          ],
+          "career": [
+            "Can emphasize self-defense and courage in work, especially when the broader issue is defending one's position, courage, and maintaining an advantage."
+          ],
+          "money": [
+            "Can point to self-defense and courage around resources while the card's wider theme is defending one's position, courage, and maintaining an advantage."
+          ],
+          "decision": [
+            "Suggests weighing self-defense and courage before acting on the card's theme of defending one's position, courage, and maintaining an advantage."
+          ],
+          "self": [
+            "Reflects a need to notice self-defense and courage while moving through defending one's position, courage, and maintaining an advantage."
+          ],
+          "general": [
+            "Draws attention to self-defense and courage as part of the card's wider pattern of defending one's position, courage, and maintaining an advantage."
+          ]
+        }
+      },
+      {
+        "id": "c29_e02",
+        "label": "seven wands",
+        "category": "object",
+        "visual_fact": "One wand is in the defender's hands while six opposing wands rise from below.",
+        "traditional_symbolism": [
+          "defense",
+          "competition",
+          "position",
+          "courage"
+        ],
+        "emotional_tones": [
+          "challenged",
+          "defiant",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight defense and competition within a situation centered on defending one's position, courage, and maintaining an advantage."
+          ],
+          "career": [
+            "Can emphasize defense and competition in work, especially when the broader issue is defending one's position, courage, and maintaining an advantage."
+          ],
+          "money": [
+            "Can point to defense and competition around resources while the card's wider theme is defending one's position, courage, and maintaining an advantage."
+          ],
+          "decision": [
+            "Suggests weighing defense and competition before acting on the card's theme of defending one's position, courage, and maintaining an advantage."
+          ],
+          "self": [
+            "Reflects a need to notice defense and competition while moving through defending one's position, courage, and maintaining an advantage."
+          ],
+          "general": [
+            "Draws attention to defense and competition as part of the card's wider pattern of defending one's position, courage, and maintaining an advantage."
+          ]
+        }
+      },
+      {
+        "id": "c29_e03",
+        "label": "high ground",
+        "category": "environment",
+        "visual_fact": "The defender occupies a higher patch of uneven ground than the unseen attackers.",
+        "traditional_symbolism": [
+          "advantage",
+          "perspective",
+          "strategic position"
+        ],
+        "emotional_tones": [
+          "secure",
+          "alert",
+          "empowered"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight advantage and perspective within a situation centered on defending one's position, courage, and maintaining an advantage."
+          ],
+          "career": [
+            "Can emphasize advantage and perspective in work, especially when the broader issue is defending one's position, courage, and maintaining an advantage."
+          ],
+          "money": [
+            "Can point to advantage and perspective around resources while the card's wider theme is defending one's position, courage, and maintaining an advantage."
+          ],
+          "decision": [
+            "Suggests weighing advantage and perspective before acting on the card's theme of defending one's position, courage, and maintaining an advantage."
+          ],
+          "self": [
+            "Reflects a need to notice advantage and perspective while moving through defending one's position, courage, and maintaining an advantage."
+          ],
+          "general": [
+            "Draws attention to advantage and perspective as part of the card's wider pattern of defending one's position, courage, and maintaining an advantage."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Eight of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 8,
+    "rank": null,
+    "visual_elements": [
+      [
+        "eight flying wands",
+        "objects"
+      ],
+      [
+        "open sky",
+        "environment"
+      ],
+      [
+        "river",
+        "environment"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "wands travel in same direction",
+      "no people present"
+    ],
+    "visual_semantics": [
+      "speed",
+      "messages",
+      "movement",
+      "acceleration",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "communication",
+      "travel",
+      "career"
+    ],
+    "contextual_associations": [
+      "absence of people emphasizes process in motion"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c30_e01",
+        "label": "eight flying wands",
+        "category": "object",
+        "visual_fact": "Eight wands fly diagonally through the open air, all moving in the same direction.",
+        "traditional_symbolism": [
+          "speed",
+          "messages",
+          "rapid movement",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "excited",
+          "urgent",
+          "liberated"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight speed and messages within a situation centered on speed, movement, messages, and rapid progress."
+          ],
+          "career": [
+            "Can emphasize speed and messages in work, especially when the broader issue is speed, movement, messages, and rapid progress."
+          ],
+          "money": [
+            "Can point to speed and messages around resources while the card's wider theme is speed, movement, messages, and rapid progress."
+          ],
+          "decision": [
+            "Suggests weighing speed and messages before acting on the card's theme of speed, movement, messages, and rapid progress."
+          ],
+          "self": [
+            "Reflects a need to notice speed and messages while moving through speed, movement, messages, and rapid progress."
+          ],
+          "general": [
+            "Draws attention to speed and messages as part of the card's wider pattern of speed, movement, messages, and rapid progress."
+          ]
+        }
+      },
+      {
+        "id": "c30_e02",
+        "label": "open sky",
+        "category": "environment",
+        "visual_fact": "Most of the card is occupied by a clear blue sky with no figures.",
+        "traditional_symbolism": [
+          "openness",
+          "freedom",
+          "clarity",
+          "possibility"
+        ],
+        "emotional_tones": [
+          "free",
+          "hopeful",
+          "expansive"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight openness and freedom within a situation centered on speed, movement, messages, and rapid progress."
+          ],
+          "career": [
+            "Can emphasize openness and freedom in work, especially when the broader issue is speed, movement, messages, and rapid progress."
+          ],
+          "money": [
+            "Can point to openness and freedom around resources while the card's wider theme is speed, movement, messages, and rapid progress."
+          ],
+          "decision": [
+            "Suggests weighing openness and freedom before acting on the card's theme of speed, movement, messages, and rapid progress."
+          ],
+          "self": [
+            "Reflects a need to notice openness and freedom while moving through speed, movement, messages, and rapid progress."
+          ],
+          "general": [
+            "Draws attention to openness and freedom as part of the card's wider pattern of speed, movement, messages, and rapid progress."
+          ]
+        }
+      },
+      {
+        "id": "c30_e03",
+        "label": "river",
+        "category": "environment",
+        "visual_fact": "A winding river cuts through the green landscape below the flying wands.",
+        "traditional_symbolism": [
+          "flow",
+          "transition",
+          "movement",
+          "passage"
+        ],
+        "emotional_tones": [
+          "calm",
+          "transitional",
+          "fluid"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight flow and transition within a situation centered on speed, movement, messages, and rapid progress."
+          ],
+          "career": [
+            "Can emphasize flow and transition in work, especially when the broader issue is speed, movement, messages, and rapid progress."
+          ],
+          "money": [
+            "Can point to flow and transition around resources while the card's wider theme is speed, movement, messages, and rapid progress."
+          ],
+          "decision": [
+            "Suggests weighing flow and transition before acting on the card's theme of speed, movement, messages, and rapid progress."
+          ],
+          "self": [
+            "Reflects a need to notice flow and transition while moving through speed, movement, messages, and rapid progress."
+          ],
+          "general": [
+            "Draws attention to flow and transition as part of the card's wider pattern of speed, movement, messages, and rapid progress."
+          ]
+        }
+      },
+      {
+        "id": "c30_e04",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "A low mountain range sits on the far horizon.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on speed, movement, messages, and rapid progress."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is speed, movement, messages, and rapid progress."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is speed, movement, messages, and rapid progress."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of speed, movement, messages, and rapid progress."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through speed, movement, messages, and rapid progress."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of speed, movement, messages, and rapid progress."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Nine of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 9,
+    "rank": null,
+    "visual_elements": [
+      [
+        "wounded man",
+        "person"
+      ],
+      [
+        "bandaged head",
+        "appearance"
+      ],
+      [
+        "nine wands",
+        "objects"
+      ],
+      [
+        "barrier",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "figure guards position",
+      "eight wands form background barrier"
+    ],
+    "visual_semantics": [
+      "resilience",
+      "fatigue",
+      "defense",
+      "persistence",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "conflict",
+      "recovery"
+    ],
+    "contextual_associations": [
+      "bandage as history of struggle"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c31_e01",
+        "label": "wounded man",
+        "category": "person",
+        "visual_fact": "A guarded man stands in front of a row of wands, holding one staff while looking toward the distance.",
+        "traditional_symbolism": [
+          "survival",
+          "resilience",
+          "past struggle",
+          "guardedness"
+        ],
+        "emotional_tones": [
+          "weary",
+          "vigilant",
+          "resilient"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight survival and resilience within a situation centered on resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "career": [
+            "Can emphasize survival and resilience in work, especially when the broader issue is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "money": [
+            "Can point to survival and resilience around resources while the card's wider theme is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "decision": [
+            "Suggests weighing survival and resilience before acting on the card's theme of resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "self": [
+            "Reflects a need to notice survival and resilience while moving through resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "general": [
+            "Draws attention to survival and resilience as part of the card's wider pattern of resilience, guardedness, persistence, and readiness for another challenge."
+          ]
+        }
+      },
+      {
+        "id": "c31_e02",
+        "label": "bandaged head",
+        "category": "appearance",
+        "visual_fact": "A white bandage wraps around the man's head, showing a visible recent injury.",
+        "traditional_symbolism": [
+          "visible injury",
+          "past conflict",
+          "recovery"
+        ],
+        "emotional_tones": [
+          "vulnerable",
+          "weary",
+          "cautious"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight visible injury and past conflict within a situation centered on resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "career": [
+            "Can emphasize visible injury and past conflict in work, especially when the broader issue is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "money": [
+            "Can point to visible injury and past conflict around resources while the card's wider theme is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "decision": [
+            "Suggests weighing visible injury and past conflict before acting on the card's theme of resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "self": [
+            "Reflects a need to notice visible injury and past conflict while moving through resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "general": [
+            "Draws attention to visible injury and past conflict as part of the card's wider pattern of resilience, guardedness, persistence, and readiness for another challenge."
+          ]
+        }
+      },
+      {
+        "id": "c31_e03",
+        "label": "nine wands",
+        "category": "object",
+        "visual_fact": "Eight wands form a vertical barrier behind him while he holds a ninth.",
+        "traditional_symbolism": [
+          "resilience",
+          "guardedness",
+          "persistence",
+          "defense"
+        ],
+        "emotional_tones": [
+          "weary",
+          "vigilant",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight resilience and guardedness within a situation centered on resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "career": [
+            "Can emphasize resilience and guardedness in work, especially when the broader issue is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "money": [
+            "Can point to resilience and guardedness around resources while the card's wider theme is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "decision": [
+            "Suggests weighing resilience and guardedness before acting on the card's theme of resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "self": [
+            "Reflects a need to notice resilience and guardedness while moving through resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "general": [
+            "Draws attention to resilience and guardedness as part of the card's wider pattern of resilience, guardedness, persistence, and readiness for another challenge."
+          ]
+        }
+      },
+      {
+        "id": "c31_e04",
+        "label": "barrier",
+        "category": "environment",
+        "visual_fact": "The planted wands form a fence-like line behind the figure.",
+        "traditional_symbolism": [
+          "boundary",
+          "protection",
+          "obstacle",
+          "defense"
+        ],
+        "emotional_tones": [
+          "guarded",
+          "secure",
+          "restricted"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight boundary and protection within a situation centered on resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "career": [
+            "Can emphasize boundary and protection in work, especially when the broader issue is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "money": [
+            "Can point to boundary and protection around resources while the card's wider theme is resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "decision": [
+            "Suggests weighing boundary and protection before acting on the card's theme of resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "self": [
+            "Reflects a need to notice boundary and protection while moving through resilience, guardedness, persistence, and readiness for another challenge."
+          ],
+          "general": [
+            "Draws attention to boundary and protection as part of the card's wider pattern of resilience, guardedness, persistence, and readiness for another challenge."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Ten of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 10,
+    "rank": null,
+    "visual_elements": [
+      [
+        "man",
+        "person"
+      ],
+      [
+        "ten wands",
+        "objects"
+      ],
+      [
+        "town",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "man carries all wands",
+      "face obscured by burden"
+    ],
+    "visual_semantics": [
+      "burden",
+      "responsibility",
+      "overload",
+      "final push",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "family",
+      "project"
+    ],
+    "contextual_associations": [
+      "obscured face as burden eclipsing self"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c32_e01",
+        "label": "man",
+        "category": "person",
+        "visual_fact": "A man bends forward under a heavy bundle as he walks toward a town.",
+        "traditional_symbolism": [
+          "agency",
+          "deliberate action",
+          "personal responsibility"
+        ],
+        "emotional_tones": [
+          "focused",
+          "contemplative",
+          "self-possessed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight agency and deliberate action within a situation centered on burden, responsibility, achievement under strain, and overload."
+          ],
+          "career": [
+            "Can emphasize agency and deliberate action in work, especially when the broader issue is burden, responsibility, achievement under strain, and overload."
+          ],
+          "money": [
+            "Can point to agency and deliberate action around resources while the card's wider theme is burden, responsibility, achievement under strain, and overload."
+          ],
+          "decision": [
+            "Suggests weighing agency and deliberate action before acting on the card's theme of burden, responsibility, achievement under strain, and overload."
+          ],
+          "self": [
+            "Reflects a need to notice agency and deliberate action while moving through burden, responsibility, achievement under strain, and overload."
+          ],
+          "general": [
+            "Draws attention to agency and deliberate action as part of the card's wider pattern of burden, responsibility, achievement under strain, and overload."
+          ]
+        }
+      },
+      {
+        "id": "c32_e02",
+        "label": "ten wands",
+        "category": "object",
+        "visual_fact": "Ten long wands are gathered in the man's arms, obscuring most of his upper body.",
+        "traditional_symbolism": [
+          "burden",
+          "responsibility",
+          "achievement under strain",
+          "overload"
+        ],
+        "emotional_tones": [
+          "burdened",
+          "strained",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight burden and responsibility within a situation centered on burden, responsibility, achievement under strain, and overload."
+          ],
+          "career": [
+            "Can emphasize burden and responsibility in work, especially when the broader issue is burden, responsibility, achievement under strain, and overload."
+          ],
+          "money": [
+            "Can point to burden and responsibility around resources while the card's wider theme is burden, responsibility, achievement under strain, and overload."
+          ],
+          "decision": [
+            "Suggests weighing burden and responsibility before acting on the card's theme of burden, responsibility, achievement under strain, and overload."
+          ],
+          "self": [
+            "Reflects a need to notice burden and responsibility while moving through burden, responsibility, achievement under strain, and overload."
+          ],
+          "general": [
+            "Draws attention to burden and responsibility as part of the card's wider pattern of burden, responsibility, achievement under strain, and overload."
+          ]
+        }
+      },
+      {
+        "id": "c32_e03",
+        "label": "town",
+        "category": "environment",
+        "visual_fact": "A small cluster of buildings appears ahead of him in the distance.",
+        "traditional_symbolism": [
+          "community",
+          "destination",
+          "ordinary life",
+          "social context"
+        ],
+        "emotional_tones": [
+          "grounded",
+          "familiar",
+          "distant"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight community and destination within a situation centered on burden, responsibility, achievement under strain, and overload."
+          ],
+          "career": [
+            "Can emphasize community and destination in work, especially when the broader issue is burden, responsibility, achievement under strain, and overload."
+          ],
+          "money": [
+            "Can point to community and destination around resources while the card's wider theme is burden, responsibility, achievement under strain, and overload."
+          ],
+          "decision": [
+            "Suggests weighing community and destination before acting on the card's theme of burden, responsibility, achievement under strain, and overload."
+          ],
+          "self": [
+            "Reflects a need to notice community and destination while moving through burden, responsibility, achievement under strain, and overload."
+          ],
+          "general": [
+            "Draws attention to community and destination as part of the card's wider pattern of burden, responsibility, achievement under strain, and overload."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Page of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 11,
+    "rank": "Page",
+    "visual_elements": [
+      [
+        "young person",
+        "person"
+      ],
+      [
+        "wand",
+        "object"
+      ],
+      [
+        "desert",
+        "environment"
+      ],
+      [
+        "mountains",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "person studies wand",
+      "body is upright and curious"
+    ],
+    "visual_semantics": [
+      "curiosity",
+      "message",
+      "exploration",
+      "new idea",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "learning",
+      "creativity"
+    ],
+    "contextual_associations": [
+      "studying wand as discovering passion"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c33_e01",
+        "label": "young person",
+        "category": "person",
+        "visual_fact": "A young figure stands alone in a barren landscape, holding a staff and studying it.",
+        "traditional_symbolism": [
+          "curiosity",
+          "learning",
+          "message",
+          "new perspective"
+        ],
+        "emotional_tones": [
+          "alert",
+          "curious",
+          "restless"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight curiosity and learning within a situation centered on curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "career": [
+            "Can emphasize curiosity and learning in work, especially when the broader issue is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "money": [
+            "Can point to curiosity and learning around resources while the card's wider theme is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "decision": [
+            "Suggests weighing curiosity and learning before acting on the card's theme of curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "self": [
+            "Reflects a need to notice curiosity and learning while moving through curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "general": [
+            "Draws attention to curiosity and learning as part of the card's wider pattern of curiosity, enthusiasm, discovery, and a new message or venture."
+          ]
+        }
+      },
+      {
+        "id": "c33_e02",
+        "label": "wand",
+        "category": "object",
+        "visual_fact": "The young figure holds a tall flowering wand upright in both hands.",
+        "traditional_symbolism": [
+          "will",
+          "creative force",
+          "initiative",
+          "drive"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "determined",
+          "passionate"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight will and creative force within a situation centered on curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "career": [
+            "Can emphasize will and creative force in work, especially when the broader issue is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "money": [
+            "Can point to will and creative force around resources while the card's wider theme is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "decision": [
+            "Suggests weighing will and creative force before acting on the card's theme of curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "self": [
+            "Reflects a need to notice will and creative force while moving through curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "general": [
+            "Draws attention to will and creative force as part of the card's wider pattern of curiosity, enthusiasm, discovery, and a new message or venture."
+          ]
+        }
+      },
+      {
+        "id": "c33_e03",
+        "label": "desert",
+        "category": "environment",
+        "visual_fact": "The figure stands on dry, sandy ground with sparse vegetation.",
+        "traditional_symbolism": [
+          "testing ground",
+          "simplicity",
+          "isolation",
+          "journey"
+        ],
+        "emotional_tones": [
+          "austere",
+          "restless",
+          "adventurous"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight testing ground and simplicity within a situation centered on curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "career": [
+            "Can emphasize testing ground and simplicity in work, especially when the broader issue is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "money": [
+            "Can point to testing ground and simplicity around resources while the card's wider theme is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "decision": [
+            "Suggests weighing testing ground and simplicity before acting on the card's theme of curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "self": [
+            "Reflects a need to notice testing ground and simplicity while moving through curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "general": [
+            "Draws attention to testing ground and simplicity as part of the card's wider pattern of curiosity, enthusiasm, discovery, and a new message or venture."
+          ]
+        }
+      },
+      {
+        "id": "c33_e04",
+        "label": "mountains",
+        "category": "environment",
+        "visual_fact": "A rugged mountain range rises behind the figure.",
+        "traditional_symbolism": [
+          "challenge",
+          "distance",
+          "higher perspective",
+          "long-term goal"
+        ],
+        "emotional_tones": [
+          "awe-filled",
+          "distant",
+          "challenged"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight challenge and distance within a situation centered on curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "career": [
+            "Can emphasize challenge and distance in work, especially when the broader issue is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "money": [
+            "Can point to challenge and distance around resources while the card's wider theme is curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "decision": [
+            "Suggests weighing challenge and distance before acting on the card's theme of curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "self": [
+            "Reflects a need to notice challenge and distance while moving through curiosity, enthusiasm, discovery, and a new message or venture."
+          ],
+          "general": [
+            "Draws attention to challenge and distance as part of the card's wider pattern of curiosity, enthusiasm, discovery, and a new message or venture."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Knight of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 12,
+    "rank": "Knight",
+    "visual_elements": [
+      [
+        "knight",
+        "person"
+      ],
+      [
+        "horse",
+        "animal"
+      ],
+      [
+        "wand",
+        "object"
+      ],
+      [
+        "desert",
+        "environment"
+      ]
+    ],
+    "visual_relations": [
+      "horse moves energetically",
+      "rider holds wand upright"
+    ],
+    "visual_semantics": [
+      "passion",
+      "action",
+      "impulsiveness",
+      "adventure",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "romance",
+      "travel",
+      "initiative"
+    ],
+    "contextual_associations": [
+      "motion as urgency"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c34_e01",
+        "label": "knight",
+        "category": "person",
+        "visual_fact": "A mounted knight in bright armor rides forward in a dynamic pose, his plume and clothing swept by motion.",
+        "traditional_symbolism": [
+          "pursuit",
+          "movement",
+          "action",
+          "messenger"
+        ],
+        "emotional_tones": [
+          "bold",
+          "restless",
+          "determined"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight pursuit and movement within a situation centered on bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "career": [
+            "Can emphasize pursuit and movement in work, especially when the broader issue is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "money": [
+            "Can point to pursuit and movement around resources while the card's wider theme is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "decision": [
+            "Suggests weighing pursuit and movement before acting on the card's theme of bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "self": [
+            "Reflects a need to notice pursuit and movement while moving through bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "general": [
+            "Draws attention to pursuit and movement as part of the card's wider pattern of bold movement, pursuit, adventure, and impulsive action."
+          ]
+        }
+      },
+      {
+        "id": "c34_e02",
+        "label": "horse",
+        "category": "animal",
+        "visual_fact": "A rearing or striding horse carries the knight across the barren ground.",
+        "traditional_symbolism": [
+          "movement",
+          "vitality",
+          "instinct",
+          "momentum"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "confident",
+          "restless"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight movement and vitality within a situation centered on bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "career": [
+            "Can emphasize movement and vitality in work, especially when the broader issue is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "money": [
+            "Can point to movement and vitality around resources while the card's wider theme is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "decision": [
+            "Suggests weighing movement and vitality before acting on the card's theme of bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "self": [
+            "Reflects a need to notice movement and vitality while moving through bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "general": [
+            "Draws attention to movement and vitality as part of the card's wider pattern of bold movement, pursuit, adventure, and impulsive action."
+          ]
+        }
+      },
+      {
+        "id": "c34_e03",
+        "label": "wand",
+        "category": "object",
+        "visual_fact": "The knight carries a living wand upright as he rides.",
+        "traditional_symbolism": [
+          "will",
+          "creative force",
+          "initiative",
+          "drive"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "determined",
+          "passionate"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight will and creative force within a situation centered on bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "career": [
+            "Can emphasize will and creative force in work, especially when the broader issue is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "money": [
+            "Can point to will and creative force around resources while the card's wider theme is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "decision": [
+            "Suggests weighing will and creative force before acting on the card's theme of bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "self": [
+            "Reflects a need to notice will and creative force while moving through bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "general": [
+            "Draws attention to will and creative force as part of the card's wider pattern of bold movement, pursuit, adventure, and impulsive action."
+          ]
+        }
+      },
+      {
+        "id": "c34_e04",
+        "label": "desert",
+        "category": "environment",
+        "visual_fact": "The horse crosses a hot, sparsely vegetated landscape.",
+        "traditional_symbolism": [
+          "testing ground",
+          "simplicity",
+          "isolation",
+          "journey"
+        ],
+        "emotional_tones": [
+          "austere",
+          "restless",
+          "adventurous"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight testing ground and simplicity within a situation centered on bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "career": [
+            "Can emphasize testing ground and simplicity in work, especially when the broader issue is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "money": [
+            "Can point to testing ground and simplicity around resources while the card's wider theme is bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "decision": [
+            "Suggests weighing testing ground and simplicity before acting on the card's theme of bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "self": [
+            "Reflects a need to notice testing ground and simplicity while moving through bold movement, pursuit, adventure, and impulsive action."
+          ],
+          "general": [
+            "Draws attention to testing ground and simplicity as part of the card's wider pattern of bold movement, pursuit, adventure, and impulsive action."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "Queen of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 13,
+    "rank": "Queen",
+    "visual_elements": [
+      [
+        "queen",
+        "person"
+      ],
+      [
+        "sunflower",
+        "plant"
+      ],
+      [
+        "wand",
+        "object"
+      ],
+      [
+        "black cat",
+        "animal"
+      ],
+      [
+        "throne",
+        "architecture"
+      ]
+    ],
+    "visual_relations": [
+      "queen faces viewer",
+      "cat sits near her",
+      "sunflower held upright"
+    ],
+    "visual_semantics": [
+      "confidence",
+      "charisma",
+      "independence",
+      "warmth",
+      "creative power",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "relationship",
+      "leadership",
+      "creativity"
+    ],
+    "contextual_associations": [
+      "cat as independence",
+      "sunflower as vitality"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c35_e01",
+        "label": "queen",
+        "category": "person",
+        "visual_fact": "A crowned woman sits upright on a throne, facing the viewer with a confident expression.",
+        "traditional_symbolism": [
+          "mature agency",
+          "receptive authority",
+          "self-possession"
+        ],
+        "emotional_tones": [
+          "confident",
+          "composed",
+          "warm"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight mature agency and receptive authority within a situation centered on confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "career": [
+            "Can emphasize mature agency and receptive authority in work, especially when the broader issue is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "money": [
+            "Can point to mature agency and receptive authority around resources while the card's wider theme is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "decision": [
+            "Suggests weighing mature agency and receptive authority before acting on the card's theme of confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "self": [
+            "Reflects a need to notice mature agency and receptive authority while moving through confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "general": [
+            "Draws attention to mature agency and receptive authority as part of the card's wider pattern of confidence, warmth, independence, charisma, and self-possession."
+          ]
+        }
+      },
+      {
+        "id": "c35_e02",
+        "label": "sunflower",
+        "category": "plant",
+        "visual_fact": "A large sunflower is held beside the queen and additional sunflowers decorate the scene.",
+        "traditional_symbolism": [
+          "vitality",
+          "visibility",
+          "warmth",
+          "growth"
+        ],
+        "emotional_tones": [
+          "bright",
+          "optimistic",
+          "confident"
+        ],
+        "spatial": {
+          "region": "mid_upper",
+          "depth": "midground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight vitality and visibility within a situation centered on confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "career": [
+            "Can emphasize vitality and visibility in work, especially when the broader issue is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "money": [
+            "Can point to vitality and visibility around resources while the card's wider theme is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "decision": [
+            "Suggests weighing vitality and visibility before acting on the card's theme of confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "self": [
+            "Reflects a need to notice vitality and visibility while moving through confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "general": [
+            "Draws attention to vitality and visibility as part of the card's wider pattern of confidence, warmth, independence, charisma, and self-possession."
+          ]
+        }
+      },
+      {
+        "id": "c35_e03",
+        "label": "wand",
+        "category": "object",
+        "visual_fact": "The queen holds a flowering wand upright in her hand.",
+        "traditional_symbolism": [
+          "will",
+          "creative force",
+          "initiative",
+          "drive"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "determined",
+          "passionate"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight will and creative force within a situation centered on confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "career": [
+            "Can emphasize will and creative force in work, especially when the broader issue is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "money": [
+            "Can point to will and creative force around resources while the card's wider theme is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "decision": [
+            "Suggests weighing will and creative force before acting on the card's theme of confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "self": [
+            "Reflects a need to notice will and creative force while moving through confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "general": [
+            "Draws attention to will and creative force as part of the card's wider pattern of confidence, warmth, independence, charisma, and self-possession."
+          ]
+        }
+      },
+      {
+        "id": "c35_e04",
+        "label": "black cat",
+        "category": "animal",
+        "visual_fact": "A small black cat sits at the queen's feet in the foreground.",
+        "traditional_symbolism": [
+          "independence",
+          "instinct",
+          "mystery",
+          "self-trust"
+        ],
+        "emotional_tones": [
+          "watchful",
+          "independent",
+          "mysterious"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight independence and instinct within a situation centered on confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "career": [
+            "Can emphasize independence and instinct in work, especially when the broader issue is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "money": [
+            "Can point to independence and instinct around resources while the card's wider theme is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "decision": [
+            "Suggests weighing independence and instinct before acting on the card's theme of confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "self": [
+            "Reflects a need to notice independence and instinct while moving through confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "general": [
+            "Draws attention to independence and instinct as part of the card's wider pattern of confidence, warmth, independence, charisma, and self-possession."
+          ]
+        }
+      },
+      {
+        "id": "c35_e05",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "The queen sits on a decorated throne with lion and sunflower motifs.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through confidence, warmth, independence, charisma, and self-possession."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of confidence, warmth, independence, charisma, and self-possession."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  },
+  {
+    "name": "King of Wands",
+    "arcana": "minor_arcana",
+    "suit": "Wands",
+    "number": 14,
+    "rank": "King",
+    "visual_elements": [
+      [
+        "king",
+        "person"
+      ],
+      [
+        "wand",
+        "object"
+      ],
+      [
+        "throne",
+        "architecture"
+      ],
+      [
+        "lizard motifs",
+        "symbol/animal"
+      ],
+      [
+        "crown",
+        "object"
+      ]
+    ],
+    "visual_relations": [
+      "king sits forward",
+      "wand is held with confidence"
+    ],
+    "visual_semantics": [
+      "vision",
+      "leadership",
+      "entrepreneurship",
+      "initiative",
+      "authority",
+      "action",
+      "passion",
+      "creativity",
+      "ambition",
+      "initiative"
+    ],
+    "question_domains": [
+      "career",
+      "leadership",
+      "business",
+      "creative direction"
+    ],
+    "contextual_associations": [
+      "lizard/fire motif as dynamic drive"
+    ],
+    "visual_elements_v2": [
+      {
+        "id": "c36_e01",
+        "label": "king",
+        "category": "person",
+        "visual_fact": "A crowned king sits confidently on his throne, holding a wand and facing outward.",
+        "traditional_symbolism": [
+          "authority",
+          "leadership",
+          "mastery",
+          "responsibility"
+        ],
+        "emotional_tones": [
+          "confident",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "toward_viewer"
+        },
+        "attention": {
+          "base_salience": 0.9,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and leadership within a situation centered on leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "career": [
+            "Can emphasize authority and leadership in work, especially when the broader issue is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "money": [
+            "Can point to authority and leadership around resources while the card's wider theme is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "decision": [
+            "Suggests weighing authority and leadership before acting on the card's theme of leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "self": [
+            "Reflects a need to notice authority and leadership while moving through leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "general": [
+            "Draws attention to authority and leadership as part of the card's wider pattern of leadership, vision, enterprise, authority, and decisive action."
+          ]
+        }
+      },
+      {
+        "id": "c36_e02",
+        "label": "wand",
+        "category": "object",
+        "visual_fact": "The king holds a flowering wand upright in his right hand.",
+        "traditional_symbolism": [
+          "will",
+          "creative force",
+          "initiative",
+          "drive"
+        ],
+        "emotional_tones": [
+          "energetic",
+          "determined",
+          "passionate"
+        ],
+        "spatial": {
+          "region": "center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight will and creative force within a situation centered on leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "career": [
+            "Can emphasize will and creative force in work, especially when the broader issue is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "money": [
+            "Can point to will and creative force around resources while the card's wider theme is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "decision": [
+            "Suggests weighing will and creative force before acting on the card's theme of leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "self": [
+            "Reflects a need to notice will and creative force while moving through leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "general": [
+            "Draws attention to will and creative force as part of the card's wider pattern of leadership, vision, enterprise, authority, and decisive action."
+          ]
+        }
+      },
+      {
+        "id": "c36_e03",
+        "label": "throne",
+        "category": "architecture",
+        "visual_fact": "A high-backed throne decorated with salamander and lion imagery supports the king.",
+        "traditional_symbolism": [
+          "authority",
+          "stability",
+          "status",
+          "seat of power"
+        ],
+        "emotional_tones": [
+          "secure",
+          "commanding",
+          "composed"
+        ],
+        "spatial": {
+          "region": "background",
+          "depth": "background",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.75,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and stability within a situation centered on leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "career": [
+            "Can emphasize authority and stability in work, especially when the broader issue is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "money": [
+            "Can point to authority and stability around resources while the card's wider theme is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "decision": [
+            "Suggests weighing authority and stability before acting on the card's theme of leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "self": [
+            "Reflects a need to notice authority and stability while moving through leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "general": [
+            "Draws attention to authority and stability as part of the card's wider pattern of leadership, vision, enterprise, authority, and decisive action."
+          ]
+        }
+      },
+      {
+        "id": "c36_e04",
+        "label": "lizard motifs",
+        "category": "animal",
+        "visual_fact": "Small salamander-like lizard motifs appear on the king's throne and clothing.",
+        "traditional_symbolism": [
+          "adaptability",
+          "vitality",
+          "survival",
+          "regeneration"
+        ],
+        "emotional_tones": [
+          "alert",
+          "resilient",
+          "instinctive"
+        ],
+        "spatial": {
+          "region": "lower_center",
+          "depth": "foreground",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight adaptability and vitality within a situation centered on leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "career": [
+            "Can emphasize adaptability and vitality in work, especially when the broader issue is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "money": [
+            "Can point to adaptability and vitality around resources while the card's wider theme is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "decision": [
+            "Suggests weighing adaptability and vitality before acting on the card's theme of leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "self": [
+            "Reflects a need to notice adaptability and vitality while moving through leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "general": [
+            "Draws attention to adaptability and vitality as part of the card's wider pattern of leadership, vision, enterprise, authority, and decisive action."
+          ]
+        }
+      },
+      {
+        "id": "c36_e05",
+        "label": "crown",
+        "category": "object",
+        "visual_fact": "A golden crown sits on the king's head above his red hair.",
+        "traditional_symbolism": [
+          "authority",
+          "victory",
+          "achievement"
+        ],
+        "emotional_tones": [
+          "proud",
+          "elevated",
+          "assured"
+        ],
+        "spatial": {
+          "region": "unspecified",
+          "depth": "unspecified",
+          "orientation": "unspecified"
+        },
+        "attention": {
+          "base_salience": 0.55,
+          "question_relevance": "dynamic",
+          "contrast_salience": "dynamic",
+          "narrative_potential": "dynamic"
+        },
+        "contextual_reading": {
+          "relationship": [
+            "Can highlight authority and victory within a situation centered on leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "career": [
+            "Can emphasize authority and victory in work, especially when the broader issue is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "money": [
+            "Can point to authority and victory around resources while the card's wider theme is leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "decision": [
+            "Suggests weighing authority and victory before acting on the card's theme of leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "self": [
+            "Reflects a need to notice authority and victory while moving through leadership, vision, enterprise, authority, and decisive action."
+          ],
+          "general": [
+            "Draws attention to authority and victory as part of the card's wider pattern of leadership, vision, enterprise, authority, and decisive action."
+          ]
+        }
+      }
+    ],
+    "reading_constraints": [
+      "Do not claim an association is the only possible meaning.",
+      "Prefer relationships and contrasts when available.",
+      "Use the user's question to determine which details deserve attention.",
+      "Avoid mentioning every visual element unless the user asks for exhaustive visual analysis."
+    ],
+    "observation_templates": [
+      "我特別注意到……",
+      "這張牌有一個很有意思的地方……",
+      "表面上看起來是……，但牌面其實還有……",
+      "如果把這個細節放回你的問題裡……"
+    ]
+  }
+]

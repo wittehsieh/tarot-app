@@ -1,0 +1,1389 @@
+{
+  "version": "1.0",
+  "examples": [
+    {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "known_vs_unknown",
+          "forward_motion_vs_unawareness",
+          "freedom_vs_risk",
+          "companion_vs_warning"
+        ],
+        "attention_triggers": [
+          "edge_of_cliff",
+          "dog_behavior",
+          "upward_gaze",
+          "white_rose",
+          "small_bundle",
+          "bright_sky_vs_danger_below"
+        ],
+        "default_emotional_field": [
+          "open",
+          "light",
+          "curious",
+          "unaware",
+          "adventurous"
+        ]
+      },
+      "elements": [
+        {
+          "label": "young man",
+          "category": "person",
+          "visual_fact": "A young traveler stands at the edge of a cliff.",
+          "spatial": {
+            "region": "center",
+            "depth": "foreground",
+            "orientation": "forward"
+          },
+          "action": [
+            "standing",
+            "stepping forward"
+          ],
+          "relations": [
+            "approaches_cliff",
+            "travels_with_dog"
+          ],
+          "traditional_symbolism": [
+            "youth",
+            "new journey",
+            "innocence"
+          ],
+          "emotional_tones": [
+            "light",
+            "curious",
+            "carefree"
+          ],
+          "question_domains": [
+            "decision",
+            "career",
+            "travel",
+            "relationship"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "A leap may be possible, but awareness of consequences matters."
+            ],
+            "career": [
+              "A new path may be exciting but insufficiently assessed."
+            ],
+            "relationship": [
+              "Entering a new relationship with openness, possibly before knowing the risks."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "white dog",
+          "category": "animal",
+          "visual_fact": "A small white dog is beside the traveler near the cliff.",
+          "spatial": {
+            "region": "lower_right",
+            "depth": "foreground",
+            "orientation": "toward_traveler"
+          },
+          "action": [
+            "barking_or_reaching",
+            "interacting"
+          ],
+          "relations": [
+            "near_traveler",
+            "near_cliff"
+          ],
+          "traditional_symbolism": [
+            "loyalty",
+            "instinct",
+            "companionship",
+            "warning"
+          ],
+          "emotional_tones": [
+            "alert",
+            "protective",
+            "playful"
+          ],
+          "question_domains": [
+            "relationship",
+            "decision",
+            "travel",
+            "career"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "Can symbolize an instinctive warning or a companion encouraging attention."
+            ],
+            "relationship": [
+              "May represent loyalty, companionship, or someone trying to get the querent's attention."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.85,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "cliff edge",
+          "category": "environment",
+          "visual_fact": "The traveler's next step is very close to a steep drop.",
+          "spatial": {
+            "region": "lower_center",
+            "depth": "foreground",
+            "orientation": "forward"
+          },
+          "action": [
+            "drops_away"
+          ],
+          "relations": [
+            "in_front_of_traveler"
+          ],
+          "traditional_symbolism": [
+            "unknown",
+            "risk",
+            "threshold"
+          ],
+          "emotional_tones": [
+            "tension",
+            "uncertainty"
+          ],
+          "question_domains": [
+            "decision",
+            "career",
+            "travel",
+            "relationship"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "The issue may be less about courage and more about whether enough has been checked before stepping forward."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "white rose",
+          "category": "plant",
+          "visual_fact": "The traveler holds a white rose.",
+          "spatial": {
+            "region": "left_of_body",
+            "depth": "foreground",
+            "orientation": "upward"
+          },
+          "action": [
+            "held"
+          ],
+          "relations": [
+            "held_by_traveler"
+          ],
+          "traditional_symbolism": [
+            "innocence",
+            "purity",
+            "openness"
+          ],
+          "emotional_tones": [
+            "gentle",
+            "idealistic"
+          ],
+          "question_domains": [
+            "relationship",
+            "creativity",
+            "new_beginning"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "Approaching love with sincerity or idealism."
+            ],
+            "career": [
+              "Starting something without cynicism."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.65,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "small bundle",
+          "category": "object",
+          "visual_fact": "A small bundle is carried on a staff.",
+          "spatial": {
+            "region": "upper_left",
+            "depth": "foreground",
+            "orientation": "backward"
+          },
+          "action": [
+            "carried"
+          ],
+          "relations": [
+            "attached_to_staff"
+          ],
+          "traditional_symbolism": [
+            "limited_baggage",
+            "past_resources",
+            "simplicity"
+          ],
+          "emotional_tones": [
+            "light",
+            "minimal"
+          ],
+          "question_domains": [
+            "career",
+            "travel",
+            "life_transition"
+          ],
+          "contextual_readings": {
+            "life_transition": [
+              "The traveler is not carrying everything from the past; the journey is intentionally light."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.6,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "sunlit mountains",
+          "category": "environment",
+          "visual_fact": "Bright mountains and open sky fill the distance.",
+          "spatial": {
+            "region": "background",
+            "depth": "background",
+            "orientation": "forward"
+          },
+          "action": [
+            "extends_into_distance"
+          ],
+          "relations": [
+            "ahead_of_traveler"
+          ],
+          "traditional_symbolism": [
+            "future",
+            "challenge",
+            "possibility"
+          ],
+          "emotional_tones": [
+            "expansive",
+            "hopeful"
+          ],
+          "question_domains": [
+            "career",
+            "travel",
+            "decision"
+          ],
+          "contextual_readings": {
+            "career": [
+              "A difficult but expansive path lies ahead."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.7,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "risk_question",
+          "pattern": "The card can encourage movement while simultaneously asking whether enthusiasm is causing the person to overlook a warning."
+        },
+        {
+          "trigger": "new_beginning",
+          "pattern": "The emphasis shifts toward openness, curiosity, and carrying little baggage from the past."
+        },
+        {
+          "trigger": "relationship",
+          "pattern": "The dog and the traveler's openness can become more relevant than the cliff itself, suggesting companionship, instinct, or an unexamined warning."
+        }
+      ],
+      "card": "The Fool"
+    },
+    {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "union_vs_choice",
+          "desire_vs_values",
+          "human_choice_vs_higher_guidance",
+          "separation_vs_connection"
+        ],
+        "attention_triggers": [
+          "two_figures_facing",
+          "angel_above",
+          "trees",
+          "serpent",
+          "mountain",
+          "sun"
+        ],
+        "default_emotional_field": [
+          "open",
+          "intimate",
+          "significant",
+          "choiceful"
+        ]
+      },
+      "elements": [
+        {
+          "label": "man and woman",
+          "category": "person",
+          "visual_fact": "Two people stand separately but face one another beneath an angel.",
+          "spatial": {
+            "region": "center",
+            "depth": "foreground",
+            "orientation": "toward_each_other"
+          },
+          "action": [
+            "facing_each_other"
+          ],
+          "relations": [
+            "connected_by_angel",
+            "separated_by_space"
+          ],
+          "traditional_symbolism": [
+            "attraction",
+            "relationship",
+            "choice",
+            "mutuality"
+          ],
+          "emotional_tones": [
+            "intimate",
+            "open",
+            "vulnerable"
+          ],
+          "question_domains": [
+            "relationship",
+            "love",
+            "partnership",
+            "choice"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "The connection is mutual enough to be seen as a shared choice rather than a one-sided pursuit."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.98,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "angel",
+          "category": "celestial",
+          "visual_fact": "An angel appears above the two people and directs attention toward them.",
+          "spatial": {
+            "region": "upper_center",
+            "depth": "background",
+            "orientation": "downward"
+          },
+          "action": [
+            "overlooks",
+            "blesses"
+          ],
+          "relations": [
+            "above_two_people"
+          ],
+          "traditional_symbolism": [
+            "higher_principle",
+            "guidance",
+            "values",
+            "consequence"
+          ],
+          "emotional_tones": [
+            "calm",
+            "elevated"
+          ],
+          "question_domains": [
+            "relationship",
+            "decision",
+            "values"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "The question may involve more than attraction: what kind of relationship aligns with deeper values?"
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "serpent",
+          "category": "animal",
+          "visual_fact": "A serpent appears in the tree behind the woman.",
+          "spatial": {
+            "region": "upper_right",
+            "depth": "background",
+            "orientation": "coiling"
+          },
+          "action": [
+            "climbs"
+          ],
+          "relations": [
+            "associated_with_tree",
+            "behind_woman"
+          ],
+          "traditional_symbolism": [
+            "temptation",
+            "knowledge",
+            "desire",
+            "consequence"
+          ],
+          "emotional_tones": [
+            "ambiguous",
+            "sensual"
+          ],
+          "question_domains": [
+            "relationship",
+            "choice",
+            "desire"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "Attraction may carry consequences or a choice about what one truly values."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.82,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "mountain",
+          "category": "environment",
+          "visual_fact": "A mountain rises between/behind the two figures.",
+          "spatial": {
+            "region": "center_background",
+            "depth": "background",
+            "orientation": "vertical"
+          },
+          "action": [
+            "rises"
+          ],
+          "relations": [
+            "behind_people"
+          ],
+          "traditional_symbolism": [
+            "challenge",
+            "distance",
+            "achievement"
+          ],
+          "emotional_tones": [
+            "majestic",
+            "demanding"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A meaningful relationship may also involve a challenge that requires deliberate choice."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.72,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "sun",
+          "category": "celestial",
+          "visual_fact": "A bright sun illuminates the scene from above.",
+          "spatial": {
+            "region": "upper_background",
+            "depth": "background",
+            "orientation": "downward"
+          },
+          "action": [
+            "illuminates"
+          ],
+          "relations": [
+            "above_scene"
+          ],
+          "traditional_symbolism": [
+            "clarity",
+            "life",
+            "consciousness"
+          ],
+          "emotional_tones": [
+            "warm",
+            "clear"
+          ],
+          "question_domains": [
+            "relationship",
+            "decision",
+            "values"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "The strongest choice may be the one that can be made openly rather than secretly."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.7,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "love_question",
+          "pattern": "Prioritize mutual facing and the angel: attraction is present, but the deeper issue is conscious choice and shared values."
+        },
+        {
+          "trigger": "choice_question",
+          "pattern": "The card is not only about partnership; the two figures can represent two paths that require alignment with values."
+        },
+        {
+          "trigger": "temptation_question",
+          "pattern": "The serpent becomes salient when desire conflicts with consequences or principles."
+        }
+      ],
+      "card": "The Lovers"
+    },
+    {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "stability_vs_collapse",
+          "control_vs_external_force",
+          "status_vs_reality",
+          "destruction_vs_revelation"
+        ],
+        "attention_triggers": [
+          "lightning_strike",
+          "falling_crown",
+          "falling_people",
+          "fire",
+          "tower_structure"
+        ],
+        "default_emotional_field": [
+          "shock",
+          "instability",
+          "exposure",
+          "release"
+        ]
+      },
+      "elements": [
+        {
+          "label": "tower",
+          "category": "architecture",
+          "visual_fact": "A tall enclosed tower dominates the composition.",
+          "spatial": {
+            "region": "center",
+            "depth": "midground",
+            "orientation": "vertical"
+          },
+          "action": [
+            "stands",
+            "is_struck"
+          ],
+          "relations": [
+            "contains_people",
+            "supports_crown",
+            "hit_by_lightning"
+          ],
+          "traditional_symbolism": [
+            "structure",
+            "belief_system",
+            "institution",
+            "stability"
+          ],
+          "emotional_tones": [
+            "rigid",
+            "imposing"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "identity",
+            "plans"
+          ],
+          "contextual_readings": {
+            "career": [
+              "The structure itself may be the issue: a role, organization, or plan that cannot continue unchanged."
+            ],
+            "relationship": [
+              "A relationship structure may be destabilized."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.98,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "lightning",
+          "category": "celestial",
+          "visual_fact": "A bolt of lightning strikes the upper tower.",
+          "spatial": {
+            "region": "upper_center",
+            "depth": "foreground/background boundary",
+            "orientation": "diagonal"
+          },
+          "action": [
+            "strikes"
+          ],
+          "relations": [
+            "hits_tower",
+            "causes_fire"
+          ],
+          "traditional_symbolism": [
+            "sudden_truth",
+            "external_force",
+            "revelation"
+          ],
+          "emotional_tones": [
+            "violent",
+            "sudden",
+            "bright"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "crisis",
+            "belief"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "A truth or event may arrive without waiting for readiness."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.99,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "falling crown",
+          "category": "object",
+          "visual_fact": "A crown is knocked away from the tower's top.",
+          "spatial": {
+            "region": "upper_right",
+            "depth": "foreground",
+            "orientation": "falling_outward"
+          },
+          "action": [
+            "falls"
+          ],
+          "relations": [
+            "displaced_from_tower"
+          ],
+          "traditional_symbolism": [
+            "status",
+            "authority",
+            "ego",
+            "position"
+          ],
+          "emotional_tones": [
+            "shocking",
+            "humbling"
+          ],
+          "question_domains": [
+            "career",
+            "authority",
+            "identity"
+          ],
+          "contextual_readings": {
+            "career": [
+              "A title, status, or sense of control may be what is actually being lost."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "falling figures",
+          "category": "person",
+          "visual_fact": "Two figures fall from the tower.",
+          "spatial": {
+            "region": "left_and_right",
+            "depth": "foreground",
+            "orientation": "outward/downward"
+          },
+          "action": [
+            "falling"
+          ],
+          "relations": [
+            "ejected_from_tower"
+          ],
+          "traditional_symbolism": [
+            "loss_of_control",
+            "forced_exit",
+            "exposure"
+          ],
+          "emotional_tones": [
+            "panic",
+            "vulnerability"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "identity"
+          ],
+          "contextual_readings": {
+            "career": [
+              "A forced exit or sudden change of role is possible."
+            ],
+            "relationship": [
+              "People may be forced to confront reality rather than remain inside an old structure."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.92,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "fire",
+          "category": "element",
+          "visual_fact": "Fire erupts from the tower after the strike.",
+          "spatial": {
+            "region": "upper_tower",
+            "depth": "midground",
+            "orientation": "outward"
+          },
+          "action": [
+            "burns",
+            "escapes"
+          ],
+          "relations": [
+            "caused_by_lightning"
+          ],
+          "traditional_symbolism": [
+            "purification",
+            "destruction",
+            "energy_release"
+          ],
+          "emotional_tones": [
+            "intense",
+            "dangerous"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "crisis"
+          ],
+          "contextual_readings": {
+            "general": [
+              "What is destroyed may also release energy that was trapped inside the structure."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.8,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "career_crisis",
+          "pattern": "Focus on the tower as a structure and the falling crown as status disruption rather than treating the card as generic disaster."
+        },
+        {
+          "trigger": "relationship_breakdown",
+          "pattern": "The strike suggests an external revelation or event that makes the previous relationship structure unsustainable."
+        },
+        {
+          "trigger": "truth",
+          "pattern": "Lightning can function as sudden illumination: painful because it exposes what the structure was hiding."
+        }
+      ],
+      "card": "The Tower"
+    },
+    {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "known_vs_unknown",
+          "domesticated_vs_wild",
+          "surface_vs_subconscious",
+          "path_vs_uncertainty"
+        ],
+        "attention_triggers": [
+          "moon",
+          "dog_and_wolf",
+          "crayfish",
+          "path_between_towers",
+          "water"
+        ],
+        "default_emotional_field": [
+          "ambiguous",
+          "dreamlike",
+          "uneasy",
+          "intuitive"
+        ]
+      },
+      "elements": [
+        {
+          "label": "moon",
+          "category": "celestial",
+          "visual_fact": "A large moon illuminates the scene with indirect, stylized light.",
+          "spatial": {
+            "region": "upper_center",
+            "depth": "background",
+            "orientation": "toward_scene"
+          },
+          "action": [
+            "illuminates"
+          ],
+          "relations": [
+            "above_path",
+            "above_animals"
+          ],
+          "traditional_symbolism": [
+            "intuition",
+            "cycles",
+            "reflection",
+            "uncertainty"
+          ],
+          "emotional_tones": [
+            "mysterious",
+            "ambiguous"
+          ],
+          "question_domains": [
+            "relationship",
+            "decision",
+            "future",
+            "dreams"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "Information may be incomplete; intuition matters, but certainty is premature."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.95,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "dog",
+          "category": "animal",
+          "visual_fact": "A domesticated dog reacts to the moon.",
+          "spatial": {
+            "region": "lower_left",
+            "depth": "foreground",
+            "orientation": "toward_moon"
+          },
+          "action": [
+            "reacting"
+          ],
+          "relations": [
+            "contrasts_with_wolf"
+          ],
+          "traditional_symbolism": [
+            "domesticated_instinct",
+            "familiar_response"
+          ],
+          "emotional_tones": [
+            "alert",
+            "uneasy"
+          ],
+          "question_domains": [
+            "relationship",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A familiar emotional instinct may be reacting to something not fully understood."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.78,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "wolf",
+          "category": "animal",
+          "visual_fact": "A wild wolf reacts to the moon beside the dog.",
+          "spatial": {
+            "region": "lower_left",
+            "depth": "foreground",
+            "orientation": "toward_moon"
+          },
+          "action": [
+            "reacting"
+          ],
+          "relations": [
+            "contrasts_with_dog"
+          ],
+          "traditional_symbolism": [
+            "wild_instinct",
+            "untamed_nature"
+          ],
+          "emotional_tones": [
+            "primal",
+            "uneasy"
+          ],
+          "question_domains": [
+            "relationship",
+            "self",
+            "decision"
+          ],
+          "contextual_readings": {
+            "self": [
+              "A deeper instinct may be surfacing beneath socially acceptable behavior."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.82,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "crayfish",
+          "category": "animal",
+          "visual_fact": "A crayfish emerges from the water at the start of the path.",
+          "spatial": {
+            "region": "lower_center",
+            "depth": "foreground",
+            "orientation": "toward_land"
+          },
+          "action": [
+            "emerging"
+          ],
+          "relations": [
+            "emerges_from_water",
+            "faces_path"
+          ],
+          "traditional_symbolism": [
+            "subconscious",
+            "hidden_content",
+            "emergence"
+          ],
+          "emotional_tones": [
+            "strange",
+            "vulnerable"
+          ],
+          "question_domains": [
+            "relationship",
+            "self",
+            "dreams",
+            "decision"
+          ],
+          "contextual_readings": {
+            "self": [
+              "Something previously submerged in the psyche may be entering awareness."
+            ],
+            "relationship": [
+              "An unspoken feeling may be surfacing."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "path between towers",
+          "category": "environment",
+          "visual_fact": "A narrow path runs from water between two towers toward distant mountains.",
+          "spatial": {
+            "region": "center",
+            "depth": "midground",
+            "orientation": "forward"
+          },
+          "action": [
+            "recedes_into_distance"
+          ],
+          "relations": [
+            "between_towers",
+            "leads_to_mountains"
+          ],
+          "traditional_symbolism": [
+            "journey",
+            "uncertainty",
+            "threshold"
+          ],
+          "emotional_tones": [
+            "ambiguous",
+            "inviting",
+            "uneasy"
+          ],
+          "question_domains": [
+            "decision",
+            "career",
+            "relationship",
+            "future"
+          ],
+          "contextual_readings": {
+            "decision": [
+              "The next step is real, but the destination cannot yet be seen clearly."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.92,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "water",
+          "category": "environment",
+          "visual_fact": "Dark water occupies the foreground and reflects the moonlight.",
+          "spatial": {
+            "region": "lower_center",
+            "depth": "foreground",
+            "orientation": "horizontal"
+          },
+          "action": [
+            "reflects"
+          ],
+          "relations": [
+            "contains_crayfish"
+          ],
+          "traditional_symbolism": [
+            "emotion",
+            "subconscious",
+            "depth"
+          ],
+          "emotional_tones": [
+            "deep",
+            "uncertain"
+          ],
+          "question_domains": [
+            "relationship",
+            "self",
+            "dreams"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "Emotions may be influencing perception more than conscious reasoning recognizes."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.75,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "uncertainty",
+          "pattern": "Use the path and indirect moonlight to emphasize incomplete information rather than a simple negative prediction."
+        },
+        {
+          "trigger": "relationship",
+          "pattern": "The dog/wolf contrast can frame the tension between socially familiar behavior and deeper instinct."
+        },
+        {
+          "trigger": "dream_or_intuition",
+          "pattern": "The crayfish emerging from water becomes a useful image for something subconscious entering awareness."
+        }
+      ],
+      "card": "The Moon"
+    },
+    {
+      "visual_reading_profile": {
+        "dominant_visual_tensions": [
+          "loss_vs_remaining_resource",
+          "attention_on_past_vs_possible_future",
+          "isolation_vs_connection"
+        ],
+        "attention_triggers": [
+          "three_spilled_cups",
+          "two_standing_cups",
+          "figure_gaze",
+          "bridge",
+          "castle"
+        ],
+        "default_emotional_field": [
+          "grief",
+          "regret",
+          "narrow_attention",
+          "possibility"
+        ]
+      },
+      "elements": [
+        {
+          "label": "cloaked figure",
+          "category": "person",
+          "visual_fact": "A cloaked figure stands with back turned and looks toward spilled cups.",
+          "spatial": {
+            "region": "center",
+            "depth": "foreground",
+            "orientation": "toward_spilled_cups"
+          },
+          "action": [
+            "looking_down",
+            "standing_still"
+          ],
+          "relations": [
+            "faces_spilled_cups",
+            "turns_away_from_standing_cups"
+          ],
+          "traditional_symbolism": [
+            "grief",
+            "regret",
+            "mourning"
+          ],
+          "emotional_tones": [
+            "sad",
+            "isolated",
+            "absorbed"
+          ],
+          "question_domains": [
+            "relationship",
+            "loss",
+            "career",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "The person may be emotionally fixed on what was lost rather than what remains."
+            ],
+            "career": [
+              "A setback may be occupying attention more than surviving opportunities."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.9,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "three spilled cups",
+          "category": "object",
+          "visual_fact": "Three cups lie overturned in front of the figure.",
+          "spatial": {
+            "region": "lower_center",
+            "depth": "foreground",
+            "orientation": "toward_viewer"
+          },
+          "action": [
+            "overturned"
+          ],
+          "relations": [
+            "contrasts_with_standing_cups"
+          ],
+          "traditional_symbolism": [
+            "loss",
+            "disappointment",
+            "past event"
+          ],
+          "emotional_tones": [
+            "sad",
+            "final"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "loss"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A concrete disappointment or rupture is central to the question."
+            ],
+            "career": [
+              "Three losses or failed expectations may dominate the interpretation."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.95,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "two standing cups",
+          "category": "object",
+          "visual_fact": "Two cups remain upright behind the figure.",
+          "spatial": {
+            "region": "upper_center",
+            "depth": "midground",
+            "orientation": "behind_figure"
+          },
+          "action": [
+            "standing"
+          ],
+          "relations": [
+            "contrasts_with_spilled_cups",
+            "behind_figure"
+          ],
+          "traditional_symbolism": [
+            "remaining_resource",
+            "possibility",
+            "what_is_still_available"
+          ],
+          "emotional_tones": [
+            "quiet",
+            "hopeful"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "recovery",
+            "decision"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "Not everything is lost; an emotional connection or possibility may remain."
+            ],
+            "decision": [
+              "The key may be noticing what still exists rather than only what failed."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.98,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "bridge",
+          "category": "architecture",
+          "visual_fact": "A bridge connects the figure's side of the river with the distant side.",
+          "spatial": {
+            "region": "mid_background",
+            "depth": "background",
+            "orientation": "horizontal"
+          },
+          "action": [
+            "connects"
+          ],
+          "relations": [
+            "connects_present_to_distance"
+          ],
+          "traditional_symbolism": [
+            "transition",
+            "connection",
+            "route_forward"
+          ],
+          "emotional_tones": [
+            "neutral",
+            "hopeful"
+          ],
+          "question_domains": [
+            "relationship",
+            "career",
+            "transition"
+          ],
+          "contextual_readings": {
+            "relationship": [
+              "A route toward reconnection or a new stage exists, but it requires turning away from the immediate loss."
+            ],
+            "career": [
+              "There may be a practical route forward after disappointment."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.72,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        },
+        {
+          "label": "castle",
+          "category": "architecture",
+          "visual_fact": "A distant castle is visible across the river.",
+          "spatial": {
+            "region": "upper_background",
+            "depth": "background",
+            "orientation": "distant"
+          },
+          "action": [
+            "stands_in_distance"
+          ],
+          "relations": [
+            "beyond_bridge"
+          ],
+          "traditional_symbolism": [
+            "destination",
+            "security",
+            "future"
+          ],
+          "emotional_tones": [
+            "distant",
+            "stable"
+          ],
+          "question_domains": [
+            "career",
+            "relationship",
+            "life_transition"
+          ],
+          "contextual_readings": {
+            "career": [
+              "A stable destination exists but is not immediately accessible."
+            ],
+            "relationship": [
+              "A different emotional home may be possible after crossing the transition."
+            ]
+          },
+          "attention": {
+            "base_salience": 0.62,
+            "question_relevance": "dynamic",
+            "contrast_salience": "dynamic",
+            "narrative_potential": "dynamic"
+          }
+        }
+      ],
+      "narrative_patterns": [
+        {
+          "trigger": "reconciliation",
+          "pattern": "The strongest observation is the contrast between what has fallen and what remains standing."
+        },
+        {
+          "trigger": "letting_go",
+          "pattern": "The figure's gaze can represent attention trapped by loss; the bridge becomes a possible route away from that fixation."
+        },
+        {
+          "trigger": "career_loss",
+          "pattern": "The card can describe disappointment without implying that the entire opportunity has disappeared."
+        }
+      ],
+      "card": "Five of Cups"
+    }
+  ]
+}
