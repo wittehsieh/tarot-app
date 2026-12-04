@@ -33,23 +33,14 @@
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>
 
-    <!-- 2D 索拉雅對坐星光帳篷環境（問診釐清階段 & 深度解牌階段） -->
+    <!-- 2D.5 四層景深星光帳篷環境（暗調背景 ➔ 索拉雅身體 ➔ 聚光桌面 ➔ 手肘雙手前景） -->
     <section id="sanctuary-screen">
-      <img
-        id="sanctuary-bg-img"
-        src="./assets/character/sanctuary_bg_web.webp"
-        alt="星光占卜帳篷"
-        draggable="false"
-      />
+      <canvas id="soraya-stage-canvas"></canvas>
       <canvas id="soraya-fx-canvas"></canvas>
 
       <div id="sanctuary-layout">
-        <!-- 上半部：坐在牌桌對面、溫暖看著玩家的 2D 即時動畫索拉雅 -->
-        <div id="soraya-stage-top">
-          <div id="soraya-char-wrap">
-            <canvas id="soraya-char-canvas"></canvas>
-          </div>
-        </div>
+        <!-- 上方留空透出四層 WebGL 舞台中的索拉雅、聚光桌面金邊與置於桌上的手肘雙手 -->
+        <div id="soraya-stage-top"></div>
 
         <!-- 下半部 A：階段一「純文字聊天釐清問題」對話框 -->
         <div id="consult-panel" class="sanctuary-card">

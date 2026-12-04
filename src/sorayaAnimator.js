@@ -1,14 +1,81 @@
 /**
- * 索拉雅 (Soraya) 2D 網格骨架即時動畫器 (Live2D 風格 WebGL Mesh-Deformation Rig)
+ * 索拉雅 (Soraya) 2.5D 四層景深濃彩油畫舞台渲染器
  *
- * - 全身單一基準立繪零跳動：身體、臉龐、五官、髮絲與雙手 100% 鎖定同一張高解析度座標系
- * - 局部眼窩遮罩 + 上眼瞼下垂滾動變形 (Live2D Eyelid Roll)：眨眼時僅眼瞼自然下闔與抬起，絕無全圖位移或閃動
- * - 雙肘穩貼牌桌前緣，胸肩隨呼吸起伏、上身與頭部柔和微晃、髮絲與耳環具相位延遲擺動慣性
+ * 嚴格依前後物理遮擋順序分四層即時渲染：
+ *  - Layer 0 (bg_alcove.webp)         ：暗調神秘星光帳篷背景（帶遠景微視差）
+ *  - Layer 1 (soraya_body_open/close) ：索拉雅身體、胸肩、長髮與臉龐（下半身延伸至桌沿後方；含呼吸、微晃與零跳動眼皮捲簾眨眼）
+ *  - Layer 2 (table_foreground.webp)  ：獨立前景塔羅牌桌圖層（蓋在索拉雅下半身與腰際之上，桌面中央聚集神秘暖金光影）
+ *  - Layer 3 (soraya_arms_front.webp) ：獨立手肘、蕾絲前臂與交握雙手圖層（蓋在前景桌面上並投下接觸陰影，與身體層共享變形骨架零接縫）
  */
 
-const VERT_SRC = `
+const STAGE_ASPECT = 848 / 1264; // 原始 2:3 舞台比例
+
+// Layer 0 (背景) 與 Layer 2 (前景桌面) 共用平面頂點著色器
+const STAGE_QUAD_VERT = `
   attribute vec2 aUv;
   varying vec2 vUv;
+
+  uniform vec2 uStageScale;
+  uniform vec2 uStageOffset;
+  uniform float uParallaxX;
+
+  void main() {
+    vUv = aUv;
+    vec2 stagePos = vec2(aUv.x + uParallaxX, aUv.y);
+    vec2 ndc = (stagePos - vec2(0.5, 0.5) + uStageOffset) * 2.0 * uStageScale;
+    ndc.y = -ndc.y;
+    gl_Position = vec4(ndc, 0.0, 1.0);
+  }
+`;
+
+// Layer 0 / Layer 2 片段著色器（支援前景桌面中央聚光呼吸光影與側邊暗角融入）
+const STAGE_QUAD_FRAG = `
+  precision highp float;
+  varying vec2 vUv;
+
+  uniform sampler2D uTex;
+  uniform float uIsTable;
+  uniform float uSpotPulse;
+
+  void main() {
+    if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) {
+      discard;
+    }
+    vec4 col = texture2D(uTex, vUv);
+    if (col.a <= 0.002) {
+      discard;
+    }
+
+    if (uIsTable > 0.5) {
+      // 強化桌面中央神秘暖金聚光呼吸感，四周桌緣壓深營造戲劇性明暗對比
+      vec2 dSpot = (vUv - vec2(0.50, 0.615)) / vec2(0.24, 0.125);
+      float spot = exp(-dot(dSpot, dSpot));
+      col.rgb *= (0.94 + spot * (0.16 + 0.10 * uSpotPulse));
+      col.rgb += vec3(0.055, 0.036, 0.008) * spot * uSpotPulse;
+    } else {
+      // 背景帳篷保持深邃神秘暗調，僅頂部吊燈微幅搖曳
+      vec2 dLantern = (vUv - vec2(0.50, 0.075)) / vec2(0.14, 0.09);
+      float lGlow = exp(-dot(dLantern, dLantern));
+      col.rgb += vec3(0.05, 0.032, 0.01) * lGlow * uSpotPulse;
+    }
+
+    // 超寬螢幕左右邊緣平滑融入深黑底色
+    float edgeFade = smoothstep(0.0, 0.035, vUv.x) * smoothstep(1.0, 0.965, vUv.x);
+    col.rgb *= edgeFade;
+
+    gl_FragColor = col;
+  }
+`;
+
+// Layer 1 (索拉雅身體層) 與 Layer 3 (手肘雙手前景層) 100% 共用同一套柔性骨架頂點著色器，確保手臂交界零接縫！
+const CHAR_RIG_VERT = `
+  attribute vec2 aUv;
+  varying vec2 vUv;
+
+  uniform vec4 uCharRect; // (x0, y0, w, h) 於 Stage [0..1] 座標
+  uniform vec2 uStageScale;
+  uniform vec2 uStageOffset;
+  uniform float uTableParallaxX;
 
   uniform float uTime;
   uniform float uBreath;
@@ -25,63 +92,69 @@ const VERT_SRC = `
 
   void main() {
     vUv = aUv;
-    vec2 p = aUv; // (0,0) = 左上, (1,1) = 右下
+    vec2 p = aUv; // 角色局部 UV (0..1, 1024x1024)
 
-    // 底部手肘貼合牌桌權重：v=0.97..1.0 錨定於桌面，往上平滑釋放活動度
-    float tableFree = 1.0 - sstep(0.84, 0.99, p.y);
+    // v=0.876 對應手肘落於前景桌面的基準線：手肘處完全鎖定跟隨前景桌面，往上平滑釋放呼吸與微晃！
+    float tableFree = 1.0 - sstep(0.76, 0.885, p.y);
 
-    // 1. 身體以桌面雙肘中點 (0.5, 0.94) 為支點柔和左右微晃
-    float heightFromTable = max(0.0, 0.94 - p.y);
-    p.x += uSway * heightFromTable * 1.12 * tableFree;
+    // 1. 上身以雙肘桌面支點 (0.5, 0.88) 柔和左右微晃
+    float heightFromTable = max(0.0, 0.88 - p.y);
+    p.x += uSway * heightFromTable * 1.15 * tableFree;
 
-    // 2. 頭部與頸肩溫暖歪頭傾聽（以雙手托腮處 (0.5, 0.48) 為柔和旋轉支點）
-    float headMask = (1.0 - sstep(0.36, 0.64, p.y)) * tableFree;
+    // 2. 頭部與頸肩溫暖歪頭傾聽（以交握雙手托腮處 (0.5, 0.43) 為柔和旋轉支點）
+    float headMask = (1.0 - sstep(0.35, 0.58, p.y)) * tableFree;
     if (headMask > 0.001) {
-      vec2 pivot = vec2(0.5, 0.48);
+      vec2 pivot = vec2(0.5, 0.43);
       vec2 rel = p - pivot;
       float ang = uHeadTilt * headMask;
       float c = cos(ang);
       float s = sin(ang);
-      vec2 rotRel = vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
-      p = pivot + rotRel;
+      p = pivot + vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
     }
 
-    // 3. 呼吸起伏：雙肩與胸口柔和抬升與微幅外擴
-    float torsoMask = sstep(0.05, 0.25, p.y) * (1.0 - sstep(0.76, 0.96, p.y));
-    p.y -= uBreath * 0.0080 * tableFree;
-    p.x += (p.x - 0.5) * uBreath * 0.010 * torsoMask;
+    // 3. 胸肩自然呼吸起伏
+    float torsoMask = sstep(0.08, 0.28, p.y) * (1.0 - sstep(0.72, 0.88, p.y));
+    p.y -= uBreath * 0.0076 * tableFree;
+    p.x += (p.x - 0.5) * uBreath * 0.0095 * torsoMask;
 
-    // 4. 說話與傾聽時的細微呼吸頷首（已完全移除眨眼連帶點頭，確保眨眼時頭部零跳動）
-    float upperMask = (1.0 - sstep(0.28, 0.68, p.y)) * tableFree;
+    // 4. 說話與傾聽細微頷首（與眨眼完全解耦，零眨眼跳動）
+    float upperMask = (1.0 - sstep(0.30, 0.65, p.y)) * tableFree;
     p.y += (uNod + uSpeakBob) * upperMask;
 
-    // 5. 兩側長捲髮、頭紗與披肩的相位延遲柔波擺動（跟隨慣性）
+    // 5. 兩側長捲髮、金幣頭紗與披肩的相位延遲柔波擺動
     float sideDist = abs(aUv.x - 0.5);
-    float hairMask = sstep(0.15, 0.36, sideDist) * sstep(0.14, 0.48, aUv.y) * tableFree;
-    float hairWave = sin(uTime * 1.12 - aUv.y * 5.0) * 0.0036 + sin(uTime * 0.64 - 0.95) * 0.0042;
+    float hairMask = sstep(0.16, 0.36, sideDist) * sstep(0.16, 0.46, aUv.y) * tableFree;
+    float hairWave = sin(uTime * 1.10 - aUv.y * 5.0) * 0.0034 + sin(uTime * 0.62 - 0.95) * 0.0040;
     p.x += hairWave * hairMask;
-    p.y += cos(uTime * 1.02 - sideDist * 4.0) * 0.0016 * hairMask;
+    p.y += cos(uTime * 1.00 - sideDist * 4.0) * 0.0015 * hairMask;
 
-    // 6. 說話或專注傾聽時以桌面支點微幅前傾
-    vec2 basePivot = vec2(0.5, 0.96);
-    p = basePivot + (p - basePivot) * uLeanScale;
+    // 6. 說話時以桌沿雙肘支點微幅前傾靠近玩家
+    vec2 basePivot = vec2(0.5, 0.88);
+    p = basePivot + (p - basePivot) * mix(1.0, uLeanScale, tableFree);
 
-    // 轉為 NDC 座標 [-1, 1]
-    vec2 ndc = vec2(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0);
+    // 轉換至 Stage [0..1] 座標並同步桌面微視差，保證手肘永遠釘在桌面同一個點！
+    vec2 stagePos = vec2(
+      uCharRect.x + p.x * uCharRect.z + uTableParallaxX,
+      uCharRect.y + p.y * uCharRect.w
+    );
+
+    vec2 ndc = (stagePos - vec2(0.5, 0.5) + uStageOffset) * 2.0 * uStageScale;
+    ndc.y = -ndc.y;
     gl_Position = vec4(ndc, 0.0, 1.0);
   }
 `;
 
-const FRAG_SRC = `
+// Layer 1 & Layer 3 角色片段著色器（uIsArmsPass=0 時啟用零跳動眼皮捲簾眨眼；uIsArmsPass=1 時渲染前景手肘與雙手）
+const CHAR_RIG_FRAG = `
   precision highp float;
   varying vec2 vUv;
 
-  uniform sampler2D uTexOpen;
+  uniform sampler2D uTexPrimary;
   uniform sampler2D uTexClose;
+  uniform float uIsArmsPass;
   uniform float uBlink;
-  uniform float uCandleGlow;
+  uniform float uTableGlow;
 
-  // 計算單側眼窩的局部座標與柔和遮罩
   vec3 evalEyeSocket(vec2 uv, vec2 center, vec2 radii, float tiltRad) {
     vec2 d = uv - center;
     float c = cos(tiltRad);
@@ -89,7 +162,7 @@ const FRAG_SRC = `
     vec2 local = vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
     vec2 norm = local / radii;
     float dist = length(norm);
-    float mask = 1.0 - smoothstep(0.68, 1.02, dist);
+    float mask = 1.0 - smoothstep(0.66, 1.02, dist);
     return vec3(mask, norm.x, norm.y);
   }
 
@@ -98,48 +171,47 @@ const FRAG_SRC = `
       discard;
     }
 
-    float b = clamp(uBlink, 0.0, 1.0);
-
-    // 油畫版索拉雅雙眼精準 UV 座標：(960x975) 左眼 (0.4406, 0.2779)、右眼 (0.5677, 0.2759)
-    vec3 leftEye = evalEyeSocket(vUv, vec2(0.4406, 0.2779), vec2(0.052, 0.033), 0.03);
-    vec3 rightEye = evalEyeSocket(vUv, vec2(0.5677, 0.2759), vec2(0.052, 0.033), -0.03);
-
-    float eyeMask = max(leftEye.x, rightEye.x);
-    float localY = leftEye.x >= rightEye.x ? leftEye.z : rightEye.z;
-
-    // 眼窩以外 99% 區域完全只取基準睜眼圖，100% 杜絕任何像素跳動或壓縮色差！
     vec4 col;
-    if (b <= 0.002 || eyeMask <= 0.001) {
-      col = texture2D(uTexOpen, vUv);
+    if (uIsArmsPass > 0.5) {
+      col = texture2D(uTexPrimary, vUv);
+      if (col.a <= 0.003) discard;
     } else {
-      // 不透明上眼皮捲簾式自然下闔 (Eyelid Curtain)：
-      // 睫毛邊緣隨 b 由上眼褶 (-0.82) 往下滑至下眼瞼 (+0.86)，完全消除半透明疊影且眉眼周圍零位移
-      float lidEdge = mix(-0.82, 0.86, b);
-      float curtain = (1.0 - smoothstep(lidEdge - 0.16, lidEdge + 0.12, localY)) * eyeMask;
+      float b = clamp(uBlink, 0.0, 1.0);
+      // 原角色油畫版 (1024x1024) 精準雙眼 UV：左眼 (438/1024, 313/1024)、右眼 (535/1024, 326/1024)，傾角 +8 度
+      vec3 leftEye = evalEyeSocket(vUv, vec2(0.4277, 0.3057), vec2(0.0445, 0.0240), 0.14);
+      vec3 rightEye = evalEyeSocket(vUv, vec2(0.5225, 0.3184), vec2(0.0435, 0.0240), 0.14);
 
-      vec4 colOpen = texture2D(uTexOpen, vUv);
-      vec2 closeUv = vec2(vUv.x, clamp(vUv.y + (1.0 - b) * 0.022, 0.0, 1.0));
-      vec4 colClose = texture2D(uTexClose, closeUv);
+      float eyeMask = max(leftEye.x, rightEye.x);
+      float localY = leftEye.x >= rightEye.x ? leftEye.z : rightEye.z;
 
-      col = mix(colOpen, colClose, curtain);
+      if (b <= 0.002 || eyeMask <= 0.001) {
+        col = texture2D(uTexPrimary, vUv);
+      } else {
+        // 不透明眼皮捲簾式自然下闔 (Eyelid Curtain)：零全圖跳動、零半透明白霧疊影
+        float lidEdge = mix(-0.84, 0.88, b);
+        float curtain = (1.0 - smoothstep(lidEdge - 0.18, lidEdge + 0.12, localY)) * eyeMask;
+
+        vec4 colOpen = texture2D(uTexPrimary, vUv);
+        vec2 closeUv = vec2(vUv.x, clamp(vUv.y + (1.0 - b) * 0.019, 0.0, 1.0));
+        vec4 colClose = texture2D(uTexClose, closeUv);
+
+        col = mix(colOpen, colClose, curtain);
+      }
+      if (col.a <= 0.003) discard;
     }
 
-    // 溫暖燭光微幅呼吸提亮（髮絲與肩頭泛起柔和暖金光澤）
-    float topWarmth = (1.0 - vUv.y * 0.55) * uCandleGlow;
-    col.rgb += col.rgb * vec3(0.08, 0.055, 0.02) * topWarmth;
-
-    // 底部前臂邊緣極輕柔羽化融入牌桌陰影
-    float bottomFeather = smoothstep(1.0, 0.965, vUv.y);
-    col.a *= bottomFeather;
+    // 來自桌面中央聚光的神秘暖金底光映照（手肘、前臂與下顎受桌面燭光柔和提亮）
+    float uplightMask = smoothstep(0.18, 0.85, vUv.y) * (1.0 - abs(vUv.x - 0.5) * 1.1);
+    col.rgb += col.rgb * vec3(0.09, 0.06, 0.018) * max(0.0, uplightMask) * uTableGlow;
 
     gl_FragColor = col;
   }
 `;
 
 export class SorayaStage2D {
-  constructor({ stageEl, charCanvas, fxCanvas }) {
+  constructor({ stageEl, stageCanvas, fxCanvas }) {
     this.stageEl = stageEl;
-    this.charCanvas = charCanvas;
+    this.stageCanvas = stageCanvas;
     this.fxCanvas = fxCanvas;
     this.fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
 
@@ -147,29 +219,38 @@ export class SorayaStage2D {
     this.state = 'IDLE';
     this.active = true;
     this.loadedCount = 0;
+    this.totalTextures = 5;
     this.readyResolvers = [];
+    this.progressListeners = [];
 
     // 視線與微動作狀態
-    this.pointerTargetX = 0; // [-1, 1]
+    this.pointerTargetX = 0;
     this.pointerSmoothX = 0;
     this.blinkValue = 0;
     this.blinkTimer = 2.6;
-    this.blinkQueue = []; // 支援自然單眨與偶發輕柔雙眨
+    this.blinkQueue = [];
     this.gestureTimer = 7.0;
-    this.gesturePhase = 0; // 偶發溫暖歪頭傾聽小動作
+    this.gesturePhase = 0;
     this.gestureDir = 1;
     this.leanCurrent = 1.0;
     this.thinkCloseBlend = 0;
+    this.readingViewOffset = 0;
 
-    // 漂浮星光微塵粒子
-    this.particles = Array.from({ length: 28 }, () => this.makeParticle(true));
+    // 桌面聚光光錐內漂浮的金色微塵粒子
+    this.particles = Array.from({ length: 26 }, () => this.makeParticle(true));
 
     this.gl = null;
-    this.program = null;
-    this.texOpen = null;
-    this.texClose = null;
-    this.vertexCount = 0;
-    this.uniforms = {};
+    this.quadProg = null;
+    this.charProg = null;
+    this.quadBuf = null;
+    this.gridBuf = null;
+    this.gridVertexCount = 0;
+
+    this.texBgAlcove = null;
+    this.texBodyOpen = null;
+    this.texBodyClose = null;
+    this.texTableFg = null;
+    this.texArmsFront = null;
 
     this.initWebGL();
     this.loadTextures();
@@ -178,37 +259,40 @@ export class SorayaStage2D {
   }
 
   makeParticle(randomY = false) {
+    // 集中分佈於桌面聚光池上方至索拉雅雙手之間，營造聚光神秘感
     return {
-      x: Math.random(),
-      y: randomY ? Math.random() * 0.72 : 0.68 + Math.random() * 0.1,
-      r: 0.9 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.014,
-      vy: -(0.012 + Math.random() * 0.022),
+      x: 0.24 + Math.random() * 0.52,
+      y: randomY ? 0.28 + Math.random() * 0.44 : 0.66 + Math.random() * 0.08,
+      r: 0.8 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.012,
+      vy: -(0.010 + Math.random() * 0.018),
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.25 + Math.random() * 0.55
+      alpha: 0.22 + Math.random() * 0.52
     };
   }
 
   initWebGL() {
-    if (!this.charCanvas) return;
+    if (!this.stageCanvas) return;
     const gl =
-      this.charCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true }) ||
-      this.charCanvas.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: false });
+      this.stageCanvas.getContext('webgl', { alpha: false, antialias: true }) ||
+      this.stageCanvas.getContext('experimental-webgl', { alpha: false });
     if (!gl) return;
     this.gl = gl;
 
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
-    if (!vs || !fs) return;
+    this.quadProg = createProgram(gl, STAGE_QUAD_VERT, STAGE_QUAD_FRAG);
+    this.charProg = createProgram(gl, CHAR_RIG_VERT, CHAR_RIG_FRAG);
+    if (!this.quadProg || !this.charProg) return;
 
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    this.program = prog;
+    // 單一矩形 Quad UV (Layer 0 & Layer 2)
+    this.quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1]),
+      gl.STATIC_DRAW
+    );
 
-    // 建立 36x36 細分網格 (Triangles)
+    // 36x36 細分柔性網格 UV (Layer 1 & Layer 3)
     const cols = 36;
     const rows = 36;
     const uvs = [];
@@ -222,38 +306,71 @@ export class SorayaStage2D {
         uvs.push(u1, v0, u1, v1, u0, v1);
       }
     }
-    this.vertexCount = uvs.length / 2;
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    this.gridVertexCount = uvs.length / 2;
+    this.gridBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.gridBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
 
-    const aUv = gl.getAttribLocation(prog, 'aUv');
-    gl.enableVertexAttribArray(aUv);
-    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
-
-    this.uniforms = {
-      uTime: gl.getUniformLocation(prog, 'uTime'),
-      uBreath: gl.getUniformLocation(prog, 'uBreath'),
-      uSway: gl.getUniformLocation(prog, 'uSway'),
-      uHeadTilt: gl.getUniformLocation(prog, 'uHeadTilt'),
-      uNod: gl.getUniformLocation(prog, 'uNod'),
-      uSpeakBob: gl.getUniformLocation(prog, 'uSpeakBob'),
-      uLeanScale: gl.getUniformLocation(prog, 'uLeanScale'),
-      uBlink: gl.getUniformLocation(prog, 'uBlink'),
-      uCandleGlow: gl.getUniformLocation(prog, 'uCandleGlow'),
-      uTexOpen: gl.getUniformLocation(prog, 'uTexOpen'),
-      uTexClose: gl.getUniformLocation(prog, 'uTexClose')
+    this.quadLocs = {
+      aUv: gl.getAttribLocation(this.quadProg, 'aUv'),
+      uStageScale: gl.getUniformLocation(this.quadProg, 'uStageScale'),
+      uStageOffset: gl.getUniformLocation(this.quadProg, 'uStageOffset'),
+      uParallaxX: gl.getUniformLocation(this.quadProg, 'uParallaxX'),
+      uTex: gl.getUniformLocation(this.quadProg, 'uTex'),
+      uIsTable: gl.getUniformLocation(this.quadProg, 'uIsTable'),
+      uSpotPulse: gl.getUniformLocation(this.quadProg, 'uSpotPulse')
     };
 
+    this.charLocs = {
+      aUv: gl.getAttribLocation(this.charProg, 'aUv'),
+      uCharRect: gl.getUniformLocation(this.charProg, 'uCharRect'),
+      uStageScale: gl.getUniformLocation(this.charProg, 'uStageScale'),
+      uStageOffset: gl.getUniformLocation(this.charProg, 'uStageOffset'),
+      uTableParallaxX: gl.getUniformLocation(this.charProg, 'uTableParallaxX'),
+      uTime: gl.getUniformLocation(this.charProg, 'uTime'),
+      uBreath: gl.getUniformLocation(this.charProg, 'uBreath'),
+      uSway: gl.getUniformLocation(this.charProg, 'uSway'),
+      uHeadTilt: gl.getUniformLocation(this.charProg, 'uHeadTilt'),
+      uNod: gl.getUniformLocation(this.charProg, 'uNod'),
+      uSpeakBob: gl.getUniformLocation(this.charProg, 'uSpeakBob'),
+      uLeanScale: gl.getUniformLocation(this.charProg, 'uLeanScale'),
+      uTexPrimary: gl.getUniformLocation(this.charProg, 'uTexPrimary'),
+      uTexClose: gl.getUniformLocation(this.charProg, 'uTexClose'),
+      uIsArmsPass: gl.getUniformLocation(this.charProg, 'uIsArmsPass'),
+      uBlink: gl.getUniformLocation(this.charProg, 'uBlink'),
+      uTableGlow: gl.getUniformLocation(this.charProg, 'uTableGlow')
+    };
+
+    this.totalTextures = 5;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
   loadTextures() {
     if (!this.gl) return;
-    this.texOpen = this.createTextureFromUrl('./assets/character/soraya_open.webp');
-    this.texClose = this.createTextureFromUrl('./assets/character/soraya_close.webp');
+    this.texBgAlcove = this.createTextureFromUrl('./assets/character/bg_alcove.webp');
+    this.texBodyOpen = this.createTextureFromUrl('./assets/character/soraya_body_open.webp');
+    this.texBodyClose = this.createTextureFromUrl('./assets/character/soraya_body_close.webp');
+    this.texTableFg = this.createTextureFromUrl('./assets/character/table_foreground.webp');
+    this.texArmsFront = this.createTextureFromUrl('./assets/character/soraya_arms_front.webp');
+  }
+
+  markTextureLoaded() {
+    this.loadedCount++;
+    for (const fn of this.progressListeners) {
+      fn(this.loadedCount, this.totalTextures);
+    }
+    if (this.loadedCount >= this.totalTextures) {
+      for (const resolve of this.readyResolvers) resolve();
+      this.readyResolvers = [];
+    }
+  }
+
+  onProgress(fn) {
+    if (typeof fn === 'function') {
+      this.progressListeners.push(fn);
+      if (this.loadedCount > 0) fn(this.loadedCount, this.totalTextures);
+    }
   }
 
   createTextureFromUrl(url) {
@@ -269,7 +386,7 @@ export class SorayaStage2D {
       0,
       gl.RGBA,
       gl.UNSIGNED_BYTE,
-      new Uint8Array([0, 0, 0, 0])
+      new Uint8Array([5, 3, 10, 0])
     );
 
     const img = new Image();
@@ -282,25 +399,15 @@ export class SorayaStage2D {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      this.loadedCount++;
-      if (this.loadedCount >= 2) {
-        for (const resolve of this.readyResolvers) resolve();
-        this.readyResolvers = [];
-      }
+      this.markTextureLoaded();
     };
-    img.onerror = () => {
-      this.loadedCount++;
-      if (this.loadedCount >= 2) {
-        for (const resolve of this.readyResolvers) resolve();
-        this.readyResolvers = [];
-      }
-    };
+    img.onerror = () => this.markTextureLoaded();
     img.src = url;
     return tex;
   }
 
   whenReady() {
-    if (!this.gl || this.loadedCount >= 2) {
+    if (!this.gl || this.loadedCount >= this.totalTextures) {
       return Promise.resolve();
     }
     return new Promise((resolve) => {
@@ -318,24 +425,17 @@ export class SorayaStage2D {
   }
 
   resize() {
-    if (!this.charCanvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vw = Math.max(300, Math.round(window.innerWidth * dpr));
+    const vh = Math.max(360, Math.round((window.visualViewport ? window.visualViewport.height : window.innerHeight) * dpr));
 
-    const rect = this.charCanvas.getBoundingClientRect();
-    const cw = Math.max(320, Math.round((rect.width || 420) * dpr));
-    const ch = Math.max(280, Math.round((rect.height || 365) * dpr));
-    if (this.charCanvas.width !== cw || this.charCanvas.height !== ch) {
-      this.charCanvas.width = cw;
-      this.charCanvas.height = ch;
+    if (this.stageCanvas && (this.stageCanvas.width !== vw || this.stageCanvas.height !== vh)) {
+      this.stageCanvas.width = vw;
+      this.stageCanvas.height = vh;
     }
-
-    if (this.fxCanvas) {
-      const fw = Math.max(300, Math.round(window.innerWidth * dpr));
-      const fh = Math.max(400, Math.round(window.innerHeight * dpr));
-      if (this.fxCanvas.width !== fw || this.fxCanvas.height !== fh) {
-        this.fxCanvas.width = fw;
-        this.fxCanvas.height = fh;
-      }
+    if (this.fxCanvas && (this.fxCanvas.width !== vw || this.fxCanvas.height !== vh)) {
+      this.fxCanvas.width = vw;
+      this.fxCanvas.height = vh;
     }
   }
 
@@ -362,15 +462,43 @@ export class SorayaStage2D {
     }
   }
 
+  computeStageTransform() {
+    const w = this.stageCanvas ? this.stageCanvas.width : window.innerWidth;
+    const h = this.stageCanvas ? this.stageCanvas.height : window.innerHeight;
+    const viewAspect = w / Math.max(1, h);
+
+    let scaleX, scaleY;
+    let offsetY = 0.015 - this.readingViewOffset;
+
+    if (viewAspect <= STAGE_ASPECT) {
+      // 直向手機螢幕：垂直完整對齊並水平滿版鋪開，四層景深 100% 鎖定對齊
+      scaleY = 1.04;
+      scaleX = (STAGE_ASPECT / viewAspect) * scaleY;
+    } else {
+      // 橫向與桌機螢幕：優先保證索拉雅頭頂至桌面聚光區完整入鏡，不裁切手肘與桌面
+      const wideBoost = Math.min(1.32, 1.0 + (viewAspect - STAGE_ASPECT) * 0.22);
+      scaleY = 1.12 * wideBoost;
+      scaleX = (STAGE_ASPECT / viewAspect) * scaleY;
+      offsetY = 0.055 - this.readingViewOffset * 0.75;
+    }
+
+    return { scaleX, scaleY, offsetX: 0, offsetY };
+  }
+
   update(dt, nowMs) {
     if (!this.active) return;
     const clampedDt = Math.min(dt, 0.05);
     const t = nowMs * 0.001;
 
-    // 1. 平滑追蹤玩家視線／指尖水平位置
+    // 解牌面板較高時，舞台鏡頭平滑微幅上移讓索拉雅與桌沿手肘依然優雅露出
+    const isReadingView = document.body.classList.contains('reading-view');
+    const targetReadOffset = isReadingView ? 0.065 : 0.0;
+    this.readingViewOffset += (targetReadOffset - this.readingViewOffset) * Math.min(1, clampedDt * 4.5);
+
+    // 1. 平滑視線與微視差追蹤
     this.pointerSmoothX += (this.pointerTargetX - this.pointerSmoothX) * Math.min(1, clampedDt * 2.4);
 
-    // 2. 處理自然眨眼佇列（輕快閉合 -> 微停 -> 柔和睜開）與思考時緩慢閉眼
+    // 2. 自然眨眼與思考閉眼
     const targetThinkClose = this.state === 'THINKING' ? 1.0 : 0.0;
     this.thinkCloseBlend += (targetThinkClose - this.thinkCloseBlend) * Math.min(1, clampedDt * 3.8);
 
@@ -392,23 +520,19 @@ export class SorayaStage2D {
         if (u >= 1) {
           this.blinkQueue.shift();
         } else if (u < 0.36) {
-          // 輕快自然下闔 (0 -> 0.36)
           const k = u / 0.36;
           autoBlink = k * k * (3 - 2 * k);
         } else if (u < 0.48) {
-          // 睫毛輕觸微停 (0.36 -> 0.48)
           autoBlink = 1.0;
         } else {
-          // 柔和睜眼 (0.48 -> 1.0)
           const k = (u - 0.48) / 0.52;
           autoBlink = 1.0 - k * (2 - k);
         }
       }
     }
-
     this.blinkValue = Math.max(this.thinkCloseBlend, autoBlink);
 
-    // 3. 偶發「溫暖歪頭凝視」慢速小動作（極平緩正弦曲線，絕不突兀跳動）
+    // 3. 偶發溫暖歪頭凝視慢速小動作
     if (this.gesturePhase > 0) {
       this.gesturePhase += clampedDt * 0.28;
       if (this.gesturePhase >= 1) {
@@ -421,41 +545,38 @@ export class SorayaStage2D {
         this.triggerWarmGesture();
       }
     }
-    // 使用 sin^2 半週期平滑曲線（起點與終點斜率皆為 0，完全無頓點）
     const sHalf = this.gesturePhase > 0 ? Math.sin(this.gesturePhase * Math.PI) : 0;
     const gestureCurve = sHalf * sHalf;
 
-    // 4. 計算骨架運動參數（全程連續平滑，與眨眼完全解耦）
+    // 4. 計算骨架運動參數與桌面聚光呼吸
     const breathSpeed = this.state === 'THINKING' ? 1.1 : 1.42;
     const breath = Math.sin(t * breathSpeed) * 0.5 + 0.5;
 
     const sway =
-      Math.sin(t * 0.58) * 0.0092 +
-      Math.sin(t * 1.07 + 1.4) * 0.0036 +
-      this.pointerSmoothX * 0.0075;
+      Math.sin(t * 0.58) * 0.0088 +
+      Math.sin(t * 1.07 + 1.4) * 0.0034 +
+      this.pointerSmoothX * 0.0068;
 
     const headTilt =
-      Math.sin(t * 0.48 + 0.6) * 0.016 +
-      gestureCurve * 0.026 * this.gestureDir +
-      this.thinkCloseBlend * 0.018 +
-      this.pointerSmoothX * 0.012;
+      Math.sin(t * 0.48 + 0.6) * 0.015 +
+      gestureCurve * 0.024 * this.gestureDir +
+      this.thinkCloseBlend * 0.016 +
+      this.pointerSmoothX * 0.011;
 
-    const nod =
-      gestureCurve * 0.0028 +
-      Math.sin(t * 0.82) * 0.0014;
+    const nod = gestureCurve * 0.0026 + Math.sin(t * 0.82) * 0.0013;
 
     const speakBob =
       this.state === 'SPEAKING'
-        ? (Math.sin(t * 5.6) * 0.5 + 0.5) * 0.0022 + Math.sin(t * 2.4) * 0.0012
+        ? (Math.sin(t * 5.6) * 0.5 + 0.5) * 0.0021 + Math.sin(t * 2.4) * 0.0011
         : 0;
 
-    const targetLean = this.state === 'SPEAKING' ? 1.013 : this.state === 'THINKING' ? 0.997 : 1.0;
+    const targetLean = this.state === 'SPEAKING' ? 1.012 : this.state === 'THINKING' ? 0.997 : 1.0;
     this.leanCurrent += (targetLean - this.leanCurrent) * Math.min(1, clampedDt * 3.0);
 
-    const candleGlow =
-      0.65 + Math.sin(t * 2.8) * 0.16 + Math.sin(t * 6.5) * 0.07 + (this.state === 'SPEAKING' ? 0.14 : 0);
+    const spotPulse =
+      0.55 + Math.sin(t * 2.6) * 0.22 + Math.sin(t * 6.1) * 0.10 + (this.state === 'SPEAKING' ? 0.15 : 0);
 
-    this.renderCharacter({
+    this.renderFourLayerStage({
       t,
       breath,
       sway,
@@ -464,75 +585,169 @@ export class SorayaStage2D {
       speakBob,
       leanScale: this.leanCurrent,
       blink: this.blinkValue,
-      candleGlow
+      spotPulse
     });
 
-    this.renderAmbientFx(clampedDt, t, candleGlow);
+    this.renderAmbientFx(clampedDt, t, spotPulse);
   }
 
-  renderCharacter(params) {
+  renderFourLayerStage(params) {
     const gl = this.gl;
-    if (!gl || !this.program || this.loadedCount < 2) return;
+    if (!gl || !this.quadProg || !this.charProg || this.loadedCount < this.totalTextures) return;
 
-    gl.viewport(0, 0, this.charCanvas.width, this.charCanvas.height);
-    gl.clearColor(0, 0, 0, 0);
+    gl.viewport(0, 0, this.stageCanvas.width, this.stageCanvas.height);
+    gl.clearColor(0.02, 0.012, 0.04, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    gl.useProgram(this.program);
+    const { scaleX, scaleY, offsetX, offsetY } = this.computeStageTransform();
+    const bgParallaxX = -this.pointerSmoothX * 0.0042;
+    const tableParallaxX = this.pointerSmoothX * 0.0022;
+
+    // 索拉雅於 848x1264 舞台上的精準定位：(126/848, 148/1264, 596/848, 596/1264)
+    const charX = 126 / 848;
+    const charY = 148 / 1264;
+    const charW = 596 / 848;
+    const charH = 596 / 1264;
+
+    // ==================== Pass 0: Layer 0 暗調神秘帳篷背景 ====================
+    gl.useProgram(this.quadProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+    gl.enableVertexAttribArray(this.quadLocs.aUv);
+    gl.vertexAttribPointer(this.quadLocs.aUv, 2, gl.FLOAT, false, 0, 0);
+
+    gl.uniform2f(this.quadLocs.uStageScale, scaleX, scaleY);
+    gl.uniform2f(this.quadLocs.uStageOffset, offsetX, offsetY);
+    gl.uniform1f(this.quadLocs.uParallaxX, bgParallaxX);
+    gl.uniform1f(this.quadLocs.uIsTable, 0.0);
+    gl.uniform1f(this.quadLocs.uSpotPulse, params.spotPulse);
 
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.texOpen);
-    gl.uniform1i(this.uniforms.uTexOpen, 0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texBgAlcove);
+    gl.uniform1i(this.quadLocs.uTex, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // ==================== Pass 1: Layer 1 索拉雅身體與臉龐（位於桌面後方） ====================
+    gl.useProgram(this.charProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.gridBuf);
+    gl.enableVertexAttribArray(this.charLocs.aUv);
+    gl.vertexAttribPointer(this.charLocs.aUv, 2, gl.FLOAT, false, 0, 0);
+
+    gl.uniform4f(this.charLocs.uCharRect, charX, charY, charW, charH);
+    gl.uniform2f(this.charLocs.uStageScale, scaleX, scaleY);
+    gl.uniform2f(this.charLocs.uStageOffset, offsetX, offsetY);
+    gl.uniform1f(this.charLocs.uTableParallaxX, tableParallaxX);
+    gl.uniform1f(this.charLocs.uTime, params.t);
+    gl.uniform1f(this.charLocs.uBreath, params.breath);
+    gl.uniform1f(this.charLocs.uSway, params.sway);
+    gl.uniform1f(this.charLocs.uHeadTilt, params.headTilt);
+    gl.uniform1f(this.charLocs.uNod, params.nod);
+    gl.uniform1f(this.charLocs.uSpeakBob, params.speakBob);
+    gl.uniform1f(this.charLocs.uLeanScale, params.leanScale);
+    gl.uniform1f(this.charLocs.uIsArmsPass, 0.0);
+    gl.uniform1f(this.charLocs.uBlink, params.blink);
+    gl.uniform1f(this.charLocs.uTableGlow, params.spotPulse);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texBodyOpen);
+    gl.uniform1i(this.charLocs.uTexPrimary, 0);
 
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.texClose);
-    gl.uniform1i(this.uniforms.uTexClose, 1);
+    gl.bindTexture(gl.TEXTURE_2D, this.texBodyClose);
+    gl.uniform1i(this.charLocs.uTexClose, 1);
 
-    gl.uniform1f(this.uniforms.uTime, params.t);
-    gl.uniform1f(this.uniforms.uBreath, params.breath);
-    gl.uniform1f(this.uniforms.uSway, params.sway);
-    gl.uniform1f(this.uniforms.uHeadTilt, params.headTilt);
-    gl.uniform1f(this.uniforms.uNod, params.nod);
-    gl.uniform1f(this.uniforms.uSpeakBob, params.speakBob);
-    gl.uniform1f(this.uniforms.uLeanScale, params.leanScale);
-    gl.uniform1f(this.uniforms.uBlink, params.blink);
-    gl.uniform1f(this.uniforms.uCandleGlow, params.candleGlow);
+    gl.drawArrays(gl.TRIANGLES, 0, this.gridVertexCount);
 
-    gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
+    // ==================== Pass 2: Layer 2 獨立前景聚光桌面圖層（蓋住索拉雅下半身） ====================
+    gl.useProgram(this.quadProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+    gl.enableVertexAttribArray(this.quadLocs.aUv);
+    gl.vertexAttribPointer(this.quadLocs.aUv, 2, gl.FLOAT, false, 0, 0);
+
+    gl.uniform2f(this.quadLocs.uStageScale, scaleX, scaleY);
+    gl.uniform2f(this.quadLocs.uStageOffset, offsetX, offsetY);
+    gl.uniform1f(this.quadLocs.uParallaxX, tableParallaxX);
+    gl.uniform1f(this.quadLocs.uIsTable, 1.0);
+    gl.uniform1f(this.quadLocs.uSpotPulse, params.spotPulse);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texTableFg);
+    gl.uniform1i(this.quadLocs.uTex, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // ==================== Pass 3: Layer 3 獨立手肘、袖口與交握雙手圖層（蓋在桌面之上） ====================
+    gl.useProgram(this.charProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.gridBuf);
+    gl.enableVertexAttribArray(this.charLocs.aUv);
+    gl.vertexAttribPointer(this.charLocs.aUv, 2, gl.FLOAT, false, 0, 0);
+
+    gl.uniform1f(this.charLocs.uIsArmsPass, 1.0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texArmsFront);
+    gl.uniform1i(this.charLocs.uTexPrimary, 0);
+
+    gl.drawArrays(gl.TRIANGLES, 0, this.gridVertexCount);
   }
 
-  renderAmbientFx(dt, t, candleGlow) {
+  renderAmbientFx(dt, t, spotPulse) {
     if (!this.fxCtx || !this.fxCanvas) return;
     const ctx = this.fxCtx;
     const w = this.fxCanvas.width;
     const h = this.fxCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const gradTop = ctx.createRadialGradient(w * 0.5, h * 0.24, 10, w * 0.5, h * 0.28, w * 0.52);
-    gradTop.addColorStop(0, `rgba(255, 214, 138, ${(0.12 * candleGlow).toFixed(3)})`);
-    gradTop.addColorStop(1, 'rgba(255, 190, 100, 0)');
-    ctx.fillStyle = gradTop;
-    ctx.fillRect(0, 0, w, h * 0.7);
+    // 桌面中央聚光往上升騰的柔和金色靈光霧氣
+    const spotCenterY = h * (0.58 - this.readingViewOffset * 0.7);
+    const gradSpot = ctx.createRadialGradient(
+      w * 0.5,
+      spotCenterY,
+      8,
+      w * 0.5,
+      spotCenterY - h * 0.06,
+      Math.min(w, h) * 0.42
+    );
+    gradSpot.addColorStop(0, `rgba(255, 206, 118, ${(0.14 * spotPulse).toFixed(3)})`);
+    gradSpot.addColorStop(0.55, `rgba(232, 168, 76, ${(0.05 * spotPulse).toFixed(3)})`);
+    gradSpot.addColorStop(1, 'rgba(255, 180, 80, 0)');
+    ctx.fillStyle = gradSpot;
+    ctx.fillRect(0, h * 0.15, w, h * 0.75);
 
+    // 聚光光束中緩緩上浮的微細金塵
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
-      p.x += p.vx * dt + Math.sin(t * 0.8 + p.phase) * 0.00025;
+      p.x += p.vx * dt + Math.sin(t * 0.8 + p.phase) * 0.00022;
       p.y += p.vy * dt;
-      if (p.y < 0.04 || p.x < 0.02 || p.x > 0.98) {
+      if (p.y < 0.22 || p.x < 0.16 || p.x > 0.84) {
         this.particles[i] = this.makeParticle(false);
         continue;
       }
-      const twinkle = 0.45 + 0.55 * Math.sin(t * 2.4 + p.phase);
+      const distFromBeam = Math.abs(p.x - 0.5) / 0.28;
+      const beamMask = Math.max(0, 1 - distFromBeam * distFromBeam);
+      const twinkle = (0.4 + 0.6 * Math.sin(t * 2.2 + p.phase)) * beamMask;
       const px = p.x * w;
       const py = p.y * h;
       const rad = p.r * (window.devicePixelRatio || 1);
 
       ctx.beginPath();
       ctx.arc(px, py, rad, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 228, 168, ${(p.alpha * twinkle).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 224, 152, ${(p.alpha * twinkle).toFixed(3)})`;
       ctx.fill();
     }
   }
+}
+
+function createProgram(gl, vsSrc, fsSrc) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.warn('Program link error:', gl.getProgramInfoLog(prog));
+    return null;
+  }
+  return prog;
 }
 
 function compileShader(gl, type, src) {
@@ -540,7 +755,7 @@ function compileShader(gl, type, src) {
   gl.shaderSource(s, src);
   gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    console.warn('Soraya shader compile error:', gl.getShaderInfoLog(s));
+    console.warn('Shader compile error:', gl.getShaderInfoLog(s));
     gl.deleteShader(s);
     return null;
   }

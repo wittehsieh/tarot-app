@@ -419,7 +419,7 @@ const btnResetParams = document.getElementById('btn-reset-params');
 
 // 索拉雅星光帳篷 DOM 元素
 const sanctuaryScreen = document.getElementById('sanctuary-screen');
-const sorayaCharCanvas = document.getElementById('soraya-char-canvas');
+const sorayaStageCanvas = document.getElementById('soraya-stage-canvas');
 const sorayaFxCanvas = document.getElementById('soraya-fx-canvas');
 const sorayaStatusDot = document.getElementById('soraya-status-dot');
 const sorayaStatusText = document.getElementById('soraya-status-text');
@@ -443,10 +443,10 @@ const readingContentEl = document.getElementById('reading-content');
 const btnBackToSpread = document.getElementById('btn-back-to-spread');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
-// 建立索拉雅 2D WebGL 網格骨架動畫器
+// 建立索拉雅 2.5D 四層景深油畫舞台動畫器
 const sorayaStage = new SorayaStage2D({
   stageEl: sanctuaryScreen,
-  charCanvas: sorayaCharCanvas,
+  stageCanvas: sorayaStageCanvas,
   fxCanvas: sorayaFxCanvas
 });
 if (window.visualViewport) {
@@ -908,7 +908,6 @@ const chkShowDebug = document.getElementById('inp-showDebug');
 const loadingCurtainEl = document.getElementById('loading-curtain');
 const loadingBarFillEl = document.getElementById('loading-bar-fill');
 const loadingStatusLabelEl = document.getElementById('loading-status-label');
-const sanctuaryBgImgEl = document.getElementById('sanctuary-bg-img');
 
 currentSpread = TAROT_SPREADS[0];
 theater.resetWithSpread(currentSpread);
@@ -918,38 +917,44 @@ resetConsultationSession(false);
 
 (async function runInitialLoadingSequence() {
   const startMs = performance.now();
-  let completedTasks = 0;
-  const totalTasks = 3;
+  let stageLoaded = 0;
+  let stageTotal = 5;
+  let tableReady = false;
 
-  function bumpProgress() {
-    completedTasks++;
-    const pct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+  function syncLoadingUi() {
+    const doneUnits = stageLoaded + (tableReady ? 1 : 0);
+    const totalUnits = stageTotal + 1;
+    const pct = Math.min(100, Math.round((doneUnits / totalUnits) * 100));
     if (loadingBarFillEl) loadingBarFillEl.style.width = `${pct}%`;
     if (loadingStatusLabelEl) {
       loadingStatusLabelEl.textContent = `✦ 點亮星光帳篷中 · ${pct}%`;
     }
   }
 
-  const bgPromise = new Promise((resolve) => {
-    if (!sanctuaryBgImgEl || (sanctuaryBgImgEl.complete && sanctuaryBgImgEl.naturalWidth > 0)) {
-      resolve();
-      return;
-    }
-    sanctuaryBgImgEl.addEventListener('load', resolve, { once: true });
-    sanctuaryBgImgEl.addEventListener('error', resolve, { once: true });
-  }).then(bumpProgress);
+  sorayaStage.onProgress((loaded, total) => {
+    stageLoaded = loaded;
+    stageTotal = total;
+    syncLoadingUi();
+  });
 
-  const sorayaPromise = sorayaStage.whenReady().then(bumpProgress);
-  const tablePromise = whenCore3DTexturesReady().then(bumpProgress);
+  const sorayaPromise = sorayaStage.whenReady();
+  const tablePromise = whenCore3DTexturesReady().then(() => {
+    tableReady = true;
+    syncLoadingUi();
+  });
 
-  // 給予兩行直書文字最少 2.3 秒的從容閱讀時間，同時確保所有貼圖皆已上傳至 GPU（最長 7 秒保護）
+  // 給予兩行直書文字最少 2.3 秒的從容閱讀時間，同時確保四層油畫貼圖與牌桌貼圖皆已上傳至 GPU（最長 7 秒保護）
   const minReadDelay = new Promise((r) => setTimeout(r, 2300));
   const safetyTimeout = new Promise((r) => setTimeout(r, 7000));
 
   await Promise.race([
-    Promise.all([bgPromise, sorayaPromise, tablePromise, minReadDelay]),
+    Promise.all([sorayaPromise, tablePromise, minReadDelay]),
     safetyTimeout
   ]);
+
+  // 揭幕前先立即繪製一幀四層油畫景深舞台，確保布幕拉開瞬間畫面已完整就緒
+  sorayaStage.resize();
+  sorayaStage.update(0.016, performance.now());
 
   if (loadingBarFillEl) loadingBarFillEl.style.width = '100%';
   if (loadingStatusLabelEl) loadingStatusLabelEl.textContent = '✦ 燭火已亮，請入座';

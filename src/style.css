@@ -157,13 +157,14 @@ body {
   white-space: nowrap;
 }
 
-/* ==================== 索拉雅 2D 星光帳篷環境 (問診 & 解牌) ==================== */
+/* ==================== 索拉雅 2.5D 四層景深星光帳篷舞台 ==================== */
 #sanctuary-screen {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100dvh;
   z-index: 30;
+  background-color: #05030a;
   opacity: 0;
   pointer-events: none;
   transform: scale(1.02);
@@ -177,31 +178,29 @@ body.sanctuary-mode #sanctuary-screen {
   transform: scale(1);
 }
 
-#sanctuary-bg-img {
+#soraya-stage-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-  filter: brightness(0.92) contrast(1.03);
+  display: block;
   pointer-events: none;
+  z-index: 1;
 }
 
-/* 帳篷底部桌面漸層加深，讓對話與解牌文字更清晰沉穩 */
+/* 四周暗角聚光氛圍（不遮擋中央聚光桌面與索拉雅，強化神秘感） */
 #sanctuary-screen::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(8, 5, 16, 0.14) 0%,
-    rgba(8, 5, 16, 0.05) 38%,
-    rgba(8, 5, 18, 0.56) 62%,
-    rgba(6, 4, 14, 0.86) 100%
+  background: radial-gradient(
+    ellipse 78% 68% at 50% 48%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(4, 2, 10, 0.48) 78%,
+    rgba(3, 2, 8, 0.88) 100%
   );
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 #soraya-fx-canvas {
@@ -210,12 +209,12 @@ body.sanctuary-mode #sanctuary-screen {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
 #sanctuary-layout {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   width: 100%;
   height: 100%;
   padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
@@ -223,60 +222,31 @@ body.sanctuary-mode #sanctuary-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 
-/* 上半部索拉雅 2D 網格動畫舞台：手肘自然靠在下方面板（牌桌前緣）上方 */
 #soraya-stage-top {
   flex: 1 1 auto;
   width: 100%;
-  min-height: 120px;
-  max-height: 54dvh;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  overflow: visible;
+  min-height: 140px;
   pointer-events: none;
-  transition: max-height 0.35s ease;
 }
 
-body.reading-view #soraya-stage-top {
-  max-height: 30dvh;
-}
-
-#soraya-char-wrap {
-  height: 100%;
-  max-height: 420px;
-  max-width: min(92vw, 440px);
-  aspect-ratio: 960 / 975;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: -8px;
-  filter: drop-shadow(0 14px 30px rgba(4, 2, 10, 0.78));
-}
-
-#soraya-char-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* 問診與解牌共用深紫鎏金玻璃面板 */
+/* 問診與解牌共用深紫鎏金玻璃面板（置於桌面下半部，完整露出桌沿上的雙肘、雙手與桌面中央聚光區） */
 .sanctuary-card {
   flex: 0 0 auto;
-  width: min(540px, 100%);
-  max-height: 50dvh;
+  width: min(520px, 100%);
+  max-height: 41dvh;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 13px 15px;
-  border-radius: 20px;
-  background: rgba(12, 9, 24, 0.84);
-  border: 1px solid rgba(226, 186, 110, 0.44);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 232, 182, 0.14);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(9, 6, 18, 0.78);
+  border: 1px solid rgba(226, 186, 110, 0.38);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 232, 182, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .sanctuary-card.hidden {
