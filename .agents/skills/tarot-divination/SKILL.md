@@ -26,10 +26,10 @@ description: >-
           │
           ▼
 [階段二：3D 牌桌洗牌與連續慢拉抽牌]
-  鎖定 recommendedSpreadId 對應的牌陣（3～5 張）
+  鎖定 recommendedSpreadId 對應的牌陣（1～10 張，共 10 大牌陣）
    ➔ 78 張牌打散搓洗（保留真實空間拓撲順序與正逆位）
    ➔ 收攏展開為多排微弧階梯牌列
-   ➔ 依各牌位引導，手指滑動選牌、往上拉出並放開手指逐張抽出
+   ➔ 依各牌位引導，按住卡牌拉出達 0.75 牌高亮起金框後放開逐張抽出
           │
           ▼
 [階段三：暗場聚光燈逐張近看翻牌]
@@ -50,8 +50,8 @@ description: >-
 
 1. **階段一：模糊問題純文字問診與收斂規範**
    - [stage1-clarification-prompt.md](./references/stage1-clarification-prompt.md)：包含「明確問題三要素判準」、「一次一問＆最多三輪上限守則」、階段一 System Prompt、`clarify_and_select_spread` JSON Schema，以及感情／轉職／合夥等標準多輪對話範例。
-2. **階段二：牌陣目錄與選配決策樹**
-   - [stage2-spread-catalog.md](./references/stage2-spread-catalog.md)：對齊 `src/spreads.js` 的 5 大牌陣（`time_flow_3`、`mind_body_spirit_3`、`four_elements_4`、`relationship_mirror_4`、`two_paths_5`）牌位定義與問題類型選配優先級。
+2. **階段二：10 大牌陣大全與選配決策樹**
+   - [stage2-spread-catalog.md](./references/stage2-spread-catalog.md)：對齊 `src/spreads.js` 完整實作啟用的 **10 大牌陣**（`single_guidance_1`、`time_flow_3`、`mind_body_spirit_3`、`four_elements_4`、`relationship_mirror_4`、`two_paths_5`、`shadow_work_5`、`horseshoe_7`、`venus_love_8`、`celtic_cross_10`）牌位定義、空間排列、問題類型與議題深度選配決策樹。
 3. **階段三／四：索拉雅視覺細節解牌規範**
    - [stage3-visual-reading-prompt.md](./references/stage3-visual-reading-prompt.md)：包含按需注入單張知識（避免載入整副 1MB JSON）、One-Shot Golden Example 挑選、階段三 System Prompt 與 `tarot_reading` JSON Schema。
 4. **78 張偉特塔羅知識庫（`./references/knowledge/`）**

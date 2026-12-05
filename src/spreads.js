@@ -75,9 +75,23 @@ for (const suit of SUITS) {
 }
 
 /**
- * 牌陣配置庫（未來可直接由 AI 依問題類型指定 spread.id，目前測試每次隨機抽選一種）
+ * 完整 10 大偉特塔羅牌陣配置庫（與 .agents/skills/tarot-divination/references/stage2-spread-catalog.md 嚴格對齊）
+ * 涵蓋 1 張快速指引、3～5 張日常核心牌陣，以及 5～10 張經典深度牌陣（陰影五芒星、馬蹄鐵、維納斯之愛、塞爾特十字）
  */
 export const TAROT_SPREADS = [
+  {
+    id: 'single_guidance_1',
+    name: '單張指引牌陣',
+    desc: '聚焦當下最核心的一句行動提醒與心態校準',
+    slots: [
+      {
+        label: '核心指引',
+        hint: '針對問題當下最有幫助的視角、方向與態度',
+        portrait: { x: 0.0, z: -0.06 },
+        landscape: { x: 0.0, z: -0.04 }
+      }
+    ]
+  },
   {
     id: 'time_flow_3',
     name: '時間之流三牌陣',
@@ -224,6 +238,216 @@ export const TAROT_SPREADS = [
         hint: '選擇道路 B 最終帶來的收穫與局勢',
         portrait: { x: 1.48, z: -2.02 },
         landscape: { x: 2.36, z: -1.06 }
+      }
+    ]
+  },
+  {
+    id: 'shadow_work_5',
+    name: '陰影探索五牌陣',
+    desc: '照見外在面具與內在陰影，打破重複的生命迴圈',
+    slots: [
+      {
+        label: '當下自我',
+        hint: '目前身心與現實所處的真實位置',
+        portrait: { x: 0.0, z: -2.22 },
+        landscape: { x: 0.0, z: -1.26 }
+      },
+      {
+        label: '外在面具',
+        hint: '習慣向外界展示或勉強扮演的形象',
+        portrait: { x: -1.52, z: -0.36 },
+        landscape: { x: -2.06, z: -0.22 }
+      },
+      {
+        label: '內在陰影',
+        hint: '潛意識裡逃避、壓抑或不願承認的恐懼與渴望',
+        portrait: { x: 1.52, z: -0.36 },
+        landscape: { x: 2.06, z: -0.22 }
+      },
+      {
+        label: '核心課題',
+        hint: '這段經歷與迴圈正試圖教會你的功課',
+        portrait: { x: -0.98, z: 1.76 },
+        landscape: { x: -1.18, z: 1.16 }
+      },
+      {
+        label: '成長路徑',
+        hint: '帶來療癒與自我整合的下一步心態',
+        portrait: { x: 0.98, z: 1.76 },
+        landscape: { x: 1.18, z: 1.16 }
+      }
+    ]
+  },
+  {
+    id: 'horseshoe_7',
+    name: '馬蹄鐵七牌陣',
+    desc: '針對卡關困局與過渡期，挖掘隱藏變數與破局行動',
+    slots: [
+      {
+        label: '過去影響',
+        hint: '事件的起點與累積至今的遠因',
+        portrait: { x: -1.70, z: -2.38 },
+        landscape: { x: -2.92, z: -1.06 }
+      },
+      {
+        label: '現在狀態',
+        hint: '你當下所處的立場與真實局勢',
+        portrait: { x: -1.48, z: -0.68 },
+        landscape: { x: -1.96, z: -0.26 }
+      },
+      {
+        label: '隱藏因素',
+        hint: '尚未察覺的幕後推力或潛在變數',
+        portrait: { x: -1.02, z: 0.98 },
+        landscape: { x: -1.00, z: 0.52 }
+      },
+      {
+        label: '主要阻礙',
+        hint: '目前最核心的難關與卡點',
+        portrait: { x: 0.0, z: 2.22 },
+        landscape: { x: 0.0, z: 1.12 }
+      },
+      {
+        label: '外在環境',
+        hint: '周遭人事物或客觀局勢帶來的牽動',
+        portrait: { x: 1.02, z: 0.98 },
+        landscape: { x: 1.00, z: 0.52 }
+      },
+      {
+        label: '建議行動',
+        hint: '突破目前僵局最務實的行動與心態樞紐',
+        portrait: { x: 1.48, z: -0.68 },
+        landscape: { x: 1.96, z: -0.26 }
+      },
+      {
+        label: '可能結果',
+        hint: '落實建議行動後最可能延伸的發展結局',
+        portrait: { x: 1.70, z: -2.38 },
+        landscape: { x: 2.92, z: -1.06 }
+      }
+    ]
+  },
+  {
+    id: 'venus_love_8',
+    name: '維納斯之愛牌陣',
+    desc: '深度剖析雙方真心、互動張力、潛意識不安與感情未來',
+    slots: [
+      {
+        label: '你的真心',
+        hint: '你內心深處對這段感情的真實期待與愛意',
+        portrait: { x: -1.68, z: -1.24 },
+        landscape: { x: -2.14, z: -0.74 }
+      },
+      {
+        label: '對方真心',
+        hint: '對方內心深處對你的真實感受與想法',
+        portrait: { x: 1.68, z: -1.24 },
+        landscape: { x: 2.14, z: -0.74 }
+      },
+      {
+        label: '你的影響',
+        hint: '你在實際相處中帶給這段關係的推進或壓力',
+        portrait: { x: -1.68, z: 0.46 },
+        landscape: { x: -2.14, z: 0.74 }
+      },
+      {
+        label: '對方影響',
+        hint: '對方在實際互動中表現出的態度與行動影響',
+        portrait: { x: 1.68, z: 0.46 },
+        landscape: { x: 2.14, z: 0.74 }
+      },
+      {
+        label: '外在阻礙',
+        hint: '兩人表面爭執或現實層面卡住的阻礙',
+        portrait: { x: 0.0, z: 0.54 },
+        landscape: { x: 0.0, z: 0.70 }
+      },
+      {
+        label: '潛意識課題',
+        hint: '關係背後沒說出口的不安與深層依附課題',
+        portrait: { x: 0.0, z: 2.10 },
+        landscape: { x: 0.0, z: 2.04 }
+      },
+      {
+        label: '未來趨勢',
+        hint: '這段感情接下來的整體演變方向',
+        portrait: { x: 0.0, z: -2.58 },
+        landscape: { x: 0.0, z: -1.98 }
+      },
+      {
+        label: '感情指引',
+        hint: '給你在這段關係中最溫柔務實的行動建議',
+        portrait: { x: 0.0, z: -1.02 },
+        landscape: { x: 0.0, z: -0.64 }
+      }
+    ]
+  },
+  {
+    id: 'celtic_cross_10',
+    name: '塞爾特十字牌陣',
+    desc: '全方位剖析重大人生轉折、潛意識根源、外在環境與最終結果',
+    slots: [
+      {
+        label: '現況核心',
+        hint: '你目前身處的核心局勢與主要能量',
+        crossBase: true,
+        portrait: { x: -0.74, z: -0.36 },
+        landscape: { x: -1.10, z: -0.18 }
+      },
+      {
+        label: '交錯挑戰',
+        hint: '橫疊於現況之上，眼前正面交鋒的關鍵阻礙或助力',
+        crossed: true,
+        portrait: { x: -0.74, z: -0.36 },
+        landscape: { x: -1.10, z: -0.18 }
+      },
+      {
+        label: '潛意識根源',
+        hint: '事件底層尚未察覺的深層心理根基與成因',
+        portrait: { x: -0.74, z: 1.84 },
+        landscape: { x: -1.10, z: 1.54 }
+      },
+      {
+        label: '近期過去',
+        hint: '剛發生並形塑出目前局面的背景脈絡',
+        portrait: { x: -1.96, z: -0.36 },
+        landscape: { x: -2.52, z: -0.18 }
+      },
+      {
+        label: '意識目標',
+        hint: '你頭腦中期盼達成的理想方向與最高可能',
+        portrait: { x: -0.74, z: -2.22 },
+        landscape: { x: -1.10, z: -1.80 }
+      },
+      {
+        label: '近期未來',
+        hint: '接下來幾週至數月即將浮現的新局勢',
+        portrait: { x: 0.48, z: -0.36 },
+        landscape: { x: 0.32, z: -0.18 }
+      },
+      {
+        label: '自我態度',
+        hint: '你面對這件事的主觀心態與所站的位置',
+        portrait: { x: 1.82, z: 1.94 },
+        landscape: { x: 2.10, z: 1.82 }
+      },
+      {
+        label: '外在環境',
+        hint: '周遭他人眼光、家庭職場與客觀環境的影響',
+        portrait: { x: 1.82, z: 0.46 },
+        landscape: { x: 2.10, z: 0.58 }
+      },
+      {
+        label: '希望與恐懼',
+        hint: '內心深處最盼望卻又最害怕發生的投射',
+        portrait: { x: 1.82, z: -1.02 },
+        landscape: { x: 2.10, z: -0.66 }
+      },
+      {
+        label: '最終結果',
+        hint: '匯聚所有內在與外在力量後延伸出的長遠走向',
+        portrait: { x: 1.82, z: -2.50 },
+        landscape: { x: 2.10, z: -1.90 }
       }
     ]
   }

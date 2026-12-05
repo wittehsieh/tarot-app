@@ -18,6 +18,7 @@ const SLOT_FRAME_FRAG = `
   uniform sampler2D uMap;
   uniform float uReveal;
   uniform float uOpacity;
+  uniform float uCrossed;
   varying vec2 vUv;
 
   void main() {
@@ -25,8 +26,8 @@ const SLOT_FRAME_FRAG = `
     vec4 tex = texture2D(uMap, vUv);
     if (tex.a <= 0.004) discard;
 
-    // PlaneGeometry 繞 X 軸轉 -90° 後，vUv.y = 1.0 為框頂端(-Z)，vUv.y = 0.0 為框底端(+Z)
-    float topDist = 1.0 - vUv.y;
+    // 確保無論直放或塞爾特十字橫置框 (RY=+90°)，皆嚴格由螢幕上方(-Z)往下方(+Z)柔和浮現
+    float topDist = uCrossed > 0.5 ? (1.0 - vUv.x) : (1.0 - vUv.y);
     float feather = 0.16;
     float edge = uReveal * (1.0 + feather);
     float wipe = 1.0 - smoothstep(edge - feather, edge, topDist);
@@ -90,8 +91,8 @@ export class RevealTheater {
       roughness: 0.28
     });
 
-    // 戲劇性中央聚光燈（暗場時由正上方打向牌陣中央）
-    this.theaterSpot = new THREE.SpotLight('#ffefd1', 0, 28, 0.64, 0.76, 1.15);
+    // 戲劇性中央聚光燈（暗場時由正上方打向牌陣中央，光錐涵蓋至 10 張塞爾特十字外圍牌位）
+    this.theaterSpot = new THREE.SpotLight('#ffefd1', 0, 28, 0.72, 0.76, 1.12);
     this.theaterSpot.position.set(0, 12.2, 0.6);
     this.theaterSpot.target.position.set(0, 0, 0);
     this.scene.add(this.theaterSpot);
@@ -140,6 +141,7 @@ export class RevealTheater {
     this.cardPhaseTimer = 0;
     this.inspectingIdx = -1;
     this.inspectBlend = 0;
+    this.lastCrossCenterToggle = 0;
 
     this.visibleHalfX = 2.6;
     this.visibleHalfZ = 4.8;
@@ -169,6 +171,7 @@ export class RevealTheater {
     this.cardPhaseTimer = 0;
     this.inspectingIdx = -1;
     this.inspectBlend = 0;
+    this.lastCrossCenterToggle = 0;
     this.setCloseupFocusUI(false);
     this.applyLighting(0, 0);
     this.updateCloseupBackdrop(0);
@@ -245,7 +248,8 @@ export class RevealTheater {
       uniforms: {
         uMap: { value: this.slotFrameTex },
         uReveal: { value: 0 },
-        uOpacity: { value: 1 }
+        uOpacity: { value: 1 },
+        uCrossed: { value: slot.crossed ? 1 : 0 }
       },
       vertexShader: SLOT_FRAME_VERT,
       fragmentShader: SLOT_FRAME_FRAG,
@@ -288,6 +292,9 @@ export class RevealTheater {
     this.scene.add(labelMesh);
 
     const totalSlots = this.spread.slots.length;
+    const isCrossedSlot = Boolean(slot.crossed);
+    // 傳統塞爾特十字第 2 張橫置交錯牌不分正逆位，以橫放張力解讀
+    const effectiveReversed = isCrossedSlot ? false : physicsCard.isReversed;
     // 抽出的牌直接往上移出畫面頂端外（模擬對面塔羅師伸手將牌收走保管）
     const awayX = physicsCard.x * 0.32;
     const awayZ = -(this.fullTopZ + CARD_LENGTH + 0.75);
@@ -295,8 +302,9 @@ export class RevealTheater {
     const item = {
       slotIdx,
       slot,
+      isCrossed: isCrossedSlot,
       deckCard,
-      isReversed: physicsCard.isReversed,
+      isReversed: effectiveReversed,
       mesh,
       shadow,
       frontMat,
@@ -315,7 +323,7 @@ export class RevealTheater {
       awayX,
       awayY: 0.06,
       awayZ,
-      awayYaw: physicsCard.isReversed ? Math.PI : 0,
+      awayYaw: isCrossedSlot ? Math.PI * 0.5 : effectiveReversed ? Math.PI : 0,
       // 暗場後由塔羅師從畫面正上方擺入中央牌陣的起點與目標點
       introFromX: 0,
       introFromY: 0.05,
@@ -324,6 +332,9 @@ export class RevealTheater {
       spreadX: 0,
       spreadZ: 0,
       spreadScale: 1.0,
+      labelScale: 1.0,
+      tableY: isCrossedSlot ? 0.032 : 0.018,
+      tableYaw: isCrossedSlot ? Math.PI * 0.5 : effectiveReversed ? Math.PI : 0,
       inspectAnim: 0,
       revealed: false
     };
@@ -354,29 +365,54 @@ export class RevealTheater {
     if (!this.spread) return;
     const aspect = this.visibleHalfX / Math.max(0.5, this.visibleHalfZ);
     const isPortrait = aspect < 0.95;
+    const count = this.spread.slots.length;
 
-    // 放大手機直向牌陣與文字比例，讓牌框與下方牌位字樣在手機螢幕上清晰醒目
+    // 依牌陣張數 (1～10 張) 自適應調整牌框比例與下方牌位字體倍率，兼顧大牌陣完整排開與手機字體清晰度
     let spreadCardScale = 0.98;
     if (isPortrait) {
-      if (this.spread.slots.length >= 5) {
-        spreadCardScale = 1.00;
-      } else if (this.spread.id === 'mind_body_spirit_3' || this.spread.id === 'relationship_mirror_4') {
+      if (count === 1) {
+        spreadCardScale = 1.28;
+      } else if (count >= 10) {
+        spreadCardScale = 0.58;
+      } else if (count >= 8) {
+        spreadCardScale = 0.66;
+      } else if (count >= 7) {
+        spreadCardScale = 0.74;
+      } else if (count >= 5) {
+        spreadCardScale = this.spread.id === 'shadow_work_5' ? 0.94 : 1.00;
+      } else if (
+        this.spread.id === 'mind_body_spirit_3' ||
+        this.spread.id === 'relationship_mirror_4'
+      ) {
         spreadCardScale = 1.18;
       } else {
         spreadCardScale = 1.12;
       }
-    } else if (this.spread.slots.length >= 5) {
-      spreadCardScale = 0.92;
+    } else {
+      if (count === 1) {
+        spreadCardScale = 1.16;
+      } else if (count >= 10) {
+        spreadCardScale = 0.60;
+      } else if (count >= 8) {
+        spreadCardScale = 0.64;
+      } else if (count >= 7) {
+        spreadCardScale = 0.74;
+      } else if (count >= 5) {
+        spreadCardScale = this.spread.id === 'shadow_work_5' ? 0.86 : 0.92;
+      }
     }
 
+    const labelScale = count >= 8 ? Math.max(0.76, spreadCardScale) : Math.max(0.84, spreadCardScale);
     const zBias = isPortrait ? -0.22 : -0.10;
+    const maxX = Math.max(0.95, this.visibleHalfX - SLOT_FRAME_W * spreadCardScale * 0.54);
+    const maxZ = Math.max(1.5, this.visibleHalfZ - SLOT_FRAME_L * spreadCardScale * 0.44);
+
     for (const item of this.drawnItems) {
       const coord = isPortrait ? item.slot.portrait : item.slot.landscape;
-      const maxX = Math.max(0.95, this.visibleHalfX - CARD_WIDTH * 0.56);
-      const maxZ = Math.max(1.5, this.visibleHalfZ - CARD_LENGTH * 0.42);
       item.spreadX = clamp(coord.x, -maxX, maxX);
       item.spreadZ = clamp(coord.z + zBias, -maxZ, maxZ);
       item.spreadScale = spreadCardScale;
+      item.labelScale = labelScale;
     }
   }
 
@@ -394,7 +430,7 @@ export class RevealTheater {
       item.introFromY = 0.06;
       item.introFromZ = offTopZ;
       item.introFromScale = item.spreadScale;
-      item.introFromYaw = item.isReversed ? Math.PI : 0;
+      item.introFromYaw = item.tableYaw;
     }
 
     if (typeof this.onStateChange === 'function') {
@@ -466,20 +502,33 @@ export class RevealTheater {
         return true;
       }
 
-      // 檢測是否點中牌桌上的某張牌陣卡牌（包含金框範圍，手機更好點擊）
+      // 檢測是否點中牌桌上的某張牌陣卡牌（支援塞爾特十字中心直橫雙牌分別點擊與交替檢視）
+      const hits = [];
       for (let i = 0; i < this.drawnItems.length; i++) {
         const item = this.drawnItems[i];
-        const hw = SLOT_FRAME_W * item.spreadScale * 0.54;
-        const hl = SLOT_FRAME_L * item.spreadScale * 0.54;
+        const baseHw = SLOT_FRAME_W * item.spreadScale * 0.56;
+        const baseHl = SLOT_FRAME_L * item.spreadScale * 0.56;
+        const hw = item.isCrossed ? baseHl : baseHw;
+        const hl = item.isCrossed ? baseHw : baseHl;
         if (
           Math.abs(worldX - item.spreadX) <= hw &&
           Math.abs(worldZ - item.spreadZ) <= hl
         ) {
-          this.inspectingIdx = i;
-          this.setCloseupFocusUI(true);
-          this.showCloseupBanner(item);
-          return true;
+          hits.push(i);
         }
+      }
+
+      if (hits.length > 0) {
+        let chosenIdx = hits[hits.length - 1];
+        if (hits.length === 2 && this.drawnItems[hits[1]]?.isCrossed) {
+          // 點在十字正中心重疊區時，交替翻看第 1 張（現況核心）與第 2 張（交錯挑戰）
+          chosenIdx = hits[this.lastCrossCenterToggle % 2];
+          this.lastCrossCenterToggle += 1;
+        }
+        this.inspectingIdx = chosenIdx;
+        this.setCloseupFocusUI(true);
+        this.showCloseupBanner(this.drawnItems[chosenIdx]);
+        return true;
       }
     }
     return false;
@@ -493,8 +542,8 @@ export class RevealTheater {
 
   showCloseupBanner(item) {
     if (!this.closeupBannerEl) return;
-    const orientText = item.isReversed ? '逆位' : '正位';
-    const orientClass = item.isReversed ? 'rev-tag' : 'up-tag';
+    const orientText = item.isCrossed ? '橫置交錯' : item.isReversed ? '逆位' : '正位';
+    const orientClass = item.isCrossed ? 'up-tag' : item.isReversed ? 'rev-tag' : 'up-tag';
     const meaningZh = getCardShortMeaningZh(item.deckCard.enName, item.isReversed) || item.slot.hint;
     this.closeupBannerEl.innerHTML = `
       <div class="cb-slot">第 ${item.slotIdx + 1} 張 · ${item.slot.label}</div>
@@ -581,7 +630,7 @@ export class RevealTheater {
       this.stageTimer += clampedDt;
       const t = this.stageTimer;
       const n = this.drawnItems.length;
-      const cardStagger = 0.28;
+      const cardStagger = n >= 7 ? 0.20 : 0.28;
       const flightDur = 0.68;
       const frameDur = 0.72;
       const labelDur = 0.62;
@@ -603,9 +652,9 @@ export class RevealTheater {
 
         const x = lerp(item.introFromX, item.spreadX, easeT);
         const z = lerp(item.introFromZ, item.spreadZ, easeT);
-        const y = lerp(item.introFromY, 0.018, easeT) + arcLift;
+        const y = lerp(item.introFromY, item.tableY, easeT) + arcLift;
 
-        item.mesh.renderOrder = 6;
+        item.mesh.renderOrder = item.isCrossed ? 8 : 6;
         item.mesh.position.set(x, y, z);
         item.mesh.scale.setScalar(item.spreadScale);
         item.mesh.rotation.set(0, item.introFromYaw, 0, 'XYZ');
@@ -690,17 +739,20 @@ export class RevealTheater {
       this.updateCloseupBackdrop(liftBlend);
 
       const breathY = liftBlend > 0.95 ? Math.sin(nowMs * 0.004) * 0.015 : 0;
-      const yaw = activeItem.isReversed ? Math.PI : 0;
+      const closeupYaw = activeItem.isReversed ? Math.PI : 0;
+      const yaw = lerp(activeItem.tableYaw, closeupYaw, liftBlend);
       const pitch = camPitch * liftBlend;
       const roll = Math.PI * flipBlend;
 
       for (let i = 0; i < this.drawnItems.length; i++) {
-        this.drawnItems[i].mesh.renderOrder = i === this.currentRevealIdx && liftBlend > 0.02 ? 30 : 6;
+        const di = this.drawnItems[i];
+        di.mesh.renderOrder =
+          i === this.currentRevealIdx && liftBlend > 0.02 ? 30 : di.isCrossed ? 8 : 6;
       }
 
       activeItem.mesh.position.set(
         lerp(activeItem.spreadX, closeupPos.x, liftBlend),
-        lerp(0.018, closeupPos.y + breathY, liftBlend),
+        lerp(activeItem.tableY, closeupPos.y + breathY, liftBlend),
         lerp(activeItem.spreadZ, closeupPos.z, liftBlend)
       );
       activeItem.mesh.scale.setScalar(lerp(activeItem.spreadScale, 1.02, liftBlend));
@@ -717,13 +769,14 @@ export class RevealTheater {
         activeItem.spreadZ + 0.04
       );
       activeItem.shadow.scale.setScalar(activeItem.spreadScale * (1 - liftBlend * 0.6));
+      activeItem.shadow.rotation.y = yaw;
 
       // 拿近期間背景桌面金框與牌位標籤同步微幅壓低透明度並置於景深遮罩後方，完全不干擾眼前卡牌
       const bgSlotAlpha = lerp(1.0, 0.36, liftBlend);
       this.updateSlotFramesAndLabels3D(bgSlotAlpha);
 
       if (t >= 3.24) {
-        activeItem.mesh.renderOrder = 6;
+        activeItem.mesh.renderOrder = activeItem.isCrossed ? 8 : 6;
         this.currentRevealIdx++;
         this.cardPhaseTimer = 0;
         if (this.currentRevealIdx >= this.drawnItems.length) {
@@ -771,11 +824,12 @@ export class RevealTheater {
         const b = easeInOutCubic(item.inspectAnim);
         if (b > maxInspectB) maxInspectB = b;
 
-        const yaw = item.isReversed ? Math.PI : 0;
-        item.mesh.renderOrder = b > 0.02 ? 30 : 6;
+        const closeupYaw = item.isReversed ? Math.PI : 0;
+        const yaw = lerp(item.tableYaw, closeupYaw, b);
+        item.mesh.renderOrder = b > 0.02 ? 30 : item.isCrossed ? 8 : 6;
         item.mesh.position.set(
           lerp(item.spreadX, closeupPos.x, b),
-          lerp(0.018, closeupPos.y + breathY * b, b),
+          lerp(item.tableY, closeupPos.y + breathY * b, b),
           lerp(item.spreadZ, closeupPos.z, b)
         );
         item.mesh.scale.setScalar(lerp(item.spreadScale, 1.03, b));
@@ -790,6 +844,7 @@ export class RevealTheater {
           item.spreadZ + 0.04
         );
         item.shadow.scale.setScalar(item.spreadScale * (1 - b * 0.6));
+        item.shadow.rotation.y = yaw;
       }
 
       this.inspectBlend = maxInspectB;
@@ -812,7 +867,12 @@ export class RevealTheater {
       item.frameMat.uniforms.uOpacity.value = 0;
     } else {
       item.frameMesh.visible = true;
-      item.frameMesh.position.set(item.spreadX, 0.0045, item.spreadZ);
+      item.frameMesh.position.set(
+        item.spreadX,
+        item.isCrossed ? 0.0052 : 0.0045,
+        item.spreadZ
+      );
+      item.frameMesh.rotation.y = item.isCrossed ? Math.PI * 0.5 : 0;
       item.frameMesh.scale.setScalar(item.spreadScale);
       item.frameMat.uniforms.uReveal.value = frameReveal;
       item.frameMat.uniforms.uOpacity.value = frameOpacity;
@@ -822,11 +882,15 @@ export class RevealTheater {
       item.labelMesh.visible = false;
       item.labelMat.opacity = 0;
     } else {
+      // 若為塞爾特十字第 2 張橫置交錯牌，標籤排在第 1 張「現況核心」正下方，雙行清晰不重疊
+      const baseHalfL = SLOT_FRAME_L * 0.5 * item.spreadScale;
+      const labelScale = item.labelScale || item.spreadScale;
+      const crossedStackZ = item.isCrossed ? 0.30 * labelScale : 0;
       const labelOffsetZ =
-        (SLOT_FRAME_L * 0.5 + 0.195 + labelRiseOffset * 0.04) * item.spreadScale;
+        baseHalfL + (0.18 + labelRiseOffset * 0.04) * labelScale + crossedStackZ;
       item.labelMesh.visible = true;
-      item.labelMesh.position.set(item.spreadX, 0.0058, item.spreadZ + labelOffsetZ);
-      item.labelMesh.scale.setScalar(item.spreadScale);
+      item.labelMesh.position.set(item.spreadX, 0.0062, item.spreadZ + labelOffsetZ);
+      item.labelMesh.scale.setScalar(labelScale);
       item.labelMat.opacity = labelAlpha;
     }
   }

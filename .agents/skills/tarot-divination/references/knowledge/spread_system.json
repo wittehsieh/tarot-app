@@ -1,18 +1,76 @@
 {
-  "version": "1.0",
-  "single_card": {
-    "positions": {
-      "guidance": "What perspective, direction, or attitude is useful regarding the question?"
+  "version": "2.0",
+  "spreads": {
+    "single_guidance_1": {
+      "name_zh": "單張指引牌陣",
+      "cards": 1,
+      "purpose": "每日能量提醒、快速確認當下行動態度、單一具體小問題",
+      "positions": ["核心指引"]
+    },
+    "time_flow_3": {
+      "name_zh": "時間之流三牌陣",
+      "cards": 3,
+      "purpose": "單一事件的因果來龍去脈與近期自然延伸走向",
+      "positions": ["過去", "現在", "未來"]
+    },
+    "mind_body_spirit_3": {
+      "name_zh": "身心靈三角牌陣",
+      "cards": 3,
+      "purpose": "當下內在迷惘、理智與情感拉扯、情緒內耗與狀態校準",
+      "positions": ["心智", "情感", "靈性指引"]
+    },
+    "four_elements_4": {
+      "name_zh": "四元素平衡牌陣",
+      "cards": 4,
+      "purpose": "從行動、人際情感、策略思維、現實資源四面向全面體檢計畫或職涯生活失衡",
+      "positions": ["火・行動", "水・情感", "風・思維", "土・現實"]
+    },
+    "relationship_mirror_4": {
+      "name_zh": "關係對鏡四牌陣",
+      "cards": 4,
+      "purpose": "一般雙人互動（日常伴侶溝通、初期曖昧、合夥、職場人際）雙方立場與近期走向",
+      "positions": ["你的狀態", "對方狀態", "關係課題", "未來走向"]
+    },
+    "two_paths_5": {
+      "name_zh": "二擇一抉擇牌陣",
+      "cards": 5,
+      "purpose": "問卜者握有選擇權的兩個明確互斥選項過程與結果比較",
+      "positions": ["抉擇核心", "選項 A 過程", "選項 B 過程", "選項 A 結果", "選項 B 結果"]
+    },
+    "shadow_work_5": {
+      "name_zh": "陰影探索五牌陣",
+      "cards": 5,
+      "purpose": "反覆陷入相同人生／關係迴圈、外在面具與內在陰影恐懼整合、深層自我突破",
+      "positions": ["當下自我", "外在面具", "內在陰影", "核心課題", "成長路徑"]
+    },
+    "horseshoe_7": {
+      "name_zh": "馬蹄鐵七牌陣",
+      "cards": 7,
+      "purpose": "卡關僵持一段時間的複雜問題或過渡期，挖掘隱藏變數、外在環境與具體破局行動",
+      "positions": ["過去影響", "現在狀態", "隱藏因素", "主要阻礙", "外在環境", "建議行動", "可能結果"]
+    },
+    "venus_love_8": {
+      "name_zh": "維納斯之愛牌陣",
+      "cards": 8,
+      "purpose": "深層複雜愛情剖析（分手復合、斷聯冷戰、曖昧拉扯、長期伴侶依附與潛意識課題）",
+      "positions": ["你的真心", "對方真心", "你的影響", "對方影響", "外在阻礙", "潛意識課題", "未來趨勢", "感情指引"]
+    },
+    "celtic_cross_10": {
+      "name_zh": "塞爾特十字牌陣",
+      "cards": 10,
+      "purpose": "重大人生轉折、多方牽連困局、年度或長遠全局藍圖的全方位深度剖析",
+      "positions": [
+        "現況核心",
+        "交錯挑戰（橫置）",
+        "潛意識根源",
+        "近期過去",
+        "意識目標",
+        "近期未來",
+        "自我態度",
+        "外在環境",
+        "希望與恐懼",
+        "最終結果"
+      ]
     }
-  },
-  "three_card": {
-    "positions": {
-      "past": "Relevant past influence or background.",
-      "present": "Current state or central dynamic.",
-      "future": "Likely direction if current trajectory continues."
-    }
-  },
-  "custom": {
-    "note": "The frontend may send explicit position ids and labels. The backend should preserve them and use the supplied position meaning."
   }
 }

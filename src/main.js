@@ -1673,11 +1673,32 @@ btnNewConsultation.addEventListener('click', () => {
 
 function renderSlotPills() {
   if (!currentSpread) return;
+  const totalSlots = currentSpread.slots.length;
   const drawnCount = theater.drawnItems.length;
   const mode = physics.mode;
   const showPills = mode === 'FANNED' || mode === 'FANNING';
   slotPillsEl.classList.toggle('hidden', !showPills);
   if (!showPills) return;
+
+  // 6 張以上中大型牌陣（馬蹄鐵 7、維納斯 8、塞爾特十字 10）採用單行精簡進度膠囊，確保頂部牌匾高度穩定不擠壓下方牌列
+  if (totalSlots >= 6) {
+    if (drawnCount >= totalSlots) {
+      slotPillsEl.innerHTML = `<span class="slot-pill done">✓ 全 ${totalSlots} 張牌位已選齊</span>`;
+      return;
+    }
+    slotPillsEl.innerHTML = currentSpread.slots
+      .map((s, idx) => {
+        if (idx < drawnCount) {
+          return `<span class="slot-pill done">✓${idx + 1}</span>`;
+        }
+        if (idx === drawnCount && mode === 'FANNED') {
+          return `<span class="slot-pill current">${idx + 1}. ${s.label}</span>`;
+        }
+        return `<span class="slot-pill">${idx + 1}</span>`;
+      })
+      .join('');
+    return;
+  }
 
   slotPillsEl.innerHTML = currentSpread.slots
     .map((s, idx) => {
