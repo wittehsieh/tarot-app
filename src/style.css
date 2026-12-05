@@ -213,16 +213,30 @@ body {
   z-index: 30;
   background-color: #05030a;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: scale(1.02);
-  transition: opacity 0.48s ease, transform 0.48s ease;
+  transition:
+    opacity 0.48s ease,
+    transform 0.48s ease,
+    visibility 0s linear 0.48s;
   overflow: hidden;
+}
+
+body:not(.sanctuary-mode) #sanctuary-screen,
+body:not(.sanctuary-mode) #sanctuary-screen * {
+  pointer-events: none !important;
 }
 
 body.sanctuary-mode #sanctuary-screen {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: scale(1);
+  transition:
+    opacity 0.48s ease,
+    transform 0.48s ease,
+    visibility 0s linear 0s;
 }
 
 #soraya-stage-canvas {
@@ -857,10 +871,13 @@ body.sanctuary-mode #sanctuary-screen {
   display: none;
 }
 
+#meditation-layer.prompt-faded .meditation-prompt-wrap,
+#meditation-layer.prompt-faded .meditation-bottom-hint,
 #meditation-layer.dissipating .meditation-prompt-wrap,
 #meditation-layer.dissipating .meditation-bottom-hint {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-8px);
+  animation: none;
 }
 
 #meditation-aura-canvas {
@@ -888,7 +905,10 @@ body.sanctuary-mode #sanctuary-screen {
   border-image-repeat: stretch;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.78));
   text-align: center;
-  transition: opacity 0.52s ease, transform 0.52s ease, filter 0.52s ease;
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.52s ease;
 }
 
 #meditation-layer.is-holding .meditation-prompt-wrap {
@@ -937,7 +957,9 @@ body.sanctuary-mode #sanctuary-screen {
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.96);
   text-align: center;
   animation: gentleHintBreath 3.6s ease-in-out infinite;
-  transition: opacity 0.48s ease, transform 0.48s ease;
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes gentleHintBreath {

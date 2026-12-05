@@ -461,10 +461,21 @@ const meditationAuraCtx = meditationAuraCanvas ? meditationAuraCanvas.getContext
 const meditationMainTextEl = document.getElementById('meditation-main-text');
 const meditationSubTextEl = document.getElementById('meditation-sub-text');
 const meditationBottomHintEl = document.getElementById('meditation-bottom-hint');
-if (meditationAuraCanvas) {
-  meditationAuraCanvas.width = 260;
-  meditationAuraCanvas.height = 360;
+
+function syncMeditationCanvasSize() {
+  if (!meditationAuraCanvas) return;
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  const scale = 340 / Math.min(vw, vh);
+  const cw = Math.max(240, Math.round(vw * scale));
+  const ch = Math.max(240, Math.round(vh * scale));
+  if (meditationAuraCanvas.width !== cw || meditationAuraCanvas.height !== ch) {
+    meditationAuraCanvas.width = cw;
+    meditationAuraCanvas.height = ch;
+  }
 }
+syncMeditationCanvasSize();
+window.addEventListener('resize', syncMeditationCanvasSize);
 
 const readingPanel = document.getElementById('reading-panel');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
@@ -519,7 +530,32 @@ const meditationMotes = Array.from({ length: 14 }, (_, i) => ({
   phase: i * 1.17
 }));
 
+const PASTEL_STOPS = [
+  [255, 182, 214], // 櫻花粉 Sakura Pink
+  [255, 204, 178], // 蜜桃珊瑚粉 Peach Coral
+  [252, 232, 176], // 柔奶油星金 Buttercream Gold
+  [164, 236, 222], // 粉彩薄荷青 Mint Aqua
+  [174, 214, 255], // 粉霧天藍 Baby Sky
+  [216, 182, 255]  // 粉嫩丁香紫 Pastel Lilac
+];
+
+function samplePastelRgbStr(phase) {
+  const n = PASTEL_STOPS.length;
+  const u = (((phase % 1) + 1) % 1) * n;
+  const i0 = Math.floor(u) % n;
+  const i1 = (i0 + 1) % n;
+  const f = u - Math.floor(u);
+  const s = f * f * (3 - 2 * f);
+  const c0 = PASTEL_STOPS[i0];
+  const c1 = PASTEL_STOPS[i1];
+  const r = Math.round(c0[0] + (c1[0] - c0[0]) * s);
+  const g = Math.round(c0[1] + (c1[1] - c0[1]) * s);
+  const b = Math.round(c0[2] + (c1[2] - c0[2]) * s);
+  return `${r}, ${g}, ${b}`;
+}
+
 function startMeditationRitual(questionText) {
+  syncMeditationCanvasSize();
   meditationState = 'WAITING_HOLD';
   meditationHoldPointerId = null;
   meditationAuraAlpha = 0;
@@ -527,11 +563,11 @@ function startMeditationRitual(questionText) {
   meditationDissipateTimer = 0;
   meditationScatterTriggered = false;
   meditationElapsed = 0;
-  meditationFingerUv = { x: 0.5, y: 0.52 };
+  meditationFingerUv = { x: 0.5, y: 0.5 };
 
   document.body.classList.add('meditation-mode');
   if (meditationLayerEl) {
-    meditationLayerEl.classList.remove('hidden', 'dissipating', 'is-holding');
+    meditationLayerEl.classList.remove('hidden', 'dissipating', 'is-holding', 'prompt-faded');
   }
   if (meditationMainTextEl) {
     meditationMainTextEl.textContent = '請按著牌組，在心中誠心默念三次你的問題';
@@ -560,7 +596,7 @@ function stopMeditationRitual() {
   document.body.classList.remove('meditation-mode');
   if (meditationLayerEl) {
     meditationLayerEl.classList.add('hidden');
-    meditationLayerEl.classList.remove('dissipating', 'is-holding');
+    meditationLayerEl.classList.remove('dissipating', 'is-holding', 'prompt-faded');
   }
   if (meditationAuraCtx && meditationAuraCanvas) {
     meditationAuraCtx.clearRect(0, 0, meditationAuraCanvas.width, meditationAuraCanvas.height);
@@ -570,7 +606,7 @@ function stopMeditationRitual() {
 }
 
 /**
- * 繪製溫柔舒服的幻惑炫彩（月光石紫、蛋白石青、香檳玫瑰、淡星金）微呼吸光暈
+ * 繪製由中心不斷往外擴散的溫柔粉彩光暈波紋（櫻花粉、丁香紫、薄荷青、蜜桃粉、粉霧藍與柔星金）
  */
 function renderMeditationAura(dt) {
   if (!meditationAuraCtx || !meditationAuraCanvas) return;
@@ -582,15 +618,15 @@ function renderMeditationAura(dt) {
   meditationElapsed += dt;
   const t = meditationElapsed;
 
-  // 平緩深呼吸波 (~4.2 秒一呼一吸，柔和不刺眼)
-  const breath = 0.72 + 0.28 * (0.5 - 0.5 * Math.cos(t * 1.48));
-  const breathSecondary = 0.76 + 0.24 * (0.5 - 0.5 * Math.cos(t * 1.48 - 0.85));
+  // 平緩深呼吸波 (~4.2 秒一呼一吸，柔和舒服不刺眼)
+  const breath = 0.75 + 0.25 * (0.5 - 0.5 * Math.cos(t * 1.48));
+  const breathSecondary = 0.78 + 0.22 * (0.5 - 0.5 * Math.cos(t * 1.48 - 0.9));
 
   // 未按下前僅在桌面牌底維持極淡燭光呼吸暗示
   if (meditationAuraAlpha <= 0.003) {
     if (meditationState === 'WAITING_HOLD') {
       meditationHaloMesh.visible = true;
-      meditationHaloMat.color.setRGB(0.92, 0.82, 0.66);
+      meditationHaloMat.color.setRGB(0.95, 0.84, 0.76);
       meditationHaloMat.opacity = 0.045 + 0.035 * breath;
       meditationHaloMesh.scale.setScalar(0.86 + 0.04 * breath);
     } else {
@@ -600,75 +636,99 @@ function renderMeditationAura(dt) {
   }
 
   const a = meditationAuraAlpha;
-  const cx = w * (0.5 + (meditationFingerUv.x - 0.5) * 0.18);
-  const cy = h * (0.52 + (meditationFingerUv.y - 0.52) * 0.18);
-  const maxDim = Math.max(w, h);
+  // 以牌組正中央為圓心（微幅柔和跟隨指尖偏移），確保波紋由牌組中心不斷向外圓潤擴散
+  const cx = w * (0.5 + (meditationFingerUv.x - 0.5) * 0.08);
+  const cy = h * (0.5 + (meditationFingerUv.y - 0.5) * 0.08);
+  const diag = Math.hypot(w * 0.5, h * 0.5) * 1.16;
 
-  // 四團緩慢流轉的低飽和溫柔幻彩柔霧（絕不刺眼，呈現舒服的蛋白石呼吸光感）
-  const clouds = [
-    // 月光石薰衣草紫
+  ctx.globalCompositeOperation = 'lighter';
+
+  // 1. 底層溫柔粉彩呼吸柔霧（櫻花粉、丁香紫、薄荷青、蜜桃奶油）
+  const baseClouds = [
     {
-      x: cx + Math.cos(t * 0.36) * w * 0.16,
-      y: cy + Math.sin(t * 0.31) * h * 0.11,
-      r: maxDim * (0.50 + 0.05 * breath),
-      rgb: '186, 170, 234',
-      peak: 0.155 * a * breath
+      x: cx + Math.cos(t * 0.34) * w * 0.12,
+      y: cy + Math.sin(t * 0.29) * h * 0.09,
+      r: diag * (0.46 + 0.04 * breath),
+      rgb: '255, 184, 214', // 櫻花粉
+      peak: 0.115 * a * breath
     },
-    // 蛋白石柔霧青綠
     {
-      x: cx + Math.cos(t * 0.32 + 2.1) * w * 0.17,
-      y: cy + Math.sin(t * 0.29 + 2.1) * h * 0.12,
-      r: maxDim * (0.48 + 0.05 * breathSecondary),
-      rgb: '152, 210, 208',
-      peak: 0.135 * a * breathSecondary
+      x: cx + Math.cos(t * 0.30 + 2.09) * w * 0.13,
+      y: cy + Math.sin(t * 0.27 + 2.09) * h * 0.10,
+      r: diag * (0.45 + 0.04 * breathSecondary),
+      rgb: '212, 182, 255', // 粉嫩丁香紫
+      peak: 0.11 * a * breathSecondary
     },
-    // 珍珠香檳玫瑰暖粉
     {
-      x: cx + Math.cos(-t * 0.28 + 4.0) * w * 0.14,
-      y: cy + Math.sin(-t * 0.34 + 4.0) * h * 0.10,
-      r: maxDim * (0.44 + 0.045 * breath),
-      rgb: '236, 190, 184',
-      peak: 0.145 * a * breath
+      x: cx + Math.cos(-t * 0.26 + 4.18) * w * 0.12,
+      y: cy + Math.sin(-t * 0.31 + 4.18) * h * 0.09,
+      r: diag * (0.44 + 0.04 * breath),
+      rgb: '166, 234, 224', // 粉彩薄荷青
+      peak: 0.10 * a * breath
     },
-    // 溫潤星芒淡香檳金（貼近牌組中心）
     {
       x: cx,
       y: cy,
-      r: maxDim * (0.30 + 0.04 * breathSecondary),
-      rgb: '240, 218, 168',
-      peak: 0.14 * a * breathSecondary
+      r: diag * (0.26 + 0.035 * breathSecondary),
+      rgb: '255, 214, 186', // 中心蜜桃暖粉光核
+      peak: 0.125 * a * breathSecondary
     }
   ];
 
-  ctx.globalCompositeOperation = 'lighter';
-  for (const c of clouds) {
+  for (const c of baseClouds) {
     const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
     grad.addColorStop(0.0, `rgba(${c.rgb}, ${c.peak.toFixed(4)})`);
-    grad.addColorStop(0.45, `rgba(${c.rgb}, ${(c.peak * 0.52).toFixed(4)})`);
-    grad.addColorStop(0.78, `rgba(${c.rgb}, ${(c.peak * 0.16).toFixed(4)})`);
+    grad.addColorStop(0.48, `rgba(${c.rgb}, ${(c.peak * 0.48).toFixed(4)})`);
+    grad.addColorStop(0.82, `rgba(${c.rgb}, ${(c.peak * 0.14).toFixed(4)})`);
     grad.addColorStop(1.0, `rgba(${c.rgb}, 0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
   }
 
-  // 四周畫面邊緣極輕柔的幻彩呼吸暈邊
-  const edgeAlpha = 0.065 * a * breath;
-  const edgeGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, maxDim * 0.24, w * 0.5, h * 0.5, maxDim * 0.72);
-  edgeGrad.addColorStop(0.0, 'rgba(190, 178, 230, 0)');
-  edgeGrad.addColorStop(0.72, `rgba(176, 196, 226, ${(edgeAlpha * 0.55).toFixed(4)})`);
-  edgeGrad.addColorStop(1.0, `rgba(216, 184, 214, ${edgeAlpha.toFixed(4)})`);
-  ctx.fillStyle = edgeGrad;
-  ctx.fillRect(0, 0, w, h);
+  // 2. 核心重點：由牌組中心源源不絕往外擴散的 5 道粉彩光暈波 (Continuous Outward Pastel Waves)
+  const WAVE_COUNT = 5;
+  const WAVE_PERIOD = 3.8; // 每 0.76 秒自牌心誕生一道柔波，3.8 秒平滑擴散至全畫面外
+  for (let k = 0; k < WAVE_COUNT; k++) {
+    const phase = ((t / WAVE_PERIOD) + k / WAVE_COUNT) % 1.0;
+    const easeR = Math.pow(phase, 0.86);
+    const waveR = diag * (0.03 + 0.94 * easeR);
+    const bandHalf = diag * (0.068 + 0.062 * phase);
+    const rInner = Math.max(0, waveR - bandHalf);
+    const rOuter = waveR + bandHalf;
 
-  // 緩緩漂浮的柔焦珠光微粒
-  const moteColors = ['228, 198, 236', '178, 222, 220', '242, 218, 182', '198, 190, 242'];
+    // 中心誕生與邊緣消散皆為 0，無任何閃跳斷點
+    const env = Math.sin(phase * Math.PI) * Math.pow(1.0 - phase, 0.36);
+    const wavePeak = 0.155 * a * env * (0.86 + 0.14 * breath);
+    if (wavePeak <= 0.002) continue;
+
+    const rgbInner = samplePastelRgbStr(t * 0.09 + k * 0.21);
+    const rgbCrest = samplePastelRgbStr(t * 0.09 + k * 0.21 + 0.15);
+
+    const wGrad = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+    wGrad.addColorStop(0.0, `rgba(${rgbInner}, 0)`);
+    wGrad.addColorStop(0.34, `rgba(${rgbInner}, ${(wavePeak * 0.54).toFixed(4)})`);
+    wGrad.addColorStop(0.55, `rgba(${rgbCrest}, ${wavePeak.toFixed(4)})`);
+    wGrad.addColorStop(0.78, `rgba(${rgbCrest}, ${(wavePeak * 0.38).toFixed(4)})`);
+    wGrad.addColorStop(1.0, `rgba(${rgbCrest}, 0)`);
+    ctx.fillStyle = wGrad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 3. 隨擴散波緩緩向外飄散的粉彩柔焦珠光微粒
+  const moteColors = [
+    '255, 192, 220',
+    '218, 190, 255',
+    '174, 236, 226',
+    '255, 216, 186'
+  ];
   for (const m of meditationMotes) {
-    const ang = m.angle + t * m.speed;
-    const rad = maxDim * (m.dist + 0.03 * Math.sin(t * 0.9 + m.phase));
-    const mx = cx + Math.cos(ang) * rad * 0.85;
-    const my = cy + Math.sin(ang) * rad - ((t * 6 + m.phase * 12) % 28) + 14;
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8 + m.phase);
-    const ma = 0.09 * a * breath * (0.45 + 0.55 * pulse);
+    const outProg = ((t * 0.18 + m.phase * 0.23) % 1.0);
+    const ang = m.angle + t * m.speed * 0.45;
+    const rad = diag * (0.06 + 0.56 * outProg);
+    const mx = cx + Math.cos(ang) * rad;
+    const my = cy + Math.sin(ang) * rad;
+    const envM = Math.sin(outProg * Math.PI);
+    const ma = 0.10 * a * breath * envM;
     const mg = ctx.createRadialGradient(mx, my, 0, mx, my, m.size);
     mg.addColorStop(0, `rgba(${moteColors[m.hueIdx]}, ${ma.toFixed(4)})`);
     mg.addColorStop(1, `rgba(${moteColors[m.hueIdx]}, 0)`);
@@ -678,16 +738,18 @@ function renderMeditationAura(dt) {
     ctx.fill();
   }
 
-  // 同步更新 3D 牌組底部的溫柔月光虹彩光池
+  // 4. 同步更新 3D 牌組底部的粉彩呼吸光池
   meditationHaloMesh.visible = true;
-  const hueShift = 0.5 + 0.5 * Math.sin(t * 0.75);
+  const p0 = 0.5 + 0.5 * Math.sin(t * 0.82);
+  const p1 = 0.5 + 0.5 * Math.sin(t * 0.82 + 2.1);
   meditationHaloMat.color.setRGB(
-    0.76 + 0.16 * hueShift,
-    0.78 + 0.08 * (1 - hueShift),
-    0.92 - 0.08 * hueShift
+    0.88 + 0.10 * p0,
+    0.76 + 0.14 * p1,
+    0.92 - 0.06 * p0
   );
-  meditationHaloMat.opacity = (0.06 + 0.19 * a) * breath;
-  meditationHaloMesh.scale.setScalar(0.95 + 0.16 * a * breath);
+  const wavePulse = 0.5 + 0.5 * Math.sin((t / WAVE_PERIOD) * Math.PI * 2 * WAVE_COUNT);
+  meditationHaloMat.opacity = (0.07 + 0.19 * a) * breath * (0.9 + 0.1 * wavePulse);
+  meditationHaloMesh.scale.setScalar(0.96 + 0.18 * a * breath);
 }
 
 function escapeHtml(str) {
@@ -841,11 +903,13 @@ consultForm.addEventListener('submit', async (e) => {
 });
 
 btnEnterTable.addEventListener('click', () => {
+  if (appView !== 'CONSULT') return;
   consultInput.blur();
   enterTableWithSpread(currentSpread || pickRandomSpread(), activeQuestionText, true);
 });
 
 btnSkipConsult.addEventListener('click', () => {
+  if (appView !== 'CONSULT') return;
   consultInput.blur();
   const rndSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
   enterTableWithSpread(rndSpread, '', true);
@@ -1059,6 +1123,8 @@ function enterTableWithSpread(spread, questionText = '', withMeditation = true) 
 
   appView = 'TABLE';
   document.body.classList.remove('sanctuary-mode', 'reading-view', 'closeup-active');
+  consultPanel.classList.add('hidden');
+  readingPanel.classList.add('hidden');
   sorayaStage.setActive(false);
 
   currentSpread = spread || pickRandomSpread();
@@ -1219,11 +1285,11 @@ canvasEl.addEventListener('pointerdown', (e) => {
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (!pt) return;
 
-  // 冥想默念階段：玩家按住中央牌組時綻放溫柔幻惑炫彩呼吸光；1 秒內重新按回可無縫延續冥想
+  // 冥想默念階段：玩家按住中央牌組時綻放粉彩擴散波，同時上方說明框立即淡出；1 秒內重新按回可無縫延續冥想
   if (meditationState !== 'INACTIVE') {
     if (meditationState === 'DISSIPATING') return;
     const isNearCenterDeck =
-      Math.abs(pt.x) <= CARD_WIDTH * 1.55 && Math.abs(pt.z) <= CARD_LENGTH * 1.3;
+      Math.abs(pt.x) <= CARD_WIDTH * 1.85 && Math.abs(pt.z) <= CARD_LENGTH * 1.45;
     if (isNearCenterDeck) {
       meditationHoldPointerId = e.pointerId;
       canvasEl.setPointerCapture(e.pointerId);
@@ -1231,9 +1297,8 @@ canvasEl.addEventListener('pointerdown', (e) => {
       meditationReleaseTimer = 0;
       meditationFingerUv.x = e.clientX / Math.max(1, window.innerWidth);
       meditationFingerUv.y = e.clientY / Math.max(1, window.innerHeight);
-      if (meditationLayerEl) meditationLayerEl.classList.add('is-holding');
-      if (meditationBottomHintEl) {
-        meditationBottomHintEl.textContent = '靜心默念三次後，放開手指即可開始洗牌';
+      if (meditationLayerEl) {
+        meditationLayerEl.classList.add('is-holding', 'prompt-faded');
       }
     }
     return;
@@ -1285,9 +1350,6 @@ function handlePointerEnd(e) {
       if (meditationState === 'HOLDING') {
         meditationState = 'RELEASE_COUNTDOWN';
         meditationReleaseTimer = 0;
-        if (meditationBottomHintEl) {
-          meditationBottomHintEl.textContent = '正在凝聚心念，準備展開洗牌…';
-        }
       }
     }
     return;
@@ -1343,6 +1405,7 @@ btnSecondary.addEventListener('click', () => {
 btnPrimary.addEventListener('click', () => {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+  if (meditationState !== 'INACTIVE') stopMeditationRitual();
 
   if (physics.mode === 'STACKED') {
     physics.scatterDeck();
