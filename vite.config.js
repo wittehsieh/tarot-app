@@ -1,4 +1,120 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, loadEnv } from 'vite';
+import { handleTarotConsult, handleTarotRead } from './server/tarotGeminiCore.js';
+
+function readLiveServerEnv(mode) {
+  const baseEnv = loadEnv(mode, process.cwd(), '');
+  // 每次請求即時讀取 .env.local，貼上 GEMINI_API_KEY 後免重啟 npm run dev 即可立即生效
+  const localEnvPath = path.resolve(process.cwd(), '.env.local');
+  if (fs.existsSync(localEnvPath)) {
+    const raw = fs.readFileSync(localEnvPath, 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx > 0) {
+        const key = trimmed.slice(0, eqIdx).trim();
+        const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+        baseEnv[key] = val;
+      }
+    }
+  }
+  return { ...process.env, ...baseEnv };
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', (chunk) => {
+      data += chunk;
+      if (data.length > 512 * 1024) {
+        reject(new Error('Payload too large'));
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, statusCode, payload) {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(payload));
+}
+
+function createTarotApiMiddleware(mode) {
+  return async (req, res, next) => {
+    const url = req.url ? req.url.split('?')[0] : '';
+    if (!url.startsWith('/api/')) {
+      return next();
+    }
+
+    const env = readLiveServerEnv(mode);
+
+    if (req.method === 'GET' && url === '/api/health') {
+      const hasKey = Boolean(
+        env.GEMINI_API_KEY && !env.GEMINI_API_KEY.includes('在此貼上')
+      );
+      return sendJson(res, 200, {
+        ok: true,
+        hasGeminiKey: hasKey,
+        consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-4-hydrogen',
+        readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon'
+      });
+    }
+
+    if (req.method === 'POST' && url === '/api/consult') {
+      try {
+        const body = await readJsonBody(req);
+        const result = await handleTarotConsult({
+          messages: body.messages || [],
+          env
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, err.statusCode || 500, {
+          error: err.message || 'Consult API failed'
+        });
+      }
+    }
+
+    if (req.method === 'POST' && url === '/api/read') {
+      try {
+        const body = await readJsonBody(req);
+        const result = await handleTarotRead({
+          payload: body,
+          env
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, err.statusCode || 500, {
+          error: err.message || 'Read API failed'
+        });
+      }
+    }
+
+    return sendJson(res, 404, { error: 'Not Found' });
+  };
+}
+
+function tarotLocalApiPlugin(mode) {
+  return {
+    name: 'tarot-gemini-local-api',
+    configureServer(server) {
+      server.middlewares.use(createTarotApiMiddleware(mode));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(createTarotApiMiddleware(mode));
+    }
+  };
+}
 
 function autoCacheBustPlugin() {
   const buildId = String(Date.now());
@@ -19,12 +135,12 @@ function autoCacheBustPlugin() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [autoCacheBustPlugin()],
+  plugins: [tarotLocalApiPlugin(mode), autoCacheBustPlugin()],
   server: {
     host: true,
     port: 5173,
     allowedHosts: true
   }
-});
+}));

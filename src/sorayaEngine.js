@@ -815,10 +815,103 @@ export function getCardInSpreadMeaningZh(item, slotIdx) {
 }
 
 /**
- * 階段一：索拉雅純文字問診與牌陣推薦（離線智慧引擎，遵循 tarot-divination Skill 交接資料契約）
+ * 解析後端 Gemini API 端點網址：
+ * 1. 支援網址參數 `?api=https://xxx.workers.dev` 臨時指定並寫入 sessionStorage
+ * 2. 支援環境變數 `VITE_TAROT_API_BASE`（GitHub Pages 正式環境連接 Cloudflare Worker）
+ * 3. 本機開發 / 區網手機預覽（localhost / 127.0.0.1 / 192.168.x.x 等）自動走相對路徑 `/api/...`
+ * 4. 若在純靜態 GitHub Pages 且尚未設定 Worker 網址，回傳 `null` 直接啟用離線智慧引擎零延遲保底
+ */
+function resolveTarotApiEndpoint(endpointPath) {
+  let configuredBase = '';
+
+  if (typeof window !== 'undefined') {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const apiParam = params.get('api');
+      if (apiParam) {
+        configuredBase = apiParam.trim();
+        window.sessionStorage?.setItem('TAROT_API_BASE', configuredBase);
+      } else {
+        configuredBase = (window.sessionStorage?.getItem('TAROT_API_BASE') || '').trim();
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  if (!configuredBase && typeof import.meta !== 'undefined' && import.meta.env?.VITE_TAROT_API_BASE) {
+    configuredBase = String(import.meta.env.VITE_TAROT_API_BASE).trim();
+  }
+
+  if (configuredBase) {
+    return `${configuredBase.replace(/\/+$/, '')}${endpointPath}`;
+  }
+
+  const isViteDev = typeof import.meta !== 'undefined' && Boolean(import.meta.env?.DEV);
+  if (isViteDev) {
+    return endpointPath;
+  }
+
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const host = window.location.hostname;
+    const isLocalOrLan =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      /^192\.168\.\d+\.\d+$/.test(host) ||
+      /^10\.\d+\.\d+\.\d+$/.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host);
+    if (isLocalOrLan) {
+      return endpointPath;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * 階段一：索拉雅純文字問診與牌陣推薦
+ * 優先呼叫後端 Gemini 4 (`gemini-4-hydrogen`) `/api/consult`；若尚未填入金鑰或網路異常，自動無縫降級至離線智慧引擎。
  * @param {Array<{role: 'assistant'|'user', text: string}>} messages
  */
 export async function sorayaConsult(messages) {
+  const endpoint = resolveTarotApiEndpoint('/api/consult');
+  if (endpoint && typeof fetch === 'function') {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.status === 'clarifying' || data.status === 'ready') && data.reply) {
+          return {
+            ...data,
+            source: 'gemini',
+            modelUsed: data.meta?.modelUsed || 'gemini-4-hydrogen'
+          };
+        }
+      } else {
+        const errBody = await res.json().catch(() => ({}));
+        console.info(
+          '[Soraya] /api/consult 未啟用或回傳非 200，自動切換離線問診保底：',
+          errBody.error || res.status
+        );
+      }
+    } catch (err) {
+      console.info('[Soraya] /api/consult 連線失敗，自動切換離線問診保底：', err?.message || err);
+    }
+  }
+
+  return sorayaConsultOffline(messages);
+}
+
+/**
+ * 階段一離線保底問診引擎（遵循 tarot-divination Skill 交接資料契約）
+ * @param {Array<{role: 'assistant'|'user', text: string}>} messages
+ */
+export async function sorayaConsultOffline(messages) {
   // 模擬索拉雅閉眼沉思傾聽的自然停頓 (0.85 秒)
   await delay(850);
 
@@ -1330,8 +1423,8 @@ export function getSorayaContemplationLine(cardCount = 3) {
 
 /**
  * 階段七非同步解牌 API 介面：
- * 傳入 ReadingRequestPayload 所需資料，回傳標準 `readingResult` (ReadingResponsePayload) 與對話框 `sections`。
- * 未來串接真實 LLM API 時，僅需將 `requestPayload` 送至後端取得 `readingResult`，再呼叫 `readingResponseToSpokenSections` 即可零修改銜接 UI。
+ * 優先將標準 `ReadingRequestPayload` 送往後端 Gemini 4 (`gemini-4-neon` / `gemini-4-hydrogen`) `/api/read`
+ * 進行 12 步深度視覺解牌；若尚未填入金鑰或網路異常，自動降級為內建 RWS 視覺解牌保底引擎。
  */
 export async function sorayaReadSpread({
   drawBrief,
@@ -1344,6 +1437,41 @@ export async function sorayaReadSpread({
     spread,
     drawnItems
   });
+  const isDailyDraw =
+    requestPayload.drawBrief.questionCategory === 'daily' && drawnItems.length === 1;
+
+  const endpoint = resolveTarotApiEndpoint('/api/read');
+  if (endpoint && typeof fetch === 'function') {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestPayload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.readingResult && Array.isArray(data.readingResult.cardReadings)) {
+          const sections = readingResponseToSpokenSections(data.readingResult, isDailyDraw);
+          return {
+            readingResult: data.readingResult,
+            sections,
+            requestPayload,
+            source: 'gemini',
+            modelUsed: data.meta?.modelUsed || 'gemini-4-neon'
+          };
+        }
+      } else {
+        const errBody = await res.json().catch(() => ({}));
+        console.info(
+          '[Soraya] /api/read 未啟用或回傳非 200，自動切換離線解牌保底：',
+          errBody.error || res.status
+        );
+      }
+    } catch (err) {
+      console.info('[Soraya] /api/read 連線失敗，自動切換離線解牌保底：', err?.message || err);
+    }
+  }
+
   await delay(350);
   const readingResult = buildReadingResponsePayload({
     drawBrief: requestPayload.drawBrief,
@@ -1351,10 +1479,14 @@ export async function sorayaReadSpread({
     spread,
     drawnItems
   });
-  const isDailyDraw =
-    requestPayload.drawBrief.questionCategory === 'daily' && drawnItems.length === 1;
   const sections = readingResponseToSpokenSections(readingResult, isDailyDraw);
-  return { readingResult, sections, requestPayload };
+  return {
+    readingResult,
+    sections,
+    requestPayload,
+    source: 'offline-fallback',
+    modelUsed: 'offline-rws-engine'
+  };
 }
 
 function delay(ms) {

@@ -1,0 +1,11 @@
+{
+  "name": "tarot-soraya-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "secret:key": "npx wrangler secret put GEMINI_API_KEY"
+  }
+}

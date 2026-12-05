@@ -1,0 +1,8 @@
+name = "tarot-soraya-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "*"
+GEMINI_CONSULT_MODEL = "gemini-4-hydrogen"
+GEMINI_READ_MODEL = "gemini-4-neon"
