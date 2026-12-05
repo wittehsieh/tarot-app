@@ -157,21 +157,18 @@
     <!-- 牌陣揭曉完畢進入索拉雅解牌階段時的純黑過場幕（Fade Out 成黑 -> Fade In 開始解說） -->
     <div id="stage-black-curtain" class="stage-black-curtain" aria-hidden="true"></div>
 
-    <!-- 3D 牌桌頂部狀態與牌陣引導列 -->
+    <!-- 3D 牌桌頂部狀態與牌陣引導列（左右置中） -->
     <header id="hud-top">
       <div class="title-badge">
-        <span class="star-icon">✦</span>
-        <div class="title-text-wrap">
+        <div class="title-head-row">
+          <span class="star-icon">✦</span>
           <h1 id="spread-title">塔羅占卜流程</h1>
-          <p id="question-sub" class="question-sub hidden"></p>
-          <p id="status-hint">點擊牌堆或下方按鈕，將牌打散成一攤</p>
-          <div id="slot-pills" class="slot-pills hidden"></div>
+          <span class="star-icon">✦</span>
         </div>
+        <p id="question-sub" class="question-sub hidden"></p>
+        <p id="status-hint">點擊牌堆或下方按鈕，將牌打散成一攤</p>
+        <div id="slot-pills" class="slot-pills hidden"></div>
       </div>
-
-      <button id="toggle-tuning-btn" class="glass-btn icon-btn" aria-label="手感參數">
-        ⚙ 調校
-      </button>
     </header>
 
     <!-- 拿近到眼前翻牌時的牌名、正逆位與繁中短牌義橫幅 -->
@@ -188,94 +185,6 @@
         </button>
       </div>
     </div>
-
-    <!-- 即時手感調校面板（預設收合） -->
-    <aside id="tuning-panel" class="hidden">
-      <div class="panel-header">
-        <h2>洗牌與抽牌手感調校</h2>
-        <button id="close-tuning-btn" class="close-btn" aria-label="關閉">✕</button>
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>手指碰撞體半徑</span>
-          <span id="val-colliderRadius">0.40</span>
-        </label>
-        <input type="range" id="inp-colliderRadius" min="0.15" max="1.20" step="0.05" value="0.40" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>桌面絨布摩擦力</span>
-          <span id="val-friction">15.0</span>
-        </label>
-        <input type="range" id="inp-friction" min="2.0" max="28.0" step="0.5" value="15.0" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>推牌力道 (碰撞體撥牌)</span>
-          <span id="val-pushForce">0.30</span>
-        </label>
-        <input type="range" id="inp-pushForce" min="0.05" max="1.80" step="0.05" value="0.30" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>壓牌拖動跟手度</span>
-          <span id="val-dragStiffness">11</span>
-        </label>
-        <input type="range" id="inp-dragStiffness" min="4" max="45" step="1" value="11" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>牌推牌連鎖反應</span>
-          <span id="val-cardToCard">0.10</span>
-        </label>
-        <input type="range" id="inp-cardToCard" min="0.0" max="1.0" step="0.05" value="0.10" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>扇形抽牌突出距離</span>
-          <span id="val-fanPullDist">0.62</span>
-        </label>
-        <input type="range" id="inp-fanPullDist" min="0.25" max="1.05" step="0.03" value="0.62" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>扇形波動速度</span>
-          <span id="val-fanWaveSpeed">9.6</span>
-        </label>
-        <input type="range" id="inp-fanWaveSpeed" min="2.2" max="15.0" step="0.2" value="9.6" />
-      </div>
-
-      <div class="control-group">
-        <label>
-          <span>牌組張數</span>
-          <span id="val-cardCount">78</span>
-        </label>
-        <input type="range" id="inp-cardCount" min="22" max="78" step="2" value="78" />
-      </div>
-
-      <div class="control-row">
-        <label class="checkbox-label">
-          <input type="checkbox" id="inp-showCollider" checked />
-          <span>顯示指尖碰撞體光圈</span>
-        </label>
-      </div>
-
-      <div class="control-row">
-        <label class="checkbox-label">
-          <input type="checkbox" id="inp-showDebug" />
-          <span>顯示牌號與正逆位 (驗證洗牌)</span>
-        </label>
-      </div>
-
-      <button id="btn-reset-params" class="glass-btn reset-btn">還原預設手感</button>
-    </aside>
 
     <script type="module" src="/src/main.js"></script>
   </body>

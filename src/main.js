@@ -184,7 +184,7 @@ scene.add(shadowInstanced);
 
 // ==================== 5. 物理系統、驗證圖集與開牌聚光燈劇場 ====================
 const physics = new TarotShufflePhysics(MAX_CARDS);
-let showColliderVisual = true;
+const showColliderVisual = true;
 
 // 測試驗證用：78 張牌號 (01=愚者 .. 78=錢幣國王) 與正逆位 (↑/↓) 圖集疊層
 const debugAtlas = createDebugCardAtlas(MAX_CARDS);
@@ -292,7 +292,6 @@ const theater = new RevealTheater({
     if (info.stage === 'INTRO_DIM') {
       physics.setMode('REVEAL');
       vignetteEl.classList.add('active');
-      tuningPanel.classList.add('hidden');
     } else if (info.stage === 'COMPLETE' && !hasAutoOpenedReading) {
       hasAutoOpenedReading = true;
       if (autoReadingTimer) clearTimeout(autoReadingTimer);
@@ -389,6 +388,38 @@ function clientEventToTable(clientX, clientY) {
 
 let currentFullTopZ = 6.0;
 
+/**
+ * 量測頂部置中說明牌匾下緣與底部控制鈕上緣的實際螢幕位置，換算為桌面世界 Z 座標，
+ * 確保展開的多排抽牌列永遠位於頂部說明卡下方、絕不被遮擋
+ */
+function updateFannedHudClearance() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const badgeEl = document.querySelector('#hud-top .title-badge');
+
+  let topEdgeZ = null;
+  if (badgeEl) {
+    const badgeRect = badgeEl.getBoundingClientRect();
+    const baseTopPx = Math.max(10, badgeRect.top);
+    const pillsHidden = slotPillsEl ? slotPillsEl.classList.contains('hidden') : false;
+    const reservePillsPx = pillsHidden ? 28 : 0;
+    // 額外預留 22px 緩衝（涵蓋雙行提示與呼吸間距），避免頂部說明卡壓到第一排牌
+    const clearanceBottomPx = Math.min(
+      h * 0.44,
+      baseTopPx + Math.max(80, badgeRect.height + reservePillsPx) + 22
+    );
+    const topHit = clientEventToTable(w * 0.5, clearanceBottomPx);
+    if (topHit) topEdgeZ = topHit.z;
+  }
+
+  // 底部預留「重新洗牌」按鈕高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
+  const clearanceBotPx = Math.max(h * 0.64, h - 72);
+  const botHit = clientEventToTable(w * 0.5, clearanceBotPx);
+  const botEdgeZ = botHit ? botHit.z : null;
+
+  physics.setFannedVerticalLimits(topEdgeZ, botEdgeZ);
+}
+
 function updateCameraAndBounds() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -430,6 +461,7 @@ function updateCameraAndBounds() {
 
   currentFullTopZ = fullTop ? Math.abs(fullTop.z) : 6.0;
   physics.setBounds(visibleHalfX, visibleHalfZ);
+  updateFannedHudClearance();
   theater.setViewportBounds(visibleHalfX, visibleHalfZ, currentFullTopZ);
 
   const frameX = physics.bounds.halfX + CARD_WIDTH * 0.52;
@@ -446,10 +478,6 @@ updateCameraAndBounds();
 const canvasEl = renderer.domElement;
 const btnSecondary = document.getElementById('btn-secondary');
 const btnPrimary = document.getElementById('btn-primary');
-const tuningPanel = document.getElementById('tuning-panel');
-const toggleTuningBtn = document.getElementById('toggle-tuning-btn');
-const closeTuningBtn = document.getElementById('close-tuning-btn');
-const btnResetParams = document.getElementById('btn-reset-params');
 
 // 索拉雅星光帳篷 DOM 元素
 const sanctuaryScreen = document.getElementById('sanctuary-screen');
@@ -1465,6 +1493,7 @@ function syncHudByMode() {
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.08;
+    updateFannedHudClearance();
   } else if (mode === 'FANNED') {
     borderLineMat.opacity = 0.08;
     btnPrimary.style.display = 'none';
@@ -1479,15 +1508,8 @@ function syncHudByMode() {
     } else {
       btnSecondary.textContent = '重新洗牌';
       const nextSlot = currentSpread.slots[drawnCount];
-      if (physics.isPullReadyToRelease) {
-        statusHint.textContent = `✦ 放開手指即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】（推回原排可換牌）`;
-      } else if (physics.isPullingCard) {
-        statusHint.textContent = `繼續往上拉出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】…`;
-      } else if (physics.selectedFanRank >= 0) {
-        statusHint.textContent = `往上拉出並放開手指，即可抽出第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】`;
-      } else {
-        statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：滑動選牌，往上拉出後放開`;
-      }
+      // 抽牌期間維持單一穩定提示，不在手指按住或拉動卡牌時頻繁切換文字
+      statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：滑動選牌，往上拉出後放開`;
     }
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
@@ -1537,7 +1559,8 @@ function enterTableWithSpread(spread, questionText = '', withMeditation = true) 
   postDrawTimer = 0;
   cardInstanced.visible = true;
   shadowInstanced.visible = true;
-  debugInstanced.visible = chkShowDebug ? chkShowDebug.checked : false;
+  debugInstanced.visible = false;
+  highlightMesh.visible = false;
 
   physics.restoreAllDrawnCards();
   physics.canDrawCards = true;
@@ -1564,16 +1587,14 @@ physics.onModeChange = () => {
   syncHudByMode();
 };
 
-physics.onPreselectChange = () => {
-  if (physics.mode === 'FANNED') {
-    syncHudByMode();
-  }
-};
+physics.onPreselectChange = null;
 
 physics.onCardDraw = (card) => {
   theater.addDrawnCard(card);
   if (theater.drawnItems.length >= currentSpread.slots.length) {
-    physics.canDrawCards = false;
+    // 選完牌陣最後一張決定的瞬間，立即鎖死所有卡牌互動並隱藏預選金框，防止快速連點殘留金框
+    physics.lockCardInteraction();
+    highlightMesh.visible = false;
     postDrawStage = 'WAIT_CARD_EXIT';
     postDrawTimer = 0;
     syncHudByMode();
@@ -1583,8 +1604,6 @@ physics.onCardDraw = (card) => {
 };
 
 // 初始化：先準備好底層 3D 牌桌，等待小說風直書 Loading 遮罩預載全部核心圖檔後優雅揭幕
-const chkShowCollider = document.getElementById('inp-showCollider');
-const chkShowDebug = document.getElementById('inp-showDebug');
 const loadingCurtainEl = document.getElementById('loading-curtain');
 const loadingBarFillEl = document.getElementById('loading-bar-fill');
 const loadingStatusLabelEl = document.getElementById('loading-status-label');
@@ -1712,9 +1731,16 @@ canvasEl.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  // 牌陣抽齊後立即拒絕任何觸控與按下事件，防止快速連點殘留高亮金框
+  if (physics.mode === 'FANNED' && (!physics.canDrawCards || postDrawStage !== 'NONE')) {
+    return;
+  }
+
   canvasEl.setPointerCapture(e.pointerId);
   physics.onPointerDown(e.pointerId, pt.x, pt.z, e.pointerType);
-  syncHudByMode();
+  if (physics.mode !== 'FANNED') {
+    syncHudByMode();
+  }
 });
 
 canvasEl.addEventListener('pointermove', (e) => {
@@ -1728,9 +1754,14 @@ canvasEl.addEventListener('pointermove', (e) => {
     return;
   }
   const pt = clientEventToTable(e.clientX, e.clientY);
-  if (e.pointerType === 'mouse' && physics.mode === 'FANNED' && pt) {
+  if (
+    e.pointerType === 'mouse' &&
+    physics.mode === 'FANNED' &&
+    physics.canDrawCards &&
+    postDrawStage === 'NONE' &&
+    pt
+  ) {
     physics.setHoverPoint(pt.x, pt.z);
-    syncHudByMode();
   }
   if (!physics.pointers.has(e.pointerId)) return;
   e.preventDefault();
@@ -1756,12 +1787,19 @@ function handlePointerEnd(e) {
     }
     return;
   }
-  if (!physics.pointers.has(e.pointerId)) return;
+  if (!physics.pointers.has(e.pointerId)) {
+    if (canvasEl.hasPointerCapture(e.pointerId)) {
+      canvasEl.releasePointerCapture(e.pointerId);
+    }
+    return;
+  }
   physics.onPointerUp(e.pointerId);
   if (canvasEl.hasPointerCapture(e.pointerId)) {
     canvasEl.releasePointerCapture(e.pointerId);
   }
-  syncHudByMode();
+  if (physics.mode !== 'FANNED') {
+    syncHudByMode();
+  }
 }
 
 window.addEventListener('blur', () => {
@@ -1788,11 +1826,13 @@ btnSecondary.addEventListener('click', () => {
     // 回到索拉雅星光帳篷重新提問
     resetConsultationSession();
   } else if (physics.mode === 'FANNED') {
+    if (!physics.canDrawCards || postDrawStage !== 'NONE') return;
     // 抽牌中途想重洗本局
     vignetteEl.classList.remove('active');
     deckDismissProgress = 0;
     postDrawStage = 'NONE';
     postDrawTimer = 0;
+    highlightMesh.visible = false;
     physics.restoreAllDrawnCards();
     physics.canDrawCards = true;
     theater.resetWithSpread(currentSpread);
@@ -1813,82 +1853,6 @@ btnPrimary.addEventListener('click', () => {
     physics.scatterDeck();
   } else if (physics.mode === 'SHUFFLING') {
     physics.gatherAndFan();
-  }
-});
-
-toggleTuningBtn.addEventListener('click', () => {
-  tuningPanel.classList.toggle('hidden');
-});
-
-closeTuningBtn.addEventListener('click', () => {
-  tuningPanel.classList.add('hidden');
-});
-
-const defaultParams = {
-  colliderRadius: 0.40,
-  friction: 15.0,
-  pushForce: 0.30,
-  dragStiffness: 11,
-  cardToCard: 0.10,
-  fanPullDist: 0.62,
-  fanWaveSpeed: 9.6,
-  cardCount: 78,
-  showCollider: true
-};
-
-function bindRange(id, paramKey, formatter = (v) => v.toFixed(2), onChange = null) {
-  const input = document.getElementById(`inp-${id}`);
-  const label = document.getElementById(`val-${id}`);
-  input.addEventListener('input', () => {
-    const val = parseFloat(input.value);
-    label.textContent = formatter(val);
-    if (onChange) {
-      onChange(val);
-    } else {
-      physics.params[paramKey] = val;
-    }
-  });
-  return { input, label, formatter };
-}
-
-const controls = {
-  colliderRadius: bindRange('colliderRadius', 'colliderRadius', (v) => v.toFixed(2)),
-  friction: bindRange('friction', 'friction', (v) => v.toFixed(1)),
-  pushForce: bindRange('pushForce', 'pushForce', (v) => v.toFixed(2)),
-  dragStiffness: bindRange('dragStiffness', 'dragStiffness', (v) => String(Math.round(v))),
-  cardToCard: bindRange('cardToCard', 'cardToCard', (v) => v.toFixed(2)),
-  fanPullDist: bindRange('fanPullDist', 'fanPullDist', (v) => v.toFixed(2)),
-  fanWaveSpeed: bindRange('fanWaveSpeed', 'fanWaveSpeed', (v) => v.toFixed(1)),
-  cardCount: bindRange('cardCount', null, (v) => String(Math.round(v)), (v) => {
-    physics.setActiveCardCount(v);
-  })
-};
-
-const chkShowColliderInit = chkShowCollider;
-chkShowColliderInit.addEventListener('change', () => {
-  showColliderVisual = chkShowCollider.checked;
-});
-
-chkShowDebug.addEventListener('change', () => {
-  debugInstanced.visible = chkShowDebug.checked && physics.mode !== 'REVEAL';
-});
-
-btnResetParams.addEventListener('click', () => {
-  physics.params.colliderRadius = defaultParams.colliderRadius;
-  physics.params.friction = defaultParams.friction;
-  physics.params.pushForce = defaultParams.pushForce;
-  physics.params.dragStiffness = defaultParams.dragStiffness;
-  physics.params.cardToCard = defaultParams.cardToCard;
-  physics.params.fanPullDist = defaultParams.fanPullDist;
-  physics.params.fanWaveSpeed = defaultParams.fanWaveSpeed;
-  physics.setActiveCardCount(defaultParams.cardCount);
-  showColliderVisual = defaultParams.showCollider;
-  chkShowCollider.checked = showColliderVisual;
-
-  for (const [key, ctrl] of Object.entries(controls)) {
-    const val = defaultParams[key];
-    ctrl.input.value = String(val);
-    ctrl.label.textContent = ctrl.formatter(val);
   }
 });
 
@@ -2035,9 +1999,17 @@ function animate(now) {
     }
   }
 
-  // 更新預選／慢拉抽牌金色微光外框
+  // 更新預選／慢拉抽牌金色微光外框（抽齊牌陣瞬間立即鎖死關閉，絕不殘留金框）
   const hl = physics.highlightedCard;
-  if (physics.mode === 'FANNED' && hl && !hl.isDrawn && hl.fanPull > 0.05) {
+  if (
+    physics.mode === 'FANNED' &&
+    physics.canDrawCards &&
+    postDrawStage === 'NONE' &&
+    deckDismissProgress <= 0 &&
+    hl &&
+    !hl.isDrawn &&
+    hl.fanPull > 0.05
+  ) {
     highlightMesh.visible = true;
     highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.5 + 0.0004, hl.z);
     highlightMesh.rotation.set(0, hl.angle, 0);

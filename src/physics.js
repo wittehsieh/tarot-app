@@ -41,6 +41,8 @@ export class TarotShufflePhysics {
     };
     this.visibleHalfX = 3.8;
     this.visibleHalfZ = 4.9;
+    this.fannedTopEdgeZ = null;
+    this.fannedBotEdgeZ = null;
 
     // 狀態：'STACKED' | 'GATHERING' | 'STACK_PAUSE' | 'FANNING' | 'FANNED' | 'SHUFFLING' | 'REVEAL'
     this.mode = 'STACKED';
@@ -147,6 +149,26 @@ export class TarotShufflePhysics {
     }
   }
 
+  /**
+   * 由外部量測頂部說明牌匾下緣與底部按鈕上緣對應的桌面 Z 座標，確保抽牌列絕不與上下 HUD 重疊
+   */
+  setFannedVerticalLimits(topEdgeZ, botEdgeZ) {
+    const nextTop = Number.isFinite(topEdgeZ) ? topEdgeZ : null;
+    const nextBot = Number.isFinite(botEdgeZ) ? botEdgeZ : null;
+    const changed =
+      (nextTop === null) !== (this.fannedTopEdgeZ === null) ||
+      (nextBot === null) !== (this.fannedBotEdgeZ === null) ||
+      (nextTop !== null && Math.abs(nextTop - this.fannedTopEdgeZ) > 0.015) ||
+      (nextBot !== null && Math.abs(nextBot - this.fannedBotEdgeZ) > 0.015);
+    if (!changed) return;
+    this.fannedTopEdgeZ = nextTop;
+    this.fannedBotEdgeZ = nextBot;
+
+    if (this.mode === 'FANNING' || this.mode === 'FANNED') {
+      this.buildTiersLayout();
+    }
+  }
+
   setActiveCardCount(count) {
     const clamped = Math.max(10, Math.min(this.maxCards, Math.round(count)));
     if (clamped === this.activeCount) return;
@@ -209,6 +231,33 @@ export class TarotShufflePhysics {
     }
     this.selectedFanRank = -1;
     this.highlightedCard = null;
+  }
+
+  /**
+   * 抽滿牌陣最後一張的瞬間立即鎖死所有卡牌互動與預選高亮，避免快速連點殘留金框
+   */
+  lockCardInteraction() {
+    this.canDrawCards = false;
+    for (const p of this.pointers.values()) {
+      if (p.pinnedCard && p.pinnedCard.pinnedBy === p.id) {
+        p.pinnedCard.pinnedBy = null;
+      }
+    }
+    this.pointers.clear();
+    this.hoverPoint = null;
+    this.selectedFanRank = -1;
+    this.highlightedCard = null;
+    this.isPullingCard = false;
+    this.isPullReadyToRelease = false;
+    this.lastHoverRank = -1;
+    this.fanSweepActivity = 0;
+
+    for (let i = 0; i < this.activeCount; i++) {
+      const c = this.cards[i];
+      c.pullProgress = 0;
+      c.pullOffsetX = 0;
+      if (c.fanPullVel > 0) c.fanPullVel = 0;
+    }
   }
 
   /**
@@ -368,18 +417,35 @@ export class TarotShufflePhysics {
     }
 
     const maxHalfSpanX = Math.max(1.0, Math.min(this.visibleHalfX - HALF_W - 0.16, 4.7));
-    const topSafeZ = -this.visibleHalfZ + HALF_L + 0.50;
-    const botSafeZ = this.visibleHalfZ - HALF_L - 0.22;
-    const maxGap = aspect < 0.95 ? 1.88 : 1.52;
-    const rowGap = numRows > 1 ? Math.min(maxGap, (botSafeZ - topSafeZ) / (numRows - 1)) : 0;
-    const blockCenterZ = (topSafeZ + botSafeZ) * 0.5 + 0.04;
-    const archHeight = aspect < 0.95 ? 0.16 : 0.24;
+    const archHeight = aspect < 0.95 ? 0.14 : 0.20;
+
+    // 嚴格確保最上方第一排（含拱形隆起與牌長上緣）完全位於頂部說明牌匾下方，絕不重疊遮擋
+    const fallbackTopCenterZ = -this.visibleHalfZ + HALF_L + (aspect < 0.95 ? 1.32 : 1.02);
+    const minRow0CenterZ =
+      this.fannedTopEdgeZ !== null
+        ? Math.max(fallbackTopCenterZ, this.fannedTopEdgeZ + HALF_L + archHeight + 0.26)
+        : fallbackTopCenterZ;
+
+    const fallbackBotCenterZ = this.visibleHalfZ - HALF_L + 0.14;
+    const maxRowLastCenterZ =
+      this.fannedBotEdgeZ !== null
+        ? Math.min(fallbackBotCenterZ, this.fannedBotEdgeZ - HALF_L - 0.10)
+        : fallbackBotCenterZ;
+
+    const availableSpan = Math.max(0.9, maxRowLastCenterZ - minRow0CenterZ);
+    const maxGap = aspect < 0.95 ? 1.66 : 1.40;
+    const rowGap = numRows > 1 ? Math.min(maxGap, availableSpan / (numRows - 1)) : 0;
+    const blockSpan = (numRows - 1) * rowGap;
+    const firstRowCenterZ = Math.max(
+      minRow0CenterZ,
+      (minRow0CenterZ + maxRowLastCenterZ - blockSpan) * 0.5 + 0.06
+    );
 
     this.tierSlots = new Array(n);
     let rankCursor = 0;
     for (let r = 0; r < numRows; r++) {
       const count = rowCounts[r];
-      const rowCenterZ = blockCenterZ + (r - (numRows - 1) * 0.5) * rowGap;
+      const rowCenterZ = firstRowCenterZ + r * rowGap;
       // 若該排張數較少，微幅縮減寬度保持一致間距美感
       const widthRatio = count / Math.max(...rowCounts);
       const rowHalfSpanX = maxHalfSpanX * (0.92 + 0.08 * widthRatio);
@@ -432,9 +498,10 @@ export class TarotShufflePhysics {
     this.normalizeRanks();
     this.selectedFanRank = -1;
     this.highlightedCard = null;
-    this.buildTiersLayout();
     this.fanElapsed = 0;
+    // 先切換至 FANNING 觸發 HUD 渲染進度銘牌並量測最新高度，再計算多排抽牌列座標
     this.setMode('FANNING');
+    this.buildTiersLayout();
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -525,6 +592,9 @@ export class TarotShufflePhysics {
 
     // 展開展示狀態：支援「手指滑過牌列 ➔ 持續按著往上慢慢把該張牌拉出即完成抽牌（亦保留單點確認相容）」
     if (this.mode === 'FANNED') {
+      if (!this.canDrawCards) {
+        return { hitCard: null };
+      }
       const hitRank = this.findFanCardRankAt(worldX, worldZ);
       const hitCard =
         hitRank >= 0
@@ -618,6 +688,7 @@ export class TarotShufflePhysics {
     const p = this.pointers.get(pointerId);
     if (!p) return;
     if (this.mode === 'FANNED') {
+      if (!this.canDrawCards) return;
       p.x = worldX;
       p.z = worldZ;
       return;
@@ -662,6 +733,12 @@ export class TarotShufflePhysics {
     if (!p) return;
 
     if (this.mode === 'FANNED') {
+      if (!this.canDrawCards) {
+        this.isPullingCard = false;
+        this.isPullReadyToRelease = false;
+        this.pointers.delete(pointerId);
+        return;
+      }
       const wasPullingRank = p.pullingRank;
       const pullExtraAtUp = p.pullExtra;
       const vzAtUp = p.vz;
@@ -943,6 +1020,11 @@ export class TarotShufflePhysics {
   }
 
   setHoverPoint(worldX, worldZ) {
+    if (!this.canDrawCards) {
+      this.hoverPoint = null;
+      this.lastHoverRank = -1;
+      return;
+    }
     this.hoverPoint = { x: worldX, z: worldZ };
   }
 
@@ -1110,6 +1192,15 @@ export class TarotShufflePhysics {
    */
   stepFannedInteraction(dt) {
     const DRAW_EXTRA_PULL = 0.88;
+
+    if (!this.canDrawCards) {
+      if (this.pointers.size > 0) this.pointers.clear();
+      this.hoverPoint = null;
+      this.selectedFanRank = -1;
+      this.lastHoverRank = -1;
+      this.isPullingCard = false;
+      this.isPullReadyToRelease = false;
+    }
 
     let activeTouch = null;
     for (const p of this.pointers.values()) {

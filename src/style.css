@@ -1299,8 +1299,9 @@ body.closeup-active #spotlight-vignette.active {
 .slot-pills {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
-  margin-top: 6px;
+  margin-top: 5px;
 }
 
 .slot-pills.hidden {
@@ -1330,16 +1331,15 @@ body.closeup-active #spotlight-vignette.active {
   box-shadow: 0 0 10px rgba(228, 180, 92, 0.4);
 }
 
-/* 3D 牌桌頂部資訊列 */
+/* 3D 牌桌頂部資訊列（左右置中） */
 #hud-top {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
+  top: max(10px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: flex-start;
-  gap: 10px;
   pointer-events: none;
   z-index: 10;
   transition: opacity 0.28s ease, transform 0.28s ease;
@@ -1353,18 +1353,16 @@ body.sanctuary-mode #hud-top {
   pointer-events: none;
 }
 
-body.closeup-active #hud-top .glass-btn,
-body.meditation-mode #hud-top .glass-btn,
-body.sanctuary-mode #hud-top .glass-btn {
-  pointer-events: none;
-}
-
 .title-badge {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 16px;
-  max-width: calc(100vw - 110px);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 8px 20px 9px;
+  width: fit-content;
+  max-width: min(460px, calc(100vw - 24px));
+  margin: 0 auto;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 2px;
@@ -1375,16 +1373,20 @@ body.sanctuary-mode #hud-top .glass-btn {
   filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.78));
 }
 
-.star-icon {
-  color: #f0c874;
-  font-size: 15px;
-  line-height: 1.35;
-  flex: 0 0 auto;
-  text-shadow: 0 0 8px rgba(240, 200, 116, 0.65);
+.title-head-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
 }
 
-.title-text-wrap {
-  min-width: 0;
+.star-icon {
+  color: #f0c874;
+  font-size: 13px;
+  line-height: 1;
+  flex: 0 0 auto;
+  text-shadow: 0 0 8px rgba(240, 200, 116, 0.65);
 }
 
 .title-badge h1 {
@@ -1399,7 +1401,8 @@ body.sanctuary-mode #hud-top .glass-btn {
 .question-sub {
   font-size: 11.5px;
   color: #efd296;
-  margin-top: 2px;
+  margin-top: 1px;
+  max-width: 100%;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -1412,8 +1415,8 @@ body.sanctuary-mode #hud-top .glass-btn {
 
 .title-badge p#status-hint {
   font-size: 12px;
-  color: rgba(246, 232, 200, 0.82);
-  margin-top: 2px;
+  color: rgba(246, 232, 200, 0.85);
+  margin-top: 1px;
 }
 
 /* 3D 牌桌底部控制按鈕列 */
@@ -1504,108 +1507,6 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
 .compact-btn {
   padding: 9px 17px;
   font-size: 13px;
-}
-
-.icon-btn {
-  padding: 9px 15px;
-  font-size: 13px;
-}
-
-/* 手感調校面板（套用同款紅寶石鑲金油畫畫框） */
-#tuning-panel {
-  position: fixed;
-  top: calc(max(12px, env(safe-area-inset-top)) + 56px);
-  right: max(12px, env(safe-area-inset-right));
-  width: min(306px, calc(100vw - 24px));
-  max-height: calc(100vh - 150px);
-  overflow-y: auto;
-  touch-action: pan-y;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0;
-  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
-  border-image-slice: 180 196 180 196 fill;
-  border-image-width: 32px 36px;
-  border-image-repeat: stretch;
-  padding: 18px 20px;
-  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.88));
-  z-index: 60;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-#tuning-panel.hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px) scale(0.98);
-}
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(218, 181, 109, 0.3);
-}
-
-.panel-header h2 {
-  font-size: 14px;
-  font-weight: 700;
-  color: #f2d496;
-}
-
-.close-btn {
-  background: transparent;
-  border: none;
-  color: rgba(244, 232, 200, 0.82);
-  font-size: 16px;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-.control-group {
-  margin-bottom: 12px;
-}
-
-.control-group label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: rgba(246, 233, 204, 0.9);
-  margin-bottom: 5px;
-}
-
-.control-group input[type="range"] {
-  width: 100%;
-  accent-color: #dfaf56;
-  height: 6px;
-  cursor: pointer;
-  touch-action: pan-x;
-}
-
-.control-row {
-  margin: 12px 0 14px;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  cursor: pointer;
-  color: rgba(246, 233, 204, 0.92);
-}
-
-.checkbox-label input[type="checkbox"] {
-  accent-color: #dfaf56;
-  width: 16px;
-  height: 16px;
-}
-
-.reset-btn {
-  width: 100%;
-  padding: 9px 14px;
-  font-size: 12.5px;
 }
 
 @media (max-width: 480px) {
