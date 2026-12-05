@@ -33,7 +33,7 @@
           <div class="loading-bar-track">
             <div id="loading-bar-fill" class="loading-bar-fill"></div>
           </div>
-          <span id="loading-status-label" class="loading-status-label">✦ 點亮星光帳篷中</span>
+          <span id="loading-status-label" class="loading-status-label">✦ 點亮燭火中</span>
         </div>
       </div>
     </div>
@@ -42,18 +42,18 @@
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>
 
-    <!-- 階段 3 (注入意念)：按牌誠心默念三次與由中心向外擴散的粉彩呼吸光暈 -->
+    <!-- 階段 3 (注入意念)：按牌默念三次與由中心向外擴散的粉彩呼吸光暈 -->
     <div id="meditation-layer" class="hidden" aria-live="polite">
       <canvas id="meditation-aura-canvas"></canvas>
       <div class="meditation-prompt-wrap">
         <div class="meditation-ornament">✦</div>
         <p id="meditation-main-text" class="meditation-main-text">
-          請按著牌組，在心中誠心默念三次你的問題
+          輕按牌組，在心中默念三次你想問的事
         </p>
         <p id="meditation-sub-text" class="meditation-sub-text"></p>
       </div>
       <div id="meditation-bottom-hint" class="meditation-bottom-hint">
-        手指輕按中央牌背開始冥想
+        長按牌背注入心念，默念完鬆開手指即可
       </div>
     </div>
 
@@ -79,11 +79,11 @@
           <div class="sanctuary-card-header">
             <div class="persona-badge">
               <span class="persona-dot" id="soraya-status-dot"></span>
-              <span class="persona-name">占卜師 索拉雅</span>
-              <span class="persona-state" id="soraya-status-text">溫暖傾聽中</span>
+              <span class="persona-name">索拉雅</span>
+              <span class="persona-state" id="soraya-status-text">傾聽中</span>
             </div>
             <button id="btn-skip-consult" class="ghost-link-btn" type="button">
-              直接隨機洗牌 ➔
+              直接洗牌 ➔
             </button>
           </div>
 
@@ -96,7 +96,7 @@
               type="text"
               enterkeyhint="send"
               autocomplete="off"
-              placeholder="和索拉雅說說你想問的事…"
+              placeholder="說說你心裡想問的事…"
             />
             <button id="consult-send-btn" type="submit" class="send-btn">送出</button>
           </form>
@@ -114,8 +114,8 @@
           <div class="sanctuary-card-header">
             <div class="persona-badge">
               <span class="persona-dot" id="reading-status-dot"></span>
-              <span class="persona-name">索拉雅的牌陣解讀</span>
-              <span class="persona-state" id="reading-status-text">準備解讀中</span>
+              <span class="persona-name">索拉雅</span>
+              <span class="persona-state" id="reading-status-text">思考中…</span>
             </div>
             <span id="reading-spread-name" class="reading-spread-pill"></span>
           </div>
@@ -128,7 +128,7 @@
           <!-- 講完後於對話框下方浮現兩個按鈕：詳細結果 / 再占一次 -->
           <div id="reading-footer" class="reading-footer hidden">
             <button id="btn-detail-result" type="button" class="glass-btn secondary-btn reading-action-btn">
-              ✦ 詳細結果
+              詳細結果
             </button>
             <button id="btn-new-consultation" type="button" class="glass-btn primary-btn reading-action-btn">
               ✦ 再占一次
@@ -138,8 +138,8 @@
       </div>
     </section>
 
-    <!-- 全畫面書頁形式「詳細結果」展示層：依序介紹每張牌在牌陣的意義＋完整解析結果＋底部關閉按鈕 -->
-    <div id="detail-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="占卜詳細結果書頁">
+    <!-- 全畫面「詳細結果」展示層：依序介紹每張牌在牌陣的意義＋完整解析結果＋底部關閉按鈕 -->
+    <div id="detail-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="詳細結果">
       <div class="detail-book-frame">
         <div id="detail-book-scroll" class="detail-book-scroll">
           <div id="detail-book-body" class="detail-book-body"></div>
@@ -152,7 +152,7 @@
       </div>
     </div>
 
-    <!-- 牌陣揭曉完畢進入索拉雅解牌階段時的純黑過場幕（Fade Out 成黑 -> Fade In 開始解說） -->
+    <!-- 牌陣揭曉完畢進入索拉雅解牌階段時的純黑過場幕 -->
     <div id="stage-black-curtain" class="stage-black-curtain" aria-hidden="true"></div>
 
     <!-- 3D 牌桌頂部狀態與牌陣引導列（左右置中） -->
@@ -160,11 +160,11 @@
       <div class="title-badge">
         <div class="title-head-row">
           <span class="star-icon">✦</span>
-          <h1 id="spread-title">塔羅占卜流程</h1>
+          <h1 id="spread-title">時間之流三牌陣</h1>
           <span class="star-icon">✦</span>
         </div>
         <p id="question-sub" class="question-sub hidden"></p>
-        <p id="status-hint">點擊牌堆或下方按鈕，將牌打散成一攤</p>
+        <p id="status-hint">輕觸牌堆開始洗牌</p>
         <div id="slot-pills" class="slot-pills hidden"></div>
       </div>
     </header>
@@ -179,7 +179,7 @@
           重新提問
         </button>
         <button id="btn-primary" class="glass-btn primary-btn">
-          ✦ 打散洗牌
+          ✦ 開始洗牌
         </button>
       </div>
     </div>

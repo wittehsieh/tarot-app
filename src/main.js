@@ -651,15 +651,15 @@ function startMeditationRitual(questionText) {
     meditationLayerEl.classList.remove('hidden', 'dissipating', 'is-holding', 'prompt-faded');
   }
   if (meditationMainTextEl) {
-    meditationMainTextEl.textContent = '請按著牌組，在心中誠心默念三次你的問題';
+    meditationMainTextEl.textContent = '輕按牌組，在心中默念三次你想問的事';
   }
   if (meditationSubTextEl) {
     meditationSubTextEl.textContent = questionText
       ? `「${questionText}」`
-      : '靜下心緒，在心中默想此刻最想尋求指引的事';
+      : '靜下心來，想著此刻最想尋求指引的事';
   }
   if (meditationBottomHintEl) {
-    meditationBottomHintEl.textContent = '手指輕按中央牌背開始冥想';
+    meditationBottomHintEl.textContent = '長按牌背注入心念，默念完鬆開手指即可';
   }
   if (meditationAuraCtx && meditationAuraCanvas) {
     meditationAuraCtx.clearRect(0, 0, meditationAuraCanvas.width, meditationAuraCanvas.height);
@@ -860,13 +860,13 @@ function setSorayaUiState(mode, dimBackground = false) {
 
   if (mode === 'THINKING') {
     sorayaStatusDot.classList.add('thinking');
-    sorayaStatusText.textContent = '輕闔雙眼沉思中…';
+    sorayaStatusText.textContent = '沉思中…';
   } else if (mode === 'SPEAKING') {
     sorayaStatusDot.classList.remove('thinking');
-    sorayaStatusText.textContent = '溫柔回應中';
+    sorayaStatusText.textContent = '回應中';
   } else {
     sorayaStatusDot.classList.remove('thinking');
-    sorayaStatusText.textContent = '溫暖傾聽中';
+    sorayaStatusText.textContent = '傾聽中';
   }
 }
 
@@ -952,7 +952,7 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
 function startSorayaOpeningGreeting() {
   if (chatHistory.length > 0 || flow.stage !== FLOW_STAGES.CLARIFY) return;
   const greeting =
-    '歡迎來到星光帳篷，我是索拉雅。先深呼吸一下，跟我說說——今天你心裡帶著什麼想釐清的事來到這裡呢？';
+    '歡迎來到星光帳篷，我是索拉雅。先坐下來深呼吸一下吧——今天是什麼事牽動著你，想來聽聽牌怎麼說呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
   typewriteAssistantBubble(greeting);
 }
@@ -976,7 +976,7 @@ consultForm.addEventListener('submit', async (e) => {
   setSorayaUiState('THINKING', true);
   const thinkingBubble = document.createElement('div');
   thinkingBubble.className = 'chat-bubble assistant typing-indicator';
-  thinkingBubble.textContent = '索拉雅正傾聽並梳理你的心緒…';
+  thinkingBubble.textContent = '正在細聽你的心緒…';
   consultMessagesEl.appendChild(thinkingBubble);
   scrollChatToBottom();
 
@@ -1050,14 +1050,14 @@ function openDetailBookModal() {
     detailBookCloseTimer = null;
   }
 
-  const spreadTitle = currentSpread ? currentSpread.name : '塔羅牌陣解析';
+  const spreadTitle = currentSpread ? currentSpread.name : '牌陣解讀';
   const questionHtml = activeQuestionText
-    ? `<div class="book-question">所問之事：${escapeHtml(activeQuestionText)}</div>`
+    ? `<div class="book-question">「${escapeHtml(activeQuestionText)}」</div>`
     : '';
 
   const cardsHtml = theater.drawnItems
     .map((item, idx) => {
-      const info = getCardInSpreadMeaningZh(item, idx, currentSpread);
+      const info = getCardInSpreadMeaningZh(item, idx);
       const revCls = item.isReversed ? 'rev' : '';
       return `
         <article class="book-card-entry">
@@ -1090,15 +1090,15 @@ function openDetailBookModal() {
 
   detailBookBodyEl.innerHTML = `
     <header class="book-header">
-      <div class="book-eyebrow">✦ 星光塔羅帳篷 · 占卜詳解書頁 ✦</div>
+      <div class="book-eyebrow">✦ 星光塔羅帳篷 ✦</div>
       <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
       ${questionHtml}
     </header>
 
-    <div class="book-chapter-heading">壹 · 牌陣逐張牌義詳解</div>
+    <div class="book-chapter-heading">各牌位牌義</div>
     <div class="book-cards-list">${cardsHtml}</div>
 
-    <div class="book-chapter-heading">貳 · 索拉雅完整解析</div>
+    <div class="book-chapter-heading">完整解讀</div>
     <div class="book-reading-list">${sectionsHtml}</div>
 
     <div class="book-end-ornament">— ✦ —</div>
@@ -1226,7 +1226,7 @@ function startReadingStreamInto(containerEl, sections, runId) {
         }
         isReadingStreamComplete = true;
         if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-        if (readingStatusText) readingStatusText.textContent = '牌陣解析完成';
+        if (readingStatusText) readingStatusText.textContent = '解讀完成';
         setSorayaUiState('IDLE', false);
 
         // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
@@ -1290,7 +1290,7 @@ async function enterStage7FullReading() {
   readingPanel.classList.remove('hidden');
 
   if (readingStatusDot) readingStatusDot.classList.add('thinking');
-  if (readingStatusText) readingStatusText.textContent = '靜心思考中…';
+  if (readingStatusText) readingStatusText.textContent = '思考中…';
 
   // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
   sorayaStage.setActive(true);
@@ -1336,7 +1336,7 @@ async function enterStage7FullReading() {
   // 顯示柔和呼吸感應列，維持閉眼微暗沉思至少滿 2 秒（若真實 API 超過 2 秒則自然等待至回應抵達）
   const waitHintEl = document.createElement('div');
   waitHintEl.className = 'reading-thinking-wait';
-  waitHintEl.textContent = '✦ 索拉雅正靜心梳理牌意中… ✦';
+  waitHintEl.textContent = '✦ 正在梳理牌意脈絡… ✦';
   readingContentEl.appendChild(waitHintEl);
   if (!userTouchedReadingBox && readingScrollEl) {
     readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
@@ -1353,8 +1353,8 @@ async function enterStage7FullReading() {
     readingRes = {
       sections: [
         {
-          title: '✦ 牌陣感應稍受干擾',
-          body: '剛才星光帳篷的訊號稍微晃動了一下，你可以點擊下方「詳細結果」查看每張牌在牌陣中的意義，或再占一次。'
+          title: '✦ 連線稍有中斷',
+          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看「詳細結果」裡的單張牌義，或再占一次。'
         }
       ]
     };
@@ -1370,7 +1370,7 @@ async function enterStage7FullReading() {
   document.body.classList.remove('soraya-contemplating');
   sorayaStage.awakenToFullBrightness('SPEAKING');
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-  if (readingStatusText) readingStatusText.textContent = '溫柔解讀中';
+  if (readingStatusText) readingStatusText.textContent = '解讀中';
 
   const sectionsFlowEl = document.createElement('div');
   sectionsFlowEl.className = 'reading-sections-flow';
@@ -1449,10 +1449,10 @@ function syncHudByMode() {
   const drawnCount = theater.drawnItems.length;
 
   if (currentSpread) {
-    spreadTitleEl.textContent = `${currentSpread.name}（共 ${totalSlots} 張）`;
+    spreadTitleEl.textContent = `${currentSpread.name} · 共 ${totalSlots} 張`;
   }
   if (activeQuestionText) {
-    questionSubEl.textContent = `問題：${activeQuestionText}`;
+    questionSubEl.textContent = `「${activeQuestionText}」`;
     questionSubEl.classList.remove('hidden');
   } else {
     questionSubEl.classList.add('hidden');
@@ -1463,22 +1463,22 @@ function syncHudByMode() {
   btnPrimary.style.display = '';
 
   if (mode === 'STACKED') {
-    statusHint.textContent = `${currentSpread ? currentSpread.desc : ''} · 點擊牌堆或「打散洗牌」開始`;
+    statusHint.textContent = `${currentSpread ? currentSpread.desc : ''} · 輕觸牌堆開始洗牌`;
     btnSecondary.textContent = '重新提問';
-    btnPrimary.textContent = '✦ 打散洗牌';
+    btnPrimary.textContent = '✦ 開始洗牌';
     borderLineMat.opacity = flow.stage === FLOW_STAGES.MEDITATE ? 0.0 : 0.20;
   } else if (mode === 'SHUFFLING') {
-    statusHint.textContent = `默想問題並搓洗塔羅牌，完成後點擊下方「✦ 收牌並展開」`;
+    statusHint.textContent = '一面默想問題，一面隨心撥洗牌組';
     btnSecondary.textContent = '重新提問';
-    btnPrimary.textContent = '✦ 收牌並展開';
+    btnPrimary.textContent = '✦ 收牌展開';
     borderLineMat.opacity = 0.24;
   } else if (mode === 'GATHERING' || mode === 'STACK_PAUSE') {
-    statusHint.textContent = '正在依桌面位置收攏塔羅牌並整理正逆位…';
+    statusHint.textContent = '正在收攏牌組…';
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.14;
   } else if (mode === 'FANNING') {
-    statusHint.textContent = '正在展開牌列，準備依序抽取牌陣…';
+    statusHint.textContent = '正在展開牌列…';
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.08;
@@ -1490,28 +1490,28 @@ function syncHudByMode() {
     if (drawnCount >= totalSlots) {
       btnSecondary.style.display = 'none';
       if (postDrawStage === 'DISMISS_DECK' || postDrawStage === 'PRE_REVEAL_PAUSE') {
-        statusHint.textContent = '已抽齊牌陣，塔羅師正在收起剩餘牌組…';
+        statusHint.textContent = '正在收起剩餘牌組…';
       } else {
-        statusHint.textContent = `已抽出第 ${totalSlots}/${totalSlots} 張，正在收妥卡牌…`;
+        statusHint.textContent = '牌陣已選齊，正在收妥卡牌…';
       }
     } else {
       btnSecondary.textContent = '重新洗牌';
       const nextSlot = currentSpread.slots[drawnCount];
       // 抽牌期間維持單一穩定提示，不在手指按住或拉動卡牌時頻繁切換文字
-      statusHint.textContent = `請抽第 ${drawnCount + 1}/${totalSlots} 張【${nextSlot.label}】：滑動選牌，往上拉出後放開`;
+      statusHint.textContent = `第 ${drawnCount + 1} 張「${nextSlot.label}」— 滑動挑牌，往上拉出後放開`;
     }
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
     if (theater.stage === 'INTRO_DIM') {
-      statusHint.textContent = '牌陣已就位，聚光燈準備揭曉牌面…';
+      statusHint.textContent = '牌陣已就位，即將揭曉牌面…';
     } else if (theater.stage === 'SEQUENTIAL_FLIP') {
       const idx = theater.currentRevealIdx;
       const slot = currentSpread.slots[Math.min(idx, totalSlots - 1)];
-      statusHint.textContent = `正在揭曉第 ${idx + 1}/${totalSlots} 張【${slot.label}】（輕點畫面可加速）`;
+      statusHint.textContent = `第 ${idx + 1} 張「${slot.label}」`;
     } else if (theater.stage === 'COMPLETE') {
-      statusHint.textContent = '牌面已全數揭曉，準備進入索拉雅解讀…';
+      statusHint.textContent = '牌面已全數揭曉';
     }
   }
 }
@@ -1639,7 +1639,7 @@ enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
     const pct = Math.min(100, Math.round((doneUnits / totalUnits) * 100));
     if (loadingBarFillEl) loadingBarFillEl.style.width = `${pct}%`;
     if (loadingStatusLabelEl) {
-      loadingStatusLabelEl.textContent = `✦ 點亮星光帳篷中 · ${pct}%`;
+      loadingStatusLabelEl.textContent = `✦ 點亮燭火中 · ${pct}%`;
     }
   }
 
@@ -1680,7 +1680,7 @@ enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
   sorayaStage.update(0.016, performance.now());
 
   if (loadingBarFillEl) loadingBarFillEl.style.width = '100%';
-  if (loadingStatusLabelEl) loadingStatusLabelEl.textContent = '✦ 燭火已亮，請入座';
+  if (loadingStatusLabelEl) loadingStatusLabelEl.textContent = '✦ 燭火已暖，請入座';
 
   const elapsed = performance.now() - startMs;
   if (elapsed < 2300) {

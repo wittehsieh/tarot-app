@@ -198,7 +198,7 @@ export class RevealTheater {
     const labelCanvas = document.createElement('canvas');
     labelCanvas.width = 600;
     labelCanvas.height = 176;
-    drawSlotBadgeCanvas(labelCanvas, `${slotIdx + 1}. ${slot.label}`, '待翻開', 'pending');
+    drawSlotBadgeCanvas(labelCanvas, `${slotIdx + 1}. ${slot.label}`, '待揭曉', 'pending');
 
     const labelTex = new THREE.CanvasTexture(labelCanvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
@@ -404,12 +404,11 @@ export class RevealTheater {
 
   showCloseupBanner(item) {
     if (!this.closeupBannerEl) return;
-    const total = this.drawnItems.length;
     const orientText = item.isReversed ? '逆位' : '正位';
     const orientClass = item.isReversed ? 'rev-tag' : 'up-tag';
     const meaningZh = getCardShortMeaningZh(item.deckCard.enName, item.isReversed) || item.slot.hint;
     this.closeupBannerEl.innerHTML = `
-      <div class="cb-slot">第 ${item.slotIdx + 1}/${total} 張 · 【${item.slot.label}】</div>
+      <div class="cb-slot">第 ${item.slotIdx + 1} 張 · ${item.slot.label}</div>
       <div class="cb-name">${item.deckCard.zhName}</div>
       <div class="cb-orient ${orientClass}">${orientText}</div>
       <div class="cb-desc">${meaningZh}</div>
