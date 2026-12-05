@@ -247,19 +247,19 @@ debugInstanced.renderOrder = 3;
 debugInstanced.visible = false;
 scene.add(debugInstanced);
 
-// 扇形預選抽牌時的金色微光高亮外框
+// 抽牌拉出距離原位達 0.75 牌高時亮起的金色微光邊框
 const highlightTex = createCardHighlightTexture();
-const highlightGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.18, CARD_LENGTH * 1.12);
+const highlightGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.24, CARD_LENGTH * 1.16);
 highlightGeo.rotateX(-Math.PI / 2);
 const highlightMat = new THREE.MeshBasicMaterial({
   map: highlightTex,
   transparent: true,
-  opacity: 0.92,
-  depthTest: true,
+  opacity: 0,
+  depthTest: false,
   depthWrite: false
 });
 const highlightMesh = new THREE.Mesh(highlightGeo, highlightMat);
-highlightMesh.renderOrder = 4;
+highlightMesh.renderOrder = 12;
 highlightMesh.visible = false;
 scene.add(highlightMesh);
 
@@ -1745,7 +1745,7 @@ function syncHudByMode() {
       btnSecondary.textContent = '重新洗牌';
       const nextSlot = currentSpread.slots[drawnCount];
       // 抽牌期間維持單一穩定提示，不在手指按住或拉動卡牌時頻繁切換文字
-      statusHint.textContent = `第 ${drawnCount + 1} 張「${nextSlot.label}」— 滑動挑牌，往上拉出後放開`;
+      statusHint.textContent = `第 ${drawnCount + 1} 張「${nextSlot.label}」— 按住牌往上拉出，亮框後放開選取`;
     }
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
@@ -2294,7 +2294,7 @@ function animate(now) {
     }
   }
 
-  // 更新預選／慢拉抽牌金色微光外框（抽齊牌陣瞬間立即鎖死關閉，絕不殘留金框）
+  // 更新抽牌金色發光邊框：僅在按著牌拉出距離原位 >= 0.75 牌高時亮起，低於該高度即柔和暗下
   const hl = physics.highlightedCard;
   if (
     physics.mode === 'FANNED' &&
@@ -2303,15 +2303,15 @@ function animate(now) {
     deckDismissProgress <= 0 &&
     hl &&
     !hl.isDrawn &&
-    hl.fanPull > 0.05
+    hl.borderGlow > 0.006
   ) {
     highlightMesh.visible = true;
-    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.5 + 0.0004, hl.z);
+    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.28 + 0.001, hl.z);
     highlightMesh.rotation.set(0, hl.angle, 0);
-    const pullRatio = Math.min(1, hl.fanPull / Math.max(0.2, physics.params.fanPullDist));
-    const extraGlow = hl.pullProgress || 0;
-    highlightMesh.scale.setScalar(1.0 + extraGlow * 0.045);
-    highlightMat.opacity = Math.min(1.0, 0.86 * pullRatio + extraGlow * 0.14);
+    const glow = Math.min(1, hl.borderGlow);
+    const subtleBreath = 0.96 + 0.04 * Math.sin(now * 0.007);
+    highlightMesh.scale.setScalar(0.992 + glow * 0.016);
+    highlightMat.opacity = Math.min(1.0, glow * 0.98 * subtleBreath);
   } else {
     highlightMesh.visible = false;
   }

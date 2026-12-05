@@ -7,6 +7,8 @@ export const CARD_WIDTH = 0.78;
 export const CARD_LENGTH = 1.36;
 export const CARD_THICKNESS = 0.008;
 export const CARD_CORNER_R = 0.065;
+// 抽牌階段需拉出距離原位約 0.75 牌高的高度距離，邊框才會亮起並進入放手可選取狀態
+export const DRAW_THRESHOLD_DIST = CARD_LENGTH * 0.75;
 
 const HALF_W = CARD_WIDTH * 0.5;
 const HALF_L = CARD_LENGTH * 0.5;
@@ -28,7 +30,7 @@ export class TarotShufflePhysics {
       pushForce: 0.30,        // 碰撞體推牌力道
       dragStiffness: 11.0,    // 壓住牌時的彈簧跟手度
       cardToCard: 0.10,       // 牌推牌連鎖反應強度
-      fanPullDist: 0.62,      // 抽牌預選突出距離
+      fanPullDist: 0.24,      // 橫向滑過牌列時的輕微觸覺浮起距離（遠低於 0.75 牌高門檻）
       fanWaveSpeed: 9.6       // 抽牌波動回落速度
     };
 
@@ -90,6 +92,9 @@ export class TarotShufflePhysics {
         fanShiftU: 0,
         pullProgress: 0,
         pullOffsetX: 0,
+        isDrawArmed: false,     // 是否已拉出達 >= 0.75 牌高門檻（放手即選取）
+        borderGlow: 0,          // 金色邊框亮度 (0..1)
+        returningToSlot: false, // 低於門檻放手時平滑飛回原位狀態
         isReversed: false,      // 洗牌後收牌決定的正逆位
         vx: 0,
         vz: 0,
@@ -211,6 +216,9 @@ export class TarotShufflePhysics {
       c.fanShiftU = 0;
       c.pullProgress = 0;
       c.pullOffsetX = 0;
+      c.isDrawArmed = false;
+      c.borderGlow = 0;
+      c.returningToSlot = false;
       c.isReversed = false;
       c.rank = i;
       c.scatterImpulseDone = true;
@@ -257,6 +265,9 @@ export class TarotShufflePhysics {
       const c = this.cards[i];
       c.pullProgress = 0;
       c.pullOffsetX = 0;
+      c.isDrawArmed = false;
+      c.borderGlow = 0;
+      c.returningToSlot = false;
       if (c.fanPullVel > 0) c.fanPullVel = 0;
     }
   }
@@ -517,6 +528,9 @@ export class TarotShufflePhysics {
       c.fanShiftU = 0;
       c.pullProgress = 0;
       c.pullOffsetX = 0;
+      c.isDrawArmed = false;
+      c.borderGlow = 0;
+      c.returningToSlot = false;
 
       c.angle = normalizeAngle(c.angle);
       c.fanStartX = c.x;
@@ -592,7 +606,7 @@ export class TarotShufflePhysics {
       return { hitCard: null };
     }
 
-    // 展開展示狀態：支援「手指滑過牌列 ➔ 持續按著往上慢慢把該張牌拉出即完成抽牌（亦保留單點確認相容）」
+    // 展開展示狀態：按著牌拉出距離原位 >= 0.75 牌高時邊框亮起，放開即選取；低於此高度邊框暗下，放開則飛回原處
     if (this.mode === 'FANNED') {
       if (!this.canDrawCards) {
         return { hitCard: null };
@@ -603,20 +617,17 @@ export class TarotShufflePhysics {
           ? this.cards.find((c) => !c.isDrawn && c.rank === hitRank)
           : null;
 
-      const alreadyHoveredOut =
-        pointerType === 'mouse' &&
-        hitCard &&
-        hitCard.fanPull >= this.params.fanPullDist * 0.42;
-      const armedRankAtDown =
-        hitRank >= 0 && (hitRank === this.selectedFanRank || alreadyHoveredOut)
-          ? hitRank
-          : -1;
+      if (hitCard) {
+        hitCard.returningToSlot = false;
+      }
 
-      if (hitRank >= 0 && this.selectedFanRank !== hitRank) {
+      if (hitRank >= 0) {
         this.selectedFanRank = hitRank;
         if (typeof this.onPreselectChange === 'function') {
           this.onPreselectChange(hitCard);
         }
+      } else {
+        this.selectedFanRank = -1;
       }
 
       this.pointers.set(pointerId, {
@@ -634,10 +645,9 @@ export class TarotShufflePhysics {
         anchorX: worldX,
         anchorZ: worldZ,
         pullingRank: -1,
-        pullExtra: 0,
-        completedDraw: false,
-        armedRankAtDown,
-        didSlideAway: false,
+        pullTargetDist: 0,
+        initialLift: hitCard ? Math.max(0, hitCard.fanPull) : 0,
+        maxRawUp: 0,
         pinnedCard: null,
         lastFanRank: hitRank,
         downTime: performance.now()
@@ -715,6 +725,9 @@ export class TarotShufflePhysics {
     card.fanPullVel = 0;
     card.pullProgress = 0;
     card.pullOffsetX = 0;
+    card.isDrawArmed = false;
+    card.borderGlow = 0;
+    card.returningToSlot = false;
     this.selectedFanRank = -1;
     this.highlightedCard = null;
     this.isPullingCard = false;
@@ -736,48 +749,38 @@ export class TarotShufflePhysics {
 
     if (this.mode === 'FANNED') {
       if (!this.canDrawCards) {
+        this.selectedFanRank = -1;
         this.isPullingCard = false;
         this.isPullReadyToRelease = false;
         this.pointers.delete(pointerId);
         return;
       }
       const wasPullingRank = p.pullingRank;
-      const pullExtraAtUp = p.pullExtra;
-      const vzAtUp = p.vz;
 
       this.isPullingCard = false;
       this.isPullReadyToRelease = false;
+      this.pointers.delete(pointerId);
 
-      if (this.canDrawCards && wasPullingRank >= 0) {
+      if (wasPullingRank >= 0) {
         const pulledCard = this.cards.find((c) => !c.isDrawn && c.rank === wasPullingRank);
-        const readyByDist = pulledCard && pulledCard.pullProgress >= 1.0;
-        const readyByFlick = pullExtraAtUp >= 0.48 && vzAtUp < -2.6;
-
-        this.pointers.delete(pointerId);
-        if (readyByDist || readyByFlick) {
-          // 往上拉出到位後「手指放開」才正式抽出卡牌！
+        if (pulledCard && pulledCard.isDrawArmed) {
+          // 已拉出距離原位 >= 0.75 牌高且邊框亮起：放開手指即正式選取這張牌
           this.confirmDrawCardByRank(wasPullingRank);
-        } else if (typeof this.onPreselectChange === 'function') {
-          this.onPreselectChange(pulledCard || null);
+          return;
         }
-        return;
+        // 未達或已拖回低於 0.75 牌高高度：取消選取，讓卡牌平滑飛回原位
+        if (pulledCard) {
+          pulledCard.isDrawArmed = false;
+          pulledCard.returningToSlot = true;
+        }
       }
 
-      const moveDist = Math.hypot(p.x - p.startX, p.z - p.startZ);
-      const hitRankAtUp = this.findFanCardRankAt(p.x, p.z);
-
-      // 相容保留：若該牌先前已停在突出預選狀態，單純輕點該牌也可抽出
-      if (
-        this.canDrawCards &&
-        p.armedRankAtDown >= 0 &&
-        !p.didSlideAway &&
-        moveDist < 0.14 &&
-        hitRankAtUp === p.armedRankAtDown
-      ) {
-        this.pointers.delete(pointerId);
-        this.confirmDrawCardByRank(p.armedRankAtDown);
-        return;
+      // 若僅輕觸或橫向滑過未拉滿 0.75 牌高，放開後亦全部歸回原位
+      this.selectedFanRank = -1;
+      if (typeof this.onPreselectChange === 'function') {
+        this.onPreselectChange(null);
       }
+      return;
     }
 
     if (p.pinnedCard && p.pinnedCard.pinnedBy === pointerId) {
@@ -1103,6 +1106,9 @@ export class TarotShufflePhysics {
       c.fanShiftU = 0;
       c.pullProgress = 0;
       c.pullOffsetX = 0;
+      c.isDrawArmed = false;
+      c.borderGlow = 0;
+      c.returningToSlot = false;
     }
     this.lastHoverRank = -1;
     this.fanSweepActivity = 0;
@@ -1190,11 +1196,12 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 多排階梯抽牌預選、二階彈簧波浪與「持續按住往上慢拉、放開手指才抽出」手勢互動
+   * 多排階梯抽牌手勢互動：
+   * 1) 橫向滑過牌列僅有微幅觸覺起伏（邊框不發光）
+   * 2) 按住牌往上拉出距離原位 >= 0.75 牌高 (DRAW_THRESHOLD_DIST = 1.02) 時，牌的金色邊框才會亮起，此時放開即選取該張牌
+   * 3) 若持續拖曳回低於 0.75 牌高的高度，邊框亮度隨即暗下；此時放開則平滑飛回原位
    */
   stepFannedInteraction(dt) {
-    const DRAW_EXTRA_PULL = 0.88;
-
     if (!this.canDrawCards) {
       if (this.pointers.size > 0) this.pointers.clear();
       this.hoverPoint = null;
@@ -1217,13 +1224,9 @@ export class TarotShufflePhysics {
       }
     }
 
-    let targetRank = this.selectedFanRank;
+    let targetRank = -1;
 
     if (activeTouch) {
-      if (Math.hypot(activeTouch.x - activeTouch.startX, activeTouch.z - activeTouch.startZ) > 0.16) {
-        activeTouch.didSlideAway = true;
-      }
-
       if (activeTouch.pullingRank < 0) {
         const hitRank = this.findFanCardRankAt(activeTouch.x, activeTouch.z);
 
@@ -1239,19 +1242,19 @@ export class TarotShufflePhysics {
         const upDelta = activeTouch.anchorZ - activeTouch.z;
         const sideDelta = Math.abs(activeTouch.x - activeTouch.anchorX);
 
-        // 當手指在某張牌上轉為明顯往上拖移 (-Z) 時，鎖定該張牌進入「慢拉抽出」狀態（不會誤跳到上一排）
+        // 當手指在某張牌上轉為往上拖移 (-Z) 時，鎖定該張牌進入拖曳拉牌狀態
         if (
           this.canDrawCards &&
           activeTouch.anchorRank >= 0 &&
-          upDelta >= 0.16 &&
-          upDelta > sideDelta * 1.12
+          upDelta >= 0.12 &&
+          upDelta > sideDelta * 0.90
         ) {
           activeTouch.pullingRank = activeTouch.anchorRank;
-          activeTouch.didSlideAway = true;
+          const lockCard = this.cards.find((c) => !c.isDrawn && c.rank === activeTouch.pullingRank);
+          activeTouch.initialLift = lockCard ? Math.max(0, lockCard.fanPull) : 0;
+          activeTouch.maxRawUp = upDelta;
+          if (lockCard) lockCard.returningToSlot = false;
         } else if (hitRank >= 0) {
-          if (activeTouch.armedRankAtDown >= 0 && hitRank !== activeTouch.armedRankAtDown) {
-            activeTouch.didSlideAway = true;
-          }
           if (activeTouch.lastFanRank >= 0 && activeTouch.lastFanRank !== hitRank) {
             this.injectFanSweepWave(activeTouch.lastFanRank, hitRank, 1.0);
           } else if (activeTouch.lastFanRank < 0) {
@@ -1261,6 +1264,9 @@ export class TarotShufflePhysics {
             activeTouch.anchorRank = hitRank;
             activeTouch.anchorX = activeTouch.x;
             activeTouch.anchorZ = activeTouch.z;
+            const nextCard = this.cards.find((c) => !c.isDrawn && c.rank === hitRank);
+            activeTouch.initialLift = nextCard ? Math.max(0, nextCard.fanPull) : 0;
+            activeTouch.maxRawUp = 0;
           }
           activeTouch.lastFanRank = hitRank;
           if (this.selectedFanRank !== hitRank) {
@@ -1276,14 +1282,48 @@ export class TarotShufflePhysics {
 
       if (activeTouch.pullingRank >= 0) {
         const rawUp = activeTouch.anchorZ - activeTouch.z;
-        if (rawUp < 0.05) {
-          // 若手指又推回原牌列高度，平滑解除拉牌鎖定，可無縫繼續左右滑動挑牌
+        if (rawUp > activeTouch.maxRawUp) {
+          activeTouch.maxRawUp = rawUp;
+        }
+        if (activeTouch.maxRawUp >= 0.30) {
+          activeTouch.initialLift = 0;
+        }
+
+        const hitRankNow = this.findFanCardRankAt(activeTouch.x, activeTouch.z);
+        if (
+          rawUp <= 0.04 &&
+          activeTouch.maxRawUp < 0.36 &&
+          hitRankNow >= 0 &&
+          hitRankNow !== activeTouch.pullingRank &&
+          Math.abs(activeTouch.vx) > Math.abs(activeTouch.vz) * 1.15
+        ) {
+          // 僅在微幅試拉後直接推回原列並明顯橫移至鄰牌時，無縫切換回橫滑挑牌
+          const prevCard = this.cards.find((c) => !c.isDrawn && c.rank === activeTouch.pullingRank);
+          if (prevCard) {
+            prevCard.isDrawArmed = false;
+            prevCard.returningToSlot = true;
+          }
           activeTouch.pullingRank = -1;
-          activeTouch.pullExtra = 0;
+          activeTouch.pullTargetDist = 0;
+          activeTouch.anchorRank = hitRankNow;
           activeTouch.anchorX = activeTouch.x;
           activeTouch.anchorZ = activeTouch.z;
+          activeTouch.lastFanRank = hitRankNow;
+          activeTouch.maxRawUp = 0;
+          targetRank = hitRankNow;
+          this.selectedFanRank = hitRankNow;
         } else {
-          activeTouch.pullExtra = Math.max(0, rawUp - 0.12) * 1.08;
+          // 1:1 連續跟隨手指高度（往上拉超過 0.75 牌高或再往下拖回原位皆平滑貼合指尖）
+          if (rawUp >= 0) {
+            const carryLift =
+              Math.max(0, activeTouch.initialLift - rawUp) *
+              clamp(1 - rawUp / 0.55, 0, 1) *
+              clamp(rawUp / 0.08, 0, 1);
+            activeTouch.pullTargetDist = rawUp + carryLift;
+          } else {
+            activeTouch.pullTargetDist = Math.max(-0.30, rawUp * 0.58);
+          }
+
           targetRank = activeTouch.pullingRank;
           if (this.selectedFanRank !== targetRank) {
             this.selectedFanRank = targetRank;
@@ -1294,14 +1334,20 @@ export class TarotShufflePhysics {
           }
         }
       }
-    } else if (this.hoverPoint) {
-      const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
-      if (hoverRank >= 0) {
-        if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
-          this.injectFanSweepWave(this.lastHoverRank, hoverRank, 0.85);
+    } else {
+      // 未按住任何手指時不保留突出預選牌，確保放手後卡牌完整歸位
+      this.selectedFanRank = -1;
+      if (this.hoverPoint) {
+        const hoverRank = this.findFanCardRankAt(this.hoverPoint.x, this.hoverPoint.z);
+        if (hoverRank >= 0) {
+          if (this.lastHoverRank >= 0 && this.lastHoverRank !== hoverRank) {
+            this.injectFanSweepWave(this.lastHoverRank, hoverRank, 0.75);
+          }
+          this.lastHoverRank = hoverRank;
+          targetRank = hoverRank;
+        } else {
+          this.lastHoverRank = -1;
         }
-        this.lastHoverRank = hoverRank;
-        targetRank = hoverRank;
       } else {
         this.lastHoverRank = -1;
       }
@@ -1317,23 +1363,31 @@ export class TarotShufflePhysics {
     const dampRise = 2 * 0.94 * omegaRise;
     const stiffRise = omegaRise * omegaRise;
 
-    const omegaFall = waveSpeed * 0.58;
+    const omegaFall = waveSpeed * 0.72;
     const dampFall = 2 * 0.96 * omegaFall;
     const stiffFall = omegaFall * omegaFall;
 
-    // 手指持續往上拉牌時的跟手彈簧參數（細膩順滑跟隨手指慢拉速度）
-    const omegaDrag = 20.0;
-    const dampDrag = 2 * 0.95 * omegaDrag;
+    // 低於 0.75 牌高放開手指時，俐落柔順飛回原位的彈簧參數
+    const omegaReturn = 14.5;
+    const dampReturn = 2 * 0.93 * omegaReturn;
+    const stiffReturn = omegaReturn * omegaReturn;
+
+    // 手指按著拖曳卡牌時的緊密貼手彈簧參數（往上拉出與往下拖回皆即時跟手）
+    const omegaDrag = 28.0;
+    const dampDrag = 2 * 0.96 * omegaDrag;
     const stiffDrag = omegaDrag * omegaDrag;
 
     const shiftEase = Math.min(1, dt * (waveSpeed * 1.25));
     let currentHighlighted = null;
+    let highestGlow = 0;
     let nextPullReady = false;
     const activePullRank = activeTouch ? activeTouch.pullingRank : -1;
     const activePullCard =
       activePullRank >= 0 ? this.cards.find((c) => !c.isDrawn && c.rank === activePullRank) : null;
     const activePullProg = activePullCard ? activePullCard.pullProgress : 0;
     const targetRow = targetRank >= 0 ? this.tierSlots[targetRank]?.row : -1;
+    const maxDeckRestY =
+      CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + this.activeCount * LAYER_STEP;
 
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
@@ -1343,89 +1397,132 @@ export class TarotShufflePhysics {
       const diff = sameRow ? c.rank - targetRank : 999;
       const absDiff = Math.abs(diff);
 
+      const basePose = this.getTierPose(c.rank, 0);
       let targetPull = 0;
       let targetShiftSlot = 0;
 
       if (isBeingPulled) {
-        const basePoseForClamp = this.getTierPose(c.rank, 0);
         const maxPullToTop = Math.max(
-          pullDist + DRAW_EXTRA_PULL * 1.25,
-          basePoseForClamp.z + this.visibleHalfZ + 0.35
+          DRAW_THRESHOLD_DIST * 2.25,
+          basePose.z + this.visibleHalfZ + 1.4
         );
-        targetPull = Math.min(pullDist + activeTouch.pullExtra, maxPullToTop);
-        currentHighlighted = c;
-      } else if (sameRow) {
+        targetPull = clamp(activeTouch.pullTargetDist, -0.32, maxPullToTop);
+      } else if (sameRow && !c.returningToSlot) {
         if (absDiff === 0) {
           targetPull = pullDist;
-          currentHighlighted = c;
         } else {
           const rippleBell =
-            Math.exp(-absDiff * absDiff * 0.38) * pullDist * 0.50 * this.fanSweepActivity;
-          const steadyNeighbor = absDiff === 1 ? 0.035 : 0;
+            Math.exp(-absDiff * absDiff * 0.38) * pullDist * 0.55 * this.fanSweepActivity;
+          const steadyNeighbor = absDiff === 1 ? 0.03 : 0;
           targetPull = Math.max(steadyNeighbor, rippleBell);
 
           const sign = diff > 0 ? 1 : -1;
           const partStrength =
-            0.68 * (1 - this.fanSweepActivity * 0.5) * (1 - activePullProg * 0.65);
+            0.52 * (1 - this.fanSweepActivity * 0.45) * (1 - activePullProg * 0.65);
           targetShiftSlot = sign * partStrength * Math.exp(-(absDiff - 1) * 0.45);
         }
       }
 
       const isRising = targetPull > c.fanPull;
-      const k = isBeingPulled ? stiffDrag : isRising ? stiffRise : stiffFall;
-      const d = isBeingPulled ? dampDrag : isRising ? dampRise : dampFall;
+      let k;
+      let d;
+      if (isBeingPulled) {
+        k = stiffDrag;
+        d = dampDrag;
+      } else if (c.returningToSlot) {
+        k = stiffReturn;
+        d = dampReturn;
+      } else if (isRising) {
+        k = stiffRise;
+        d = dampRise;
+      } else {
+        k = stiffFall;
+        d = dampFall;
+      }
 
       const accel = k * (targetPull - c.fanPull) - d * c.fanPullVel;
       c.fanPullVel += accel * dt;
       c.fanPull += c.fanPullVel * dt;
 
-      if (c.fanPull < 0) {
-        c.fanPull = 0;
-        if (c.fanPullVel < 0) c.fanPullVel = 0;
-      } else if (!isBeingPulled && c.pullProgress <= 0.01 && c.fanPull > pullDist * 1.14) {
-        c.fanPull = pullDist * 1.14;
-        if (c.fanPullVel > 0) c.fanPullVel = 0;
+      if (!isBeingPulled && !c.returningToSlot) {
+        if (c.fanPull < 0) {
+          c.fanPull = 0;
+          if (c.fanPullVel < 0) c.fanPullVel = 0;
+        } else if (c.fanPull > pullDist * 1.18) {
+          c.fanPull = pullDist * 1.18;
+          if (c.fanPullVel > 0) c.fanPullVel = 0;
+        }
       }
 
       c.fanShiftU += (targetShiftSlot - c.fanShiftU) * shiftEase;
       const pose = this.getTierPose(c.rank, c.fanShiftU);
 
+      c.pullProgress = clamp(Math.max(0, c.fanPull) / DRAW_THRESHOLD_DIST, 0, 1);
+
       if (isBeingPulled) {
-        const actualExtra = Math.max(0, c.fanPull - pullDist * 0.72);
-        c.pullProgress = clamp(
-          Math.min(activeTouch.pullExtra, actualExtra) / DRAW_EXTRA_PULL,
-          0,
-          1
-        );
         const followT = smoothstep(clamp(c.pullProgress * 1.35, 0, 1));
-        const followRatio = lerp(0.42, 0.78, c.pullProgress);
-        const targetOffX = clamp(activeTouch.x - pose.x, -1.1, 1.1) * followRatio * followT;
-        c.pullOffsetX += (targetOffX - c.pullOffsetX) * Math.min(1, dt * 16);
+        const targetOffX = clamp(activeTouch.x - activeTouch.anchorX, -1.6, 1.6) * 0.82 * followT;
+        c.pullOffsetX += (targetOffX - c.pullOffsetX) * Math.min(1, dt * 20);
       } else {
-        c.pullProgress = clamp((c.fanPull - pullDist) / DRAW_EXTRA_PULL, 0, 1);
-        c.pullOffsetX += (0 - c.pullOffsetX) * Math.min(1, dt * 12);
+        const returnEase = c.returningToSlot ? Math.min(1, dt * 15) : Math.min(1, dt * 12);
+        c.pullOffsetX += (0 - c.pullOffsetX) * returnEase;
+        if (
+          c.returningToSlot &&
+          Math.abs(c.fanPull) < 0.008 &&
+          Math.abs(c.fanPullVel) < 0.04 &&
+          Math.abs(c.pullOffsetX) < 0.008
+        ) {
+          c.fanPull = 0;
+          c.fanPullVel = 0;
+          c.pullOffsetX = 0;
+          c.returningToSlot = false;
+        }
       }
 
-      const dirX = lerp(pose.nx, 0, c.pullProgress);
-      const dirZ = lerp(pose.nz, -1, c.pullProgress);
+      const alignStraight = smoothstep(c.pullProgress);
+      const dirX = lerp(pose.nx, 0, alignStraight);
+      const dirZ = lerp(pose.nz, -1, alignStraight);
       const baseY = CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + c.rank * LAYER_STEP;
-      const liftT = smoothstep(clamp(c.pullProgress * 2.2, 0, 1));
+      const liftT =
+        isBeingPulled || c.returningToSlot
+          ? smoothstep(clamp(Math.abs(c.fanPull) / 0.30, 0, 1))
+          : 0;
 
       c.x = pose.x + dirX * c.fanPull + c.pullOffsetX;
       c.z = pose.z + dirZ * c.fanPull;
-      c.y = lerp(baseY, 0.22, liftT);
+      c.y = lerp(baseY, maxDeckRestY + 0.08, liftT);
 
       const straightAngle = c.isReversed
         ? c.fanRevOffset >= 0
           ? Math.PI
           : -Math.PI
         : 0;
-      c.angle = lerp(pose.angle + c.fanRevOffset, straightAngle, smoothstep(c.pullProgress));
+      c.angle = lerp(pose.angle + c.fanRevOffset, straightAngle, alignStraight);
       c.tiltX = 0;
       c.tiltZ = 0;
 
-      if (isBeingPulled && c.pullProgress >= 1.0) {
+      // 精確計算卡牌相對原位向上拉出的真實高度距離：達 >= 0.75 牌高 (1.02) 時亮起邊框，低於此高度則暗下
+      const pulledHeightFromOrigin = basePose.z - c.z;
+      const armedNow = isBeingPulled && pulledHeightFromOrigin >= DRAW_THRESHOLD_DIST - 0.006;
+      c.isDrawArmed = armedNow;
+
+      const targetGlow = armedNow ? 1.0 : 0.0;
+      const glowRate = targetGlow > c.borderGlow ? 11.5 : 8.5;
+      c.borderGlow += (targetGlow - c.borderGlow) * Math.min(1, dt * glowRate);
+      if (c.borderGlow < 0.004 && targetGlow === 0) {
+        c.borderGlow = 0;
+      }
+
+      if (armedNow) {
         nextPullReady = true;
+      }
+
+      if (isBeingPulled) {
+        currentHighlighted = c;
+        highestGlow = Math.max(highestGlow, c.borderGlow);
+      } else if (!activePullCard && c.borderGlow > highestGlow) {
+        highestGlow = c.borderGlow;
+        currentHighlighted = c;
       }
     }
 

@@ -278,11 +278,11 @@ export function createCardShadowTexture() {
 }
 
 /**
- * 建立扇形預選牌的金色微光外框貼圖
+ * 建立抽牌拉出達門檻時的金色微光邊框貼圖（緊貼卡牌外緣圓角，中央透明不遮蔽牌背圖案）
  */
 export function createCardHighlightTexture() {
-  const w = 256;
-  const h = 420;
+  const w = 280;
+  const h = 460;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -290,19 +290,34 @@ export function createCardHighlightTexture() {
 
   ctx.clearRect(0, 0, w, h);
 
-  // 外層柔和金光暈
+  const rx = 25.5;
+  const ry = 30.0;
+  const rw = w - rx * 2;
+  const rh = h - ry * 2;
+  const r = 19;
+
+  // 外層溫暖金光暈
   ctx.save();
-  ctx.filter = 'blur(10px)';
-  ctx.strokeStyle = 'rgba(255, 216, 125, 0.95)';
-  ctx.lineWidth = 14;
-  roundRectPath(ctx, 24, 24, w - 48, h - 48, 22);
+  ctx.filter = 'blur(12px)';
+  ctx.strokeStyle = 'rgba(255, 210, 112, 0.95)';
+  ctx.lineWidth = 16;
+  roundRectPath(ctx, rx, ry, rw, rh, r);
+  ctx.stroke();
+  ctx.restore();
+
+  // 中層柔亮金光邊
+  ctx.save();
+  ctx.filter = 'blur(4px)';
+  ctx.strokeStyle = 'rgba(255, 232, 162, 0.96)';
+  ctx.lineWidth = 7;
+  roundRectPath(ctx, rx, ry, rw, rh, r);
   ctx.stroke();
   ctx.restore();
 
   // 內層銳利亮金邊線
-  ctx.strokeStyle = '#fff3c4';
-  ctx.lineWidth = 4.5;
-  roundRectPath(ctx, 24, 24, w - 48, h - 48, 22);
+  ctx.strokeStyle = '#fff6d4';
+  ctx.lineWidth = 4.2;
+  roundRectPath(ctx, rx, ry, rw, rh, r);
   ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);
