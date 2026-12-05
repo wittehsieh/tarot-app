@@ -369,12 +369,13 @@ export class RevealTheater {
       spreadCardScale = 0.92;
     }
 
+    const zBias = isPortrait ? -0.22 : -0.10;
     for (const item of this.drawnItems) {
       const coord = isPortrait ? item.slot.portrait : item.slot.landscape;
       const maxX = Math.max(0.95, this.visibleHalfX - CARD_WIDTH * 0.56);
       const maxZ = Math.max(1.5, this.visibleHalfZ - CARD_LENGTH * 0.42);
       item.spreadX = clamp(coord.x, -maxX, maxX);
-      item.spreadZ = clamp(coord.z, -maxZ, maxZ);
+      item.spreadZ = clamp(coord.z + zBias, -maxZ, maxZ);
       item.spreadScale = spreadCardScale;
     }
   }

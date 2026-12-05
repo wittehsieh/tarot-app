@@ -1517,7 +1517,7 @@ body.sanctuary-mode #hud-top {
 /* 3D 牌桌底部控制按鈕列 */
 #hud-bottom-wrap {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1527,6 +1527,11 @@ body.sanctuary-mode #hud-top {
   pointer-events: none;
   z-index: 10;
   transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+/* 牌陣單張展示完成後的「✦ 開始解讀」按鈕適度往上提，避免貼在螢幕最底緣 */
+body[data-stage="6_SINGLE_REVEAL"] #hud-bottom-wrap {
+  bottom: calc(clamp(50px, 8dvh, 80px) + env(safe-area-inset-bottom, 0px));
 }
 
 body.closeup-active #hud-bottom-wrap,
