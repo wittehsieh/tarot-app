@@ -24,7 +24,8 @@ import {
   getSorayaContemplationLine,
   getCardInSpreadMeaningZh,
   buildDailyGuidanceDrawBrief,
-  buildQuickSpreadDrawBrief
+  buildQuickSpreadDrawBrief,
+  isTarotDebugMode
 } from './sorayaEngine.js';
 import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
@@ -33,6 +34,13 @@ import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
 import uiOilPatchUrl from './assets/ui/oil_canvas_patch.webp';
 
 const MAX_CARDS = 78;
+const IS_DEBUG_MODE = isTarotDebugMode();
+
+if (IS_DEBUG_MODE) {
+  document.body.classList.add('debug-mode');
+  const debugBadgeEl = document.getElementById('debug-mode-badge');
+  if (debugBadgeEl) debugBadgeEl.classList.remove('hidden');
+}
 
 // ==================== 1. 初始化場景、相機與渲染器 ====================
 const container = document.getElementById('canvas-container');
@@ -1306,13 +1314,72 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
   scrollChatToBottom();
 }
 
+/**
+ * 僅在 Debug 離線測試模式 (?debug=1) 啟用：在索拉雅說完開場提問後附帶 10 大牌陣快速測試選單
+ */
+function appendDebugSpreadSelectorList() {
+  if (!IS_DEBUG_MODE || !consultMessagesEl || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  const existing = consultMessagesEl.querySelector('.spread-quick-picker');
+  if (existing) existing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'spread-quick-picker';
+
+  const header = document.createElement('div');
+  header.className = 'spread-quick-header';
+  header.textContent = '✦ DEBUG 離線測試：可直接點選任一牌陣測流程（亦可輸入文字測離線問診）';
+  wrap.appendChild(header);
+
+  const list = document.createElement('div');
+  list.className = 'spread-quick-list';
+
+  for (const spread of TAROT_SPREADS) {
+    const itemBtn = document.createElement('button');
+    itemBtn.type = 'button';
+    itemBtn.className = 'spread-quick-item';
+    const descText =
+      spread.id === 'single_guidance_1'
+        ? '抽取今日整體運勢與當下最需要注意的事'
+        : spread.desc;
+
+    itemBtn.innerHTML = `
+      <span class="sq-top">
+        <span class="sq-name">${escapeHtml(spread.name)}</span>
+        <span class="sq-count">${spread.slots.length} 張</span>
+      </span>
+      <span class="sq-desc">${escapeHtml(descText)}</span>
+    `;
+
+    itemBtn.addEventListener('click', () => {
+      if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
+      consultInput.blur();
+      const userDraft =
+        consultInput.value.trim() ||
+        chatHistory
+          .filter((m) => m.role === 'user')
+          .map((m) => m.text)
+          .join('，');
+      const brief = buildQuickSpreadDrawBrief(spread.id, userDraft);
+      enterStage3Meditate(spread, brief);
+    });
+
+    list.appendChild(itemBtn);
+  }
+
+  wrap.appendChild(list);
+  consultMessagesEl.appendChild(wrap);
+  consultMessagesEl.scrollTop = 0;
+}
+
 function startSorayaOpeningGreeting() {
   if (chatHistory.length > 0 || flow.stage !== FLOW_STAGES.CLARIFY) return;
   const greeting =
     '歡迎來到星光帳篷，我是索拉雅。先坐下來深呼吸一下吧——今天是什麼事牽動著你，想來聽聽牌怎麼說呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
   typewriteAssistantBubble(greeting, () => {
-    if (
+    if (IS_DEBUG_MODE) {
+      appendDebugSpreadSelectorList();
+    } else if (
       flow.stage === FLOW_STAGES.CLARIFY &&
       !isConsultBusy &&
       typeof window.matchMedia === 'function' &&

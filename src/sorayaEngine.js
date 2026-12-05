@@ -817,13 +817,37 @@ export function getCardInSpreadMeaningZh(item, slotIdx) {
 const DEFAULT_CLOUD_WORKER_BASE = 'https://tarot-soraya-api.sengallery.workers.dev';
 
 /**
+ * 判斷目前是否為純離線流程測試模式（網址含 ?debug=1、?debug=true、?debug 或 ?mode=debug）
+ * 啟用時完全不呼叫任何真實 Gemini API，零 Token 消耗，專供測試完整互動與動畫流程。
+ */
+export function isTarotDebugMode() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('debug')) {
+      const val = (params.get('debug') || '').trim().toLowerCase();
+      if (val !== '0' && val !== 'false') return true;
+    }
+    const mode = (params.get('mode') || '').trim().toLowerCase();
+    return mode === 'debug' || mode === 'offline';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * 解析後端 Gemini API 端點網址：
+ * 0. 若處於 Debug 模式 (`?debug=1`)，直接回傳 `null` 強制走純離線引擎、絕不呼叫真 API
  * 1. 支援網址參數 `?api=https://xxx.workers.dev` 臨時指定並寫入 sessionStorage
  * 2. 支援環境變數 `VITE_TAROT_API_BASE` 覆寫
  * 3. 本機開發 / 區網手機預覽（localhost / 127.0.0.1 / 192.168.x.x 等）自動走本機 `/api/...`
  * 4. 線上正式版（如 GitHub Pages）預設自動連線至已部署的 Cloudflare Worker (`DEFAULT_CLOUD_WORKER_BASE`)
  */
 function resolveTarotApiEndpoint(endpointPath) {
+  if (isTarotDebugMode()) {
+    return null;
+  }
+
   let configuredBase = '';
 
   if (typeof window !== 'undefined') {
