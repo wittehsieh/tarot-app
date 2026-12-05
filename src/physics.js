@@ -11,7 +11,8 @@ export const CARD_CORNER_R = 0.065;
 const HALF_W = CARD_WIDTH * 0.5;
 const HALF_L = CARD_LENGTH * 0.5;
 const CARD_RADIUS = Math.hypot(HALF_W, HALF_L);
-const LAYER_STEP = 0.0012;
+const LAYER_STEP = 0.0026;
+const FLAT_BASE_CLEARANCE = 0.006;
 // 矩形轉動慣量 I = m * (w^2 + l^2) / 12，假設 m = 1
 const CARD_INERTIA = (CARD_WIDTH * CARD_WIDTH + CARD_LENGTH * CARD_LENGTH) / 12;
 
@@ -292,7 +293,7 @@ export class TarotShufflePhysics {
       c.scatterImpulseDone = true;
 
       if (wasShuffling) {
-        c.y = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+        c.y = CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + c.rank * LAYER_STEP;
       }
 
       c.gatherStartX = c.x;
@@ -898,7 +899,7 @@ export class TarotShufflePhysics {
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
       const stackY = (c.rank + 0.5) * CARD_THICKNESS;
-      const flatY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      const flatY = CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + c.rank * LAYER_STEP;
       const baseRankY = lerp(stackY, flatY, this.scatterFlatten);
 
       // 只有位於全場最頂層 (rank === topRank) 的牌才允許額外微懸浮高度，絕不跨越上層牌
@@ -1050,7 +1051,7 @@ export class TarotShufflePhysics {
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
       const stackY = (c.rank + 0.5) * CARD_THICKNESS;
-      const flatY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      const flatY = CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + c.rank * LAYER_STEP;
 
       const info = this.tierSlots[c.rank];
       const rowDelay = info ? info.row * 0.07 : 0;
@@ -1407,7 +1408,7 @@ export class TarotShufflePhysics {
 
       const dirX = lerp(pose.nx, 0, c.pullProgress);
       const dirZ = lerp(pose.nz, -1, c.pullProgress);
-      const baseY = CARD_THICKNESS * 0.5 + c.rank * LAYER_STEP;
+      const baseY = CARD_THICKNESS * 0.5 + FLAT_BASE_CLEARANCE + c.rank * LAYER_STEP;
       const liftT = smoothstep(clamp(c.pullProgress * 2.2, 0, 1));
 
       c.x = pose.x + dirX * c.fanPull + c.pullOffsetX;

@@ -44,7 +44,7 @@ const closeupBannerEl = document.getElementById('closeup-card-banner');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#070913');
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 2.5, 26);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 3.2, 24);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -176,7 +176,10 @@ const shadowMat = new THREE.MeshBasicMaterial({
   map: shadowTex,
   transparent: true,
   opacity: 0.42,
-  depthWrite: false
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  polygonOffsetUnits: -2
 });
 const shadowInstanced = new THREE.InstancedMesh(shadowGeo, shadowMat, MAX_CARDS);
 shadowInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -649,9 +652,6 @@ function prepareDeckScatterDown() {
     const dx = c.x * 0.10 + (Math.random() - 0.5) * 0.42;
     const swayAmp = (Math.random() - 0.5) * 0.14;
     const spinYaw = c.x * 0.032 + (Math.random() - 0.5) * 0.24;
-    const flutterTiltX = -0.042 - Math.random() * 0.04;
-    const flutterTiltZ = (Math.random() - 0.5) * 0.075;
-    const liftPeak = 0.018 + Math.random() * 0.026;
 
     deckScatterOutSpecs[i] = {
       delay,
@@ -659,10 +659,7 @@ function prepareDeckScatterDown() {
       dx,
       dz,
       swayAmp,
-      spinYaw,
-      flutterTiltX,
-      flutterTiltZ,
-      liftPeak
+      spinYaw
     };
 
     if (delay + duration > maxEndTime) {
@@ -1536,7 +1533,7 @@ function syncHudByMode() {
     borderLineMat.opacity = 0.08;
     updateFannedHudClearance();
   } else if (mode === 'FANNED') {
-    borderLineMat.opacity = 0.08;
+    borderLineMat.opacity = drawnCount >= totalSlots ? 0.0 : 0.08;
     btnPrimary.style.display = 'none';
 
     if (drawnCount >= totalSlots) {
@@ -2016,10 +2013,19 @@ function animate(now) {
       let rAngle = c.angle;
       let rTiltX = c.tiltX;
       let rTiltZ = c.tiltZ;
+      let scaleY = 1.0;
 
       if (isScatteringOut) {
         // 抽完牌陣後，剩餘卡牌由最下排往最上排依序輕柔鬆開，零初速柔順滑落出畫面下緣 (+Z)
+        // 全程保持牌面絕對水平 (rTiltX=0, rTiltZ=0) 且依 rank 嚴格單調分層、縮減卡身厚度小於層距，徹底根除 Z-fighting
         const spec = deckScatterOutSpecs[i];
+        const rankLiftBlend = Math.min(1, deckDismissElapsed * 8.0);
+        const strictRankY = 0.016 + c.rank * 0.0055;
+        ry = c.y + (strictRankY - c.y) * rankLiftBlend;
+        rTiltX = 0;
+        rTiltZ = 0;
+        scaleY = 0.30;
+
         if (spec) {
           const u = Math.max(
             0,
@@ -2028,15 +2034,11 @@ function animate(now) {
           // 零初速柔順起步 (C1 連續餘弦緩入混合柔二次曲線)，如羽毛般自然飄落無頓挫
           const easeZ = 0.58 * (1 - Math.cos(u * Math.PI * 0.5)) + 0.42 * (u * u);
           const easeLateral = u * u * (3 - 2 * u);
-          const floatArc = Math.sin(u * Math.PI);
           const swayX = spec.swayAmp * Math.sin(u * Math.PI * 1.15);
 
           rx = c.x + spec.dx * easeLateral + swayX;
           rz = c.z + spec.dz * easeZ;
-          ry = c.y + spec.liftPeak * floatArc;
           rAngle = c.angle + spec.spinYaw * easeLateral;
-          rTiltX = c.tiltX + spec.flutterTiltX * floatArc;
-          rTiltZ = c.tiltZ + spec.flutterTiltZ * floatArc;
         } else {
           rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH + 2.0);
         }
@@ -2045,21 +2047,24 @@ function animate(now) {
           meditationAuraAlpha *
           (0.006 + 0.008 * (0.5 - 0.5 * Math.cos(meditationElapsed * 1.48))) *
           (i / Math.max(1, activeCount));
+      } else if (physics.mode === 'FANNED' || physics.mode === 'SHUFFLING') {
+        // 平鋪與展開狀態下讓卡身 Y 厚度小於 LAYER_STEP (0.0026)，杜絕重疊滑動時側邊與頂面穿插閃爍
+        scaleY = 0.28;
       }
 
       dummyObj.position.set(rx, ry, rz);
       dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
-      dummyObj.scale.setScalar(1.0);
+      dummyObj.scale.set(1.0, scaleY, 1.0);
       dummyObj.updateMatrix();
       cardInstanced.setMatrixAt(i, dummyObj.matrix);
       if (debugInstanced.visible) {
         debugInstanced.setMatrixAt(i, dummyObj.matrix);
       }
 
-      const shadowOffset = Math.min(0.11, ry * 0.35);
-      shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0015, rz + shadowOffset);
+      const shadowOffset = Math.min(0.06, c.y * 0.28);
+      shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0032, rz + shadowOffset);
       shadowDummy.rotation.set(0, rAngle, 0);
-      const sScale = 1.0 + Math.min(0.07, ry * 0.25);
+      const sScale = 1.0 + Math.min(0.04, c.y * 0.18);
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
       shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
