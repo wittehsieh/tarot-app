@@ -369,16 +369,19 @@ body.stage7-black-seed .sanctuary-top-crest {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
-/* ==================== 厚塗油畫紅寶石立體鑲金對話框面板（嚴格限制於畫面下半部，絕不遮擋上半部角色） ==================== */
+/* ==================== 厚塗油畫紅寶石立體鑲金對話框面板（固定約 10 行文字高度，嚴格位於下半部不遮擋角色） ==================== */
 .sanctuary-card {
   flex: 0 0 auto;
   width: min(532px, 100%);
-  max-height: 43dvh;
+  height: min(384px, 48vh);
+  height: min(384px, 48svh);
+  min-height: min(300px, 44dvh);
+  max-height: min(384px, 48svh, calc(100dvh - 52px));
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 14px 18px 14px;
+  gap: 6px;
+  padding: 12px 17px 12px;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 0;
@@ -394,10 +397,8 @@ body.stage7-black-seed .sanctuary-top-crest {
   display: none;
 }
 
-/* 解牌對話框同樣嚴格維持在畫面下半部 (44dvh)，完整保留上半部索拉雅與聚光桌沿，內部牌陣與解讀統一上下滑動 */
+/* 解牌對話框與問診對話框維持一致的固定尺寸（約可一次閱讀 10 行連續段落文字） */
 .reading-card {
-  height: 44dvh;
-  max-height: 44dvh;
   padding: 12px 17px 12px;
   gap: 6px;
 }
@@ -529,7 +530,7 @@ body.stage7-black-seed .sanctuary-top-crest {
 
 /* ==================== 油畫筆觸手稿風對話訊息區 ==================== */
 .chat-messages {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   touch-action: pan-y;
@@ -537,16 +538,16 @@ body.stage7-black-seed .sanctuary-top-crest {
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   padding: 2px 4px 2px 2px;
 }
 
 .chat-bubble {
-  max-width: 90%;
-  padding: 9px 13px;
+  max-width: 92%;
+  padding: 8px 12px;
   font-family: var(--font-serif);
   font-size: 14px;
-  line-height: 1.62;
+  line-height: 1.6;
   letter-spacing: 0.02em;
   word-break: break-word;
   user-select: text;
@@ -782,14 +783,14 @@ body.stage7-black-seed .sanctuary-top-crest {
   font-size: 13px;
   font-weight: 700;
   color: #f6d184;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   letter-spacing: 0.06em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .reading-section p {
   font-size: 13.5px;
-  line-height: 1.68;
+  line-height: 1.62;
   color: #f8ecd4;
   white-space: pre-line;
   user-select: text;
@@ -1619,12 +1620,14 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
     border-image-width: 8px 23px;
   }
   .sanctuary-card {
-    padding: 13px 15px 13px;
+    height: min(372px, 48vh);
+    height: min(372px, 48svh);
+    min-height: min(296px, 44dvh);
+    max-height: min(372px, 48svh, calc(100dvh - 50px));
+    padding: 11px 14px 11px;
     border-image-width: 30px 33px;
   }
   .reading-card {
-    height: 43dvh;
-    max-height: 43dvh;
     padding: 11px 14px 11px;
   }
   .chat-bubble {

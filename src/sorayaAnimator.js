@@ -635,8 +635,8 @@ export class SorayaStage2D {
     const viewAspect = w / Math.max(1, h);
 
     let scaleX, scaleY;
-    // 確保索拉雅頭頂至手肘桌面完整穩居畫面上半部，與下半部對話框零重疊
-    let offsetY = 0.010 - this.readingViewOffset;
+    // 確保索拉雅頭頂至手肘桌面完整穩居畫面上半部，與下半部固定 10 行高度對話框零重疊
+    let offsetY = -0.016;
 
     if (viewAspect <= STAGE_ASPECT) {
       // 直向手機螢幕：垂直完整對齊並水平滿版鋪開，四層景深 100% 鎖定對齊
@@ -646,7 +646,7 @@ export class SorayaStage2D {
       // 橫向與桌機螢幕：控制垂直縮放讓索拉雅手肘落於畫面中線上方，絕不被下半部對話框遮住
       scaleY = 1.06;
       scaleX = (STAGE_ASPECT / viewAspect) * scaleY;
-      offsetY = -0.015 - this.readingViewOffset * 0.5;
+      offsetY = -0.024;
     }
 
     return { scaleX, scaleY, offsetX: 0, offsetY };
