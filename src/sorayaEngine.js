@@ -469,6 +469,31 @@ function buildCrystallizedQuestion(userTexts, ctx, spreadId) {
 }
 
 /**
+ * 針對「對話框上方牌陣點擊拿近」：回傳該張牌在當前牌陣指定牌位中的專屬意義解析
+ */
+export function getCardInSpreadMeaningZh(item, slotIdx, spread) {
+  const enName = item.deckCard.enName;
+  const zhName = item.deckCard.zhName;
+  const orientZh = item.isReversed ? '逆位' : '正位';
+  const shortMeaning = getCardShortMeaningZh(enName, item.isReversed);
+  const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
+    element: `${zhName}的核心構圖`,
+    scene: `牌面中呈現出《${zhName}》鮮明的象徵姿態與能量流動`
+  };
+
+  const orientTone = item.isReversed
+    ? '以逆位落在此處，代表這股能量目前較偏向內在拉扯、尚未完全釋放，或提醒你留意過度與失衡之處。'
+    : '以正位落在此處，代表這股能量正清晰而直接地在這個環節發揮關鍵影響。';
+
+  return {
+    slotBadge: `第 ${slotIdx + 1} 張 ·【${item.slot.label}】`,
+    cardTitle: `${zhName}（${orientZh}）`,
+    slotRole: `${spread ? spread.name : '牌陣'}｜${item.slot.hint}`,
+    meaningText: `在代表「${item.slot.label}」（${item.slot.hint}）的位置出現《${zhName}》${orientZh}，核心訊息是：${shortMeaning}${orientTone}牌面上的「${visual.element}」也正呼應著你在此處的狀態。`
+  };
+}
+
+/**
  * 階段一：索拉雅純文字問診與牌陣推薦（離線智慧引擎，遵循 tarot-divination Skill）
  * @param {Array<{role: 'assistant'|'user', text: string}>} messages
  */
@@ -566,101 +591,79 @@ export async function sorayaConsult(messages) {
 }
 
 /**
- * 階段四：索拉雅視覺細節深度解牌（結合真實抽出的牌卡、正逆位、牌位與 RWS 牌面構圖）
+ * 階段四：產生索拉雅解牌結構化內容（目前先以擬真本地假資料即時串流呈現，後續可直接替換為真實 LLM 串流 API）
  */
-export async function sorayaReadSpread({ crystallizedQuestion, spread, drawnItems }) {
-  // 模擬索拉雅閉眼感應牌陣細節的自然停頓 (1.05 秒)
-  await delay(1050);
-
-  const questionText = crystallizedQuestion || `關於「${spread.name}」的核心指引`;
+export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawnItems }) {
+  const cleanQ = (crystallizedQuestion || '').replace(/[？?]+$/g, '').trim();
   const reversedCount = drawnItems.filter((it) => it.isReversed).length;
   const majorCount = drawnItems.filter((it) => it.deckCard.id.startsWith('major_')).length;
 
-  // 1. 建立每張牌的真實 RWS 視覺細節觀察 (observations)
-  const observations = drawnItems.map((item, idx) => {
-    const enName = item.deckCard.enName;
-    const zhName = item.deckCard.zhName;
-    const orientZh = item.isReversed ? '逆位' : '正位';
-    const shortMeaning = getCardShortMeaningZh(enName, item.isReversed);
-    const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
-      element: `${zhName}的核心構圖`,
-      scene: `牌面中呈現出《${zhName}》鮮明的象徵姿態與能量流動`
-    };
-
-    const orientNuance = item.isReversed
-      ? '因為這張牌以逆位出現，畫面裡原本外放的力量轉為向內收斂、遲疑或正在經歷鬆動調整。'
-      : '這張牌以正位呈現，畫面中的能量正直接而坦率地在這個位置上發揮作用。';
-
-    return {
-      slotLabel: `${idx + 1}. ${item.slot.label}`,
-      cardTitle: `${zhName}（${orientZh}）`,
-      card: enName,
-      imageUrl: item.deckCard.imageUrl,
-      isReversed: item.isReversed,
-      element: visual.element,
-      reason: `${visual.scene}。${orientNuance}`,
-      association: `放在「${item.slot.label}」這個位置來看，它在提醒你：${shortMeaning}`
-    };
-  });
-
-  // 2. 開場溫暖總結 (summary)
   const firstItem = drawnItems[0];
   const lastItem = drawnItems[drawnItems.length - 1];
-  const firstMeaning = getCardShortMeaningZh(firstItem.deckCard.enName, firstItem.isReversed);
   const lastMeaning = getCardShortMeaningZh(lastItem.deckCard.enName, lastItem.isReversed);
 
   let energyPreface = '';
   if (majorCount >= 2) {
-    energyPreface = `這次抽出的牌陣裡出現了 ${majorCount} 張大阿爾克那，代表這件事不只是表面上的日常小插曲，而是正觸動你生命裡一個相當重要的轉折課題。`;
+    energyPreface = `這次牌陣中浮現了 ${majorCount} 張大阿爾克那，代表這件事正觸動你生命裡相當關鍵的轉折課題。`;
   } else if (reversedCount > drawnItems.length / 2) {
-    energyPreface = '牌陣中有較多逆位牌浮現，顯示目前許多情緒與推進力還悶在心底或處於調整期，先別急著逼自己立刻看到結果。';
+    energyPreface =
+      '牌陣裡出現較多逆位牌，顯示許多情緒與推進力還在心底醞釀或處於調整期，先不用逼自己立刻看到定論。';
   } else {
-    energyPreface = '整體牌面的流動相當清晰，事情的脈絡其實比你原本擔心的還要更有跡可循。';
+    energyPreface = '整體牌面的能量流動相當順暢清晰，事情的脈絡其實比你原本擔心的更有跡可循。';
   }
 
-  const summary = `回應你所問的「${questionText}」——${energyPreface}從起始「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》一路走到「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》，牌面正溫柔地映照出：${lastMeaning}`;
+  const questionLead = cleanQ ? `針對你想釐清的問題——${cleanQ}。` : `透過這組「${spread.name}」，`;
+  const summaryBody = `${questionLead}${energyPreface}從起始「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》一路推進到「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》，牌面正溫柔地映照出：${lastMeaning}`;
 
-  // 3. 跨牌串聯深度解讀 (interpretation)
+  const slotDetailsBody = drawnItems
+    .map((item, idx) => {
+      const enName = item.deckCard.enName;
+      const zhName = item.deckCard.zhName;
+      const orientZh = item.isReversed ? '逆位' : '正位';
+      const shortMeaning = getCardShortMeaningZh(enName, item.isReversed);
+      const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
+        element: `${zhName}的核心構圖`,
+        scene: `牌面中呈現出《${zhName}》鮮明的象徵姿態`
+      };
+      return `【${idx + 1}. ${item.slot.label}｜${zhName}（${orientZh}）】\n牌面焦點在「${visual.element}」——${visual.scene}。落在此牌位提醒著你：${shortMeaning}`;
+    })
+    .join('\n\n');
+
   const paragraphs = [];
   if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [selfCard, otherCard, issueCard, futureCard] = drawnItems;
     paragraphs.push(
-      `先對照你們雙方的狀態：代表你的「${selfCard.slot.label}」抽到了《${selfCard.deckCard.zhName}》（${selfCard.isReversed ? '逆位' : '正位'}），${getCardShortMeaningZh(selfCard.deckCard.enName, selfCard.isReversed)}而對映在「${otherCard.slot.label}」的《${otherCard.deckCard.zhName}》（${otherCard.isReversed ? '逆位' : '正位'}），則顯示對方目前${getCardShortMeaningZh(otherCard.deckCard.enName, otherCard.isReversed)}兩張牌擺在一起看，就能發現彼此步伐與表達節奏上的微妙落差。`
+      `先對照雙方的鏡像位置：代表你的「${selfCard.slot.label}」是《${selfCard.deckCard.zhName}》（${selfCard.isReversed ? '逆位' : '正位'}），${getCardShortMeaningZh(selfCard.deckCard.enName, selfCard.isReversed)}而對映在「${otherCard.slot.label}」的《${otherCard.deckCard.zhName}》（${otherCard.isReversed ? '逆位' : '正位'}），則顯示對方目前${getCardShortMeaningZh(otherCard.deckCard.enName, otherCard.isReversed)}兩張牌對照之下，能看見彼此節奏與表達方式上的微妙落差。`
     );
     paragraphs.push(
-      `橫在你們中間的「${issueCard.slot.label}」是《${issueCard.deckCard.zhName}》（${issueCard.isReversed ? '逆位' : '正位'}），點出真正需要跨越的功課在於：${getCardShortMeaningZh(issueCard.deckCard.enName, issueCard.isReversed)}順著這個脈絡延伸到「${futureCard.slot.label}」的《${futureCard.deckCard.zhName}》，接下來關係並不是定局，而是隨著你們能否鬆開那份緊繃而展現新的互動空間。`
+      `橫在中間的「${issueCard.slot.label}」抽到《${issueCard.deckCard.zhName}》（${issueCard.isReversed ? '逆位' : '正位'}），點出真正需要跨越的功課在於：${getCardShortMeaningZh(issueCard.deckCard.enName, issueCard.isReversed)}順著這股脈絡走向「${futureCard.slot.label}」的《${futureCard.deckCard.zhName}》，只要願意先鬆開緊繃的預設，互動空間便會自然打開。`
     );
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
     const [core, pA1, pB1, pA2, pB2] = drawnItems;
     paragraphs.push(
-      `站在「${core.slot.label}」中央的是《${core.deckCard.zhName}》（${core.isReversed ? '逆位' : '正位'}），它先輕輕點破了你做決定時最核心的心境：${getCardShortMeaningZh(core.deckCard.enName, core.isReversed)}`
+      `位於底部「${core.slot.label}」的《${core.deckCard.zhName}》（${core.isReversed ? '逆位' : '正位'}），先點出了你面對抉擇時最核心的內在狀態：${getCardShortMeaningZh(core.deckCard.enName, core.isReversed)}`
     );
     paragraphs.push(
-      `如果踏上第一條路，過程中的《${pA1.deckCard.zhName}》到結果的《${pA2.deckCard.zhName}》顯示：${getCardShortMeaningZh(pA1.deckCard.enName, pA1.isReversed)}最終會帶往「${getCardShortMeaningZh(pA2.deckCard.enName, pA2.isReversed)}」的狀態；而若選擇另一條路，從《${pB1.deckCard.zhName}》走向《${pB2.deckCard.zhName}》，則會經歷「${getCardShortMeaningZh(pB1.deckCard.enName, pB1.isReversed)}」，並收穫「${getCardShortMeaningZh(pB2.deckCard.enName, pB2.isReversed)}」。兩條路沒有絕對的對錯，關鍵在於哪一種課題是你現階段更願意承擔並從中成長的。`
+      `往左側看選項 A，從《${pA1.deckCard.zhName}》到《${pA2.deckCard.zhName}》預示著：${getCardShortMeaningZh(pA1.deckCard.enName, pA1.isReversed)}最終走向「${getCardShortMeaningZh(pA2.deckCard.enName, pA2.isReversed)}」；而右側選項 B 從《${pB1.deckCard.zhName}》延伸至《${pB2.deckCard.zhName}》，則會經歷「${getCardShortMeaningZh(pB1.deckCard.enName, pB1.isReversed)}」，並帶來「${getCardShortMeaningZh(pB2.deckCard.enName, pB2.isReversed)}」。你可以點擊上方牌陣任一張牌細看兩條路徑的細節差異。`
     );
   } else {
-    const midLines = drawnItems
-      .map((it) => {
-        const o = it.isReversed ? '逆位' : '正位';
-        return `在「${it.slot.label}」上的《${it.deckCard.zhName}》（${o}），反映出${getCardShortMeaningZh(it.deckCard.enName, it.isReversed)}`;
-      })
-      .join('接著，');
-    paragraphs.push(midLines);
     paragraphs.push(
-      `把這幾張牌連起來看，你會發現眼前的卡頓並不是在否定你的努力，而是從《${firstItem.deckCard.zhName}》過渡到《${lastItem.deckCard.zhName}》之間必經的調頻過程。`
+      `把整個「${spread.name}」串聯起來看，從《${firstItem.deckCard.zhName}》過渡到《${lastItem.deckCard.zhName}》並不是毫無來由的跳躍，而是你內在狀態逐步沉澱、重新找回主導權的調頻過程。眼前的停頓或猶豫，其實都在替下一步累積更踏實的底氣。`
     );
   }
 
-  // 4. 溫和具體建議 (advice)
-  const advice = `接下來的這段時間，不妨把焦點先放回《${lastItem.deckCard.zhName}》給你的提醒——${lastMeaning}不需要逼自己一天之內把所有答案都想透，先從能讓你自己呼吸變平穩的一小步開始，當你的內在重心穩住了，外在局勢也會跟著明朗起來。`;
+  const adviceBody = `接下來的這段日子，不妨把重心先放回《${lastItem.deckCard.zhName}》給你的溫柔提醒——${lastMeaning}不需要逼自己一天之內想通所有細節，先從能讓你自己呼吸變平穩的一小步開始，當內在重心穩住了，答案自然會在行動中浮現。`;
 
-  return {
-    summary,
-    observations,
-    interpretation: paragraphs.join('\n\n'),
-    advice,
-    uncertainty: reversedCount >= 3 ? 'moderate' : 'low'
-  };
+  return [
+    { title: '✦ 核心總結', body: summaryBody },
+    { title: '✦ 各牌位視覺與牌義解析', body: slotDetailsBody },
+    { title: '✦ 牌陣整體脈絡串聯', body: paragraphs.join('\n\n') },
+    { title: '✦ 索拉雅的溫柔建議', body: adviceBody }
+  ];
+}
+
+export async function sorayaReadSpread({ crystallizedQuestion, spread, drawnItems }) {
+  return buildMockAiReadingSections({ crystallizedQuestion, spread, drawnItems });
 }
 
 function delay(ms) {

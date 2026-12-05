@@ -18,7 +18,11 @@ import {
 import { TAROT_SPREADS, pickRandomSpread } from './spreads.js';
 import { RevealTheater } from './revealTheater.js';
 import { SorayaStage2D } from './sorayaAnimator.js';
-import { sorayaConsult, sorayaReadSpread } from './sorayaEngine.js';
+import {
+  sorayaConsult,
+  getCardInSpreadMeaningZh,
+  buildMockAiReadingSections
+} from './sorayaEngine.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
 import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
 import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
@@ -289,6 +293,14 @@ const theater = new RevealTheater({
       physics.setMode('REVEAL');
       vignetteEl.classList.add('active');
       tuningPanel.classList.add('hidden');
+    } else if (info.stage === 'COMPLETE' && !hasAutoOpenedReading) {
+      hasAutoOpenedReading = true;
+      if (autoReadingTimer) clearTimeout(autoReadingTimer);
+      autoReadingTimer = setTimeout(() => {
+        if (appView === 'TABLE' && physics.mode === 'REVEAL' && theater.inspectingIdx < 0) {
+          openSorayaReadingView();
+        }
+      }, 780);
     }
     syncHudByMode();
   }
@@ -478,12 +490,22 @@ syncMeditationCanvasSize();
 window.addEventListener('resize', syncMeditationCanvasSize);
 
 const readingPanel = document.getElementById('reading-panel');
+const readingStatusDot = document.getElementById('reading-status-dot');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
-const readingCardsStripEl = document.getElementById('reading-cards-strip');
-const readingLoadingEl = document.getElementById('reading-loading');
+const readingSpreadBoardEl = document.getElementById('reading-spread-board');
+const readingScrollEl = document.getElementById('reading-scroll');
 const readingContentEl = document.getElementById('reading-content');
 const btnBackToSpread = document.getElementById('btn-back-to-spread');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
+
+// 對話框頂端牌陣點擊「拿近放大＋牌位意義」浮層 DOM
+const spreadZoomOverlayEl = document.getElementById('spread-card-zoom-overlay');
+const spreadZoomCardWrapEl = document.getElementById('spread-zoom-card-wrap');
+const spreadZoomCardImgEl = document.getElementById('spread-zoom-card-img');
+const szmSlotPillEl = document.getElementById('szm-slot-pill');
+const szmCardTitleEl = document.getElementById('szm-card-title');
+const szmSlotRoleEl = document.getElementById('szm-slot-role');
+const szmMeaningTextEl = document.getElementById('szm-meaning-text');
 
 // 建立索拉雅 2.5D 四層景深油畫舞台動畫器
 const sorayaStage = new SorayaStage2D({
@@ -504,6 +526,102 @@ let chatHistory = [];
 let isConsultBusy = false;
 let typewriterTimer = null;
 let speakEndTimeout = null;
+let readingStreamTimer = null;
+let isReadingStreamComplete = false;
+let hasAutoOpenedReading = false;
+let autoReadingTimer = null;
+
+// 牌陣點擊拿近 FLIP 動畫狀態
+let activeZoomSlotIdx = -1;
+let isZoomAnimating = false;
+let zoomCloseTimer = null;
+
+// 各牌陣於對話框頂端面板中的 2D 真實幾何配置（百分比座標 + 引導連線 + 專屬高度零壓縮）
+const SPREAD_2D_LAYOUTS = {
+  time_flow_3: {
+    boardH: 114,
+    cardW: 40,
+    cardH: 68,
+    coords: [
+      { x: 18, y: 50 },
+      { x: 50, y: 50 },
+      { x: 82, y: 50 }
+    ],
+    edges: [
+      [0, 1],
+      [1, 2]
+    ]
+  },
+  mind_body_spirit_3: {
+    boardH: 178,
+    cardW: 35,
+    cardH: 56,
+    coords: [
+      { x: 24, y: 74 },
+      { x: 76, y: 74 },
+      { x: 50, y: 26 }
+    ],
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 0]
+    ]
+  },
+  four_elements_4: {
+    boardH: 194,
+    cardW: 33,
+    cardH: 55,
+    coords: [
+      { x: 50, y: 23 },
+      { x: 18, y: 50 },
+      { x: 82, y: 50 },
+      { x: 50, y: 77 }
+    ],
+    edges: [
+      [0, 1],
+      [0, 2],
+      [1, 3],
+      [2, 3],
+      [0, 3],
+      [1, 2]
+    ]
+  },
+  relationship_mirror_4: {
+    boardH: 182,
+    cardW: 34,
+    cardH: 56,
+    coords: [
+      { x: 27, y: 25 },
+      { x: 73, y: 25 },
+      { x: 27, y: 75 },
+      { x: 73, y: 75 }
+    ],
+    edges: [
+      [0, 1],
+      [0, 2],
+      [1, 3],
+      [2, 3]
+    ]
+  },
+  two_paths_5: {
+    boardH: 194,
+    cardW: 33,
+    cardH: 54,
+    coords: [
+      { x: 50, y: 76.5 },
+      { x: 32, y: 50 },
+      { x: 68, y: 50 },
+      { x: 15, y: 23.5 },
+      { x: 85, y: 23.5 }
+    ],
+    edges: [
+      [0, 1],
+      [1, 3],
+      [0, 2],
+      [2, 4]
+    ]
+  }
+};
 
 let autoScatterTimer = null;
 let pendingScatterTimeout = null;
@@ -810,14 +928,22 @@ function typewriteAssistantBubble(fullText, onDone) {
 
 function resetConsultationSession(playGreetingImmediately = true) {
   if (typewriterTimer) clearInterval(typewriterTimer);
+  if (readingStreamTimer) {
+    clearInterval(readingStreamTimer);
+    readingStreamTimer = null;
+  }
   if (speakEndTimeout) clearTimeout(speakEndTimeout);
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+  if (autoReadingTimer) clearTimeout(autoReadingTimer);
   stopMeditationRitual();
+  forceResetSpreadCardZoom();
 
   appView = 'CONSULT';
   activeQuestionText = '';
   cachedReadingResult = null;
+  isReadingStreamComplete = false;
+  hasAutoOpenedReading = false;
   chatHistory = [];
   isConsultBusy = false;
 
@@ -915,8 +1041,281 @@ btnSkipConsult.addEventListener('click', () => {
   enterTableWithSpread(rndSpread, '', true);
 });
 
-async function openSorayaReadingView() {
+function forceResetSpreadCardZoom() {
+  if (zoomCloseTimer) {
+    clearTimeout(zoomCloseTimer);
+    zoomCloseTimer = null;
+  }
+  activeZoomSlotIdx = -1;
+  isZoomAnimating = false;
+  if (spreadZoomOverlayEl) {
+    spreadZoomOverlayEl.classList.remove('active');
+    spreadZoomOverlayEl.classList.add('hidden');
+  }
+  if (spreadZoomCardWrapEl) {
+    spreadZoomCardWrapEl.style.transition = 'none';
+    spreadZoomCardWrapEl.style.transform = '';
+  }
+  if (readingSpreadBoardEl) {
+    readingSpreadBoardEl
+      .querySelectorAll('.spread-slot-node.is-lifted')
+      .forEach((el) => el.classList.remove('is-lifted'));
+  }
+}
+
+/**
+ * 點擊對話框頂端牌陣中的某張牌：自原本牌位平滑飛至畫面中央拿近放大，並顯示該牌於此牌位的意義
+ */
+function openSpreadCardZoom(slotIdx) {
+  if (activeZoomSlotIdx >= 0 || isZoomAnimating) return;
+  const item = theater.drawnItems[slotIdx];
+  if (!item || !spreadZoomOverlayEl || !spreadZoomCardWrapEl || !readingSpreadBoardEl) return;
+
+  const nodeEl = readingSpreadBoardEl.querySelector(`.spread-slot-node[data-slot-idx="${slotIdx}"]`);
+  const frameEl = nodeEl ? nodeEl.querySelector('.ssn-card-frame') : null;
+  if (!nodeEl || !frameEl) return;
+
+  const originRect = frameEl.getBoundingClientRect();
+  activeZoomSlotIdx = slotIdx;
+  isZoomAnimating = true;
+
+  const info = getCardInSpreadMeaningZh(item, slotIdx, currentSpread);
+  if (spreadZoomCardImgEl) {
+    spreadZoomCardImgEl.src = item.deckCard.imageUrl;
+    spreadZoomCardImgEl.alt = item.deckCard.zhName;
+    spreadZoomCardImgEl.classList.toggle('rev', Boolean(item.isReversed));
+  }
+  if (szmSlotPillEl) szmSlotPillEl.textContent = info.slotBadge;
+  if (szmCardTitleEl) szmCardTitleEl.textContent = info.cardTitle;
+  if (szmSlotRoleEl) szmSlotRoleEl.textContent = info.slotRole;
+  if (szmMeaningTextEl) szmMeaningTextEl.textContent = info.meaningText;
+
+  nodeEl.classList.add('is-lifted');
+  spreadZoomOverlayEl.classList.remove('hidden', 'active');
+
+  // 先量測目標放大牌框在畫面中央的自然幾何位置 (FLIP)
+  spreadZoomCardWrapEl.style.transition = 'none';
+  spreadZoomCardWrapEl.style.transform = 'translate(0px, 0px) scale(1, 1)';
+  const targetRect = spreadZoomCardWrapEl.getBoundingClientRect();
+
+  const dx = originRect.left + originRect.width * 0.5 - (targetRect.left + targetRect.width * 0.5);
+  const dy = originRect.top + originRect.height * 0.5 - (targetRect.top + targetRect.height * 0.5);
+  const sx = originRect.width / Math.max(1, targetRect.width);
+  const sy = originRect.height / Math.max(1, targetRect.height);
+
+  spreadZoomCardWrapEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+  void spreadZoomCardWrapEl.offsetWidth;
+
+  spreadZoomCardWrapEl.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+  spreadZoomCardWrapEl.style.transform = 'translate(0px, 0px) scale(1, 1)';
+  spreadZoomOverlayEl.classList.add('active');
+
+  zoomCloseTimer = setTimeout(() => {
+    isZoomAnimating = false;
+  }, 430);
+}
+
+/**
+ * 再點擊一次：將拿近的牌平滑退回對話框頂端原本的牌陣位置
+ */
+function closeSpreadCardZoom() {
+  if (activeZoomSlotIdx < 0 || isZoomAnimating) return;
+  if (!spreadZoomOverlayEl || !spreadZoomCardWrapEl || !readingSpreadBoardEl) {
+    forceResetSpreadCardZoom();
+    return;
+  }
+
+  const slotIdx = activeZoomSlotIdx;
+  const nodeEl = readingSpreadBoardEl.querySelector(`.spread-slot-node[data-slot-idx="${slotIdx}"]`);
+  const frameEl = nodeEl ? nodeEl.querySelector('.ssn-card-frame') : null;
+  if (!nodeEl || !frameEl) {
+    forceResetSpreadCardZoom();
+    return;
+  }
+
+  isZoomAnimating = true;
+  const currentRect = spreadZoomCardWrapEl.getBoundingClientRect();
+  const originRect = frameEl.getBoundingClientRect();
+
+  const dx = originRect.left + originRect.width * 0.5 - (currentRect.left + currentRect.width * 0.5);
+  const dy = originRect.top + originRect.height * 0.5 - (currentRect.top + currentRect.height * 0.5);
+  const sx = originRect.width / Math.max(1, currentRect.width);
+  const sy = originRect.height / Math.max(1, currentRect.height);
+
+  spreadZoomOverlayEl.classList.remove('active');
+  spreadZoomCardWrapEl.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+  spreadZoomCardWrapEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+
+  zoomCloseTimer = setTimeout(() => {
+    forceResetSpreadCardZoom();
+  }, 390);
+}
+
+if (spreadZoomOverlayEl) {
+  spreadZoomOverlayEl.addEventListener('click', () => {
+    closeSpreadCardZoom();
+  });
+}
+
+/**
+ * 依據當前牌陣的真實幾何放法，在對話框最上方繪製可點擊互動牌陣
+ */
+function renderInteractiveSpreadBoard() {
+  if (!readingSpreadBoardEl || !currentSpread) return;
+  const layout = SPREAD_2D_LAYOUTS[currentSpread.id] || SPREAD_2D_LAYOUTS.time_flow_3;
+
+  readingSpreadBoardEl.style.setProperty('--board-h', `${layout.boardH}px`);
+  readingSpreadBoardEl.style.setProperty('--card-w', `${layout.cardW}px`);
+  readingSpreadBoardEl.style.setProperty('--card-h', `${layout.cardH}px`);
+
+  const linesSvg = (layout.edges || [])
+    .map(([a, b]) => {
+      const pa = layout.coords[a];
+      const pb = layout.coords[b];
+      if (!pa || !pb) return '';
+      return `<line x1="${pa.x}%" y1="${pa.y}%" x2="${pb.x}%" y2="${pb.y}%" stroke="rgba(226, 182, 96, 0.26)" stroke-width="1.2" stroke-dasharray="3 3" />`;
+    })
+    .join('');
+
+  const nodesHtml = theater.drawnItems
+    .map((it, idx) => {
+      const pos = layout.coords[idx] || { x: 50, y: 50 };
+      const revCls = it.isReversed ? 'rev' : '';
+      const shortTitle = it.isReversed ? `${it.deckCard.zhName}·逆` : it.deckCard.zhName;
+      return `
+        <button
+          type="button"
+          class="spread-slot-node"
+          data-slot-idx="${idx}"
+          style="left: ${pos.x}%; top: ${pos.y}%;"
+          aria-label="查看第 ${idx + 1} 張 ${escapeHtml(it.slot.label)}：${escapeHtml(it.deckCard.zhName)}"
+        >
+          <span class="ssn-badge">${idx + 1}.${escapeHtml(it.slot.label)}</span>
+          <div class="ssn-card-frame">
+            <img class="${revCls}" src="${it.deckCard.imageUrl}" alt="${escapeHtml(it.deckCard.zhName)}" />
+          </div>
+          <span class="ssn-name ${revCls}">${escapeHtml(shortTitle)}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  readingSpreadBoardEl.innerHTML = `
+    <svg class="spread-guide-svg" preserveAspectRatio="none">${linesSvg}</svg>
+    ${nodesHtml}
+  `;
+
+  readingSpreadBoardEl.querySelectorAll('.spread-slot-node').forEach((btn) => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const idx = Number(btn.getAttribute('data-slot-idx'));
+      if (!Number.isNaN(idx)) {
+        openSpreadCardZoom(idx);
+      }
+    });
+  });
+}
+
+function renderStaticReadingSections(sections) {
+  readingContentEl.innerHTML = sections
+    .map(
+      (sec) => `
+      <div class="reading-section">
+        <h3>${escapeHtml(sec.title)}</h3>
+        <p>${escapeHtml(sec.body)}</p>
+      </div>
+    `
+    )
+    .join('');
+}
+
+/**
+ * 進入對話框後立即流式逐字解析 AI 生成答案（不需轉圈等待，支援邊讀邊點牌拿近查看）
+ */
+function startReadingStream(sections) {
+  if (readingStreamTimer) {
+    clearInterval(readingStreamTimer);
+    readingStreamTimer = null;
+  }
+  readingContentEl.innerHTML = '';
+  if (readingScrollEl) readingScrollEl.scrollTop = 0;
+
+  if (!sections || sections.length === 0) {
+    isReadingStreamComplete = true;
+    return;
+  }
+
+  setSorayaUiState('SPEAKING');
+  if (readingStatusDot) readingStatusDot.classList.add('thinking');
+
+  let secIdx = 0;
+  let charIdx = 0;
+  let currentChars = [];
+  let activeTextSpan = null;
+  let cursorSpan = document.createElement('span');
+  cursorSpan.className = 'ai-stream-cursor';
+  cursorSpan.textContent = '✦';
+
+  function beginSection(index) {
+    const sec = sections[index];
+    const secEl = document.createElement('div');
+    secEl.className = 'reading-section';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = sec.title;
+
+    const p = document.createElement('p');
+    activeTextSpan = document.createElement('span');
+    p.appendChild(activeTextSpan);
+    p.appendChild(cursorSpan);
+
+    secEl.appendChild(h3);
+    secEl.appendChild(p);
+    readingContentEl.appendChild(secEl);
+
+    currentChars = Array.from(sec.body);
+    charIdx = 0;
+  }
+
+  beginSection(0);
+
+  readingStreamTimer = setInterval(() => {
+    const wasNearBottom =
+      readingScrollEl &&
+      readingScrollEl.scrollHeight - readingScrollEl.scrollTop - readingScrollEl.clientHeight < 76;
+
+    charIdx += 3;
+    if (activeTextSpan) {
+      activeTextSpan.textContent = currentChars.slice(0, charIdx).join('');
+    }
+
+    if (wasNearBottom && readingScrollEl) {
+      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+    }
+
+    if (charIdx >= currentChars.length) {
+      secIdx++;
+      if (secIdx < sections.length) {
+        beginSection(secIdx);
+      } else {
+        clearInterval(readingStreamTimer);
+        readingStreamTimer = null;
+        if (cursorSpan.parentNode) {
+          cursorSpan.parentNode.removeChild(cursorSpan);
+        }
+        isReadingStreamComplete = true;
+        if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+        setSorayaUiState('IDLE');
+      }
+    }
+  }, 24);
+}
+
+function openSorayaReadingView() {
   if (speakEndTimeout) clearTimeout(speakEndTimeout);
+  if (autoReadingTimer) clearTimeout(autoReadingTimer);
+  forceResetSpreadCardZoom();
+
   appView = 'READING';
   document.body.classList.add('sanctuary-mode', 'reading-view');
   document.body.classList.remove('closeup-active');
@@ -927,77 +1326,23 @@ async function openSorayaReadingView() {
   setTimeout(() => sorayaStage.resize(), 30);
 
   readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
-
-  // 渲染抽出的真實牌陣縮圖列
-  readingCardsStripEl.innerHTML = theater.drawnItems
-    .map((it, idx) => {
-      const revCls = it.isReversed ? 'rev' : '';
-      const orientShort = it.isReversed ? '逆位' : '正位';
-      return `
-        <div class="reading-mini-card">
-          <span class="rmc-slot">${idx + 1}. ${escapeHtml(it.slot.label)}</span>
-          <img class="${revCls}" src="${it.deckCard.imageUrl}" alt="${escapeHtml(it.deckCard.zhName)}" />
-          <span class="rmc-name ${revCls}">${escapeHtml(it.deckCard.zhName)}·${orientShort}</span>
-        </div>
-      `;
-    })
-    .join('');
+  renderInteractiveSpreadBoard();
 
   if (!cachedReadingResult) {
-    readingContentEl.innerHTML = '';
-    readingLoadingEl.classList.remove('hidden');
-    setSorayaUiState('THINKING');
-
-    cachedReadingResult = await sorayaReadSpread({
+    cachedReadingResult = buildMockAiReadingSections({
       crystallizedQuestion: activeQuestionText,
       spread: currentSpread,
       drawnItems: theater.drawnItems
     });
+    isReadingStreamComplete = false;
+    startReadingStream(cachedReadingResult);
+  } else if (isReadingStreamComplete && !readingStreamTimer) {
+    renderStaticReadingSections(cachedReadingResult);
   }
-
-  readingLoadingEl.classList.add('hidden');
-  setSorayaUiState('SPEAKING');
-  speakEndTimeout = setTimeout(() => {
-    setSorayaUiState('IDLE');
-  }, 2600);
-
-  const r = cachedReadingResult;
-  const obsHtml = r.observations
-    .map(
-      (o) => `
-      <div class="obs-item">
-        <div class="obs-head">
-          <span class="obs-card-tag">${escapeHtml(o.slotLabel)}｜${escapeHtml(o.cardTitle)}</span>
-          <span class="obs-elem-tag">✦ ${escapeHtml(o.element)}</span>
-        </div>
-        <div class="obs-text">${escapeHtml(o.reason)} ${escapeHtml(o.association)}</div>
-      </div>
-    `
-    )
-    .join('');
-
-  readingContentEl.innerHTML = `
-    <div class="reading-section">
-      <h3>✦ 核心總結</h3>
-      <p>${escapeHtml(r.summary)}</p>
-    </div>
-    <div class="reading-section">
-      <h3>✦ 牌面視覺細節觀察</h3>
-      ${obsHtml}
-    </div>
-    <div class="reading-section">
-      <h3>✦ 牌陣整體脈絡解讀</h3>
-      <p>${escapeHtml(r.interpretation)}</p>
-    </div>
-    <div class="reading-section">
-      <h3>✦ 索拉雅的溫柔建議</h3>
-      <p>${escapeHtml(r.advice)}</p>
-    </div>
-  `;
-  document.getElementById('reading-scroll').scrollTop = 0;
 }
 
 btnBackToSpread.addEventListener('click', () => {
+  forceResetSpreadCardZoom();
   appView = 'TABLE';
   document.body.classList.remove('sanctuary-mode', 'reading-view');
   sorayaStage.setActive(false);
@@ -1120,6 +1465,12 @@ function syncHudByMode() {
 function enterTableWithSpread(spread, questionText = '', withMeditation = true) {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+  if (autoReadingTimer) clearTimeout(autoReadingTimer);
+  if (readingStreamTimer) {
+    clearInterval(readingStreamTimer);
+    readingStreamTimer = null;
+  }
+  forceResetSpreadCardZoom();
 
   appView = 'TABLE';
   document.body.classList.remove('sanctuary-mode', 'reading-view', 'closeup-active');
@@ -1130,6 +1481,8 @@ function enterTableWithSpread(spread, questionText = '', withMeditation = true) 
   currentSpread = spread || pickRandomSpread();
   activeQuestionText = questionText;
   cachedReadingResult = null;
+  isReadingStreamComplete = false;
+  hasAutoOpenedReading = false;
 
   vignetteEl.classList.remove('active');
   deckDismissProgress = 0;

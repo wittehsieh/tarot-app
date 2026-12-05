@@ -106,24 +106,24 @@
           </div>
         </div>
 
-        <!-- 下半部 B：階段四「索拉雅視覺細節整合解牌」面板 -->
+        <!-- 下半部 B：階段四「對話框頂端真實牌陣擺放＋索拉雅即時解析」面板 -->
         <div id="reading-panel" class="sanctuary-card reading-card hidden">
           <div class="sanctuary-card-header">
             <div class="persona-badge">
-              <span class="persona-dot"></span>
+              <span class="persona-dot" id="reading-status-dot"></span>
               <span class="persona-name">索拉雅的牌陣解讀</span>
             </div>
             <span id="reading-spread-name" class="reading-spread-pill"></span>
           </div>
 
-          <!-- 抽出的牌陣縮圖列 -->
-          <div id="reading-cards-strip" class="reading-cards-strip"></div>
+          <!-- 對話框最上方：依照實際牌陣擺放方式呈現，點擊任一張牌可拿近細看該牌位意義 -->
+          <div id="reading-spread-wrap" class="reading-spread-wrap">
+            <div id="reading-spread-board" class="reading-spread-board"></div>
+            <div class="reading-spread-tip">✦ 點擊牌陣中任一張牌，可拿近查看此牌位意義</div>
+          </div>
 
-          <!-- 解牌詳細內容捲動區 -->
+          <!-- 解牌即時串流內容捲動區 -->
           <div id="reading-scroll" class="reading-scroll">
-            <div id="reading-loading" class="reading-loading hidden">
-              索拉雅正輕闔雙眼，細細感應每張牌面的視覺細節與呼應…
-            </div>
             <div id="reading-content"></div>
           </div>
 
@@ -138,6 +138,23 @@
         </div>
       </div>
     </section>
+
+    <!-- 對話框牌陣點擊拿近放大檢視層（再點擊一次退回對話框原本位置） -->
+    <div id="spread-card-zoom-overlay" class="spread-zoom-overlay hidden" role="dialog" aria-modal="true">
+      <div id="spread-zoom-backdrop" class="spread-zoom-backdrop"></div>
+      <div id="spread-zoom-stage" class="spread-zoom-stage">
+        <div id="spread-zoom-card-wrap" class="spread-zoom-card-wrap">
+          <img id="spread-zoom-card-img" src="" alt="" />
+        </div>
+        <div id="spread-zoom-meaning-box" class="spread-zoom-meaning-box">
+          <div id="szm-slot-pill" class="szm-slot-pill"></div>
+          <div id="szm-card-title" class="szm-card-title"></div>
+          <div id="szm-slot-role" class="szm-slot-role"></div>
+          <p id="szm-meaning-text" class="szm-meaning-text"></p>
+          <div class="szm-tap-hint">✦ 再點一下即可將牌放回原本位置</div>
+        </div>
+      </div>
+    </div>
 
     <!-- 3D 牌桌頂部狀態與牌陣引導列 -->
     <header id="hud-top">
