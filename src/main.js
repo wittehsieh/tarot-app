@@ -20,9 +20,11 @@ import { RevealTheater } from './revealTheater.js';
 import { SorayaStage2D } from './sorayaAnimator.js';
 import {
   sorayaConsult,
-  getCardInSpreadMeaningZh,
-  buildMockAiReadingSections
+  sorayaReadSpread,
+  getSorayaContemplationLine,
+  getCardInSpreadMeaningZh
 } from './sorayaEngine.js';
+import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
 import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
 import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
@@ -294,10 +296,9 @@ const theater = new RevealTheater({
       vignetteEl.classList.add('active');
     } else if (info.stage === 'COMPLETE' && !hasAutoOpenedReading) {
       hasAutoOpenedReading = true;
-      if (autoReadingTimer) clearTimeout(autoReadingTimer);
-      autoReadingTimer = setTimeout(() => {
-        if (appView === 'TABLE' && physics.mode === 'REVEAL') {
-          transitionRevealToReadingWithBlackFade();
+      flow.setTimeout(() => {
+        if (flow.stage === FLOW_STAGES.SINGLE_REVEAL && physics.mode === 'REVEAL') {
+          transitionStage6ToStage7WithBlackFade();
         }
       }, 280);
     }
@@ -519,6 +520,7 @@ window.addEventListener('resize', syncMeditationCanvasSize);
 
 const readingPanel = document.getElementById('reading-panel');
 const readingStatusDot = document.getElementById('reading-status-dot');
+const readingStatusText = document.getElementById('reading-status-text');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
 const readingSpreadBoardEl = document.getElementById('reading-spread-board');
 const readingScrollEl = document.getElementById('reading-scroll');
@@ -545,36 +547,27 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => sorayaStage.resize());
 }
 
-// 'CONSULT' | 'TABLE' | 'READING'
-let appView = 'CONSULT';
+// ==================== 七階段統一狀態機控制器 (1_LOADING .. 7_FULL_READING) ====================
+const flow = new TarotFlowController();
+
 let currentSpread = null;
 let activeQuestionText = '';
-let cachedReadingResult = null;
 let chatHistory = [];
 let isConsultBusy = false;
 let typewriterTimer = null;
-let speakEndTimeout = null;
 let readingStreamTimer = null;
 let isReadingStreamComplete = false;
 let hasAutoOpenedReading = false;
-let autoReadingTimer = null;
-let blackSwitchTimer = null;
-let blackFadeInTimer = null;
-let blackStreamStartTimer = null;
 
-function clearBlackTransitionTimers() {
-  if (blackSwitchTimer) {
-    clearTimeout(blackSwitchTimer);
-    blackSwitchTimer = null;
-  }
-  if (blackFadeInTimer) {
-    clearTimeout(blackFadeInTimer);
-    blackFadeInTimer = null;
-  }
-  if (blackStreamStartTimer) {
-    clearTimeout(blackStreamStartTimer);
-    blackStreamStartTimer = null;
-  }
+function waitActiveRun(runId, ms) {
+  return new Promise((resolve) => {
+    flow.setTimeout(() => {
+      resolve(flow.isActiveRun(runId));
+    }, ms);
+  });
+}
+
+function resetBlackCurtain() {
   if (stageBlackCurtainEl) {
     stageBlackCurtainEl.classList.remove('active');
   }
@@ -672,8 +665,6 @@ const SPREAD_2D_LAYOUTS = {
   }
 };
 
-let autoScatterTimer = null;
-let pendingScatterTimeout = null;
 let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
 let postDrawStage = 'NONE';
@@ -931,8 +922,10 @@ function scrollChatToBottom() {
   consultMessagesEl.scrollTop = consultMessagesEl.scrollHeight;
 }
 
-function setSorayaUiState(mode) {
+function setSorayaUiState(mode, dimBackground = false) {
   sorayaStage.setState(mode);
+  document.body.classList.toggle('soraya-contemplating', Boolean(mode === 'THINKING' && dimBackground));
+
   if (mode === 'THINKING') {
     sorayaStatusDot.classList.add('thinking');
     sorayaStatusText.textContent = '輕闔雙眼沉思中…';
@@ -954,53 +947,48 @@ function appendUserBubble(text) {
 }
 
 function typewriteAssistantBubble(fullText, onDone) {
-  if (typewriterTimer) clearInterval(typewriterTimer);
+  if (typewriterTimer) {
+    flow.clearInterval(typewriterTimer);
+    typewriterTimer = null;
+  }
   const el = document.createElement('div');
   el.className = 'chat-bubble assistant';
   consultMessagesEl.appendChild(el);
 
-  setSorayaUiState('SPEAKING');
+  setSorayaUiState('SPEAKING', false);
   let idx = 0;
   const chars = Array.from(fullText);
-  typewriterTimer = setInterval(() => {
+  typewriterTimer = flow.setInterval(() => {
     idx += 2;
     el.textContent = chars.slice(0, idx).join('');
     scrollChatToBottom();
     if (idx >= chars.length) {
-      clearInterval(typewriterTimer);
+      flow.clearInterval(typewriterTimer);
       typewriterTimer = null;
-      setSorayaUiState('IDLE');
+      setSorayaUiState('IDLE', false);
       if (typeof onDone === 'function') onDone();
     }
   }, 28);
 }
 
-function resetConsultationSession(playGreetingImmediately = true) {
-  if (typewriterTimer) clearInterval(typewriterTimer);
-  if (readingStreamTimer) {
-    clearInterval(readingStreamTimer);
-    readingStreamTimer = null;
-  }
-  if (speakEndTimeout) clearTimeout(speakEndTimeout);
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-  if (autoReadingTimer) clearTimeout(autoReadingTimer);
-  clearBlackTransitionTimers();
+/**
+ * 準備「階段 2：釐清問題」介面狀態（初始 Loading 預載時 keepLoadingStage=true 先於幕後就緒）
+ */
+function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = {}) {
+  flow.nextRun();
+  typewriterTimer = null;
+  readingStreamTimer = null;
+  resetBlackCurtain();
   stopMeditationRitual();
   forceResetSpreadCardZoom();
 
-  appView = 'CONSULT';
   activeQuestionText = '';
-  cachedReadingResult = null;
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
   chatHistory = [];
   isConsultBusy = false;
 
-  document.body.classList.add('sanctuary-mode');
-  document.body.classList.remove('reading-view', 'closeup-active');
   vignetteEl.classList.remove('active');
-
   consultPanel.classList.remove('hidden');
   readingPanel.classList.add('hidden');
   consultForm.classList.remove('hidden');
@@ -1010,16 +998,24 @@ function resetConsultationSession(playGreetingImmediately = true) {
   consultSendBtn.disabled = false;
   consultMessagesEl.innerHTML = '';
 
+  setSorayaUiState('IDLE', false);
   sorayaStage.setActive(true);
-  setTimeout(() => sorayaStage.resize(), 30);
 
-  if (playGreetingImmediately) {
+  if (keepLoadingStage) {
+    flow.transitionTo(FLOW_STAGES.LOADING);
+  } else {
+    flow.transitionTo(FLOW_STAGES.CLARIFY);
+  }
+
+  flow.setTimeout(() => sorayaStage.resize(), 30);
+
+  if (playGreeting && !keepLoadingStage) {
     startSorayaOpeningGreeting();
   }
 }
 
 function startSorayaOpeningGreeting() {
-  if (chatHistory.length > 0) return;
+  if (chatHistory.length > 0 || flow.stage !== FLOW_STAGES.CLARIFY) return;
   const greeting =
     '歡迎來到星光帳篷，我是索拉雅。先深呼吸一下，跟我說說——今天你心裡帶著什麼想釐清的事來到這裡呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
@@ -1028,10 +1024,11 @@ function startSorayaOpeningGreeting() {
 
 consultForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (isConsultBusy) return;
+  if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
   const text = consultInput.value.trim();
   if (!text) return;
 
+  const runId = flow.runId;
   isConsultBusy = true;
   consultInput.value = '';
   consultInput.disabled = true;
@@ -1040,8 +1037,8 @@ consultForm.addEventListener('submit', async (e) => {
   chatHistory.push({ role: 'user', text });
   appendUserBubble(text);
 
-  // 索拉雅閉眼沉思，同時在對話框顯示柔和提示氣泡
-  setSorayaUiState('THINKING');
+  // 索拉雅閉眼沉思並微暗周圍燭影，同時在對話框顯示柔和提示氣泡
+  setSorayaUiState('THINKING', true);
   const thinkingBubble = document.createElement('div');
   thinkingBubble.className = 'chat-bubble assistant typing-indicator';
   thinkingBubble.textContent = '索拉雅正傾聽並梳理你的心緒…';
@@ -1049,6 +1046,8 @@ consultForm.addEventListener('submit', async (e) => {
   scrollChatToBottom();
 
   const res = await sorayaConsult(chatHistory);
+  if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+
   if (thinkingBubble.parentNode) {
     thinkingBubble.parentNode.removeChild(thinkingBubble);
   }
@@ -1062,6 +1061,7 @@ consultForm.addEventListener('submit', async (e) => {
     activeQuestionText = res.crystallizedQuestion || text;
 
     typewriteAssistantBubble(res.reply, () => {
+      if (!flow.isActiveRun(runId)) return;
       isConsultBusy = false;
       consultForm.classList.add('hidden');
       consultReadyBar.classList.remove('hidden');
@@ -1069,6 +1069,7 @@ consultForm.addEventListener('submit', async (e) => {
     });
   } else {
     typewriteAssistantBubble(res.reply, () => {
+      if (!flow.isActiveRun(runId)) return;
       isConsultBusy = false;
       consultInput.disabled = false;
       consultSendBtn.disabled = false;
@@ -1078,16 +1079,16 @@ consultForm.addEventListener('submit', async (e) => {
 });
 
 btnEnterTable.addEventListener('click', () => {
-  if (appView !== 'CONSULT') return;
+  if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
-  enterTableWithSpread(currentSpread || pickRandomSpread(), activeQuestionText, true);
+  enterStage3Meditate(currentSpread || pickRandomSpread(), activeQuestionText);
 });
 
 btnSkipConsult.addEventListener('click', () => {
-  if (appView !== 'CONSULT') return;
+  if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
   const rndSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
-  enterTableWithSpread(rndSpread, '', true);
+  enterStage3Meditate(rndSpread, '');
 });
 
 function forceResetSpreadCardZoom() {
@@ -1265,43 +1266,25 @@ function renderInteractiveSpreadBoard() {
   });
 }
 
-function renderStaticReadingSections(sections) {
-  readingContentEl.innerHTML = sections
-    .map(
-      (sec) => `
-      <div class="reading-section">
-        <h3>${escapeHtml(sec.title)}</h3>
-        <p>${escapeHtml(sec.body)}</p>
-      </div>
-    `
-    )
-    .join('');
-}
-
 /**
- * 進入對話框後立即流式逐字解析 AI 生成答案（不需轉圈等待，支援邊讀邊點牌拿近查看）
+ * 在指定容器內逐字串流輸出 AI 解牌段落（保留上方的互動牌陣與索拉雅開場話語一起捲動）
  */
-function startReadingStream(sections) {
+function startReadingStreamInto(containerEl, sections, runId) {
   if (readingStreamTimer) {
-    clearInterval(readingStreamTimer);
+    flow.clearInterval(readingStreamTimer);
     readingStreamTimer = null;
   }
-  readingContentEl.innerHTML = '';
-  if (readingScrollEl) readingScrollEl.scrollTop = 0;
 
   if (!sections || sections.length === 0) {
     isReadingStreamComplete = true;
     return;
   }
 
-  setSorayaUiState('SPEAKING');
-  if (readingStatusDot) readingStatusDot.classList.add('thinking');
-
   let secIdx = 0;
   let charIdx = 0;
   let currentChars = [];
   let activeTextSpan = null;
-  let cursorSpan = document.createElement('span');
+  const cursorSpan = document.createElement('span');
   cursorSpan.className = 'ai-stream-cursor';
   cursorSpan.textContent = '✦';
 
@@ -1320,7 +1303,7 @@ function startReadingStream(sections) {
 
     secEl.appendChild(h3);
     secEl.appendChild(p);
-    readingContentEl.appendChild(secEl);
+    containerEl.appendChild(secEl);
 
     currentChars = Array.from(sec.body);
     charIdx = 0;
@@ -1328,12 +1311,18 @@ function startReadingStream(sections) {
 
   beginSection(0);
 
-  readingStreamTimer = setInterval(() => {
-    // 只有當使用者已經主動往下滑動閱讀且接近底部時才跟隨捲動，避免剛開啟時把最上方的牌陣捲出畫面
+  readingStreamTimer = flow.setInterval(() => {
+    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+      flow.clearInterval(readingStreamTimer);
+      readingStreamTimer = null;
+      return;
+    }
+
+    // 只有當使用者已經主動往下滑動閱讀且接近底部時才自動跟隨，避免剛展開時把上方牌陣捲走
     const shouldFollowBottom =
       readingScrollEl &&
-      readingScrollEl.scrollTop > 36 &&
-      readingScrollEl.scrollHeight - readingScrollEl.scrollTop - readingScrollEl.clientHeight < 76;
+      readingScrollEl.scrollTop > 42 &&
+      readingScrollEl.scrollHeight - readingScrollEl.scrollTop - readingScrollEl.clientHeight < 82;
 
     charIdx += 3;
     if (activeTextSpan) {
@@ -1349,85 +1338,184 @@ function startReadingStream(sections) {
       if (secIdx < sections.length) {
         beginSection(secIdx);
       } else {
-        clearInterval(readingStreamTimer);
+        flow.clearInterval(readingStreamTimer);
         readingStreamTimer = null;
         if (cursorSpan.parentNode) {
           cursorSpan.parentNode.removeChild(cursorSpan);
         }
         isReadingStreamComplete = true;
         if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-        setSorayaUiState('IDLE');
+        if (readingStatusText) readingStatusText.textContent = '牌陣解析完成';
+        setSorayaUiState('IDLE', false);
       }
     }
   }, 24);
 }
 
-function openSorayaReadingView(startStreamImmediately = true) {
-  if (speakEndTimeout) clearTimeout(speakEndTimeout);
-  if (autoReadingTimer) clearTimeout(autoReadingTimer);
+/**
+ * 逐字打出索拉雅看著牌陣準備閉眼沉思的過場台詞，並在台詞中段自然進入「閉眼＋背景微暗」狀態
+ */
+function typewriteReadingContemplationBubble(prefaceEl, fullText, runId, onEnterDeepThink) {
+  return new Promise((resolve) => {
+    const chars = Array.from(fullText);
+    let idx = 0;
+    let enteredThink = false;
+    setSorayaUiState('SPEAKING', false);
+
+    const timer = flow.setInterval(() => {
+      if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+        flow.clearInterval(timer);
+        resolve(false);
+        return;
+      }
+      idx += 2;
+      prefaceEl.textContent = chars.slice(0, idx).join('');
+
+      // 說到「先給我一點時間閉上眼…」時同步輕闔雙眼並壓暗背景燭影
+      if (!enteredThink && idx >= 12) {
+        enteredThink = true;
+        if (typeof onEnterDeepThink === 'function') onEnterDeepThink();
+      }
+
+      if (idx >= chars.length) {
+        flow.clearInterval(timer);
+        if (!enteredThink && typeof onEnterDeepThink === 'function') {
+          onEnterDeepThink();
+        }
+        resolve(true);
+      }
+    }, 28);
+  });
+}
+
+/**
+ * 階段 7：完整結果解析
+ * 1) 先在對話框頂端顯示真實牌陣（可隨時點擊任一張牌拿近查看牌位意義）
+ * 2) 索拉雅於牌陣下方說出沉思台詞，同時閉上雙眼、背景微暗，並同步等待後端 API 與 2 秒靜心感受
+ * 3) 結果就緒後，索拉雅睜開雙眼、背景恢復溫暖亮度，完整解析結果由下方順暢展開
+ */
+async function enterStage7FullReading(startSequenceAfterMs = 180) {
+  const runId = flow.runId;
   forceResetSpreadCardZoom();
 
-  appView = 'READING';
-  document.body.classList.add('sanctuary-mode', 'reading-view');
-  document.body.classList.remove('closeup-active');
+  flow.transitionTo(FLOW_STAGES.FULL_READING);
   consultPanel.classList.add('hidden');
   readingPanel.classList.remove('hidden');
+
+  setSorayaUiState('IDLE', false);
+  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+  if (readingStatusText) readingStatusText.textContent = '凝視牌陣中';
 
   sorayaStage.setActive(true);
   sorayaStage.resize();
   sorayaStage.update(0.016, performance.now());
 
+  // 1) 先顯示牌陣於對話框最上方
   readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
   renderInteractiveSpreadBoard();
+  isReadingStreamComplete = false;
+  readingContentEl.innerHTML = '';
   if (readingScrollEl) readingScrollEl.scrollTop = 0;
 
-  if (!cachedReadingResult) {
-    cachedReadingResult = buildMockAiReadingSections({
-      crystallizedQuestion: activeQuestionText,
-      spread: currentSpread,
-      drawnItems: theater.drawnItems
-    });
-    isReadingStreamComplete = false;
-    readingContentEl.innerHTML = '';
-    if (startStreamImmediately) {
-      startReadingStream(cachedReadingResult);
-    }
-  } else if (isReadingStreamComplete && !readingStreamTimer) {
-    renderStaticReadingSections(cachedReadingResult);
+  // 同步發起非同步解牌請求（未來可直接換成真實 LLM API fetch）
+  const apiPromise = sorayaReadSpread({
+    crystallizedQuestion: activeQuestionText,
+    spread: currentSpread,
+    drawnItems: theater.drawnItems
+  });
+
+  if (startSequenceAfterMs > 0) {
+    const ok = await waitActiveRun(runId, startSequenceAfterMs);
+    if (!ok || flow.stage !== FLOW_STAGES.FULL_READING) return;
   }
+
+  // 2) 索拉雅對話出現在牌陣下方，並閉上雙眼、背景微暗專心感受牌陣
+  const prefaceBubble = document.createElement('div');
+  prefaceBubble.className = 'chat-bubble assistant reading-preface-bubble';
+  readingContentEl.appendChild(prefaceBubble);
+
+  const contemplationLine = getSorayaContemplationLine();
+  const typedOk = await typewriteReadingContemplationBubble(
+    prefaceBubble,
+    contemplationLine,
+    runId,
+    () => {
+      setSorayaUiState('THINKING', true);
+      if (readingStatusDot) readingStatusDot.classList.add('thinking');
+      if (readingStatusText) readingStatusText.textContent = '閉眼感受牌陣中…';
+    }
+  );
+  if (!typedOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+
+  // 顯示柔和呼吸感應列，維持閉眼微暗沉思至少滿 2 秒（若真實 API 超過 2 秒則自然等待至回應抵達）
+  const waitHintEl = document.createElement('div');
+  waitHintEl.className = 'reading-thinking-wait';
+  waitHintEl.textContent = '✦ 索拉雅正閉眼傾聽牌陣脈絡… ✦';
+  readingContentEl.appendChild(waitHintEl);
+
+  let readingRes = null;
+  try {
+    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 2000)]);
+    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+    readingRes = res;
+  } catch (err) {
+    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+    console.error('Reading API failed:', err);
+    readingRes = {
+      sections: [
+        {
+          title: '✦ 牌陣感應稍受干擾',
+          body: '剛才星光帳篷的訊號稍微晃動了一下，你可以先點擊上方牌陣查看每張牌的牌位意義，或稍後再占一局。'
+        }
+      ]
+    };
+  }
+
+  if (waitHintEl.parentNode) {
+    waitHintEl.parentNode.removeChild(waitHintEl);
+  }
+
+  // 3) 結果出來後：索拉雅睜開雙眼、背景恢復溫暖亮度，完整解析結果往下出現
+  setSorayaUiState('SPEAKING', false);
+  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+  if (readingStatusText) readingStatusText.textContent = '溫柔解讀中';
+
+  const sectionsFlowEl = document.createElement('div');
+  sectionsFlowEl.className = 'reading-sections-flow';
+  readingContentEl.appendChild(sectionsFlowEl);
+
+  startReadingStreamInto(sectionsFlowEl, readingRes.sections, runId);
 }
 
 /**
- * 牌陣介紹完畢後：Fade Out 成純黑 -> 幕後切換至索拉雅解牌畫面 -> Fade In 並立即開始逐字解說
+ * 階段 6 結束轉入階段 7：Fade Out 成純黑 -> 幕後切換至階段 7 並先擺好頂端牌陣 -> Fade In 展開沉思與解說
  */
-function transitionRevealToReadingWithBlackFade() {
-  clearBlackTransitionTimers();
+function transitionStage6ToStage7WithBlackFade() {
+  const runId = flow.runId;
+  resetBlackCurtain();
   if (!stageBlackCurtainEl) {
-    openSorayaReadingView(true);
+    enterStage7FullReading(120);
     return;
   }
 
   // 1) 先淡出成純黑 (0.68s)
   stageBlackCurtainEl.classList.add('active');
 
-  // 2) 全黑狀態下無縫切換至索拉雅解牌對話框與頂端牌陣
-  blackSwitchTimer = setTimeout(() => {
-    openSorayaReadingView(false);
+  // 2) 全黑狀態下無縫切換至階段 7（先顯示頂端牌陣，索拉雅張眼凝視）
+  flow.setTimeout(() => {
+    if (!flow.isActiveRun(runId)) return;
+    // 待黑幕拉開讓玩家先看清頂端牌陣與索拉雅後 (約 760ms)，再浮現索拉雅沉思台詞並閉眼微暗等待 2 秒
+    enterStage7FullReading(760);
 
-    // 3) 短暫全黑呼吸後淡入畫面，並同步開始逐字流式解說
-    blackFadeInTimer = setTimeout(() => {
+    flow.setTimeout(() => {
+      if (!flow.isActiveRun(runId)) return;
       stageBlackCurtainEl.classList.remove('active');
-      blackStreamStartTimer = setTimeout(() => {
-        if (appView === 'READING' && cachedReadingResult && !isReadingStreamComplete) {
-          startReadingStream(cachedReadingResult);
-        }
-      }, 160);
     }, 150);
   }, 700);
 }
 
 btnNewConsultation.addEventListener('click', () => {
-  resetConsultationSession();
+  enterStage2Clarify({ playGreeting: true });
 });
 
 function renderSlotPills() {
@@ -1476,7 +1564,7 @@ function syncHudByMode() {
     statusHint.textContent = `${currentSpread ? currentSpread.desc : ''} · 點擊牌堆或「打散洗牌」開始`;
     btnSecondary.textContent = '重新提問';
     btnPrimary.textContent = '✦ 打散洗牌';
-    borderLineMat.opacity = 0.20;
+    borderLineMat.opacity = flow.stage === FLOW_STAGES.MEDITATE ? 0.0 : 0.20;
   } else if (mode === 'SHUFFLING') {
     statusHint.textContent = `默想問題並搓洗塔羅牌，完成後點擊下方「✦ 收牌並展開」`;
     btnSecondary.textContent = '重新提問';
@@ -1527,28 +1615,21 @@ function syncHudByMode() {
 }
 
 /**
- * 帶選定牌陣與問題進入 3D 牌桌（預設先進入「按牌誠心默念三次」冥想儀式，鬆手滿 1 秒後散開洗牌）
+ * 階段 3：注入意念（帶著選定牌陣與問題進入牌桌中央牌堆，按住默念三次、放開滿 1 秒後進入階段 4 洗牌）
  */
-function enterTableWithSpread(spread, questionText = '', withMeditation = true) {
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-  if (autoReadingTimer) clearTimeout(autoReadingTimer);
-  clearBlackTransitionTimers();
-  if (readingStreamTimer) {
-    clearInterval(readingStreamTimer);
-    readingStreamTimer = null;
-  }
+function enterStage3Meditate(spread, questionText = '') {
+  flow.nextRun();
+  typewriterTimer = null;
+  readingStreamTimer = null;
+  resetBlackCurtain();
   forceResetSpreadCardZoom();
 
-  appView = 'TABLE';
-  document.body.classList.remove('sanctuary-mode', 'reading-view', 'closeup-active');
   consultPanel.classList.add('hidden');
   readingPanel.classList.add('hidden');
   sorayaStage.setActive(false);
 
   currentSpread = spread || pickRandomSpread();
   activeQuestionText = questionText;
-  cachedReadingResult = null;
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
 
@@ -1567,22 +1648,52 @@ function enterTableWithSpread(spread, questionText = '', withMeditation = true) 
   updateCameraAndBounds();
 
   physics.initNeatStack();
+  flow.transitionTo(FLOW_STAGES.MEDITATE);
+  borderLineMat.opacity = 0.0;
+  startMeditationRitual(activeQuestionText);
   syncHudByMode();
-
-  if (withMeditation) {
-    borderLineMat.opacity = 0.0;
-    startMeditationRitual(activeQuestionText);
-  } else {
-    stopMeditationRitual();
-    autoScatterTimer = setTimeout(() => {
-      if (appView === 'TABLE' && physics.mode === 'STACKED') {
-        physics.scatterDeck();
-      }
-    }, 450);
-  }
 }
 
-physics.onModeChange = () => {
+/**
+ * 階段 4：洗牌（散開整疊塔羅牌讓使用者搓洗，可隨時收牌展開進入階段 5 抽牌）
+ */
+function enterStage4Shuffle() {
+  flow.transitionTo(FLOW_STAGES.SHUFFLE);
+  if (physics.mode === 'STACKED') {
+    physics.scatterDeck();
+  }
+  syncHudByMode();
+}
+
+/**
+ * 階段 5：抽牌（空間拓撲收攏並展開多排微弧階梯牌列，依牌位慢拉抽出）
+ */
+function enterStage5Draw() {
+  if (meditationState !== 'INACTIVE') {
+    stopMeditationRitual();
+  }
+  flow.transitionTo(FLOW_STAGES.DRAW);
+  physics.gatherAndFan();
+  syncHudByMode();
+}
+
+/**
+ * 階段 6：抽牌單張展示（桌面清空後進入暗場聚光燈，逐張拿近翻開展示單張短牌義）
+ */
+function enterStage6SingleReveal() {
+  flow.transitionTo(FLOW_STAGES.SINGLE_REVEAL);
+  theater.beginSpotlightIntro();
+}
+
+physics.onModeChange = (nextMode) => {
+  if (nextMode === 'SHUFFLING' && flow.stage === FLOW_STAGES.MEDITATE) {
+    flow.transitionTo(FLOW_STAGES.SHUFFLE);
+  } else if (
+    (nextMode === 'FANNING' || nextMode === 'FANNED') &&
+    flow.stage === FLOW_STAGES.SHUFFLE
+  ) {
+    flow.transitionTo(FLOW_STAGES.DRAW);
+  }
   syncHudByMode();
 };
 
@@ -1602,7 +1713,7 @@ physics.onCardDraw = (card) => {
   }
 };
 
-// 初始化：先準備好底層 3D 牌桌，等待小說風直書 Loading 遮罩預載全部核心圖檔後優雅揭幕
+// ==================== 階段 1：Loading（小說扉頁直書迎賓與核心資源預載） ====================
 const loadingCurtainEl = document.getElementById('loading-curtain');
 const loadingBarFillEl = document.getElementById('loading-bar-fill');
 const loadingStatusLabelEl = document.getElementById('loading-status-label');
@@ -1611,9 +1722,9 @@ currentSpread = TAROT_SPREADS[0];
 theater.resetWithSpread(currentSpread);
 physics.initNeatStack();
 renderer.render(scene, camera);
-resetConsultationSession(false);
+enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
 
-(async function runInitialLoadingSequence() {
+(async function runStage1LoadingSequence() {
   const startMs = performance.now();
   let stageLoaded = 0;
   let stageTotal = 5;
@@ -1673,7 +1784,8 @@ resetConsultationSession(false);
     await new Promise((r) => setTimeout(r, 2300 - elapsed));
   }
 
-  document.body.classList.remove('is-loading');
+  // 階段 1 (Loading) 完成 -> 正式切換進入階段 2 (釐清問題)
+  flow.transitionTo(FLOW_STAGES.CLARIFY);
   if (loadingCurtainEl) {
     loadingCurtainEl.classList.add('fade-out');
     setTimeout(() => {
@@ -1683,28 +1795,22 @@ resetConsultationSession(false);
     }, 1050);
   }
 
-  // 帷幕緩緩拉開的同時，索拉雅開口迎接玩家
-  setTimeout(() => {
+  flow.setTimeout(() => {
     startSorayaOpeningGreeting();
   }, 380);
 })();
 
 // ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================
 canvasEl.addEventListener('pointerdown', (e) => {
-  if (appView !== 'TABLE') return;
+  if (!flow.isTableScene()) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
-
-  if (autoScatterTimer) {
-    clearTimeout(autoScatterTimer);
-    autoScatterTimer = null;
-  }
 
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (!pt) return;
 
-  // 冥想默念階段：玩家按住中央牌組時綻放粉彩擴散波，同時上方說明框立即淡出；1 秒內重新按回可無縫延續冥想
-  if (meditationState !== 'INACTIVE') {
+  // 階段 3 (注入意念)：玩家按住中央牌組時綻放粉彩擴散波，同時上方說明框淡出；1 秒內重新按回可無縫延續冥想
+  if (flow.stage === FLOW_STAGES.MEDITATE) {
     if (meditationState === 'DISSIPATING') return;
     const isNearCenterDeck =
       Math.abs(pt.x) <= CARD_WIDTH * 1.85 && Math.abs(pt.z) <= CARD_LENGTH * 1.45;
@@ -1722,15 +1828,15 @@ canvasEl.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // 若在開牌劇場逐張揭曉階段，輕點畫面可加速當前停頓
-  if (physics.mode === 'REVEAL') {
+  // 階段 6 (抽牌單張展示)：逐張翻開停頓期間輕點畫面可加速放回桌面
+  if (flow.stage === FLOW_STAGES.SINGLE_REVEAL || physics.mode === 'REVEAL') {
     if (theater.stage === 'SEQUENTIAL_FLIP') {
       theater.handleTap(pt.x, pt.z);
     }
     return;
   }
 
-  // 牌陣抽齊後立即拒絕任何觸控與按下事件，防止快速連點殘留高亮金框
+  // 階段 5 (抽牌)：抽齊最後一張牌的瞬間立即拒絕任何觸控與按下事件，防止殘留高亮金框
   if (physics.mode === 'FANNED' && (!physics.canDrawCards || postDrawStage !== 'NONE')) {
     return;
   }
@@ -1743,8 +1849,8 @@ canvasEl.addEventListener('pointerdown', (e) => {
 });
 
 canvasEl.addEventListener('pointermove', (e) => {
-  if (appView !== 'TABLE') return;
-  if (meditationState !== 'INACTIVE') {
+  if (!flow.isTableScene()) return;
+  if (flow.stage === FLOW_STAGES.MEDITATE) {
     if (e.pointerId === meditationHoldPointerId) {
       e.preventDefault();
       meditationFingerUv.x = e.clientX / Math.max(1, window.innerWidth);
@@ -1773,7 +1879,7 @@ canvasEl.addEventListener('pointerleave', () => {
 });
 
 function handlePointerEnd(e) {
-  if (meditationState !== 'INACTIVE') {
+  if (flow.stage === FLOW_STAGES.MEDITATE) {
     if (e.pointerId === meditationHoldPointerId) {
       meditationHoldPointerId = null;
       if (canvasEl.hasPointerCapture(e.pointerId)) {
@@ -1802,7 +1908,7 @@ function handlePointerEnd(e) {
 }
 
 window.addEventListener('blur', () => {
-  if (meditationState === 'HOLDING') {
+  if (flow.stage === FLOW_STAGES.MEDITATE && meditationState === 'HOLDING') {
     meditationHoldPointerId = null;
     meditationState = 'RELEASE_COUNTDOWN';
     meditationReleaseTimer = 0;
@@ -1813,20 +1919,17 @@ canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
 
 window.addEventListener('contextmenu', (e) => {
-  if (appView === 'TABLE') e.preventDefault();
+  if (flow.isTableScene()) e.preventDefault();
 });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 btnSecondary.addEventListener('click', () => {
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-
-  if (physics.mode === 'STACKED' || physics.mode === 'SHUFFLING' || physics.mode === 'REVEAL') {
-    // 回到索拉雅星光帳篷重新提問
-    resetConsultationSession();
-  } else if (physics.mode === 'FANNED') {
+  if (flow.stage === FLOW_STAGES.SHUFFLE) {
+    // 洗牌階段點擊「重新提問」-> 回到階段 2 (釐清問題)
+    enterStage2Clarify({ playGreeting: true });
+  } else if (flow.stage === FLOW_STAGES.DRAW && physics.mode === 'FANNED') {
     if (!physics.canDrawCards || postDrawStage !== 'NONE') return;
-    // 抽牌中途想重洗本局
+    // 抽牌中途點擊「重新洗牌」-> 回到階段 4 (洗牌)
     vignetteEl.classList.remove('active');
     deckDismissProgress = 0;
     postDrawStage = 'NONE';
@@ -1835,23 +1938,25 @@ btnSecondary.addEventListener('click', () => {
     physics.restoreAllDrawnCards();
     physics.canDrawCards = true;
     theater.resetWithSpread(currentSpread);
+    flow.transitionTo(FLOW_STAGES.SHUFFLE);
     physics.gatherToStack(false);
     statusHint.textContent = '重新收牌並打散…';
-    pendingScatterTimeout = setTimeout(() => {
-      physics.scatterDeck();
+    flow.setTimeout(() => {
+      if (flow.stage === FLOW_STAGES.SHUFFLE) {
+        physics.scatterDeck();
+      }
     }, 520);
   }
 });
 
 btnPrimary.addEventListener('click', () => {
-  if (autoScatterTimer) clearTimeout(autoScatterTimer);
-  if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
-  if (meditationState !== 'INACTIVE') stopMeditationRitual();
-
-  if (physics.mode === 'STACKED') {
-    physics.scatterDeck();
-  } else if (physics.mode === 'SHUFFLING') {
-    physics.gatherAndFan();
+  if (flow.stage === FLOW_STAGES.SHUFFLE) {
+    if (physics.mode === 'STACKED') {
+      physics.scatterDeck();
+    } else if (physics.mode === 'SHUFFLING') {
+      // 由階段 4 (洗牌) 進入階段 5 (抽牌)
+      enterStage5Draw();
+    }
   }
 });
 
@@ -1867,8 +1972,8 @@ function animate(now) {
   const dt = (now - prevTime) / 1000;
   prevTime = now;
 
-  // 若目前處於索拉雅對坐帳篷模式（問診或解牌），更新 2D 網格骨架角色動畫與燭光粒子，暫停底層 3D 渲染節省效能
-  if (appView !== 'TABLE') {
+  // 若目前處於索拉雅對坐帳篷階段（1_LOADING / 2_CLARIFY / 7_FULL_READING），更新 2.5D 舞台並暫停底層 3D 渲染節省效能
+  if (flow.isSanctuaryScene()) {
     sorayaStage.update(dt, now);
     return;
   }
@@ -1879,7 +1984,7 @@ function animate(now) {
   const activeCount = physics.activeCount;
   const clampedFrameDt = Math.min(dt, 0.05);
 
-  // 冥想默念儀式更新：按住綻放溫柔呼吸幻光 -> 放開滿 1 秒後光暈散去並散開牌組開始洗牌
+  // 階段 3 (注入意念) 更新：按住綻放溫柔呼吸幻光 -> 放開滿 1 秒後光暈散去並無縫進入階段 4 (洗牌)
   if (meditationState !== 'INACTIVE') {
     if (meditationState === 'WAITING_HOLD') {
       meditationAuraAlpha = Math.max(0, meditationAuraAlpha - clampedFrameDt * 2.0);
@@ -1904,11 +2009,7 @@ function animate(now) {
 
       if (!meditationScatterTriggered && meditationDissipateTimer >= 0.36) {
         meditationScatterTriggered = true;
-        document.body.classList.remove('meditation-mode');
-        if (physics.mode === 'STACKED') {
-          physics.scatterDeck();
-        }
-        syncHudByMode();
+        enterStage4Shuffle();
       }
       if (meditationScatterTriggered && meditationAuraAlpha <= 0.005) {
         stopMeditationRitual();
@@ -1916,10 +2017,7 @@ function animate(now) {
     }
   }
 
-  // 嚴格依序執行：
-  // 1) 等待最後一張抽出卡牌的往上收走動畫 100% 播畢
-  // 2) 再將桌面剩餘未抽牌組往上收出畫面
-  // 3) 桌面完全清空後，才進入暗場聚光燈開牌環節
+  // 階段 5 -> 階段 6 過渡：等待最後一張抽出牌與剩餘牌組完整往上收空後，進入階段 6 (抽牌單張展示)
   if (postDrawStage === 'WAIT_CARD_EXIT') {
     if (theater.areAllDrawnCardsCollected()) {
       postDrawTimer += clampedFrameDt;
@@ -1943,7 +2041,7 @@ function animate(now) {
     postDrawTimer += clampedFrameDt;
     if (postDrawTimer >= 0.22) {
       postDrawStage = 'NONE';
-      theater.beginSpotlightIntro();
+      enterStage6SingleReveal();
     }
   }
 

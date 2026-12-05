@@ -249,7 +249,7 @@ body.sanctuary-mode #sanctuary-screen {
   z-index: 1;
 }
 
-/* 四周暗角聚光氛圍（不遮擋中央聚光桌面與索拉雅，強化神秘油畫光影） */
+/* 四周暗角聚光氛圍（索拉雅閉眼沉思時背景與四周暗角平滑加深，突顯靜心冥思氛圍） */
 #sanctuary-screen::after {
   content: "";
   position: absolute;
@@ -262,6 +262,19 @@ body.sanctuary-mode #sanctuary-screen {
   );
   pointer-events: none;
   z-index: 2;
+  transition: background-color 0.62s ease;
+}
+
+body.soraya-contemplating #sanctuary-screen::after {
+  background-color: rgba(4, 2, 12, 0.34);
+}
+
+.sanctuary-top-crest {
+  transition: opacity 0.55s ease;
+}
+
+body.soraya-contemplating .sanctuary-top-crest {
+  opacity: 0.56;
 }
 
 #soraya-fx-canvas {
@@ -834,6 +847,44 @@ body.sanctuary-mode #sanctuary-screen {
 
 .reading-scroll * {
   touch-action: pan-y;
+}
+
+/* 階段 7 開場：索拉雅於牌陣下方先說出沉思台詞的專屬對話氣泡與等待感應提示 */
+.reading-preface-bubble {
+  max-width: 100%;
+  margin-bottom: 10px;
+}
+
+.reading-thinking-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: rgba(232, 214, 182, 0.82);
+  border-radius: 3px;
+  background: rgba(14, 10, 24, 0.58);
+  border: 1px dashed rgba(212, 174, 102, 0.32);
+  animation: gentleHintBreath 2.2s ease-in-out infinite;
+}
+
+.reading-sections-flow {
+  animation: readingRevealFadeIn 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes readingRevealFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .reading-section {

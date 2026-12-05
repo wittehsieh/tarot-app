@@ -662,8 +662,36 @@ export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawn
   ];
 }
 
+const CONTEMPLATION_LINES_ZH = [
+  '牌都已經攤開在燭光下了呢……先給我一點時間閉上眼，靜靜感受這幾張牌之間的呼應與流動，再慢慢說給你聽。',
+  '這幾張牌擺在一起的畫面很有意思……先讓我合上雙眼沉澱片刻，細細傾聽牌面彼此交織的訊息，再替你梳理清楚。',
+  '你的心念已經很清晰地映在牌陣裡了……請稍等我一下，讓我閉上眼專心感受每個牌位的連結，馬上為你細細道來。'
+];
+
+let contemplationCursor = 0;
+
+/**
+ * 階段七開場：索拉雅看著剛擺好的牌陣、準備閉眼沉思並等待後端 AI 解牌 API 時的溫暖過場話語
+ */
+export function getSorayaContemplationLine() {
+  const line = CONTEMPLATION_LINES_ZH[contemplationCursor % CONTEMPLATION_LINES_ZH.length];
+  contemplationCursor += 1;
+  return line;
+}
+
+/**
+ * 階段七非同步解牌 API 介面：
+ * 後續串接真實 LLM API 時，僅需在此處替換為 `fetch(...)` 回傳相同 `{ sections }` 結構即可無縫銜接閉眼等待動畫。
+ */
 export async function sorayaReadSpread({ crystallizedQuestion, spread, drawnItems }) {
-  return buildMockAiReadingSections({ crystallizedQuestion, spread, drawnItems });
+  // 模擬網路請求基礎回傳（外層流程會確保在索拉雅說完沉思台詞後至少閉眼等待 2 秒，若真實 API 較慢則自然等到 API 完成）
+  await delay(350);
+  const sections = buildMockAiReadingSections({
+    crystallizedQuestion,
+    spread,
+    drawnItems
+  });
+  return { sections };
 }
 
 function delay(ms) {

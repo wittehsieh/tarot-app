@@ -20,8 +20,8 @@
     />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body class="sanctuary-mode is-loading">
-    <!-- 小說扉頁風全畫面直書迎賓 Loading 遮罩 -->
+  <body class="sanctuary-mode is-loading" data-stage="1_LOADING">
+    <!-- 階段 1 (Loading)：小說扉頁風全畫面直書迎賓 Loading 遮罩 -->
     <div id="loading-curtain" aria-live="polite">
       <div class="loading-book-frame">
         <div class="novel-vertical-poem">
@@ -38,11 +38,11 @@
       </div>
     </div>
 
-    <!-- 3D 塔羅洗牌、抽牌與暗場聚光燈開牌畫布 -->
+    <!-- 階段 4～6 (洗牌 / 抽牌 / 抽牌單張展示)：3D 塔羅牌桌與暗場聚光燈畫布 -->
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>
 
-    <!-- 冥想默念儀式層：幻惑炫彩微呼吸光暈與靜心默念引導文字 -->
+    <!-- 階段 3 (注入意念)：按牌誠心默念三次與由中心向外擴散的粉彩呼吸光暈 -->
     <div id="meditation-layer" class="hidden" aria-live="polite">
       <canvas id="meditation-aura-canvas"></canvas>
       <div class="meditation-prompt-wrap">
@@ -74,7 +74,7 @@
           </div>
         </div>
 
-        <!-- 下半部 A：階段一「純文字聊天釐清問題」對話框 -->
+        <!-- 下半部 A：階段 2 (釐清問題) 對話框 -->
         <div id="consult-panel" class="sanctuary-card">
           <div class="sanctuary-card-header">
             <div class="persona-badge">
@@ -109,12 +109,13 @@
           </div>
         </div>
 
-        <!-- 下半部 B：階段四「對話框頂端真實牌陣擺放＋索拉雅即時解析」面板 -->
+        <!-- 下半部 B：階段 7 (完整結果解析) 頂端牌陣＋索拉雅沉思過場＋完整結果解析面板 -->
         <div id="reading-panel" class="sanctuary-card reading-card hidden">
           <div class="sanctuary-card-header">
             <div class="persona-badge">
               <span class="persona-dot" id="reading-status-dot"></span>
               <span class="persona-name">索拉雅的牌陣解讀</span>
+              <span class="persona-state" id="reading-status-text">準備解讀中</span>
             </div>
             <span id="reading-spread-name" class="reading-spread-pill"></span>
           </div>
