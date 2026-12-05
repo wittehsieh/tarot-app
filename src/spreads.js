@@ -167,26 +167,26 @@ export const TAROT_SPREADS = [
       {
         label: '你的狀態',
         hint: '你在這段關係或合作中的真實心態',
-        portrait: { x: -0.84, z: -0.86 },
-        landscape: { x: -1.08, z: -0.78 }
+        portrait: { x: -0.86, z: -0.94 },
+        landscape: { x: -1.10, z: -0.92 }
       },
       {
         label: '對方狀態',
         hint: '對方目前的想法、感受與立場',
-        portrait: { x: 0.84, z: -0.86 },
-        landscape: { x: 1.08, z: -0.78 }
+        portrait: { x: 0.86, z: -0.94 },
+        landscape: { x: 1.10, z: -0.92 }
       },
       {
         label: '關係課題',
         hint: '雙方之間需要跨越的阻礙或功課',
-        portrait: { x: -0.84, z: 0.94 },
-        landscape: { x: -1.08, z: 0.84 }
+        portrait: { x: -0.86, z: 1.00 },
+        landscape: { x: -1.10, z: 0.98 }
       },
       {
         label: '未來走向',
         hint: '關係接下來的整體演變趨勢',
-        portrait: { x: 0.84, z: 0.94 },
-        landscape: { x: 1.08, z: 0.84 }
+        portrait: { x: 0.86, z: 1.00 },
+        landscape: { x: 1.10, z: 0.98 }
       }
     ]
   },

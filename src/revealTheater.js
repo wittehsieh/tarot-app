@@ -3,12 +3,14 @@ import { TAROT_DECK } from './spreads.js';
 import { CARD_WIDTH, CARD_LENGTH, CARD_THICKNESS } from './physics.js';
 import { getCardShortMeaningZh } from './sorayaEngine.js';
 
+const SLOT_FRAME_W = CARD_WIDTH + 0.14;
+const SLOT_FRAME_L = CARD_LENGTH + 0.14;
+
 /**
  * 負責管理：
  * 1) 抽牌期間已抽出卡牌的雙面 3D 模型與上方暫存列動畫
- * 2) 全部抽完後的暗場轉場 + 頂部聚光燈打亮中央牌陣
- * 3) 一張一張「拿近到眼前同時翻開 -> 停一下細看 -> 放回桌上牌陣位置 -> 再翻下一張」
- * 4) 全部翻完後可點擊桌上任一張牌再次拿近端詳
+ * 2) 全部抽完後的暗場轉場 + 頂部聚光燈打亮中央金色矩形框牌陣
+ * 3) 一張一張「拿近到眼前同時翻開 -> 停一下細看 -> 放回桌上牌陣金框中 -> 再翻下一張」
  */
 export class RevealTheater {
   constructor({
@@ -36,8 +38,14 @@ export class RevealTheater {
     this.textureLoader = new THREE.TextureLoader();
     this.faceTextureCache = new Map();
 
-    // 桌面牌陣位置 3D 標籤共用平面幾何（置於 3D 桌面上，絕不遮擋拿近到眼前的卡牌與介紹）
-    this.slotLabelGeo = new THREE.PlaneGeometry(1.38, 0.405);
+    // 桌面牌陣金色矩形框共用平面幾何與貼圖（卡牌置於金框中央）
+    this.slotFrameGeo = new THREE.PlaneGeometry(SLOT_FRAME_W, SLOT_FRAME_L);
+    this.slotFrameGeo.rotateX(-Math.PI / 2);
+    this.slotFrameTex = createGoldenSlotFrameTexture();
+
+    // 金色矩形框正下方的牌位意義單行標籤平面（不寫牌名，僅寫此框代表的牌位）
+    this.slotLabelGeo = new THREE.PlaneGeometry(1.32, 0.28);
+    this.slotLabelGeo.rotateX(-Math.PI / 2);
 
     // 3D 燙金側邊共用材質
     this.goldRimMat = new THREE.MeshStandardMaterial({
@@ -139,8 +147,10 @@ export class RevealTheater {
     for (const item of this.drawnItems) {
       this.scene.remove(item.mesh);
       this.scene.remove(item.shadow);
+      this.scene.remove(item.frameMesh);
       this.scene.remove(item.labelMesh);
       item.frontMat.dispose();
+      item.frameMat.dispose();
       item.labelMat.dispose();
       item.labelTex.dispose();
     }
@@ -189,16 +199,33 @@ export class RevealTheater {
     this.scene.add(mesh);
 
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
-    shadow.renderOrder = 1;
-    shadow.position.set(physicsCard.x, 0.002, physicsCard.z);
+    shadow.renderOrder = 4;
+    shadow.position.set(physicsCard.x, 0.007, physicsCard.z);
     shadow.rotation.y = initYaw;
     this.scene.add(shadow);
 
-    // 建立 3D 桌面牌位標籤（置於 3D 牌桌平面層，拿近卡牌時自動處於卡牌與景深遮罩後方，絕不擋牌或擋介紹）
+    // 建立桌面牌陣金色矩形框（抽到的牌擺放於此金框內）
+    const frameMat = new THREE.MeshBasicMaterial({
+      map: this.slotFrameTex,
+      transparent: true,
+      opacity: 0,
+      depthTest: true,
+      depthWrite: false,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
+    });
+    const frameMesh = new THREE.Mesh(this.slotFrameGeo, frameMat);
+    frameMesh.renderOrder = 2;
+    frameMesh.visible = false;
+    this.scene.add(frameMesh);
+
+    // 建立金色矩形框正下方的牌位名稱標籤（僅標示此牌位代表什麼，不寫抽到的牌名）
     const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = 600;
-    labelCanvas.height = 176;
-    drawSlotBadgeCanvas(labelCanvas, `${slotIdx + 1}. ${slot.label}`, '待揭曉', 'pending');
+    labelCanvas.width = 528;
+    labelCanvas.height = 112;
+    drawSlotLabelCanvas(labelCanvas, slot.label);
 
     const labelTex = new THREE.CanvasTexture(labelCanvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
@@ -210,10 +237,13 @@ export class RevealTheater {
       opacity: 0,
       depthTest: true,
       depthWrite: false,
-      toneMapped: false
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
     });
     const labelMesh = new THREE.Mesh(this.slotLabelGeo, labelMat);
-    labelMesh.renderOrder = 8;
+    labelMesh.renderOrder = 3;
     labelMesh.visible = false;
     this.scene.add(labelMesh);
 
@@ -230,6 +260,8 @@ export class RevealTheater {
       mesh,
       shadow,
       frontMat,
+      frameMat,
+      frameMesh,
       labelCanvas,
       labelTex,
       labelMat,
@@ -513,12 +545,14 @@ export class RevealTheater {
         item.mesh.rotation.set(0, item.introFromYaw, 0, 'XYZ');
 
         item.shadow.visible = true;
-        item.shadow.position.set(x + 0.03, 0.002, z + 0.05);
+        item.shadow.position.set(x + 0.025, 0.008, z + 0.04);
         item.shadow.scale.setScalar(item.spreadScale);
         item.shadow.rotation.y = item.introFromYaw;
       }
 
-      this.updateSlotLabels3D(rawT > 0.45 ? (rawT - 0.45) / 0.55 : 0, -1);
+      // 暗場之初先浮現桌面金色矩形牌陣框與下方牌位名稱，讓抽出的牌自然落入各自金框內
+      const frameIntroAlpha = easeOutCubic(clamp(rawT / 0.52, 0, 1));
+      this.updateSlotFramesAndLabels3D(frameIntroAlpha);
 
       if (rawT >= 1) {
         this.stage = 'SEQUENTIAL_FLIP';
@@ -538,9 +572,9 @@ export class RevealTheater {
 
     if (this.stage === 'SEQUENTIAL_FLIP') {
       // 逐張翻牌劇場：
-      // 0.00 ~ 0.92s：從牌桌拿起飛到眼前 + 同步翻轉 180° 掀開牌面
+      // 0.00 ~ 0.92s：從牌桌金框拿起飛到眼前 + 同步翻轉 180° 掀開牌面
       // 0.92 ~ 2.28s：停在眼前細看（微幅呼吸懸浮 + 顯示牌名正逆位與牌位介紹）
-      // 2.28 ~ 3.02s：放回牌桌中央對應牌陣位置（正面朝上）
+      // 2.28 ~ 3.02s：放回牌桌中央對應金色矩形框中（正面朝上）
       // 3.02 ~ 3.24s：短暫停頓後換下一張
       this.cardPhaseTimer += clampedDt;
       const t = this.cardPhaseTimer;
@@ -603,18 +637,18 @@ export class RevealTheater {
       const lum = lerp(0.84, 0.96, liftBlend);
       activeItem.frontMat.color.setRGB(lum, lum * 0.98, lum * 0.94);
 
-      // 拿近時桌面陰影淡出縮小，放回桌面時恢復
+      // 拿近時桌面陰影淡出縮小，放回桌面金框時恢復
       activeItem.shadow.visible = liftBlend < 0.85;
       activeItem.shadow.position.set(
-        activeItem.spreadX + 0.03,
-        0.002,
-        activeItem.spreadZ + 0.05
+        activeItem.spreadX + 0.025,
+        0.008,
+        activeItem.spreadZ + 0.04
       );
       activeItem.shadow.scale.setScalar(activeItem.spreadScale * (1 - liftBlend * 0.6));
 
-      // 拿近期間背景桌面牌位標籤同步微幅壓低透明度並置於 3D 桌面底層，完全不干擾眼前卡牌
-      const bgLabelAlpha = lerp(1.0, 0.26, liftBlend);
-      this.updateSlotLabels3D(bgLabelAlpha, liftBlend > 0.2 ? this.currentRevealIdx : -1);
+      // 拿近期間背景桌面金框與牌位標籤同步微幅壓低透明度並置於景深遮罩後方，完全不干擾眼前卡牌
+      const bgSlotAlpha = lerp(1.0, 0.36, liftBlend);
+      this.updateSlotFramesAndLabels3D(bgSlotAlpha);
 
       if (t >= 3.24) {
         activeItem.mesh.renderOrder = 6;
@@ -626,7 +660,7 @@ export class RevealTheater {
           this.hideCloseupBanner();
           this.applyLighting(1.0, 0);
           this.updateCloseupBackdrop(0);
-          this.updateSlotLabels3D(1.0, -1);
+          this.updateSlotFramesAndLabels3D(1.0);
           if (typeof this.onStateChange === 'function') {
             this.onStateChange({
               stage: 'COMPLETE',
@@ -645,7 +679,7 @@ export class RevealTheater {
     }
 
     if (this.stage === 'COMPLETE') {
-      // 全部翻開後靜置於聚光燈下；若點擊某張牌可隨時再次拿近細看
+      // 全部翻開後靜置於聚光燈金框中；若點擊某張牌可隨時再次拿近細看
       const targetInspect = this.inspectingIdx >= 0 ? 1 : 0;
       this.inspectBlend += (targetInspect - this.inspectBlend) * Math.min(1, clampedDt * 10);
       this.applyLighting(1.0, this.inspectBlend);
@@ -673,88 +707,164 @@ export class RevealTheater {
         item.shadow.visible = b < 0.8;
       }
 
-      const bgLabelAlpha = lerp(1.0, 0.24, this.inspectBlend);
-      this.updateSlotLabels3D(bgLabelAlpha, this.inspectBlend > 0.2 ? this.inspectingIdx : -1);
+      const bgSlotAlpha = lerp(1.0, 0.34, this.inspectBlend);
+      this.updateSlotFramesAndLabels3D(bgSlotAlpha);
     }
   }
 
   markItemRevealedLabel(item) {
     item.revealed = true;
-    const orientShort = item.isReversed ? '逆位' : '正位';
-    const state = item.isReversed ? 'rev' : 'up';
-    drawSlotBadgeCanvas(
-      item.labelCanvas,
-      `${item.slotIdx + 1}. ${item.slot.label}`,
-      `${item.deckCard.zhName} · ${orientShort}`,
-      state
-    );
-    item.labelTex.needsUpdate = true;
   }
 
-  updateSlotLabels3D(globalAlpha = 1, hiddenIdx = -1) {
-    const camPos = this.camera.position;
-    const camPitch = Math.atan2(camPos.z, camPos.y);
-
+  updateSlotFramesAndLabels3D(globalAlpha = 1) {
     for (let i = 0; i < this.drawnItems.length; i++) {
       const item = this.drawnItems[i];
-      if (i === hiddenIdx || globalAlpha <= 0.01) {
+      if (globalAlpha <= 0.008) {
+        item.frameMesh.visible = false;
+        item.frameMat.opacity = 0;
         item.labelMesh.visible = false;
         item.labelMat.opacity = 0;
         continue;
       }
 
-      const offsetZ = CARD_LENGTH * item.spreadScale * 0.5 + 0.21;
+      item.frameMesh.visible = true;
+      item.frameMesh.position.set(item.spreadX, 0.0045, item.spreadZ);
+      item.frameMesh.scale.setScalar(item.spreadScale);
+      item.frameMat.opacity = globalAlpha;
+
+      const labelOffsetZ = (SLOT_FRAME_L * 0.5 + 0.145) * item.spreadScale;
       item.labelMesh.visible = true;
-      item.labelMesh.position.set(item.spreadX, 0.036, item.spreadZ + offsetZ);
-      item.labelMesh.rotation.set(-Math.PI / 2 + camPitch, 0, 0, 'XYZ');
+      item.labelMesh.position.set(item.spreadX, 0.0055, item.spreadZ + labelOffsetZ);
       item.labelMesh.scale.setScalar(item.spreadScale);
       item.labelMat.opacity = globalAlpha;
     }
   }
 }
 
-function drawSlotBadgeCanvas(canvas, roleText, cardText, state) {
+/**
+ * 繪製桌面牌陣專用的手繪鑲金矩形框貼圖（卡牌將置於矩形框正中央）
+ */
+function createGoldenSlotFrameTexture() {
+  const canvas = document.createElement('canvas');
+  const w = 512;
+  const h = Math.round((w * SLOT_FRAME_L) / SLOT_FRAME_W);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = 20;
+  const rx = pad;
+  const ry = pad;
+  const rw = w - pad * 2;
+  const rh = h - pad * 2;
+  const cornerR = 14;
+
+  // 1. 框內微暗絲絨底襯，讓牌位在暗場大理石桌面上清晰浮現
+  ctx.save();
+  ctx.beginPath();
+  traceRoundedRect(ctx, rx, ry, rw, rh, cornerR);
+  ctx.fillStyle = 'rgba(9, 7, 18, 0.42)';
+  ctx.fill();
+  ctx.restore();
+
+  // 2. 金色矩形外框柔和光暈＋金屬漸層主框線
+  const goldGrad = ctx.createLinearGradient(0, ry, w, ry + rh);
+  goldGrad.addColorStop(0.0, '#f3d488');
+  goldGrad.addColorStop(0.28, '#fff1be');
+  goldGrad.addColorStop(0.55, '#d5a149');
+  goldGrad.addColorStop(0.82, '#fbe3a0');
+  goldGrad.addColorStop(1.0, '#c6913a');
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(238, 192, 102, 0.48)';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  traceRoundedRect(ctx, rx, ry, rw, rh, cornerR);
+  ctx.lineWidth = 7.5;
+  ctx.strokeStyle = goldGrad;
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. 內側細緻雙線金絲邊與四角微小直角飾紋
+  const innerInset = 13;
+  ctx.save();
+  ctx.beginPath();
+  traceRoundedRect(
+    ctx,
+    rx + innerInset,
+    ry + innerInset,
+    rw - innerInset * 2,
+    rh - innerInset * 2,
+    Math.max(4, cornerR - 6)
+  );
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 232, 176, 0.34)';
+  ctx.stroke();
+
+  // 四角精緻金角標記
+  const tickLen = 22;
+  const cOff = 6;
+  ctx.strokeStyle = '#ffe9af';
+  ctx.lineWidth = 3;
+  const corners = [
+    [rx + cOff, ry + cOff, 1, 1],
+    [rx + rw - cOff, ry + cOff, -1, 1],
+    [rx + cOff, ry + rh - cOff, 1, -1],
+    [rx + rw - cOff, ry + rh - cOff, -1, -1]
+  ];
+  for (const [cx, cy, sx, sy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + sy * tickLen);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + sx * tickLen, cy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * 繪製金色矩形框正下方的牌位意義文字（僅寫代表什麼，不寫抽到的牌名）
+ */
+function drawSlotLabelCanvas(canvas, roleText) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  const fontStack = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif';
+  const fontStack = '"Noto Serif TC", "Songti TC", "PingFang TC", serif';
+  ctx.font = `600 42px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  ctx.font = `500 30px ${fontStack}`;
-  const w1 = ctx.measureText(roleText).width;
-  ctx.font = `600 34px ${fontStack}`;
-  const w2 = ctx.measureText(cardText).width;
+  // 柔和深色底暈確保在桌布金紋上依然清晰易讀，同時不顯厚重框感
+  const textW = ctx.measureText(roleText).width;
+  const pillW = clamp(textW + 64, 168, w - 16);
+  const pillH = 74;
+  const px = (w - pillW) * 0.5;
+  const py = (h - pillH) * 0.5;
 
-  const pw = clamp(Math.max(w1, w2) + 72, 276, w - 16);
-  const ph = 136;
-  const px = (w - pw) * 0.5;
-  const py = (h - ph) * 0.5;
-  const r = 30;
-
+  const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, pillW * 0.58);
+  bgGrad.addColorStop(0.0, 'rgba(8, 6, 16, 0.76)');
+  bgGrad.addColorStop(0.72, 'rgba(8, 6, 16, 0.46)');
+  bgGrad.addColorStop(1.0, 'rgba(8, 6, 16, 0)');
+  ctx.fillStyle = bgGrad;
   ctx.beginPath();
-  traceRoundedRect(ctx, px, py, pw, ph, r);
-  ctx.fillStyle = 'rgba(12, 9, 22, 0.88)';
+  traceRoundedRect(ctx, px, py, pillW, pillH, 36);
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(218, 181, 109, 0.52)';
-  ctx.stroke();
 
-  ctx.font = `500 29px ${fontStack}`;
-  ctx.fillStyle = 'rgba(244, 224, 182, 0.84)';
-  ctx.fillText(roleText, w * 0.5, py + 45);
-
-  ctx.font = `600 33px ${fontStack}`;
-  if (state === 'up') {
-    ctx.fillStyle = '#ffe29c';
-  } else if (state === 'rev') {
-    ctx.fillStyle = '#b7caff';
-  } else {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-  }
-  ctx.fillText(cardText, w * 0.5, py + 95);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#f8e2ab';
+  ctx.fillText(roleText, w * 0.5, h * 0.5 + 1);
+  ctx.restore();
 }
 
 function traceRoundedRect(ctx, x, y, w, h, r) {
