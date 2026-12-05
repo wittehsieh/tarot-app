@@ -65,7 +65,7 @@ const STAGE_QUAD_FRAG = `
     }
 
     // 超寬螢幕左右邊緣平滑融入深黑底色
-    float edgeFade = smoothstep(0.0, 0.035, vUv.x) * smoothstep(1.0, 0.965, vUv.x);
+    float edgeFade = smoothstep(0.0, 0.065, vUv.x) * smoothstep(1.0, 0.935, vUv.x);
     col.rgb *= edgeFade;
 
     gl_FragColor = col;
@@ -549,12 +549,20 @@ export class SorayaStage2D {
       this.pointerTargetX = Math.max(-1, Math.min(1, nx));
     });
     window.addEventListener('resize', () => this.resize());
+    if (typeof ResizeObserver !== 'undefined' && this.stageEl) {
+      this._stageRo = new ResizeObserver(() => this.resize());
+      this._stageRo.observe(this.stageEl);
+    }
   }
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const vw = Math.max(300, Math.round(window.innerWidth * dpr));
-    const vh = Math.max(360, Math.round((window.visualViewport ? window.visualViewport.height : window.innerHeight) * dpr));
+    const rectW = this.stageEl ? this.stageEl.clientWidth : 0;
+    const rectH = this.stageEl ? this.stageEl.clientHeight : 0;
+    const rawW = rectW || window.innerWidth;
+    const rawH = rectH || (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const vw = Math.max(300, Math.round(rawW * dpr));
+    const vh = Math.max(320, Math.round(rawH * dpr));
 
     if (this.stageCanvas && (this.stageCanvas.width !== vw || this.stageCanvas.height !== vh)) {
       this.stageCanvas.width = vw;

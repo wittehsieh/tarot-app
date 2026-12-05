@@ -428,14 +428,20 @@ export class TarotShufflePhysics {
       rowCounts[(startMid + r) % numRows]++;
     }
 
-    const maxHalfSpanX = Math.max(1.0, Math.min(this.visibleHalfX - HALF_W - 0.16, 4.7));
-    const archHeight = aspect < 0.95 ? 0.10 : 0.15;
+    const maxHalfSpanX = Math.max(
+      1.0,
+      Math.min(this.visibleHalfX - HALF_W - 0.18, aspect < 0.95 ? 4.2 : 4.45)
+    );
+    const archHeight = aspect < 0.95 ? 0.10 : 0.14;
 
-    // 嚴格確保最上方第一排（含拱形隆起與牌長上緣）完全位於頂部說明牌匾下方，絕不重疊遮擋
-    const fallbackTopCenterZ = -this.visibleHalfZ + HALF_L + (aspect < 0.95 ? 1.28 : 0.98);
+    // 嚴格確保最上方第一排（含拱形隆起與往上拉出空間）完全位於頂部說明牌匾下方，絕不重疊遮擋
+    const fallbackTopCenterZ = -this.visibleHalfZ + HALF_L + (aspect < 0.95 ? 1.28 : 1.12);
     const minRow0CenterZ =
       this.fannedTopEdgeZ !== null
-        ? Math.max(fallbackTopCenterZ, this.fannedTopEdgeZ + HALF_L + archHeight + 0.20)
+        ? Math.max(
+            fallbackTopCenterZ,
+            this.fannedTopEdgeZ + HALF_L + archHeight + (aspect < 0.95 ? 0.20 : 0.28)
+          )
         : fallbackTopCenterZ;
 
     const fallbackBotCenterZ = this.visibleHalfZ - HALF_L + 0.18;

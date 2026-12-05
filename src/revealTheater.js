@@ -102,8 +102,8 @@ export class RevealTheater {
     this.closeupLight = new THREE.PointLight('#fff6e6', 0, 7.5, 1.4);
     this.scene.add(this.closeupLight);
 
-    // 拿近卡牌時位於卡牌正後方的景深柔暗遮罩：壓暗後方桌面牌陣與桌面標籤，讓眼前卡牌完全置頂突出
-    const backdropGeo = new THREE.PlaneGeometry(16, 20);
+    // 拿近卡牌時位於卡牌正後方的景深柔暗遮罩：壓暗後方桌面牌陣與桌面標籤，讓眼前卡牌完全置頂突出（支援超寬螢幕滿版覆蓋）
+    const backdropGeo = new THREE.PlaneGeometry(42, 30);
     this.closeupBackdropMat = new THREE.MeshBasicMaterial({
       color: '#05030b',
       transparent: true,

@@ -46,7 +46,7 @@ const closeupBannerEl = document.getElementById('closeup-card-banner');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#070913');
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 3.2, 24);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 2.2, 38);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -71,7 +71,7 @@ rimLight.position.set(-4.5, 8.0, -5.0);
 scene.add(rimLight);
 
 // ==================== 3. 牌桌底層與真實桌布貼圖 (desktop.png) ====================
-const baseFloorGeo = new THREE.PlaneGeometry(36, 36);
+const baseFloorGeo = new THREE.PlaneGeometry(56, 56);
 baseFloorGeo.rotateX(-Math.PI / 2);
 const baseFloorMat = new THREE.MeshStandardMaterial({
   color: '#080c18',
@@ -85,11 +85,26 @@ scene.add(baseFloorMesh);
 const fallbackTableTex = createTableTexture();
 const tableClothGeo = new THREE.PlaneGeometry(1, 1);
 tableClothGeo.rotateX(-Math.PI / 2);
+const tableEdgeFeatherUniform = { value: 0.0 };
 const tableMat = new THREE.MeshStandardMaterial({
   map: fallbackTableTex,
   roughness: 0.88,
-  metalness: 0.08
+  metalness: 0.08,
+  transparent: true
 });
+tableMat.onBeforeCompile = (shader) => {
+  shader.uniforms.uEdgeFeather = tableEdgeFeatherUniform;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uEdgeFeather;')
+    .replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+      if (uEdgeFeather > 0.001) {
+        float fx = smoothstep(0.0, uEdgeFeather, vMapUv.x) * smoothstep(1.0, 1.0 - uEdgeFeather, vMapUv.x);
+        diffuseColor.a *= fx;
+      }`
+    );
+};
 const tableMesh = new THREE.Mesh(tableClothGeo, tableMat);
 tableMesh.position.y = 0;
 scene.add(tableMesh);
@@ -393,8 +408,8 @@ let currentFullBotZ = 5.5;
  * 確保展開的多排抽牌列永遠位於頂部說明卡下方、絕不被遮擋
  */
 function updateFannedHudClearance() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const w = Math.max(1, container.clientWidth || window.innerWidth);
+  const h = Math.max(1, container.clientHeight || window.innerHeight);
   const badgeEl = document.querySelector('#hud-top .title-badge');
 
   let topEdgeZ = null;
@@ -403,17 +418,17 @@ function updateFannedHudClearance() {
     const baseTopPx = Math.max(10, badgeRect.top);
     const pillsHidden = slotPillsEl ? slotPillsEl.classList.contains('hidden') : false;
     const reservePillsPx = pillsHidden ? 28 : 0;
-    // 預留頂部說明卡與進度銘牌緩衝，避免壓到第一排牌，同時保留充足垂直空間給列間距
+    // 預留頂部說明卡與進度銘牌緩衝，避免壓到第一排牌，同時保留充足垂直空間給列間距與往上拉牌動作
     const clearanceBottomPx = Math.min(
-      h * 0.40,
-      baseTopPx + Math.max(76, badgeRect.height + reservePillsPx) + 16
+      h * 0.38,
+      baseTopPx + Math.max(74, badgeRect.height + reservePillsPx) + 18
     );
     const topHit = clientEventToTable(w * 0.5, clearanceBottomPx);
     if (topHit) topEdgeZ = topHit.z;
   }
 
   // 底部預留「重新洗牌」按鈕高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
-  const clearanceBotPx = Math.max(h * 0.68, h - 64);
+  const clearanceBotPx = Math.max(h * 0.68, h - 68);
   const botHit = clientEventToTable(w * 0.5, clearanceBotPx);
   const botEdgeZ = botHit ? botHit.z : null;
 
@@ -421,16 +436,17 @@ function updateFannedHudClearance() {
 }
 
 function updateCameraAndBounds() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const aspect = w / Math.max(1, h);
+  const w = Math.max(1, container.clientWidth || window.innerWidth);
+  const h = Math.max(1, container.clientHeight || window.innerHeight);
+  const aspect = w / h;
 
   camera.aspect = aspect;
+  camera.updateProjectionMatrix();
 
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const minWorldWidth = 5.6;
-  // 確保即使在內嵌瀏覽器較短視窗下，4 排（直向）或 3 排（橫向）抽牌列之間仍保有清晰垂直間隔
-  const minWorldHeight = aspect < 0.95 ? 10.3 : 8.4;
+  const minWorldWidth = aspect < 0.82 ? 5.6 : aspect < 1.18 ? 6.8 : 8.4;
+  // 直向 4 排、方窗與寬螢幕 3 排皆保留充裕垂直視野，同時容納 8～10 張大型牌陣與 0.75 牌高上拉空間
+  const minWorldHeight = aspect < 0.82 ? 10.3 : aspect < 1.18 ? 9.6 : 9.0;
 
   const distForHeight = minWorldHeight / (2 * Math.tan(vFovRad / 2));
   const distForWidth = minWorldWidth / (2 * Math.tan(vFovRad / 2) * aspect);
@@ -441,20 +457,25 @@ function updateCameraAndBounds() {
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
 
-  // 量測全螢幕鋪滿範圍讓 desktop.png 四角金邊完美貼合畫面
+  // 量測全螢幕桌面範圍；寬螢幕電腦版限制桌布最大長寬比，避免 2:3 巴洛克四角金紋被橫向拉扁變形
   const fullRight = screenNdcToTable(1.0, 0);
   const fullTop = screenNdcToTable(0, 1.0);
   const fullBot = screenNdcToTable(0, -1.0);
-  const fullW = fullRight ? Math.abs(fullRight.x) * 2.06 : 12;
+  const rawFullW = fullRight ? Math.abs(fullRight.x) * 2.06 : 12;
   const fullH = fullTop && fullBot ? (Math.abs(fullTop.z) + Math.abs(fullBot.z)) * 1.04 : 14;
-  tableMesh.scale.set(fullW, 1, fullH);
+  const maxNaturalTableW = fullH * 1.06;
+  const tableW = aspect > 0.88 ? Math.min(rawFullW, Math.max(10.6, maxNaturalTableW)) : rawFullW;
+  tableEdgeFeatherUniform.value = rawFullW > tableW + 0.25 ? 0.055 : 0.0;
+  tableMesh.scale.set(tableW, 1, fullH);
 
-  // 量測避開上下 HUD 的安全可視桌面範圍
+  // 量測避開上下 HUD 的安全可視桌面範圍，並在超寬螢幕收斂有效牌區於中央桌布內
   const rightHit = screenNdcToTable(0.94, 0);
   const topHit = screenNdcToTable(0, 0.76);
   const bottomHit = screenNdcToTable(0, -0.78);
 
-  const visibleHalfX = rightHit ? Math.abs(rightHit.x) : 2.8;
+  const rawVisibleHalfX = rightHit ? Math.abs(rightHit.x) : 2.8;
+  const tableInnerHalfX = Math.max(2.6, tableW * 0.455);
+  const visibleHalfX = Math.min(rawVisibleHalfX, tableInnerHalfX, 4.95);
   const visibleHalfZ =
     topHit && bottomHit
       ? Math.min(Math.abs(topHit.z), Math.abs(bottomHit.z))
@@ -470,10 +491,15 @@ function updateCameraAndBounds() {
   const frameZ = physics.bounds.halfZ + CARD_LENGTH * 0.52;
   borderLine.scale.set(frameX, 1, frameZ);
 
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(w, h);
 }
 
 window.addEventListener('resize', updateCameraAndBounds);
+if (typeof ResizeObserver !== 'undefined') {
+  const containerRo = new ResizeObserver(() => updateCameraAndBounds());
+  containerRo.observe(container);
+}
 updateCameraAndBounds();
 
 // ==================== 7. 索拉雅 2D 動畫問診、3D 牌桌與視覺解牌四階段控制 ====================
