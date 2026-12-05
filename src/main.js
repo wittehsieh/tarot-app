@@ -297,10 +297,10 @@ const theater = new RevealTheater({
       hasAutoOpenedReading = true;
       if (autoReadingTimer) clearTimeout(autoReadingTimer);
       autoReadingTimer = setTimeout(() => {
-        if (appView === 'TABLE' && physics.mode === 'REVEAL' && theater.inspectingIdx < 0) {
-          openSorayaReadingView();
+        if (appView === 'TABLE' && physics.mode === 'REVEAL') {
+          transitionRevealToReadingWithBlackFade();
         }
-      }, 780);
+      }, 280);
     }
     syncHudByMode();
   }
@@ -505,6 +505,7 @@ const szmSlotPillEl = document.getElementById('szm-slot-pill');
 const szmCardTitleEl = document.getElementById('szm-card-title');
 const szmSlotRoleEl = document.getElementById('szm-slot-role');
 const szmMeaningTextEl = document.getElementById('szm-meaning-text');
+const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
 // 建立索拉雅 2.5D 四層景深油畫舞台動畫器
 const sorayaStage = new SorayaStage2D({
@@ -529,6 +530,27 @@ let readingStreamTimer = null;
 let isReadingStreamComplete = false;
 let hasAutoOpenedReading = false;
 let autoReadingTimer = null;
+let blackSwitchTimer = null;
+let blackFadeInTimer = null;
+let blackStreamStartTimer = null;
+
+function clearBlackTransitionTimers() {
+  if (blackSwitchTimer) {
+    clearTimeout(blackSwitchTimer);
+    blackSwitchTimer = null;
+  }
+  if (blackFadeInTimer) {
+    clearTimeout(blackFadeInTimer);
+    blackFadeInTimer = null;
+  }
+  if (blackStreamStartTimer) {
+    clearTimeout(blackStreamStartTimer);
+    blackStreamStartTimer = null;
+  }
+  if (stageBlackCurtainEl) {
+    stageBlackCurtainEl.classList.remove('active');
+  }
+}
 
 // 牌陣點擊拿近 FLIP 動畫狀態
 let activeZoomSlotIdx = -1;
@@ -935,6 +957,7 @@ function resetConsultationSession(playGreetingImmediately = true) {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
   if (autoReadingTimer) clearTimeout(autoReadingTimer);
+  clearBlackTransitionTimers();
   stopMeditationRitual();
   forceResetSpreadCardZoom();
 
@@ -1312,7 +1335,7 @@ function startReadingStream(sections) {
   }, 24);
 }
 
-function openSorayaReadingView() {
+function openSorayaReadingView(startStreamImmediately = true) {
   if (speakEndTimeout) clearTimeout(speakEndTimeout);
   if (autoReadingTimer) clearTimeout(autoReadingTimer);
   forceResetSpreadCardZoom();
@@ -1324,10 +1347,12 @@ function openSorayaReadingView() {
   readingPanel.classList.remove('hidden');
 
   sorayaStage.setActive(true);
-  setTimeout(() => sorayaStage.resize(), 30);
+  sorayaStage.resize();
+  sorayaStage.update(0.016, performance.now());
 
   readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
   renderInteractiveSpreadBoard();
+  if (readingScrollEl) readingScrollEl.scrollTop = 0;
 
   if (!cachedReadingResult) {
     cachedReadingResult = buildMockAiReadingSections({
@@ -1336,10 +1361,42 @@ function openSorayaReadingView() {
       drawnItems: theater.drawnItems
     });
     isReadingStreamComplete = false;
-    startReadingStream(cachedReadingResult);
+    readingContentEl.innerHTML = '';
+    if (startStreamImmediately) {
+      startReadingStream(cachedReadingResult);
+    }
   } else if (isReadingStreamComplete && !readingStreamTimer) {
     renderStaticReadingSections(cachedReadingResult);
   }
+}
+
+/**
+ * 牌陣介紹完畢後：Fade Out 成純黑 -> 幕後切換至索拉雅解牌畫面 -> Fade In 並立即開始逐字解說
+ */
+function transitionRevealToReadingWithBlackFade() {
+  clearBlackTransitionTimers();
+  if (!stageBlackCurtainEl) {
+    openSorayaReadingView(true);
+    return;
+  }
+
+  // 1) 先淡出成純黑 (0.68s)
+  stageBlackCurtainEl.classList.add('active');
+
+  // 2) 全黑狀態下無縫切換至索拉雅解牌對話框與頂端牌陣
+  blackSwitchTimer = setTimeout(() => {
+    openSorayaReadingView(false);
+
+    // 3) 短暫全黑呼吸後淡入畫面，並同步開始逐字流式解說
+    blackFadeInTimer = setTimeout(() => {
+      stageBlackCurtainEl.classList.remove('active');
+      blackStreamStartTimer = setTimeout(() => {
+        if (appView === 'READING' && cachedReadingResult && !isReadingStreamComplete) {
+          startReadingStream(cachedReadingResult);
+        }
+      }, 160);
+    }, 150);
+  }, 700);
 }
 
 btnNewConsultation.addEventListener('click', () => {
@@ -1434,20 +1491,16 @@ function syncHudByMode() {
     }
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
+    btnSecondary.style.display = 'none';
+    btnPrimary.style.display = 'none';
     if (theater.stage === 'INTRO_DIM') {
       statusHint.textContent = '牌陣已就位，聚光燈準備揭曉牌面…';
-      btnSecondary.style.display = 'none';
-      btnPrimary.style.display = 'none';
     } else if (theater.stage === 'SEQUENTIAL_FLIP') {
       const idx = theater.currentRevealIdx;
       const slot = currentSpread.slots[Math.min(idx, totalSlots - 1)];
       statusHint.textContent = `正在揭曉第 ${idx + 1}/${totalSlots} 張【${slot.label}】（輕點畫面可加速）`;
-      btnSecondary.style.display = 'none';
-      btnPrimary.style.display = 'none';
     } else if (theater.stage === 'COMPLETE') {
-      statusHint.textContent = '全部揭曉完成！點擊任一張牌可拿近細看，或請索拉雅解牌';
-      btnSecondary.textContent = '重新提問';
-      btnPrimary.textContent = '✦ 請索拉雅解讀牌陣';
+      statusHint.textContent = '牌面已全數揭曉，準備進入索拉雅解讀…';
     }
   }
 }
@@ -1459,6 +1512,7 @@ function enterTableWithSpread(spread, questionText = '', withMeditation = true) 
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
   if (autoReadingTimer) clearTimeout(autoReadingTimer);
+  clearBlackTransitionTimers();
   if (readingStreamTimer) {
     clearInterval(readingStreamTimer);
     readingStreamTimer = null;
@@ -1650,9 +1704,11 @@ canvasEl.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // 若在開牌劇場階段，交由劇場處理（加速停頓或點擊牌面放大端詳）
+  // 若在開牌劇場逐張揭曉階段，輕點畫面可加速當前停頓
   if (physics.mode === 'REVEAL') {
-    theater.handleTap(pt.x, pt.z);
+    if (theater.stage === 'SEQUENTIAL_FLIP') {
+      theater.handleTap(pt.x, pt.z);
+    }
     return;
   }
 
@@ -1757,9 +1813,6 @@ btnPrimary.addEventListener('click', () => {
     physics.scatterDeck();
   } else if (physics.mode === 'SHUFFLING') {
     physics.gatherAndFan();
-  } else if (physics.mode === 'REVEAL' && theater.stage === 'COMPLETE') {
-    // 開牌結束 -> 進入索拉雅星光帳篷深度視覺解讀！
-    openSorayaReadingView();
   }
 });
 

@@ -27,7 +27,7 @@ body {
   background-color: #08050f;
   font-family: var(--font-serif);
   color: var(--ink-ivory);
-  touch-action: none;
+  touch-action: manipulation;
   overscroll-behavior: none;
 }
 
@@ -686,13 +686,12 @@ body.sanctuary-mode #sanctuary-screen {
 
 /* 固定高度不允許 Flexbox 壓縮，完整呈現真實牌陣相對位置 */
 .reading-spread-wrap {
-  flex: 0 0 auto;
-  flex-shrink: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-bottom: 4px;
+  margin-bottom: 11px;
+  touch-action: pan-y;
 }
 
 .reading-spread-board {
@@ -824,14 +823,17 @@ body.sanctuary-mode #sanctuary-screen {
 .reading-scroll {
   flex: 1 1 0;
   min-height: 0;
+  display: block;
   overflow-y: auto;
+  overflow-x: hidden;
   touch-action: pan-y;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
   padding-right: 4px;
+}
+
+.reading-scroll * {
+  touch-action: pan-y;
 }
 
 .reading-section {
@@ -1038,6 +1040,31 @@ body.sanctuary-mode #sanctuary-screen {
   color: rgba(242, 216, 166, 0.72);
 }
 
+/* ==================== 牌陣揭曉轉入解牌階段純黑淡入淡出過場幕 ==================== */
+.stage-black-curtain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background-color: #000000;
+  z-index: 220;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.74s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.74s;
+}
+
+.stage-black-curtain.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.68s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0s;
+}
+
 /* ==================== 冥想默念儀式層：幻惑炫彩溫柔微呼吸光暈 ==================== */
 #meditation-layer {
   position: fixed;
@@ -1045,6 +1072,7 @@ body.sanctuary-mode #sanctuary-screen {
   width: 100%;
   height: 100dvh;
   pointer-events: none;
+  touch-action: none;
   z-index: 16;
   display: flex;
   flex-direction: column;
