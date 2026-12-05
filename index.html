@@ -116,22 +116,17 @@
             <span id="reading-spread-name" class="reading-spread-pill"></span>
           </div>
 
-          <!-- 對話框最上方：依照實際牌陣擺放方式呈現，點擊任一張牌可拿近細看該牌位意義 -->
-          <div id="reading-spread-wrap" class="reading-spread-wrap">
-            <div id="reading-spread-board" class="reading-spread-board"></div>
-            <div class="reading-spread-tip">✦ 點擊牌陣中任一張牌，可拿近查看此牌位意義</div>
-          </div>
-
-          <!-- 解牌即時串流內容捲動區 -->
+          <!-- 解牌捲動區：頂端真實牌陣區塊與下方即時串流解析一起滑動 -->
           <div id="reading-scroll" class="reading-scroll">
+            <div id="reading-spread-wrap" class="reading-spread-wrap">
+              <div id="reading-spread-board" class="reading-spread-board"></div>
+              <div class="reading-spread-tip">✦ 點擊牌陣中任一張牌，可拿近查看此牌位意義</div>
+            </div>
             <div id="reading-content"></div>
           </div>
 
           <div class="reading-footer">
-            <button id="btn-back-to-spread" type="button" class="glass-btn secondary-btn compact-btn">
-              回看牌桌牌陣
-            </button>
-            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn">
+            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn full-width-shuffle-btn">
               ✦ 重新提問・再占一局
             </button>
           </div>

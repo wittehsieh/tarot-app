@@ -495,7 +495,6 @@ const readingSpreadNameEl = document.getElementById('reading-spread-name');
 const readingSpreadBoardEl = document.getElementById('reading-spread-board');
 const readingScrollEl = document.getElementById('reading-scroll');
 const readingContentEl = document.getElementById('reading-content');
-const btnBackToSpread = document.getElementById('btn-back-to-spread');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
 // 對話框頂端牌陣點擊「拿近放大＋牌位意義」浮層 DOM
@@ -1280,8 +1279,10 @@ function startReadingStream(sections) {
   beginSection(0);
 
   readingStreamTimer = setInterval(() => {
-    const wasNearBottom =
+    // 只有當使用者已經主動往下滑動閱讀且接近底部時才跟隨捲動，避免剛開啟時把最上方的牌陣捲出畫面
+    const shouldFollowBottom =
       readingScrollEl &&
+      readingScrollEl.scrollTop > 36 &&
       readingScrollEl.scrollHeight - readingScrollEl.scrollTop - readingScrollEl.clientHeight < 76;
 
     charIdx += 3;
@@ -1289,7 +1290,7 @@ function startReadingStream(sections) {
       activeTextSpan.textContent = currentChars.slice(0, charIdx).join('');
     }
 
-    if (wasNearBottom && readingScrollEl) {
+    if (shouldFollowBottom && readingScrollEl) {
       readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
     }
 
@@ -1340,14 +1341,6 @@ function openSorayaReadingView() {
     renderStaticReadingSections(cachedReadingResult);
   }
 }
-
-btnBackToSpread.addEventListener('click', () => {
-  forceResetSpreadCardZoom();
-  appView = 'TABLE';
-  document.body.classList.remove('sanctuary-mode', 'reading-view');
-  sorayaStage.setActive(false);
-  syncHudByMode();
-});
 
 btnNewConsultation.addEventListener('click', () => {
   resetConsultationSession();
