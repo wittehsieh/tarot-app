@@ -297,13 +297,6 @@ const theater = new RevealTheater({
     if (info.stage === 'INTRO_DIM') {
       physics.setMode('REVEAL');
       vignetteEl.classList.add('active');
-    } else if (info.stage === 'COMPLETE' && !hasAutoOpenedReading) {
-      hasAutoOpenedReading = true;
-      flow.setTimeout(() => {
-        if (flow.stage === FLOW_STAGES.SINGLE_REVEAL && physics.mode === 'REVEAL') {
-          transitionStage6ToStage7WithBlackFade();
-        }
-      }, 280);
     }
     syncHudByMode();
   }
@@ -1548,7 +1541,12 @@ function syncHudByMode() {
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
     btnSecondary.style.display = 'none';
-    btnPrimary.style.display = 'none';
+    if (theater.stage === 'COMPLETE' && !hasAutoOpenedReading) {
+      btnPrimary.style.display = '';
+      btnPrimary.textContent = '✦ 開始解讀';
+    } else {
+      btnPrimary.style.display = 'none';
+    }
     if (theater.stage === 'INTRO_DIM') {
       statusHint.textContent = '牌陣已就位，即將揭曉牌面…';
     } else if (theater.stage === 'SEQUENTIAL_FLIP') {
@@ -1776,9 +1774,9 @@ canvasEl.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // 階段 6 (抽牌單張展示)：逐張翻開停頓期間輕點畫面可加速放回桌面
+  // 階段 6 (抽牌單張展示)：逐張翻開停頓期間輕點可加速；全部翻完歸位後點擊任一張牌可再度拿近翻看／放回
   if (flow.stage === FLOW_STAGES.SINGLE_REVEAL || physics.mode === 'REVEAL') {
-    if (theater.stage === 'SEQUENTIAL_FLIP') {
+    if (!hasAutoOpenedReading && (theater.stage === 'SEQUENTIAL_FLIP' || theater.stage === 'COMPLETE')) {
       theater.handleTap(pt.x, pt.z);
     }
     return;
@@ -1905,6 +1903,16 @@ btnPrimary.addEventListener('click', () => {
       // 由階段 4 (洗牌) 進入階段 5 (抽牌)
       enterStage5Draw();
     }
+  } else if (
+    (flow.stage === FLOW_STAGES.SINGLE_REVEAL || physics.mode === 'REVEAL') &&
+    theater.stage === 'COMPLETE' &&
+    !hasAutoOpenedReading
+  ) {
+    // 階段 6 全部翻完歸位後點擊「✦ 開始解讀」-> 淡出全黑進入階段 7 完整結果解析
+    hasAutoOpenedReading = true;
+    theater.closeInspect();
+    btnPrimary.style.display = 'none';
+    transitionStage6ToStage7WithBlackFade();
   }
 });
 

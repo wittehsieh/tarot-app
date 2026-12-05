@@ -6,6 +6,42 @@ import { getCardShortMeaningZh } from './sorayaEngine.js';
 const SLOT_FRAME_W = CARD_WIDTH + 0.14;
 const SLOT_FRAME_L = CARD_LENGTH + 0.14;
 
+const SLOT_FRAME_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SLOT_FRAME_FRAG = `
+  uniform sampler2D uMap;
+  uniform float uReveal;
+  uniform float uOpacity;
+  varying vec2 vUv;
+
+  void main() {
+    if (uReveal <= 0.001 || uOpacity <= 0.001) discard;
+    vec4 tex = texture2D(uMap, vUv);
+    if (tex.a <= 0.004) discard;
+
+    // PlaneGeometry 繞 X 軸轉 -90° 後，vUv.y = 1.0 為框頂端(-Z)，vUv.y = 0.0 為框底端(+Z)
+    float topDist = 1.0 - vUv.y;
+    float feather = 0.16;
+    float edge = uReveal * (1.0 + feather);
+    float wipe = 1.0 - smoothstep(edge - feather, edge, topDist);
+
+    // 由上而下描繪時，前緣帶一抹溫潤暖金微光
+    float activeSweep = step(0.005, uReveal) * step(uReveal, 0.995);
+    float sweepGlow = exp(-pow((topDist - (edge - feather * 0.5)) / 0.075, 2.0)) * activeSweep;
+    vec3 col = tex.rgb + vec3(0.22, 0.16, 0.06) * sweepGlow;
+
+    float alpha = tex.a * wipe * uOpacity;
+    if (alpha <= 0.004) discard;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 /**
  * 負責管理：
  * 1) 抽牌期間已抽出卡牌的雙面 3D 模型與上方暫存列動畫
@@ -204,14 +240,18 @@ export class RevealTheater {
     shadow.rotation.y = initYaw;
     this.scene.add(shadow);
 
-    // 建立桌面牌陣金色矩形框（抽到的牌擺放於此金框內）
-    const frameMat = new THREE.MeshBasicMaterial({
-      map: this.slotFrameTex,
+    // 建立桌面牌陣金色矩形框（支援每張牌落地瞬間由上而下浮現的獨立著色器材質）
+    const frameMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: this.slotFrameTex },
+        uReveal: { value: 0 },
+        uOpacity: { value: 1 }
+      },
+      vertexShader: SLOT_FRAME_VERT,
+      fragmentShader: SLOT_FRAME_FRAG,
       transparent: true,
-      opacity: 0,
       depthTest: true,
       depthWrite: false,
-      toneMapped: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1
@@ -284,6 +324,7 @@ export class RevealTheater {
       spreadX: 0,
       spreadZ: 0,
       spreadScale: 1.0,
+      inspectAnim: 0,
       revealed: false
     };
 
@@ -419,18 +460,16 @@ export class RevealTheater {
 
     if (this.stage === 'COMPLETE') {
       if (this.inspectingIdx >= 0) {
-        // 正在端詳某張牌 -> 點擊放回桌上
-        this.inspectingIdx = -1;
-        this.setCloseupFocusUI(false);
-        this.hideCloseupBanner();
+        // 正在端詳某張牌 -> 點擊平滑放回桌上金框
+        this.closeInspect();
         return true;
       }
 
-      // 檢測是否點中牌桌上的某張牌陣卡牌
-      const hw = CARD_WIDTH * 0.55;
-      const hl = CARD_LENGTH * 0.55;
+      // 檢測是否點中牌桌上的某張牌陣卡牌（包含金框範圍，手機更好點擊）
       for (let i = 0; i < this.drawnItems.length; i++) {
         const item = this.drawnItems[i];
+        const hw = SLOT_FRAME_W * item.spreadScale * 0.54;
+        const hl = SLOT_FRAME_L * item.spreadScale * 0.54;
         if (
           Math.abs(worldX - item.spreadX) <= hw &&
           Math.abs(worldZ - item.spreadZ) <= hl
@@ -443,6 +482,12 @@ export class RevealTheater {
       }
     }
     return false;
+  }
+
+  closeInspect() {
+    this.inspectingIdx = -1;
+    this.setCloseupFocusUI(false);
+    this.hideCloseupBanner();
   }
 
   showCloseupBanner(item) {
@@ -527,27 +572,31 @@ export class RevealTheater {
     }
 
     if (this.stage === 'INTRO_DIM') {
-      // 三段式柔和依序呈現 (共 3.12s)：
-      // 1) 0.00 ~ 0.98s：畫面變暗＋聚光燈亮起，抽出的卡牌落入桌面牌陣位置並完全就定位
-      // 2) 1.06 ~ 2.02s：卡牌穩穩落定後，金色矩形框以餘弦 S 曲線緩緩溫潤浮現
-      // 3) 1.72 ~ 2.68s：接著框下方的牌位意義大字再緩慢柔和顯影，靜置片刻後進入逐張翻牌
+      // 逐張精準連動呈現：
+      // 1) 每張牌從上方滑入牌陣並落定於 landTime_i
+      // 2) 該張牌一落地的瞬間 (t >= landTime_i)，它的金色矩形框立即由上而下柔和浮現 (frameDur = 0.72s)
+      // 3) 該金框完全出現後 (t >= landTime_i + frameDur)，下方的牌位意義字體才柔和顯影 (labelDur = 0.62s)
+      // 4) 全部牌位字體皆浮現完畢後，短暫停頓 0.38s，再開始一張一張翻開卡牌
       this.stageTimer += clampedDt;
       const t = this.stageTimer;
-      const totalDur = 3.12;
-      const settleDur = 0.98;
-      const dimEase = easeInOutCubic(clamp(t / 0.90, 0, 1));
+      const n = this.drawnItems.length;
+      const cardStagger = 0.28;
+      const flightDur = 0.68;
+      const frameDur = 0.72;
+      const labelDur = 0.62;
+      const lastLandTime = 0.08 + Math.max(0, n - 1) * cardStagger + flightDur;
+      const totalDur = lastLandTime + frameDur + labelDur + 0.38;
 
+      const dimEase = easeInOutCubic(clamp(t / 0.85, 0, 1));
       this.dimFactor = dimEase;
       this.applyLighting(this.dimFactor, 0);
       this.updateCloseupBackdrop(0);
 
-      const n = this.drawnItems.length;
-      const cardRawT = clamp(t / settleDur, 0, 1);
       for (let i = 0; i < n; i++) {
         const item = this.drawnItems[i];
-        // 依牌位順序帶微時間差從上方滑入中央牌陣，於 0.98s 前全數穩穩落定
-        const stagger = n > 1 ? (i / (n - 1)) * 0.24 : 0;
-        const localRaw = clamp((cardRawT - stagger * 0.8) / (1 - stagger * 0.8), 0, 1);
+        const startTime = 0.08 + i * cardStagger;
+        const landTime = startTime + flightDur;
+        const localRaw = clamp((t - startTime) / flightDur, 0, 1);
         const easeT = easeOutCubic(localRaw);
         const arcLift = Math.sin(localRaw * Math.PI) * 0.16;
 
@@ -564,14 +613,17 @@ export class RevealTheater {
         item.shadow.position.set(x + 0.025, 0.008, z + 0.04);
         item.shadow.scale.setScalar(item.spreadScale);
         item.shadow.rotation.y = item.introFromYaw;
-      }
 
-      const frameU = clamp((t - 1.06) / 0.96, 0, 1);
-      const labelU = clamp((t - 1.72) / 0.96, 0, 1);
-      // 採用零初速、零末速的餘弦 S 緩動，讓金框與文字如燭光顯影般溫柔漸現
-      const frameIntroAlpha = 0.5 - 0.5 * Math.cos(frameU * Math.PI);
-      const labelIntroAlpha = 0.5 - 0.5 * Math.cos(labelU * Math.PI);
-      this.updateSlotFramesAndLabels3D(frameIntroAlpha, labelIntroAlpha, 1 - labelIntroAlpha);
+        // 一落地瞬間 (t >= landTime)，金框由上而下柔和浮現
+        const frameU = clamp((t - landTime) / frameDur, 0, 1);
+        const frameReveal = 0.5 - 0.5 * Math.cos(frameU * Math.PI);
+
+        // 金框完全出現後 (t >= landTime + frameDur)，下方字體才開始柔和浮現
+        const labelU = clamp((t - (landTime + frameDur)) / labelDur, 0, 1);
+        const labelAlpha = 0.5 - 0.5 * Math.cos(labelU * Math.PI);
+
+        this.applySingleSlotFrameAndLabel(item, frameReveal, 1.0, labelAlpha, 1 - labelAlpha);
+      }
 
       if (t >= totalDur) {
         this.stage = 'SEQUENTIAL_FLIP';
@@ -675,7 +727,10 @@ export class RevealTheater {
         this.cardPhaseTimer = 0;
         if (this.currentRevealIdx >= this.drawnItems.length) {
           this.stage = 'COMPLETE';
-          // 保持 closeup-active 不解除，避免單張展示結束進入黑幕淡出時頂部說明牌匾再次彈出
+          this.inspectingIdx = -1;
+          this.inspectBlend = 0;
+          // 解除 closeup-active 以讓底部「✦ 開始解讀」按鈕浮現（頂部說明卡仍由 6_SINGLE_REVEAL 保持隱藏）
+          this.setCloseupFocusUI(false);
           this.hideCloseupBanner();
           this.applyLighting(1.0, 0);
           this.updateCloseupBackdrop(0);
@@ -698,35 +753,49 @@ export class RevealTheater {
     }
 
     if (this.stage === 'COMPLETE') {
-      // 全部翻開後靜置於聚光燈金框中；若點擊某張牌可隨時再次拿近細看
-      const targetInspect = this.inspectingIdx >= 0 ? 1 : 0;
-      this.inspectBlend += (targetInspect - this.inspectBlend) * Math.min(1, clampedDt * 10);
-      this.applyLighting(1.0, this.inspectBlend);
-      this.updateCloseupBackdrop(this.inspectBlend);
-
+      // 全部翻完歸位後靜置於金框中，下方顯示「✦ 開始解讀」按鈕；點擊任一張牌可再度拿近細看與放回
       const { pos: closeupPos, camPitch } = this.getCloseupPose();
       const breathY = Math.sin(nowMs * 0.0035) * 0.014;
+      let maxInspectB = 0;
 
       for (let i = 0; i < this.drawnItems.length; i++) {
         const item = this.drawnItems[i];
-        const isInspected = i === this.inspectingIdx;
-        const b = isInspected ? this.inspectBlend : 0;
-        const yaw = item.isReversed ? Math.PI : 0;
+        const isTarget = i === this.inspectingIdx;
+        if (isTarget) {
+          item.inspectAnim = Math.min(1, item.inspectAnim + clampedDt * 2.2);
+        } else {
+          item.inspectAnim = Math.max(0, item.inspectAnim - clampedDt * 2.4);
+        }
 
+        const b = easeInOutCubic(item.inspectAnim);
+        if (b > maxInspectB) maxInspectB = b;
+
+        const yaw = item.isReversed ? Math.PI : 0;
         item.mesh.renderOrder = b > 0.02 ? 30 : 6;
         item.mesh.position.set(
           lerp(item.spreadX, closeupPos.x, b),
-          lerp(0.018, closeupPos.y + breathY, b),
+          lerp(0.018, closeupPos.y + breathY * b, b),
           lerp(item.spreadZ, closeupPos.z, b)
         );
         item.mesh.scale.setScalar(lerp(item.spreadScale, 1.03, b));
         item.mesh.rotation.set(camPitch * b, yaw, Math.PI, 'XYZ');
         const lum = lerp(0.84, 0.96, b);
         item.frontMat.color.setRGB(lum, lum * 0.98, lum * 0.94);
-        item.shadow.visible = b < 0.8;
+
+        item.shadow.visible = b < 0.85;
+        item.shadow.position.set(
+          item.spreadX + 0.025,
+          0.008,
+          item.spreadZ + 0.04
+        );
+        item.shadow.scale.setScalar(item.spreadScale * (1 - b * 0.6));
       }
 
-      const bgSlotAlpha = lerp(1.0, 0.34, this.inspectBlend);
+      this.inspectBlend = maxInspectB;
+      this.applyLighting(1.0, maxInspectB);
+      this.updateCloseupBackdrop(maxInspectB);
+
+      const bgSlotAlpha = lerp(1.0, 0.34, maxInspectB);
       this.updateSlotFramesAndLabels3D(bgSlotAlpha);
     }
   }
@@ -735,30 +804,35 @@ export class RevealTheater {
     item.revealed = true;
   }
 
-  updateSlotFramesAndLabels3D(frameAlpha = 1, labelAlpha = frameAlpha, labelRiseOffset = 0) {
-    for (let i = 0; i < this.drawnItems.length; i++) {
-      const item = this.drawnItems[i];
-      if (frameAlpha <= 0.005) {
-        item.frameMesh.visible = false;
-        item.frameMat.opacity = 0;
-      } else {
-        item.frameMesh.visible = true;
-        item.frameMesh.position.set(item.spreadX, 0.0045, item.spreadZ);
-        item.frameMesh.scale.setScalar(item.spreadScale);
-        item.frameMat.opacity = frameAlpha;
-      }
+  applySingleSlotFrameAndLabel(item, frameReveal, frameOpacity, labelAlpha, labelRiseOffset = 0) {
+    if (frameReveal <= 0.003 || frameOpacity <= 0.003) {
+      item.frameMesh.visible = false;
+      item.frameMat.uniforms.uReveal.value = 0;
+      item.frameMat.uniforms.uOpacity.value = 0;
+    } else {
+      item.frameMesh.visible = true;
+      item.frameMesh.position.set(item.spreadX, 0.0045, item.spreadZ);
+      item.frameMesh.scale.setScalar(item.spreadScale);
+      item.frameMat.uniforms.uReveal.value = frameReveal;
+      item.frameMat.uniforms.uOpacity.value = frameOpacity;
+    }
 
-      if (labelAlpha <= 0.005) {
-        item.labelMesh.visible = false;
-        item.labelMat.opacity = 0;
-      } else {
-        const labelOffsetZ =
-          (SLOT_FRAME_L * 0.5 + 0.24 + labelRiseOffset * 0.045) * item.spreadScale;
-        item.labelMesh.visible = true;
-        item.labelMesh.position.set(item.spreadX, 0.0058, item.spreadZ + labelOffsetZ);
-        item.labelMesh.scale.setScalar(item.spreadScale);
-        item.labelMat.opacity = labelAlpha;
-      }
+    if (labelAlpha <= 0.005) {
+      item.labelMesh.visible = false;
+      item.labelMat.opacity = 0;
+    } else {
+      const labelOffsetZ =
+        (SLOT_FRAME_L * 0.5 + 0.24 + labelRiseOffset * 0.04) * item.spreadScale;
+      item.labelMesh.visible = true;
+      item.labelMesh.position.set(item.spreadX, 0.0058, item.spreadZ + labelOffsetZ);
+      item.labelMesh.scale.setScalar(item.spreadScale);
+      item.labelMat.opacity = labelAlpha;
+    }
+  }
+
+  updateSlotFramesAndLabels3D(opacity = 1) {
+    for (let i = 0; i < this.drawnItems.length; i++) {
+      this.applySingleSlotFrameAndLabel(this.drawnItems[i], 1.0, opacity, opacity, 0);
     }
   }
 }
