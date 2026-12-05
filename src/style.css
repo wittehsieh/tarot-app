@@ -328,6 +328,7 @@ body.sanctuary-mode #sanctuary-screen {
   flex: 0 0 auto;
   width: min(532px, 100%);
   max-height: 42dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -473,8 +474,7 @@ body.sanctuary-mode #sanctuary-screen {
 /* ==================== 油畫筆觸手稿風對話訊息區 ==================== */
 .chat-messages {
   flex: 1 1 auto;
-  min-height: 104px;
-  max-height: 26dvh;
+  min-height: 0;
   overflow-y: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -629,59 +629,26 @@ body.sanctuary-mode #sanctuary-screen {
   cursor: default;
 }
 
-/* ==================== 定題完成確認鑲金牌箋 ==================== */
+/* ==================== 定題完成：輸入框直接切換為「開始洗牌」鑲金按鈕 ==================== */
 .ready-bar {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  align-items: center;
   padding-top: 2px;
+  flex: 0 0 auto;
 }
 
 .ready-bar.hidden {
   display: none;
 }
 
-.ready-question-box {
-  padding: 10px 14px;
-  border-radius: 3px;
-  background-image:
-    linear-gradient(135deg, rgba(64, 42, 18, 0.62), rgba(28, 18, 34, 0.82)),
-    url('./assets/ui/oil_canvas_patch.webp');
-  background-size: 100% 100%, 300px auto;
-  border: 1px solid rgba(232, 190, 108, 0.56);
-  box-shadow:
-    inset 0 0 0 2px rgba(14, 9, 20, 0.78),
-    inset 0 0 0 3px rgba(218, 172, 86, 0.24),
-    0 6px 16px rgba(0, 0, 0, 0.55);
+.full-width-shuffle-btn {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rq-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #f0ca7a;
-  letter-spacing: 0.08em;
-}
-
-.rq-question {
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff8e6;
-  line-height: 1.48;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-}
-
-.rq-spread {
-  font-size: 12px;
-  color: #f5d89a;
-}
-
-.ready-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  padding: 11px 28px;
 }
 
 /* ==================== 階段四：解牌結果面板 ==================== */
@@ -868,6 +835,121 @@ body.sanctuary-mode #sanctuary-screen {
   padding-top: 2px;
 }
 
+/* ==================== 冥想默念儀式層：幻惑炫彩溫柔微呼吸光暈 ==================== */
+#meditation-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(48px, calc(env(safe-area-inset-top) + 34px)) 22px
+    max(54px, calc(env(safe-area-inset-bottom) + 38px));
+  opacity: 1;
+  transition: opacity 0.65s ease;
+}
+
+#meditation-layer.hidden {
+  display: none;
+}
+
+#meditation-layer.dissipating .meditation-prompt-wrap,
+#meditation-layer.dissipating .meditation-bottom-hint {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+#meditation-aura-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.meditation-prompt-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: min(460px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px 14px;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/plaque_dark.webp');
+  border-image-slice: 32 56 32 56 fill;
+  border-image-width: 9px 16px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.78));
+  text-align: center;
+  transition: opacity 0.52s ease, transform 0.52s ease, filter 0.52s ease;
+}
+
+#meditation-layer.is-holding .meditation-prompt-wrap {
+  filter: drop-shadow(0 10px 28px rgba(188, 174, 228, 0.22));
+}
+
+.meditation-ornament {
+  font-size: 13px;
+  color: #f3ce82;
+  text-shadow: 0 0 10px rgba(243, 206, 130, 0.65);
+  line-height: 1;
+}
+
+.meditation-main-text {
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 4.1vw, 17.5px);
+  font-weight: 600;
+  line-height: 1.62;
+  letter-spacing: 0.08em;
+  color: #fbf0d8;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 16px rgba(226, 198, 152, 0.28);
+}
+
+.meditation-sub-text {
+  font-family: var(--font-serif);
+  font-size: clamp(12.5px, 3.4vw, 14px);
+  line-height: 1.52;
+  letter-spacing: 0.04em;
+  color: rgba(238, 214, 172, 0.84);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.meditation-sub-text:empty {
+  display: none;
+}
+
+.meditation-bottom-hint {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  color: rgba(242, 222, 184, 0.76);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.96);
+  text-align: center;
+  animation: gentleHintBreath 3.6s ease-in-out infinite;
+  transition: opacity 0.48s ease, transform 0.48s ease;
+}
+
+@keyframes gentleHintBreath {
+  0%,
+  100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
 /* ==================== 3D 牌桌暗場與手繪鑲金 HUD 介面 ==================== */
 #spotlight-vignette {
   position: fixed;
@@ -1025,6 +1107,7 @@ body.closeup-active #spotlight-vignette.active {
 }
 
 body.closeup-active #hud-top,
+body.meditation-mode #hud-top,
 body.sanctuary-mode #hud-top {
   opacity: 0;
   transform: translateY(-10px);
@@ -1032,6 +1115,7 @@ body.sanctuary-mode #hud-top {
 }
 
 body.closeup-active #hud-top .glass-btn,
+body.meditation-mode #hud-top .glass-btn,
 body.sanctuary-mode #hud-top .glass-btn {
   pointer-events: none;
 }
@@ -1109,6 +1193,7 @@ body.sanctuary-mode #hud-top .glass-btn {
 }
 
 body.closeup-active #hud-bottom-wrap,
+body.meditation-mode #hud-bottom-wrap,
 body.sanctuary-mode #hud-bottom-wrap {
   opacity: 0;
   transform: translateX(-50%) translateY(8px);
@@ -1116,6 +1201,7 @@ body.sanctuary-mode #hud-bottom-wrap {
 }
 
 body.closeup-active #hud-bottom-wrap .glass-btn,
+body.meditation-mode #hud-bottom-wrap .glass-btn,
 body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   pointer-events: none;
 }

@@ -256,6 +256,24 @@ scene.add(highlightMesh);
 
 // 建立開牌劇場控制器（管理已抽出的雙面卡牌、暗場聚光燈與逐張拿近翻開流程）
 const spotlightPoolTex = createSpotlightPoolTexture();
+
+// 冥想儀式時牌組底部的溫柔月光蛋白石呼吸光暈
+const meditationHaloGeo = new THREE.PlaneGeometry(3.5, 3.8);
+meditationHaloGeo.rotateX(-Math.PI / 2);
+const meditationHaloMat = new THREE.MeshBasicMaterial({
+  map: spotlightPoolTex,
+  color: new THREE.Color('#d8ccf2'),
+  transparent: true,
+  opacity: 0,
+  blending: THREE.AdditiveBlending,
+  depthTest: true,
+  depthWrite: false
+});
+const meditationHaloMesh = new THREE.Mesh(meditationHaloGeo, meditationHaloMat);
+meditationHaloMesh.position.set(0, 0.0026, 0);
+meditationHaloMesh.renderOrder = 1;
+meditationHaloMesh.visible = false;
+scene.add(meditationHaloMesh);
 const theater = new RevealTheater({
   scene,
   camera,
@@ -433,11 +451,20 @@ const consultForm = document.getElementById('consult-form');
 const consultInput = document.getElementById('consult-input');
 const consultSendBtn = document.getElementById('consult-send-btn');
 const consultReadyBar = document.getElementById('consult-ready-bar');
-const readyQuestionText = document.getElementById('ready-question-text');
-const readySpreadTag = document.getElementById('ready-spread-tag');
 const btnSkipConsult = document.getElementById('btn-skip-consult');
-const btnContinueChat = document.getElementById('btn-continue-chat');
 const btnEnterTable = document.getElementById('btn-enter-table');
+
+// 冥想默念儀式 DOM 與柔焦炫彩呼吸畫布
+const meditationLayerEl = document.getElementById('meditation-layer');
+const meditationAuraCanvas = document.getElementById('meditation-aura-canvas');
+const meditationAuraCtx = meditationAuraCanvas ? meditationAuraCanvas.getContext('2d') : null;
+const meditationMainTextEl = document.getElementById('meditation-main-text');
+const meditationSubTextEl = document.getElementById('meditation-sub-text');
+const meditationBottomHintEl = document.getElementById('meditation-bottom-hint');
+if (meditationAuraCanvas) {
+  meditationAuraCanvas.width = 260;
+  meditationAuraCanvas.height = 360;
+}
 
 const readingPanel = document.getElementById('reading-panel');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
@@ -473,6 +500,195 @@ let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海�
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
 let postDrawStage = 'NONE';
 let postDrawTimer = 0;
+
+// 冥想默念儀式狀態機：'INACTIVE' | 'WAITING_HOLD' | 'HOLDING' | 'RELEASE_COUNTDOWN' | 'DISSIPATING'
+let meditationState = 'INACTIVE';
+let meditationHoldPointerId = null;
+let meditationAuraAlpha = 0;      // 0..1 溫柔幻惑炫彩呼吸光強度
+let meditationReleaseTimer = 0;   // 放開手指後的計時（超過 1.0 秒才散去光暈並散牌）
+let meditationDissipateTimer = 0; // 光暈散去過渡計時
+let meditationScatterTriggered = false;
+let meditationElapsed = 0;
+let meditationFingerUv = { x: 0.5, y: 0.52 };
+const meditationMotes = Array.from({ length: 14 }, (_, i) => ({
+  angle: (i / 14) * Math.PI * 2,
+  dist: 0.08 + (i % 5) * 0.055,
+  speed: 0.16 + (i % 4) * 0.045,
+  size: 7 + (i % 3) * 5,
+  hueIdx: i % 4,
+  phase: i * 1.17
+}));
+
+function startMeditationRitual(questionText) {
+  meditationState = 'WAITING_HOLD';
+  meditationHoldPointerId = null;
+  meditationAuraAlpha = 0;
+  meditationReleaseTimer = 0;
+  meditationDissipateTimer = 0;
+  meditationScatterTriggered = false;
+  meditationElapsed = 0;
+  meditationFingerUv = { x: 0.5, y: 0.52 };
+
+  document.body.classList.add('meditation-mode');
+  if (meditationLayerEl) {
+    meditationLayerEl.classList.remove('hidden', 'dissipating', 'is-holding');
+  }
+  if (meditationMainTextEl) {
+    meditationMainTextEl.textContent = '請按著牌組，在心中誠心默念三次你的問題';
+  }
+  if (meditationSubTextEl) {
+    meditationSubTextEl.textContent = questionText
+      ? `「${questionText}」`
+      : '靜下心緒，在心中默想此刻最想尋求指引的事';
+  }
+  if (meditationBottomHintEl) {
+    meditationBottomHintEl.textContent = '手指輕按中央牌背開始冥想';
+  }
+  if (meditationAuraCtx && meditationAuraCanvas) {
+    meditationAuraCtx.clearRect(0, 0, meditationAuraCanvas.width, meditationAuraCanvas.height);
+  }
+  meditationHaloMesh.visible = true;
+  meditationHaloMat.opacity = 0.05;
+}
+
+function stopMeditationRitual() {
+  meditationState = 'INACTIVE';
+  meditationHoldPointerId = null;
+  meditationAuraAlpha = 0;
+  meditationReleaseTimer = 0;
+  meditationDissipateTimer = 0;
+  document.body.classList.remove('meditation-mode');
+  if (meditationLayerEl) {
+    meditationLayerEl.classList.add('hidden');
+    meditationLayerEl.classList.remove('dissipating', 'is-holding');
+  }
+  if (meditationAuraCtx && meditationAuraCanvas) {
+    meditationAuraCtx.clearRect(0, 0, meditationAuraCanvas.width, meditationAuraCanvas.height);
+  }
+  meditationHaloMesh.visible = false;
+  meditationHaloMat.opacity = 0;
+}
+
+/**
+ * 繪製溫柔舒服的幻惑炫彩（月光石紫、蛋白石青、香檳玫瑰、淡星金）微呼吸光暈
+ */
+function renderMeditationAura(dt) {
+  if (!meditationAuraCtx || !meditationAuraCanvas) return;
+  const ctx = meditationAuraCtx;
+  const w = meditationAuraCanvas.width;
+  const h = meditationAuraCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  meditationElapsed += dt;
+  const t = meditationElapsed;
+
+  // 平緩深呼吸波 (~4.2 秒一呼一吸，柔和不刺眼)
+  const breath = 0.72 + 0.28 * (0.5 - 0.5 * Math.cos(t * 1.48));
+  const breathSecondary = 0.76 + 0.24 * (0.5 - 0.5 * Math.cos(t * 1.48 - 0.85));
+
+  // 未按下前僅在桌面牌底維持極淡燭光呼吸暗示
+  if (meditationAuraAlpha <= 0.003) {
+    if (meditationState === 'WAITING_HOLD') {
+      meditationHaloMesh.visible = true;
+      meditationHaloMat.color.setRGB(0.92, 0.82, 0.66);
+      meditationHaloMat.opacity = 0.045 + 0.035 * breath;
+      meditationHaloMesh.scale.setScalar(0.86 + 0.04 * breath);
+    } else {
+      meditationHaloMesh.visible = false;
+    }
+    return;
+  }
+
+  const a = meditationAuraAlpha;
+  const cx = w * (0.5 + (meditationFingerUv.x - 0.5) * 0.18);
+  const cy = h * (0.52 + (meditationFingerUv.y - 0.52) * 0.18);
+  const maxDim = Math.max(w, h);
+
+  // 四團緩慢流轉的低飽和溫柔幻彩柔霧（絕不刺眼，呈現舒服的蛋白石呼吸光感）
+  const clouds = [
+    // 月光石薰衣草紫
+    {
+      x: cx + Math.cos(t * 0.36) * w * 0.16,
+      y: cy + Math.sin(t * 0.31) * h * 0.11,
+      r: maxDim * (0.50 + 0.05 * breath),
+      rgb: '186, 170, 234',
+      peak: 0.155 * a * breath
+    },
+    // 蛋白石柔霧青綠
+    {
+      x: cx + Math.cos(t * 0.32 + 2.1) * w * 0.17,
+      y: cy + Math.sin(t * 0.29 + 2.1) * h * 0.12,
+      r: maxDim * (0.48 + 0.05 * breathSecondary),
+      rgb: '152, 210, 208',
+      peak: 0.135 * a * breathSecondary
+    },
+    // 珍珠香檳玫瑰暖粉
+    {
+      x: cx + Math.cos(-t * 0.28 + 4.0) * w * 0.14,
+      y: cy + Math.sin(-t * 0.34 + 4.0) * h * 0.10,
+      r: maxDim * (0.44 + 0.045 * breath),
+      rgb: '236, 190, 184',
+      peak: 0.145 * a * breath
+    },
+    // 溫潤星芒淡香檳金（貼近牌組中心）
+    {
+      x: cx,
+      y: cy,
+      r: maxDim * (0.30 + 0.04 * breathSecondary),
+      rgb: '240, 218, 168',
+      peak: 0.14 * a * breathSecondary
+    }
+  ];
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (const c of clouds) {
+    const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+    grad.addColorStop(0.0, `rgba(${c.rgb}, ${c.peak.toFixed(4)})`);
+    grad.addColorStop(0.45, `rgba(${c.rgb}, ${(c.peak * 0.52).toFixed(4)})`);
+    grad.addColorStop(0.78, `rgba(${c.rgb}, ${(c.peak * 0.16).toFixed(4)})`);
+    grad.addColorStop(1.0, `rgba(${c.rgb}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 四周畫面邊緣極輕柔的幻彩呼吸暈邊
+  const edgeAlpha = 0.065 * a * breath;
+  const edgeGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, maxDim * 0.24, w * 0.5, h * 0.5, maxDim * 0.72);
+  edgeGrad.addColorStop(0.0, 'rgba(190, 178, 230, 0)');
+  edgeGrad.addColorStop(0.72, `rgba(176, 196, 226, ${(edgeAlpha * 0.55).toFixed(4)})`);
+  edgeGrad.addColorStop(1.0, `rgba(216, 184, 214, ${edgeAlpha.toFixed(4)})`);
+  ctx.fillStyle = edgeGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // 緩緩漂浮的柔焦珠光微粒
+  const moteColors = ['228, 198, 236', '178, 222, 220', '242, 218, 182', '198, 190, 242'];
+  for (const m of meditationMotes) {
+    const ang = m.angle + t * m.speed;
+    const rad = maxDim * (m.dist + 0.03 * Math.sin(t * 0.9 + m.phase));
+    const mx = cx + Math.cos(ang) * rad * 0.85;
+    const my = cy + Math.sin(ang) * rad - ((t * 6 + m.phase * 12) % 28) + 14;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8 + m.phase);
+    const ma = 0.09 * a * breath * (0.45 + 0.55 * pulse);
+    const mg = ctx.createRadialGradient(mx, my, 0, mx, my, m.size);
+    mg.addColorStop(0, `rgba(${moteColors[m.hueIdx]}, ${ma.toFixed(4)})`);
+    mg.addColorStop(1, `rgba(${moteColors[m.hueIdx]}, 0)`);
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 同步更新 3D 牌組底部的溫柔月光虹彩光池
+  meditationHaloMesh.visible = true;
+  const hueShift = 0.5 + 0.5 * Math.sin(t * 0.75);
+  meditationHaloMat.color.setRGB(
+    0.76 + 0.16 * hueShift,
+    0.78 + 0.08 * (1 - hueShift),
+    0.92 - 0.08 * hueShift
+  );
+  meditationHaloMat.opacity = (0.06 + 0.19 * a) * breath;
+  meditationHaloMesh.scale.setScalar(0.95 + 0.16 * a * breath);
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -535,6 +751,7 @@ function resetConsultationSession(playGreetingImmediately = true) {
   if (speakEndTimeout) clearTimeout(speakEndTimeout);
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
+  stopMeditationRitual();
 
   appView = 'CONSULT';
   activeQuestionText = '';
@@ -609,8 +826,6 @@ consultForm.addEventListener('submit', async (e) => {
 
     typewriteAssistantBubble(res.reply, () => {
       isConsultBusy = false;
-      readyQuestionText.textContent = activeQuestionText;
-      readySpreadTag.textContent = `推薦牌陣：${matchedSpread.name}（共 ${matchedSpread.slots.length} 張）`;
       consultForm.classList.add('hidden');
       consultReadyBar.classList.remove('hidden');
       scrollChatToBottom();
@@ -623,15 +838,6 @@ consultForm.addEventListener('submit', async (e) => {
       consultInput.focus();
     });
   }
-});
-
-btnContinueChat.addEventListener('click', () => {
-  consultReadyBar.classList.add('hidden');
-  consultForm.classList.remove('hidden');
-  consultInput.disabled = false;
-  consultSendBtn.disabled = false;
-  consultInput.placeholder = '想補充或調整哪個細節呢？';
-  consultInput.focus();
 });
 
 btnEnterTable.addEventListener('click', () => {
@@ -845,9 +1051,9 @@ function syncHudByMode() {
 }
 
 /**
- * 帶選定牌陣與問題進入 3D 牌桌洗牌階段
+ * 帶選定牌陣與問題進入 3D 牌桌（預設先進入「按牌誠心默念三次」冥想儀式，鬆手滿 1 秒後散開洗牌）
  */
-function enterTableWithSpread(spread, questionText = '', immediateScatter = true) {
+function enterTableWithSpread(spread, questionText = '', withMeditation = true) {
   if (autoScatterTimer) clearTimeout(autoScatterTimer);
   if (pendingScatterTimeout) clearTimeout(pendingScatterTimeout);
 
@@ -875,12 +1081,16 @@ function enterTableWithSpread(spread, questionText = '', immediateScatter = true
   physics.initNeatStack();
   syncHudByMode();
 
-  if (immediateScatter) {
+  if (withMeditation) {
+    borderLineMat.opacity = 0.0;
+    startMeditationRitual(activeQuestionText);
+  } else {
+    stopMeditationRitual();
     autoScatterTimer = setTimeout(() => {
       if (appView === 'TABLE' && physics.mode === 'STACKED') {
         physics.scatterDeck();
       }
-    }, 550);
+    }, 450);
   }
 }
 
@@ -1009,6 +1219,26 @@ canvasEl.addEventListener('pointerdown', (e) => {
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (!pt) return;
 
+  // 冥想默念階段：玩家按住中央牌組時綻放溫柔幻惑炫彩呼吸光；1 秒內重新按回可無縫延續冥想
+  if (meditationState !== 'INACTIVE') {
+    if (meditationState === 'DISSIPATING') return;
+    const isNearCenterDeck =
+      Math.abs(pt.x) <= CARD_WIDTH * 1.55 && Math.abs(pt.z) <= CARD_LENGTH * 1.3;
+    if (isNearCenterDeck) {
+      meditationHoldPointerId = e.pointerId;
+      canvasEl.setPointerCapture(e.pointerId);
+      meditationState = 'HOLDING';
+      meditationReleaseTimer = 0;
+      meditationFingerUv.x = e.clientX / Math.max(1, window.innerWidth);
+      meditationFingerUv.y = e.clientY / Math.max(1, window.innerHeight);
+      if (meditationLayerEl) meditationLayerEl.classList.add('is-holding');
+      if (meditationBottomHintEl) {
+        meditationBottomHintEl.textContent = '靜心默念三次後，放開手指即可開始洗牌';
+      }
+    }
+    return;
+  }
+
   // 若在開牌劇場階段，交由劇場處理（加速停頓或點擊牌面放大端詳）
   if (physics.mode === 'REVEAL') {
     theater.handleTap(pt.x, pt.z);
@@ -1022,6 +1252,14 @@ canvasEl.addEventListener('pointerdown', (e) => {
 
 canvasEl.addEventListener('pointermove', (e) => {
   if (appView !== 'TABLE') return;
+  if (meditationState !== 'INACTIVE') {
+    if (e.pointerId === meditationHoldPointerId) {
+      e.preventDefault();
+      meditationFingerUv.x = e.clientX / Math.max(1, window.innerWidth);
+      meditationFingerUv.y = e.clientY / Math.max(1, window.innerHeight);
+    }
+    return;
+  }
   const pt = clientEventToTable(e.clientX, e.clientY);
   if (e.pointerType === 'mouse' && physics.mode === 'FANNED' && pt) {
     physics.setHoverPoint(pt.x, pt.z);
@@ -1038,6 +1276,22 @@ canvasEl.addEventListener('pointerleave', () => {
 });
 
 function handlePointerEnd(e) {
+  if (meditationState !== 'INACTIVE') {
+    if (e.pointerId === meditationHoldPointerId) {
+      meditationHoldPointerId = null;
+      if (canvasEl.hasPointerCapture(e.pointerId)) {
+        canvasEl.releasePointerCapture(e.pointerId);
+      }
+      if (meditationState === 'HOLDING') {
+        meditationState = 'RELEASE_COUNTDOWN';
+        meditationReleaseTimer = 0;
+        if (meditationBottomHintEl) {
+          meditationBottomHintEl.textContent = '正在凝聚心念，準備展開洗牌…';
+        }
+      }
+    }
+    return;
+  }
   if (!physics.pointers.has(e.pointerId)) return;
   physics.onPointerUp(e.pointerId);
   if (canvasEl.hasPointerCapture(e.pointerId)) {
@@ -1045,6 +1299,14 @@ function handlePointerEnd(e) {
   }
   syncHudByMode();
 }
+
+window.addEventListener('blur', () => {
+  if (meditationState === 'HOLDING') {
+    meditationHoldPointerId = null;
+    meditationState = 'RELEASE_COUNTDOWN';
+    meditationReleaseTimer = 0;
+  }
+});
 
 canvasEl.addEventListener('pointerup', handlePointerEnd);
 canvasEl.addEventListener('pointercancel', handlePointerEnd);
@@ -1192,6 +1454,43 @@ function animate(now) {
   const activeCount = physics.activeCount;
   const clampedFrameDt = Math.min(dt, 0.05);
 
+  // 冥想默念儀式更新：按住綻放溫柔呼吸幻光 -> 放開滿 1 秒後光暈散去並散開牌組開始洗牌
+  if (meditationState !== 'INACTIVE') {
+    if (meditationState === 'WAITING_HOLD') {
+      meditationAuraAlpha = Math.max(0, meditationAuraAlpha - clampedFrameDt * 2.0);
+      renderMeditationAura(clampedFrameDt);
+    } else if (meditationState === 'HOLDING') {
+      meditationAuraAlpha += (1.0 - meditationAuraAlpha) * Math.min(1, clampedFrameDt * 2.2);
+      renderMeditationAura(clampedFrameDt);
+    } else if (meditationState === 'RELEASE_COUNTDOWN') {
+      meditationReleaseTimer += clampedFrameDt;
+      meditationAuraAlpha += (0.84 - meditationAuraAlpha) * Math.min(1, clampedFrameDt * 1.4);
+      renderMeditationAura(clampedFrameDt);
+
+      if (meditationReleaseTimer >= 1.0) {
+        meditationState = 'DISSIPATING';
+        meditationDissipateTimer = 0;
+        if (meditationLayerEl) meditationLayerEl.classList.add('dissipating');
+      }
+    } else if (meditationState === 'DISSIPATING') {
+      meditationDissipateTimer += clampedFrameDt;
+      meditationAuraAlpha = Math.max(0, meditationAuraAlpha - clampedFrameDt * 1.9);
+      renderMeditationAura(clampedFrameDt);
+
+      if (!meditationScatterTriggered && meditationDissipateTimer >= 0.36) {
+        meditationScatterTriggered = true;
+        document.body.classList.remove('meditation-mode');
+        if (physics.mode === 'STACKED') {
+          physics.scatterDeck();
+        }
+        syncHudByMode();
+      }
+      if (meditationScatterTriggered && meditationAuraAlpha <= 0.005) {
+        stopMeditationRitual();
+      }
+    }
+  }
+
   // 嚴格依序執行：
   // 1) 等待最後一張抽出卡牌的往上收走動畫 100% 播畢
   // 2) 再將桌面剩餘未抽牌組往上收出畫面
@@ -1239,11 +1538,17 @@ function animate(now) {
         continue;
       }
 
-      // 未抽的牌向中央微攏並直接往正上方 (-Z) 移出畫面外，維持真實牌面原尺寸
+      // 未抽的牌向中央微攏並直接往正上方 (-Z) 移出畫面外，維持真實牌面原尺寸；冥想按壓時帶極輕微呼吸共鳴浮動
       const rx = c.x * (1 - dismissEase * 0.42);
       const rz = c.z - dismissEase * sweepUpDist;
+      const medBreathLift =
+        meditationAuraAlpha > 0.002 && physics.mode === 'STACKED'
+          ? meditationAuraAlpha *
+            (0.006 + 0.008 * (0.5 - 0.5 * Math.cos(meditationElapsed * 1.48))) *
+            (i / Math.max(1, activeCount))
+          : 0;
 
-      dummyObj.position.set(rx, c.y, rz);
+      dummyObj.position.set(rx, c.y + medBreathLift, rz);
       dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
       dummyObj.scale.setScalar(1.0);
       dummyObj.updateMatrix();

@@ -39,6 +39,21 @@
     <div id="canvas-container"></div>
     <div id="spotlight-vignette"></div>
 
+    <!-- 冥想默念儀式層：幻惑炫彩微呼吸光暈與靜心默念引導文字 -->
+    <div id="meditation-layer" class="hidden" aria-live="polite">
+      <canvas id="meditation-aura-canvas"></canvas>
+      <div class="meditation-prompt-wrap">
+        <div class="meditation-ornament">✦</div>
+        <p id="meditation-main-text" class="meditation-main-text">
+          請按著牌組，在心中誠心默念三次你的問題
+        </p>
+        <p id="meditation-sub-text" class="meditation-sub-text"></p>
+      </div>
+      <div id="meditation-bottom-hint" class="meditation-bottom-hint">
+        手指輕按中央牌背開始冥想
+      </div>
+    </div>
+
     <!-- 2D.5 四層景深星光帳篷環境（暗調背景 ➔ 索拉雅身體 ➔ 聚光桌面 ➔ 手肘雙手前景） -->
     <section id="sanctuary-screen">
       <canvas id="soraya-stage-canvas"></canvas>
@@ -83,21 +98,11 @@
             <button id="consult-send-btn" type="submit" class="send-btn">送出</button>
           </form>
 
-          <!-- 當問題已釐清定題並選好牌陣時顯示確認進入洗牌列 -->
+          <!-- 當問題已釐清定題並由索拉雅推薦牌陣後，對話輸入框直接切換為「開始洗牌」按鈕 -->
           <div id="consult-ready-bar" class="ready-bar hidden">
-            <div class="ready-question-box">
-              <div class="rq-label">✦ 本次定題與推薦牌陣</div>
-              <div id="ready-question-text" class="rq-question"></div>
-              <div id="ready-spread-tag" class="rq-spread"></div>
-            </div>
-            <div class="ready-actions">
-              <button id="btn-continue-chat" type="button" class="glass-btn secondary-btn compact-btn">
-                補充修改
-              </button>
-              <button id="btn-enter-table" type="button" class="glass-btn primary-btn">
-                ✦ 進入牌桌・開始洗牌
-              </button>
-            </div>
+            <button id="btn-enter-table" type="button" class="glass-btn primary-btn full-width-shuffle-btn">
+              ✦ 開始洗牌
+            </button>
           </div>
         </div>
 
