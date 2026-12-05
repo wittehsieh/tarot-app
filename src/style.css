@@ -601,90 +601,71 @@ body.stage7-black-seed .sanctuary-top-crest {
   font-style: italic;
 }
 
-/* 測試版：索拉雅開場提問後直接浮現的 10 大牌陣快速選擇列表 */
-.spread-quick-picker {
+/* 正式版：索拉雅釐清問題後自動選定牌陣與核心提問的鑲金定題牌箋 */
+.consult-chosen-spread {
   width: 100%;
   margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  animation: readingRevealFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.spread-quick-header {
-  font-family: var(--font-serif);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: rgba(242, 214, 156, 0.88);
-  padding: 2px 4px 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
-}
-
-.spread-quick-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.spread-quick-item {
-  width: 100%;
-  text-align: left;
-  padding: 8px 11px;
+  padding: 10px 13px;
   border-radius: 3px;
-  background: linear-gradient(135deg, rgba(20, 14, 31, 0.92) 0%, rgba(33, 21, 28, 0.88) 100%);
-  border: 1px solid rgba(214, 170, 88, 0.38);
-  border-left: 3px solid #e0b058;
+  background-image:
+    linear-gradient(135deg, rgba(26, 18, 38, 0.94) 0%, rgba(42, 26, 30, 0.9) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 280px auto;
+  border: 1px solid rgba(232, 188, 102, 0.52);
+  border-left: 3.5px solid #f0c268;
   box-shadow:
-    inset 0 1px 0 rgba(255, 236, 186, 0.14),
-    0 3px 10px rgba(0, 0, 0, 0.5);
-  color: #faeed5;
-  font-family: var(--font-serif);
-  cursor: pointer;
+    inset 0 1px 0 rgba(255, 240, 196, 0.2),
+    0 5px 14px rgba(0, 0, 0, 0.56);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  touch-action: manipulation;
-  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+  gap: 5px;
+  animation: readingRevealFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.spread-quick-item:hover {
-  border-color: rgba(248, 210, 128, 0.78);
-  background: linear-gradient(135deg, rgba(32, 22, 46, 0.95) 0%, rgba(48, 31, 38, 0.92) 100%);
+.consult-chosen-spread .ccs-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #ecc980;
 }
 
-.spread-quick-item:active {
-  transform: scale(0.985);
-}
-
-.spread-quick-item .sq-top {
+.consult-chosen-spread .ccs-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.spread-quick-item .sq-name {
-  font-size: 13.5px;
+.consult-chosen-spread .ccs-name {
+  font-size: 14.5px;
   font-weight: 700;
-  color: #fff6df;
-  letter-spacing: 0.05em;
+  color: #fff8e6;
+  letter-spacing: 0.06em;
 }
 
-.spread-quick-item .sq-count {
+.consult-chosen-spread .ccs-count {
   flex: 0 0 auto;
   font-size: 11px;
-  font-weight: 600;
-  color: #ffe3a2;
-  padding: 1px 7px;
+  font-weight: 700;
+  color: #ffe5a6;
+  padding: 2px 8px;
   border-radius: 2px;
-  background: rgba(196, 146, 62, 0.24);
-  border: 1px solid rgba(232, 188, 102, 0.48);
+  background: rgba(208, 158, 68, 0.26);
+  border: 1px solid rgba(238, 196, 112, 0.54);
 }
 
-.spread-quick-item .sq-desc {
+.consult-chosen-spread .ccs-question {
+  font-size: 13px;
+  line-height: 1.52;
+  color: #faeed5;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(218, 176, 96, 0.28);
+}
+
+.consult-chosen-spread .ccs-reason {
   font-size: 11.5px;
-  line-height: 1.45;
-  color: rgba(238, 218, 182, 0.8);
+  line-height: 1.48;
+  color: rgba(238, 216, 178, 0.82);
 }
 
 /* ==================== 凹雕鑲金輸入槽與 24K 鍛敲金箔按鈕 ==================== */
@@ -1862,14 +1843,6 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
       rgba(5, 6, 14, 0.54) 84%,
       rgba(4, 4, 11, 0.88) 100%
     );
-  }
-}
-
-@media (min-width: 680px) {
-  .spread-quick-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 }
 

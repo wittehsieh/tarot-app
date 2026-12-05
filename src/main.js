@@ -1278,62 +1278,32 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
 }
 
 /**
- * 測試版牌陣快速選擇列表：在索拉雅說完開場提問後直接附於對話串中，
- * 讓測試者可直接點選任一牌陣（1～10 張）立即進入抽牌流程，若輸入框已有輸入文字也會一併帶入核心問題
+ * 問診定題完成後，於對話串尾端浮現「索拉雅為你選定的牌陣與核心提問」鑲金摘要箋，
+ * 讓使用者清楚看見 AI 歸納的核心問題與選用牌陣，再點擊下方「✦ 開始洗牌」進入牌桌
  */
-function appendTestSpreadSelectorList() {
-  if (!consultMessagesEl || flow.stage !== FLOW_STAGES.CLARIFY) return;
-  const existing = consultMessagesEl.querySelector('.spread-quick-picker');
+function appendChosenSpreadSummaryCard(spread, drawBrief) {
+  if (!consultMessagesEl || !spread) return;
+  const existing = consultMessagesEl.querySelector('.consult-chosen-spread');
   if (existing) existing.remove();
 
-  const wrap = document.createElement('div');
-  wrap.className = 'spread-quick-picker';
+  const card = document.createElement('div');
+  card.className = 'consult-chosen-spread';
 
-  const header = document.createElement('div');
-  header.className = 'spread-quick-header';
-  header.textContent = '✦ 測試版：可直接點選牌陣進入洗牌抽牌（亦可於下方輸入問題）';
-  wrap.appendChild(header);
+  const coreQ = (drawBrief?.coreQuestion || activeQuestionText || '').trim();
+  const reason = (drawBrief?.spreadReason || spread.desc || '').trim();
 
-  const list = document.createElement('div');
-  list.className = 'spread-quick-list';
+  card.innerHTML = `
+    <div class="ccs-eyebrow">✦ 本次占卜定題與選用牌陣</div>
+    <div class="ccs-top">
+      <span class="ccs-name">${escapeHtml(spread.name)}</span>
+      <span class="ccs-count">共 ${spread.slots.length} 張</span>
+    </div>
+    ${coreQ ? `<div class="ccs-question">「${escapeHtml(coreQ)}」</div>` : ''}
+    ${reason ? `<div class="ccs-reason">${escapeHtml(reason)}</div>` : ''}
+  `;
 
-  for (const spread of TAROT_SPREADS) {
-    const itemBtn = document.createElement('button');
-    itemBtn.type = 'button';
-    itemBtn.className = 'spread-quick-item';
-    const descText =
-      spread.id === 'single_guidance_1'
-        ? '抽取今日整體運勢與當下最需要注意的事'
-        : spread.desc;
-
-    itemBtn.innerHTML = `
-      <span class="sq-top">
-        <span class="sq-name">${escapeHtml(spread.name)}</span>
-        <span class="sq-count">${spread.slots.length} 張</span>
-      </span>
-      <span class="sq-desc">${escapeHtml(descText)}</span>
-    `;
-
-    itemBtn.addEventListener('click', () => {
-      if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
-      consultInput.blur();
-      const userDraft =
-        consultInput.value.trim() ||
-        chatHistory
-          .filter((m) => m.role === 'user')
-          .map((m) => m.text)
-          .join('，');
-      const brief = buildQuickSpreadDrawBrief(spread.id, userDraft);
-      enterStage3Meditate(spread, brief);
-    });
-
-    list.appendChild(itemBtn);
-  }
-
-  wrap.appendChild(list);
-  consultMessagesEl.appendChild(wrap);
-  // 保持索拉雅開場提問與下方牌陣選單開頭同時清楚可見，方便直接點選或往下滑動挑選
-  consultMessagesEl.scrollTop = 0;
+  consultMessagesEl.appendChild(card);
+  scrollChatToBottom();
 }
 
 function startSorayaOpeningGreeting() {
@@ -1342,7 +1312,14 @@ function startSorayaOpeningGreeting() {
     '歡迎來到星光帳篷，我是索拉雅。先坐下來深呼吸一下吧——今天是什麼事牽動著你，想來聽聽牌怎麼說呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
   typewriteAssistantBubble(greeting, () => {
-    appendTestSpreadSelectorList();
+    if (
+      flow.stage === FLOW_STAGES.CLARIFY &&
+      !isConsultBusy &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: fine)').matches
+    ) {
+      consultInput.focus();
+    }
   });
 }
 
@@ -1380,6 +1357,7 @@ consultForm.addEventListener('submit', async (e) => {
     typewriteAssistantBubble(res.reply, () => {
       if (!flow.isActiveRun(runId)) return;
       isConsultBusy = false;
+      appendChosenSpreadSummaryCard(matchedSpread, activeDrawBrief);
       consultForm.classList.add('hidden');
       consultReadyBar.classList.remove('hidden');
       scrollChatToBottom();
