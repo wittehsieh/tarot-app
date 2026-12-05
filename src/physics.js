@@ -7,8 +7,8 @@ export const CARD_WIDTH = 0.78;
 export const CARD_LENGTH = 1.36;
 export const CARD_THICKNESS = 0.008;
 export const CARD_CORNER_R = 0.065;
-// 抽牌階段需拉出距離原位約 0.75 牌高的高度距離，邊框才會亮起並進入放手可選取狀態
-export const DRAW_THRESHOLD_DIST = CARD_LENGTH * 0.75;
+// 抽牌階段需拉出距離原位約 0.5 牌高的高度距離，邊框才會亮起並進入放手可選取狀態
+export const DRAW_THRESHOLD_DIST = CARD_LENGTH * 0.5;
 
 const HALF_W = CARD_WIDTH * 0.5;
 const HALF_L = CARD_LENGTH * 0.5;

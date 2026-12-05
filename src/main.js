@@ -214,7 +214,7 @@ scene.add(shadowInstanced);
 
 // ==================== 5. 物理系統、驗證圖集與開牌聚光燈劇場 ====================
 const physics = new TarotShufflePhysics(MAX_CARDS);
-const showColliderVisual = true;
+const showColliderVisual = false;
 
 // 測試驗證用：78 張牌號 (01=愚者 .. 78=錢幣國王) 與正逆位 (↑/↓) 圖集疊層
 const debugAtlas = createDebugCardAtlas(MAX_CARDS);
