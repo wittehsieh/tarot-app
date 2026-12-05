@@ -1000,7 +1000,6 @@ function resetConsultationSession(playGreetingImmediately = true) {
   document.body.classList.add('sanctuary-mode');
   document.body.classList.remove('reading-view', 'closeup-active');
   vignetteEl.classList.remove('active');
-  tuningPanel.classList.add('hidden');
 
   consultPanel.classList.remove('hidden');
   readingPanel.classList.add('hidden');
