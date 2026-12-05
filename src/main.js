@@ -558,6 +558,7 @@ let isReadingStreamComplete = false;
 let hasAutoOpenedReading = false;
 let userTouchedReadingBox = false;
 let latestReadingSections = [];
+let latestReadingResult = null;
 let detailBookCloseTimer = null;
 
 // 若玩家在解牌串流過程中主動碰觸或滾動對話框，立即停止自動捲動，尊重玩家閱讀節奏
@@ -1218,6 +1219,7 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
   latestReadingSections = [];
+  latestReadingResult = null;
   chatHistory = [];
   isConsultBusy = false;
 
@@ -1397,10 +1399,11 @@ function forceCloseDetailBookModal() {
 }
 
 /**
- * 開啟全畫面書頁形式「詳細結果」：
- * 1) 依序介紹每一張抽到的牌在牌陣中的意義（附真實卡面圖與正逆位）
- * 2) 完整呈現索拉雅的全篇解析結果
- * 3) 書頁下方設有「關閉」按鈕
+ * 開啟全畫面書頁形式「詳細結果」（完整對接 12 步判讀法 `ReadingResponsePayload`）：
+ * 1) 核心提問總結與全局牌陣氣象（大阿爾克那與四花色分布、正逆位能量動態）
+ * 2) 逐張牌位深度視覺判讀（卡面圖＋牌位正逆位詮釋＋畫面元素／空間互動關係／處境投射＋牌位小結）
+ * 3) 跨牌對照與牌陣敘事整合
+ * 4) 潛在疑慮逐項解答、具體行動建議與能量彈性說明
  */
 function openDetailBookModal() {
   if (!detailBookModalEl || !detailBookBodyEl) return;
@@ -1410,20 +1413,66 @@ function openDetailBookModal() {
   }
 
   const spreadTitle = currentSpread ? currentSpread.name : '牌陣解讀';
+  const rr = latestReadingResult;
   const questionHtml = activeQuestionText
     ? `<div class="book-question">「${escapeHtml(activeQuestionText)}」</div>`
     : '';
-  const concernsHtml =
-    activeDrawBrief?.userConcerns && activeDrawBrief.userConcerns.length > 0
-      ? `<div class="book-concerns-wrap">${activeDrawBrief.userConcerns
-          .map((c) => `<span class="book-concern-chip">✦ ${escapeHtml(c)}</span>`)
-          .join('')}</div>`
-      : '';
+
+  const overviewHtml = rr?.spreadOverview
+    ? `
+      <section class="book-reading-block">
+        <h3>✦ 核心回應與全局能量盤點</h3>
+        <p>${escapeHtml(rr.questionAnswer)}</p>
+        <div class="book-sub-note">${escapeHtml(rr.spreadOverview.arcanaAndSuitPattern)}</div>
+        <div class="book-sub-note">${escapeHtml(rr.spreadOverview.energyDynamics)}</div>
+      </section>
+    `
+    : '';
 
   const cardsHtml = theater.drawnItems
     .map((item, idx) => {
+      const cr = rr?.cardReadings?.[idx];
       const info = getCardInSpreadMeaningZh(item, idx);
       const revCls = item.isReversed ? 'rev' : '';
+
+      if (cr) {
+        const orientLabel =
+          cr.orientation === 'crossed'
+            ? '橫置交錯'
+            : cr.orientation === 'reversed'
+              ? '逆位'
+              : '正位';
+        const obsHtml = (cr.salientObservations || [])
+          .map(
+            (obs) => `
+              <div class="book-obs-box">
+                <div class="book-obs-title">視覺焦點｜${escapeHtml(obs.element)}</div>
+                <div class="book-obs-rel">${escapeHtml(obs.visualRelation)}</div>
+                <div class="book-obs-assoc">${escapeHtml(obs.contextualAssociation)}</div>
+              </div>
+            `
+          )
+          .join('');
+
+        return `
+          <article class="book-card-entry">
+            <div class="book-card-head">
+              <div class="book-card-thumb">
+                <img class="${revCls}" src="${item.deckCard.imageUrl}" alt="${escapeHtml(cr.cardZhName)}" />
+              </div>
+              <div class="book-card-meta">
+                <span class="book-slot-pill">第 ${idx + 1} 張 · ${escapeHtml(cr.slotLabel)}</span>
+                <h4 class="book-card-name">${escapeHtml(cr.cardZhName)}（${orientLabel}）</h4>
+                <div class="book-card-role">${escapeHtml(item.slot.hint)}</div>
+              </div>
+            </div>
+            <p class="book-card-meaning">${escapeHtml(cr.orientationMeaning)}</p>
+            ${obsHtml}
+            <div class="book-slot-synthesis">✦ 牌位小結：${escapeHtml(cr.slotSynthesis)}</div>
+          </article>
+        `;
+      }
+
       return `
         <article class="book-card-entry">
           <div class="book-card-head">
@@ -1442,30 +1491,67 @@ function openDetailBookModal() {
     })
     .join('');
 
-  const sectionsHtml = (latestReadingSections || [])
-    .map(
-      (sec) => `
-        <section class="book-reading-block">
-          <h3>${escapeHtml(sec.title)}</h3>
-          <p>${escapeHtml(sec.body)}</p>
-        </section>
-      `
-    )
-    .join('');
+  let synthesisAndAdviceHtml = '';
+  if (rr) {
+    const concernBlocks =
+      rr.concernResponses && rr.concernResponses.length > 0
+        ? `
+          <section class="book-reading-block">
+            <h3>✦ 疑慮回應</h3>
+            ${rr.concernResponses
+              .map(
+                (crItem) => `
+                  <div class="book-concern-qa">
+                    <div class="book-concern-q">・${escapeHtml(crItem.concern)}</div>
+                    <p>${escapeHtml(crItem.response)}</p>
+                  </div>
+                `
+              )
+              .join('')}
+          </section>
+        `
+        : '';
+
+    synthesisAndAdviceHtml = `
+      <section class="book-reading-block">
+        <h3>✦ 跨牌對照與脈絡整合</h3>
+        <p>${escapeHtml(rr.crossCardComparison)}</p>
+        <p class="book-para-top">${escapeHtml(rr.narrativeSynthesis)}</p>
+      </section>
+      ${concernBlocks}
+      <section class="book-reading-block">
+        <h3>✦ 行動建議與能量彈性</h3>
+        <p>${escapeHtml(rr.actionableAdvice)}</p>
+        <div class="book-sub-note">${escapeHtml(rr.uncertainty.note)}</div>
+      </section>
+    `;
+  } else {
+    synthesisAndAdviceHtml = (latestReadingSections || [])
+      .map(
+        (sec) => `
+          <section class="book-reading-block">
+            <h3>${escapeHtml(sec.title)}</h3>
+            <p>${escapeHtml(sec.body)}</p>
+          </section>
+        `
+      )
+      .join('');
+  }
 
   detailBookBodyEl.innerHTML = `
     <header class="book-header">
       <div class="book-eyebrow">✦ 星光塔羅帳篷 ✦</div>
       <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
       ${questionHtml}
-      ${concernsHtml}
     </header>
 
-    <div class="book-chapter-heading">各牌位牌義</div>
+    ${overviewHtml}
+
+    <div class="book-chapter-heading">各牌位視覺判讀</div>
     <div class="book-cards-list">${cardsHtml}</div>
 
-    <div class="book-chapter-heading">完整解讀</div>
-    <div class="book-reading-list">${sectionsHtml}</div>
+    <div class="book-chapter-heading">跨牌整合與指引</div>
+    <div class="book-reading-list">${synthesisAndAdviceHtml}</div>
 
     <div class="book-end-ornament">— ✦ —</div>
   `;
@@ -1625,6 +1711,7 @@ async function enterStage7FullReading() {
   forceCloseDetailBookModal();
   userTouchedReadingBox = false;
   latestReadingSections = [];
+  latestReadingResult = null;
 
   flow.transitionTo(FLOW_STAGES.FULL_READING);
   document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
@@ -1696,6 +1783,7 @@ async function enterStage7FullReading() {
     };
   }
 
+  latestReadingResult = readingRes.readingResult || null;
   latestReadingSections = readingRes.sections || [];
 
   // 2) 結果回來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，一段一段往下出現結果並自動捲動

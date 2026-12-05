@@ -1079,6 +1079,78 @@ body.stage7-black-seed .sanctuary-top-crest {
   border-left: 2px solid rgba(218, 174, 92, 0.55);
 }
 
+.book-sub-note {
+  margin-top: 7px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: rgba(16, 11, 25, 0.58);
+  border-left: 2.5px solid rgba(224, 180, 96, 0.56);
+  font-size: 12.5px;
+  line-height: 1.56;
+  color: rgba(242, 222, 182, 0.88);
+}
+
+.book-obs-box {
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: rgba(14, 9, 22, 0.62);
+  border: 1px solid rgba(212, 168, 88, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.book-obs-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe3a3;
+  letter-spacing: 0.04em;
+}
+
+.book-obs-rel {
+  font-size: 12.5px;
+  line-height: 1.54;
+  color: rgba(244, 228, 198, 0.86);
+}
+
+.book-obs-assoc {
+  font-size: 12.5px;
+  line-height: 1.54;
+  color: #faeed5;
+}
+
+.book-slot-synthesis {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.52;
+  color: #ffe4a8;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(214, 172, 92, 0.28);
+}
+
+.book-para-top {
+  margin-top: 8px;
+}
+
+.book-concern-qa {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(214, 172, 92, 0.25);
+}
+
+.book-concern-qa:first-of-type {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.book-concern-q {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffe2a0;
+  margin-bottom: 3px;
+}
+
 .book-chapter-heading {
   display: flex;
   align-items: center;

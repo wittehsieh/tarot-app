@@ -926,9 +926,85 @@ export async function sorayaConsult(messages) {
 }
 
 /**
- * 階段七：產生索拉雅解牌內容（目前以擬真本地資料呈現，後續可直接替換為真實 LLM API）
+ * 統計抽中牌陣的大阿爾克那與四花色分布（對應 12 步判讀法第 9 步 compare_cards_within_spread 全局盤點）
  */
-export function buildMockAiReadingSections({
+function analyzeSpreadSuitAndArcanaOverview(drawnItems, reversedCount) {
+  const n = drawnItems.length;
+  const suitCounts = { wands: 0, cups: 0, swords: 0, pentacles: 0 };
+  let majorCount = 0;
+
+  for (const it of drawnItems) {
+    const id = it.deckCard.id;
+    if (id.startsWith('major_')) majorCount++;
+    else if (id.startsWith('wands_')) suitCounts.wands++;
+    else if (id.startsWith('cups_')) suitCounts.cups++;
+    else if (id.startsWith('swords_')) suitCounts.swords++;
+    else if (id.startsWith('pentacles_')) suitCounts.pentacles++;
+  }
+
+  const SUIT_META = {
+    wands: { name: '權杖（火・行動與熱情）', missingHint: '外在行動推進與主動出擊的火苗' },
+    cups: { name: '聖杯（水・情感與直覺連結）', missingHint: '柔軟的情感交流與自我接納' },
+    swords: { name: '寶劍（風・理性邏輯與界線）', missingHint: '抽離情緒後的客觀釐清與溝通界線' },
+    pentacles: { name: '錢幣（土・現實資源與穩定落地）', missingHint: '具體可執行的現實步驟與資源配置' }
+  };
+
+  let arcanaAndSuitPattern = '';
+  if (n === 1) {
+    const only = drawnItems[0];
+    if (only.deckCard.id.startsWith('major_')) {
+      arcanaAndSuitPattern = `單張抽出大阿爾克那《${only.deckCard.zhName}》，顯示當下提醒觸及較深層的心態校準與生命課題。`;
+    } else {
+      const suitKey = Object.keys(suitCounts).find((k) => suitCounts[k] > 0) || 'pentacles';
+      arcanaAndSuitPattern = `單張落在${SUIT_META[suitKey].name}牌組，聚焦於日常具體可感的能量流動。`;
+    }
+  } else {
+    const parts = [];
+    if (majorCount >= Math.max(2, Math.ceil(n * 0.35))) {
+      parts.push(`牌陣中有 ${majorCount} 張大阿爾克那，代表此事正牽動重要的生命轉折與深層心理功課`);
+    } else if (majorCount === 0) {
+      parts.push('全數為小阿爾克那日常牌組，代表事情的主導權高度握在你日常的互動與選擇中');
+    } else {
+      parts.push(`包含 ${majorCount} 張大阿爾克那作為核心轉折錨點，搭配小阿爾克那呈現日常細節`);
+    }
+
+    const sortedSuits = Object.entries(suitCounts).sort((a, b) => b[1] - a[1]);
+    const [topSuit, topCnt] = sortedSuits[0];
+    if (topCnt >= 2) {
+      parts.push(`花色上以${SUIT_META[topSuit].name}最為明顯（${topCnt} 張）`);
+    }
+    if (n >= 4) {
+      const missing = Object.entries(suitCounts)
+        .filter(([, cnt]) => cnt === 0)
+        .map(([k]) => SUIT_META[k].missingHint);
+      if (missing.length === 1) {
+        parts.push(`而牌面未出現對應花色的「${missing[0]}」，正好提醒你別忽略了這個維度`);
+      }
+    }
+    arcanaAndSuitPattern = `${parts.join('；')}。`;
+  }
+
+  let energyDynamics = '';
+  if (n === 1) {
+    energyDynamics = drawnItems[0].isReversed
+      ? '牌面以逆位呈現，代表能量偏向內在沉澱或微調步調，宜放慢呼吸避免急躁用力。'
+      : '牌面以正位呈現，能量流動順暢直接，適合順勢穩定推進。';
+  } else if (reversedCount === 0) {
+    energyDynamics = '全陣皆為正位能量，整體脈絡外顯而明朗，局勢推進幾乎沒有隱晦迂迴的阻滯。';
+  } else if (reversedCount > n / 2) {
+    energyDynamics = `共有 ${reversedCount} 張逆位牌，顯示多數想法與情緒仍在內心醞釀調適，屬於「先安頓內在、再向外推進」的節奏。`;
+  } else {
+    energyDynamics = `正逆位交錯平衡（逆位 ${reversedCount} 張），顯示外在推進中夾雜著幾處需要細心轉化與放慢調整的環節。`;
+  }
+
+  return { arcanaAndSuitPattern, energyDynamics, majorCount };
+}
+
+/**
+ * 嚴格依循 tarot_reading_method.json 12 步判讀法與 visual_attention_rules.json，
+ * 產生標準 AI 詳細解牌回覆物件 `ReadingResponsePayload`（目前為本地擬真生成，接上 LLM API 後直接回傳同結構 JSON）
+ */
+export function buildReadingResponsePayload({
   drawBrief,
   crystallizedQuestion,
   spread,
@@ -941,13 +1017,26 @@ export function buildMockAiReadingSections({
   const cleanQ = coreQ.replace(/[？?]+$/g, '').trim();
   const concerns = effectiveBrief.userConcerns || [];
   const reversedCount = drawnItems.filter((it) => it.isReversed).length;
-  const majorCount = drawnItems.filter((it) => it.deckCard.id.startsWith('major_')).length;
 
   const firstItem = drawnItems[0];
   const lastItem = drawnItems[drawnItems.length - 1];
   const lastMeaning = getCardShortMeaningZh(lastItem.deckCard.enName, lastItem.isReversed);
   const meaningOf = (it) => getCardShortMeaningZh(it.deckCard.enName, it.isReversed);
-  const orientOf = (it) => (it.isCrossed ? '橫置交錯' : it.isReversed ? '逆位' : '正位');
+  const orientCodeOf = (it) =>
+    it.isCrossed ? 'crossed' : it.isReversed ? 'reversed' : 'upright';
+  const orientZhOf = (it) =>
+    it.isCrossed ? '橫置交錯' : it.isReversed ? '逆位' : '正位';
+
+  // [步驟 9 全局觀] 大阿爾克那與四花色分布＋正逆位能量動態
+  const { arcanaAndSuitPattern, energyDynamics, majorCount } =
+    analyzeSpreadSuitAndArcanaOverview(drawnItems, reversedCount);
+
+  const isDailyDraw = effectiveBrief.questionCategory === 'daily' && drawnItems.length === 1;
+  const questionLead = isDailyDraw
+    ? '先來看看你今天的整體運勢與最需要注意的事。'
+    : cleanQ
+      ? `回到你想問的核心——${cleanQ}。`
+      : `從這組「${spread.name}」來看，`;
 
   let energyPreface = '';
   if (drawnItems.length === 1) {
@@ -955,64 +1044,89 @@ export function buildMockAiReadingSections({
       ? '這張大阿爾克那直接點出了今天最核心的能量主題。'
       : '這張牌細膩映照出今天日常節奏裡最值得留意的關鍵細節。';
   } else if (majorCount >= Math.max(2, Math.ceil(drawnItems.length * 0.35))) {
-    energyPreface = `這次牌陣中出現了 ${majorCount} 張大阿爾克那，代表這件事正觸動你生命裡相當重要的轉折。`;
+    energyPreface = `牌陣中出現了 ${majorCount} 張大阿爾克那，代表這件事正觸動你生命裡相當關鍵的轉折。`;
   } else if (reversedCount > drawnItems.length / 2) {
     energyPreface =
-      '牌陣裡逆位牌偏多，代表不少情緒與想法還在心底醞釀，處於慢慢調整的階段，先不用急著逼自己馬上得出定論。';
+      '牌陣裡逆位牌偏多，代表不少情緒與想法還在心底醞釀，先不用急著逼自己馬上得出定論。';
   } else {
     energyPreface = '整組牌的流動相當清晰，事情的脈絡其實比你原本擔心的更有跡可循。';
   }
 
-  const isDailyDraw = effectiveBrief.questionCategory === 'daily' && drawnItems.length === 1;
-  const questionLead = isDailyDraw
-    ? '先來看看你今天的整體運勢與最需要注意的事。'
-    : cleanQ
-      ? `回到你想問的事——${cleanQ}。`
-      : `從這組「${spread.name}」來看，`;
-
-  const summaryBody =
+  // [步驟 1 & 11] questionAnswer
+  const questionAnswer =
     drawnItems.length === 1
-      ? `${questionLead}${energyPreface}落在「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》（${orientOf(firstItem)}）正輕聲提醒著：${lastMeaning}`
+      ? `${questionLead}${energyPreface}落在「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》（${orientZhOf(firstItem)}）正輕聲提醒著：${lastMeaning}`
       : `${questionLead}${energyPreface}順著「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》一路走到「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》，牌面正輕聲提醒著：${lastMeaning}`;
 
-  const slotDetailsBody = drawnItems
-    .map((item, idx) => {
-      const enName = item.deckCard.enName;
-      const zhName = item.deckCard.zhName;
-      const orientZh = orientOf(item);
-      const shortMeaning = meaningOf(item);
-      const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
-        element: `${zhName}的核心構圖`,
-        scene: `牌面中呈現出《${zhName}》鮮明的象徵姿態`
-      };
-      return `${idx + 1}. ${item.slot.label}｜${zhName}（${orientZh}）\n畫面焦點落在「${visual.element}」——${visual.scene}。對應在這個位置，想告訴你的是：${shortMeaning}`;
-    })
-    .join('\n\n');
+  // [步驟 2～8] 逐張卡牌深度視覺判讀 cardReadings[]
+  const cardReadings = drawnItems.map((item, idx) => {
+    const enName = item.deckCard.enName;
+    const zhName = item.deckCard.zhName;
+    const shortMeaning = meaningOf(item);
+    const slotFocus = effectiveBrief.slotFocusMap?.[idx]?.readingFocus || item.slot.hint;
+    const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
+      element: `${zhName}的核心構圖`,
+      scene: `牌面中呈現出《${zhName}》鮮明的象徵姿態`
+    };
 
+    const orientationMeaning = item.isCrossed
+      ? `《${zhName}》以橫置交錯疊在核心牌之上，在「${item.slot.label}」位置不以單純正逆二分，而是直接點出你眼前正面交鋒的核心張力與突破口。`
+      : item.isReversed
+        ? `《${zhName}》以逆位落在「${item.slot.label}」（${item.slot.hint}），代表這股能量目前偏向內縮醞釀、稍有遲滯或用力過猛，提醒你先在這個環節放慢調適。`
+        : `《${zhName}》以正位落在「${item.slot.label}」（${item.slot.hint}），代表這份能量正清晰而直接地推動著此處的局勢。`;
+
+    return {
+      slotIndex: idx,
+      slotLabel: item.slot.label,
+      cardId: item.deckCard.id,
+      cardEnName: enName,
+      cardZhName: zhName,
+      orientation: orientCodeOf(item),
+      orientationMeaning,
+      salientObservations: [
+        {
+          element: visual.element,
+          visualRelation: `${visual.scene}。畫面中主體與周遭環境形成的空間互動與視覺焦點格外鮮明。`,
+          contextualAssociation: `對應到「${slotFocus.replace(/（.*）$/, '')}」，這個畫面細節映照出：${shortMeaning}`
+        }
+      ],
+      slotSynthesis: shortMeaning
+    };
+  });
+
+  // [步驟 9 跨牌對照] crossCardComparison ＆ [步驟 10 敘事整合] narrativeSynthesis
+  let crossCardComparison = '';
   const paragraphs = [];
+
   if (spread.id === 'single_guidance_1' && drawnItems.length === 1) {
+    crossCardComparison = isDailyDraw
+      ? `單張《${firstItem.deckCard.zhName}》將今日能量收束於單一明確焦點，畫面中的「${cardReadings[0].salientObservations[0].element}」正是今天順流與否的觀察指標。`
+      : `單張《${firstItem.deckCard.zhName}》純粹聚焦當下心態，畫面裡的「${cardReadings[0].salientObservations[0].element}」直接回應了你此刻最需要的定錨。`;
+
     if (isDailyDraw) {
       const cautionNote = firstItem.isReversed
         ? '今天特別要注意別因為一時心急或過度勉強自己而打亂步調，遇到卡頓的地方先停下來深呼吸，留一點彈性給自己。'
         : '今天只要順著這份穩定的能量推進即可，特別留意別讓瑣碎雜音分散了你原本清晰的專注力。';
       paragraphs.push(
-        `就今日整體運勢而言，《${firstItem.deckCard.zhName}》（${orientOf(firstItem)}）帶來的主軸是：${meaningOf(firstItem)}${cautionNote}`
+        `就今日整體運勢而言，《${firstItem.deckCard.zhName}》（${orientZhOf(firstItem)}）帶來的主軸是：${meaningOf(firstItem)}${cautionNote}`
       );
     } else {
       paragraphs.push(
-        `單張牌的力量在於純粹聚焦。《${firstItem.deckCard.zhName}》以${orientOf(firstItem)}出現，並不是要你立刻做出劇烈改變，而是邀請你在面對眼前的事時，先校準好自己的呼吸與視角——${meaningOf(firstItem)}`
+        `單張牌的力量在於純粹聚焦。《${firstItem.deckCard.zhName}》以${orientZhOf(firstItem)}出現，並不是要你立刻做出劇烈改變，而是邀請你在面對眼前的事時，先校準好自己的呼吸與視角——${meaningOf(firstItem)}`
       );
     }
   } else if (spread.id === 'mind_body_spirit_3' && drawnItems.length >= 3) {
     const [mind, heart, spirit] = drawnItems;
+    crossCardComparison = `下排「${mind.slot.label}」《${mind.deckCard.zhName}》與「${heart.slot.label}」《${heart.deckCard.zhName}》形成頭腦與內心的雙向對照，再由頂端「${spirit.slot.label}」《${spirit.deckCard.zhName}》收束整合。`;
     paragraphs.push(
-      `先對照下排的心智與情感：頭腦層面的「${mind.slot.label}」是《${mind.deckCard.zhName}》（${orientOf(mind)}），${meaningOf(mind)}而心底真實感受的「${heart.slot.label}」則是《${heart.deckCard.zhName}》（${orientOf(heart)}），${meaningOf(heart)}`
+      `先對照下排的心智與情感：頭腦層面的「${mind.slot.label}」是《${mind.deckCard.zhName}》（${orientZhOf(mind)}），${meaningOf(mind)}而心底真實感受的「${heart.slot.label}」則是《${heart.deckCard.zhName}》（${orientZhOf(heart)}），${meaningOf(heart)}`
     );
     paragraphs.push(
       `當理智與情感之間出現微妙張力時，頂端的「${spirit.slot.label}」《${spirit.deckCard.zhName}》為你指出了整合兩者的出口：${meaningOf(spirit)}`
     );
   } else if (spread.id === 'four_elements_4' && drawnItems.length >= 4) {
     const [fire, water, air, earth] = drawnItems;
+    crossCardComparison = `上下軸「${fire.slot.label}」《${fire.deckCard.zhName}》與「${earth.slot.label}」《${earth.deckCard.zhName}》對照出行動動機與現實落地的落差；左右軸「${water.slot.label}」與「${air.slot.label}」則平衡著感受與策略。`;
     paragraphs.push(
       `從行動與感受來看，「${fire.slot.label}」的《${fire.deckCard.zhName}》顯示你的推進力目前${meaningOf(fire)}而「${water.slot.label}」的《${water.deckCard.zhName}》則映照出人際與情緒面上${meaningOf(water)}`
     );
@@ -1021,22 +1135,25 @@ export function buildMockAiReadingSections({
     );
   } else if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [selfCard, otherCard, issueCard, futureCard] = drawnItems;
+    crossCardComparison = `上排你的《${selfCard.deckCard.zhName}》與對方的《${otherCard.deckCard.zhName}》形成鏡像映照，顯示雙方在姿態與節奏上的異同；而下排《${issueCard.deckCard.zhName}》正是通往《${futureCard.deckCard.zhName}》的關鍵門檻。`;
     paragraphs.push(
-      `先對照你們雙方的狀態：代表你的「${selfCard.slot.label}」是《${selfCard.deckCard.zhName}》（${orientOf(selfCard)}），${meaningOf(selfCard)}而在「${otherCard.slot.label}」出現的《${otherCard.deckCard.zhName}》（${orientOf(otherCard)}），則反映出對方目前${meaningOf(otherCard)}兩相對照之下，能看見彼此在節奏與表達上的微妙落差。`
+      `先對照你們雙方的狀態：代表你的「${selfCard.slot.label}」是《${selfCard.deckCard.zhName}》（${orientZhOf(selfCard)}），${meaningOf(selfCard)}而在「${otherCard.slot.label}」出現的《${otherCard.deckCard.zhName}》（${orientZhOf(otherCard)}），則反映出對方目前${meaningOf(otherCard)}`
     );
     paragraphs.push(
-      `夾在中間的「${issueCard.slot.label}」是《${issueCard.deckCard.zhName}》（${orientOf(issueCard)}），點出真正需要跨過去的地方在於：${meaningOf(issueCard)}順著這條線索走到「${futureCard.slot.label}」的《${futureCard.deckCard.zhName}》，只要願意先鬆開緊繃的預設，互動的空間就會慢慢打開。`
+      `夾在中間的「${issueCard.slot.label}」是《${issueCard.deckCard.zhName}》（${orientZhOf(issueCard)}），點出真正需要跨過去的地方在於：${meaningOf(issueCard)}順著這條線索走到「${futureCard.slot.label}」的《${futureCard.deckCard.zhName}》，只要願意先鬆開緊繃的預設，互動空間就會慢慢打開。`
     );
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
     const [core, pA1, pB1, pA2, pB2] = drawnItems;
+    crossCardComparison = `以底部「${core.slot.label}」《${core.deckCard.zhName}》為價值判準，左翼 A 路線（《${pA1.deckCard.zhName}》➔《${pA2.deckCard.zhName}》）與右翼 B 路線（《${pB1.deckCard.zhName}》➔《${pB2.deckCard.zhName}》）呈現出截然不同的節奏與代價。`;
     paragraphs.push(
-      `位在「${core.slot.label}」的《${core.deckCard.zhName}》（${orientOf(core)}），先照見了你面對抉擇時最在意的內在重心：${meaningOf(core)}`
+      `位在「${core.slot.label}」的《${core.deckCard.zhName}》（${orientZhOf(core)}），先照見了你面對抉擇時最在意的內在重心：${meaningOf(core)}`
     );
     paragraphs.push(
       `如果往選項 A 走，從《${pA1.deckCard.zhName}》到《${pA2.deckCard.zhName}》會先經歷「${meaningOf(pA1)}」，最後走向「${meaningOf(pA2)}」；而若選擇選項 B，從《${pB1.deckCard.zhName}》延伸到《${pB2.deckCard.zhName}》，過程則是「${meaningOf(pB1)}」，並帶來「${meaningOf(pB2)}」。兩條路沒有絕對的對錯，端看哪一種節奏更貼近你現階段真正想要的。`
     );
   } else if (spread.id === 'shadow_work_5' && drawnItems.length >= 5) {
     const [selfNow, mask, shadow, lesson, growth] = drawnItems;
+    crossCardComparison = `左翼「${mask.slot.label}」《${mask.deckCard.zhName}》與右翼「${shadow.slot.label}」《${shadow.deckCard.zhName}》之間的張力，清楚揭示了外在逞強與內在脆弱如何拉扯著頂端的「${selfNow.slot.label}」《${selfNow.deckCard.zhName}》。`;
     paragraphs.push(
       `站在「${selfNow.slot.label}」的《${selfNow.deckCard.zhName}》，呈現出你此刻真實的狀態；然而在「${mask.slot.label}」的《${mask.deckCard.zhName}》與「${shadow.slot.label}」的《${shadow.deckCard.zhName}》之間，能看見你習慣在外人面前維持的姿態，其實正悄悄壓抑著心底那份不安：${meaningOf(shadow)}`
     );
@@ -1045,15 +1162,17 @@ export function buildMockAiReadingSections({
     );
   } else if (spread.id === 'horseshoe_7' && drawnItems.length >= 7) {
     const [past, now, hidden, obstacle, env, action, outcome] = drawnItems;
+    crossCardComparison = `馬蹄鐵底部的「${obstacle.slot.label}」《${obstacle.deckCard.zhName}》與「${hidden.slot.label}」《${hidden.deckCard.zhName}》點出卡關根源，而「${action.slot.label}」《${action.deckCard.zhName}》正是扭轉「${outcome.slot.label}」《${outcome.deckCard.zhName}》的關鍵槓桿。`;
     paragraphs.push(
       `順著馬蹄鐵的脈絡來看，從「${past.slot.label}」的《${past.deckCard.zhName}》一路累積到「${now.slot.label}」的《${now.deckCard.zhName}》，背後其實還藏著一張你未必留意的「${hidden.slot.label}」《${hidden.deckCard.zhName}》——${meaningOf(hidden)}`
     );
     paragraphs.push(
-      `目前卡在正中央的「${obstacle.slot.label}」是《${obstacle.deckCard.zhName}》（${orientOf(obstacle)}），加上「${env.slot.label}」《${env.deckCard.zhName}》的外在牽動，讓事情看似停滯；但破局樞紐就握在「${action.slot.label}」的《${action.deckCard.zhName}》手裡：${meaningOf(action)}只要踏出這一步，局勢便會順勢導向「${outcome.slot.label}」的《${outcome.deckCard.zhName}》。`
+      `目前卡在正中央的「${obstacle.slot.label}」是《${obstacle.deckCard.zhName}》（${orientZhOf(obstacle)}），加上「${env.slot.label}」《${env.deckCard.zhName}》的外在牽動，讓事情看似停滯；但破局樞紐就握在「${action.slot.label}」的《${action.deckCard.zhName}》手裡：${meaningOf(action)}只要踏出這一步，局勢便會順勢導向「${outcome.slot.label}」的《${outcome.deckCard.zhName}》。`
     );
   } else if (spread.id === 'venus_love_8' && drawnItems.length >= 8) {
     const [myHeart, theirHeart, myImpact, theirImpact, outerBlock, innerIssue, trend, guide] =
       drawnItems;
+    crossCardComparison = `左右雙鏡像中，真心層（《${myHeart.deckCard.zhName}》對照《${theirHeart.deckCard.zhName}》）與表現層（《${myImpact.deckCard.zhName}》對照《${theirImpact.deckCard.zhName}》）顯現出心意與行動的落差；中央《${outerBlock.deckCard.zhName}》與《${innerIssue.deckCard.zhName}》更揭開了表面摩擦下的深層依附課題。`;
     paragraphs.push(
       `先做雙層鏡像對照：在真心層面，你的《${myHeart.deckCard.zhName}》與對方的《${theirHeart.deckCard.zhName}》映照出彼此心底的期待；而在實際互動上，你的《${myImpact.deckCard.zhName}》對照對方的《${theirImpact.deckCard.zhName}》，則顯現出相處節奏上的推拉——${meaningOf(theirImpact)}`
     );
@@ -1063,6 +1182,7 @@ export function buildMockAiReadingSections({
   } else if (spread.id === 'celtic_cross_10' && drawnItems.length >= 10) {
     const [present, cross, root, past, crown, nearFuture, selfAtt, env, hopeFear, finalOut] =
       drawnItems;
+    crossCardComparison = `左側十字中心《${present.deckCard.zhName}》與橫置《${cross.deckCard.zhName}》定調當下核心張力，心理縱軸（底層《${root.deckCard.zhName}》對照頂層《${crown.deckCard.zhName}》）與右側權杖四牌（《${selfAtt.deckCard.zhName}》一路匯流至《${finalOut.deckCard.zhName}》）共同交織出完整全局。`;
     paragraphs.push(
       `先看十字核心：「${present.slot.label}」的《${present.deckCard.zhName}》被「${cross.slot.label}」的《${cross.deckCard.zhName}》橫置交錯，直接點出你眼前的核心張力在於——${meaningOf(cross)}往深處對照心理縱軸，底層「${root.slot.label}」的《${root.deckCard.zhName}》與頭腦期盼的「${crown.slot.label}」《${crown.deckCard.zhName}》互為表裡，說明過去《${past.deckCard.zhName}》累積的能量，將在近期先迎來「${nearFuture.slot.label}」的《${nearFuture.deckCard.zhName}》。`
     );
@@ -1070,11 +1190,15 @@ export function buildMockAiReadingSections({
       `再看右側權杖四牌的匯流：你抱持的「${selfAtt.slot.label}」《${selfAtt.deckCard.zhName}》與周遭「${env.slot.label}」《${env.deckCard.zhName}》相互牽動，加上心底「${hopeFear.slot.label}」的《${hopeFear.deckCard.zhName}》（${meaningOf(hopeFear)}），最終將整條長遠軌跡推向「${finalOut.slot.label}」的《${finalOut.deckCard.zhName}》。`
     );
   } else {
+    crossCardComparison = `從起始位「${firstItem.slot.label}」《${firstItem.deckCard.zhName}》延伸至「${lastItem.slot.label}」《${lastItem.deckCard.zhName}》，前後牌面的能量轉折清楚串起了事件的因果脈絡。`;
     paragraphs.push(
       `把這幾張牌連起來看，從《${firstItem.deckCard.zhName}》走到《${lastItem.deckCard.zhName}》並不是突然的轉折，而是你慢慢沉澱心緒、重新拿回主導權的過程。眼前的停頓或猶豫，其實都在替下一步累積更踏實的底氣。`
     );
   }
 
+  const narrativeSynthesis = paragraphs.join('\n\n');
+
+  // [步驟 11 回應疑慮與具體建議] concernResponses[] ＆ actionableAdvice
   const adviceSourceItem =
     spread.id === 'horseshoe_7' && drawnItems[5]
       ? drawnItems[5]
@@ -1082,20 +1206,103 @@ export function buildMockAiReadingSections({
         ? drawnItems[7]
         : lastItem;
   const adviceMeaning = meaningOf(adviceSourceItem);
-  const concernEcho =
-    !isDailyDraw && concerns.length > 0
-      ? `至於你心裡在意的「${concerns[0]}」，牌面其實已經給了你溫柔的定心丸。`
-      : '';
-  const adviceBody = isDailyDraw
+
+  const concernResponses = concerns.map((cText, idx) => {
+    const refItem = drawnItems[Math.min(idx, drawnItems.length - 1)];
+    return {
+      concern: cText,
+      response: `從「${refItem.slot.label}」的《${refItem.deckCard.zhName}》（${orientZhOf(refItem)}）來看，${meaningOf(refItem)}只要看清這一點，就不必被原先的擔憂綁住手腳。`
+    };
+  });
+
+  const actionableAdvice = isDailyDraw
     ? `今天出門或展開手邊的事情前，把《${adviceSourceItem.deckCard.zhName}》的提醒放在心上——${adviceMeaning}順著自己的步調穩穩前進，今天會是踏實而有收穫的一天。`
-    : `${concernEcho}接下來這段時間，不妨把重心放回「${adviceSourceItem.slot.label}」《${adviceSourceItem.deckCard.zhName}》給你的提醒——${adviceMeaning}不用急著在一天之內想通所有答案，先從能讓自己呼吸平穩下來的一小步開始，當心定下來了，方向自然會越來越清楚。`;
+    : `接下來這段時間，不妨把重心放回「${adviceSourceItem.slot.label}」《${adviceSourceItem.deckCard.zhName}》給你的提醒——${adviceMeaning}不用急著在一天之內想通所有答案，先從能讓自己呼吸平穩下來的一小步開始，當心定下來了，方向自然會越來越清楚。`;
+
+  // [步驟 12 能量彈性與變數說明] uncertainty
+  const uncertaintyLevel =
+    reversedCount > drawnItems.length / 2
+      ? 'moderate'
+      : spread.id === 'two_paths_5'
+        ? 'moderate'
+        : 'low';
+  const uncertaintyNote =
+    drawnItems.length === 1
+      ? '牌面呈現的是今日最順流的能量提醒，當你保持覺察調整呼吸與步調，就能自在轉化當下的小插曲。'
+      : '牌陣描繪的是順著當下心態與外在條件自然延伸的能量軌跡，而非固定不變的宿命；只要你從關鍵牌位開始微調做法，後續走向也會隨之打開新的可能。';
+
+  return {
+    questionAnswer,
+    spreadOverview: {
+      arcanaAndSuitPattern,
+      energyDynamics
+    },
+    cardReadings,
+    crossCardComparison,
+    narrativeSynthesis,
+    concernResponses,
+    actionableAdvice,
+    uncertainty: {
+      level: uncertaintyLevel,
+      note: uncertaintyNote
+    }
+  };
+}
+
+/**
+ * 將標準 `ReadingResponsePayload` 轉為階段七對話框口語逐段顯示區塊
+ */
+export function readingResponseToSpokenSections(readingResult, isDailyDraw = false) {
+  const slotHighlights = readingResult.cardReadings
+    .map((cr, idx) => {
+      const orientZh =
+        cr.orientation === 'crossed'
+          ? '橫置交錯'
+          : cr.orientation === 'reversed'
+            ? '逆位'
+            : '正位';
+      const obs = cr.salientObservations[0];
+      return `${idx + 1}. ${cr.slotLabel}｜${cr.cardZhName}（${orientZh}）\n畫面焦點落在「${obs.element}」——${obs.contextualAssociation}`;
+    })
+    .join('\n\n');
+
+  const synthesisText = isDailyDraw
+    ? readingResult.narrativeSynthesis
+    : `${readingResult.crossCardComparison}\n\n${readingResult.narrativeSynthesis}`;
+
+  const concernLead =
+    !isDailyDraw && readingResult.concernResponses?.length > 0
+      ? `關於你心裡掛念的「${readingResult.concernResponses[0].concern}」，${readingResult.concernResponses[0].response}\n\n`
+      : '';
 
   return [
-    { title: '✦ 整體脈絡', body: summaryBody },
-    { title: '✦ 牌面細節觀察', body: slotDetailsBody },
-    { title: isDailyDraw ? '✦ 今日運勢與留意事項' : '✦ 牌意串聯', body: paragraphs.join('\n\n') },
-    { title: '✦ 給你的建議', body: adviceBody }
+    {
+      title: '✦ 整體脈絡',
+      body: `${readingResult.questionAnswer}\n\n${readingResult.spreadOverview.arcanaAndSuitPattern}`
+    },
+    {
+      title: '✦ 牌面細節觀察',
+      body: slotHighlights
+    },
+    {
+      title: isDailyDraw ? '✦ 今日運勢與留意事項' : '✦ 跨牌呼應與脈絡串聯',
+      body: synthesisText
+    },
+    {
+      title: '✦ 給你的建議',
+      body: `${concernLead}${readingResult.actionableAdvice}\n\n${readingResult.uncertainty.note}`
+    }
   ];
+}
+
+/**
+ * 相容匯出：回傳階段七口語顯示區塊陣列
+ */
+export function buildMockAiReadingSections(params) {
+  const readingResult = buildReadingResponsePayload(params);
+  const isDailyDraw =
+    params.drawBrief?.questionCategory === 'daily' && params.drawnItems?.length === 1;
+  return readingResponseToSpokenSections(readingResult, isDailyDraw);
 }
 
 const CONTEMPLATION_LINES_MULTI_ZH = [
@@ -1123,8 +1330,8 @@ export function getSorayaContemplationLine(cardCount = 3) {
 
 /**
  * 階段七非同步解牌 API 介面：
- * 接收標準 ReadingRequestPayload 所需輸入（drawBrief + spread + drawnItems），
- * 後續串接真實 LLM API 時，僅需將 `payload` 直接 `fetch` 送出並回傳 `{ sections, requestPayload }`。
+ * 傳入 ReadingRequestPayload 所需資料，回傳標準 `readingResult` (ReadingResponsePayload) 與對話框 `sections`。
+ * 未來串接真實 LLM API 時，僅需將 `requestPayload` 送至後端取得 `readingResult`，再呼叫 `readingResponseToSpokenSections` 即可零修改銜接 UI。
  */
 export async function sorayaReadSpread({
   drawBrief,
@@ -1137,15 +1344,17 @@ export async function sorayaReadSpread({
     spread,
     drawnItems
   });
-  // 模擬網路請求基礎回傳（外層流程會確保在索拉雅說完沉思台詞後至少閉眼等待 2 秒，若真實 API 較慢則自然等到 API 完成）
   await delay(350);
-  const sections = buildMockAiReadingSections({
+  const readingResult = buildReadingResponsePayload({
     drawBrief: requestPayload.drawBrief,
     crystallizedQuestion: requestPayload.drawBrief.coreQuestion || crystallizedQuestion,
     spread,
     drawnItems
   });
-  return { sections, requestPayload };
+  const isDailyDraw =
+    requestPayload.drawBrief.questionCategory === 'daily' && drawnItems.length === 1;
+  const sections = readingResponseToSpokenSections(readingResult, isDailyDraw);
+  return { readingResult, sections, requestPayload };
 }
 
 function delay(ms) {
