@@ -496,13 +496,6 @@ body.stage7-black-seed .sanctuary-top-crest {
     0 0 10px rgba(220, 170, 82, 0.25);
 }
 
-.persona-state {
-  font-family: var(--font-serif);
-  font-size: 11.5px;
-  color: rgba(240, 216, 170, 0.76);
-  letter-spacing: 0.04em;
-}
-
 /* 右上角「直接隨機洗牌」深色油畫鑲金小牌匾 */
 .ghost-link-btn {
   font-family: var(--font-serif);
@@ -747,27 +740,10 @@ body.stage7-black-seed .sanctuary-top-crest {
   touch-action: pan-y;
 }
 
-/* 階段 7 開場：索拉雅先顯示思考台詞的對話氣泡與等待感應提示 */
+/* 階段 7 開場：索拉雅先顯示思考台詞的對話氣泡 */
 .reading-preface-bubble {
   max-width: 100%;
   margin-bottom: 10px;
-}
-
-.reading-thinking-wait {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  font-family: var(--font-serif);
-  font-size: 12.5px;
-  letter-spacing: 0.1em;
-  color: rgba(232, 214, 182, 0.82);
-  border-radius: 3px;
-  background: rgba(14, 10, 24, 0.58);
-  border: 1px dashed rgba(212, 174, 102, 0.32);
-  animation: gentleHintBreath 2.2s ease-in-out infinite;
 }
 
 .reading-sections-flow {

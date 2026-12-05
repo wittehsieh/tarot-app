@@ -388,6 +388,7 @@ function clientEventToTable(clientX, clientY) {
 }
 
 let currentFullTopZ = 6.0;
+let currentFullBotZ = 5.5;
 
 /**
  * 量測頂部置中說明牌匾下緣與底部控制鈕上緣的實際螢幕位置，換算為桌面世界 Z 座標，
@@ -461,6 +462,7 @@ function updateCameraAndBounds() {
       : 3.6;
 
   currentFullTopZ = fullTop ? Math.abs(fullTop.z) : 6.0;
+  currentFullBotZ = fullBot ? Math.abs(fullBot.z) : 5.5;
   physics.setBounds(visibleHalfX, visibleHalfZ);
   updateFannedHudClearance();
   theater.setViewportBounds(visibleHalfX, visibleHalfZ, currentFullTopZ);
@@ -485,7 +487,6 @@ const sanctuaryScreen = document.getElementById('sanctuary-screen');
 const sorayaStageCanvas = document.getElementById('soraya-stage-canvas');
 const sorayaFxCanvas = document.getElementById('soraya-fx-canvas');
 const sorayaStatusDot = document.getElementById('soraya-status-dot');
-const sorayaStatusText = document.getElementById('soraya-status-text');
 const consultPanel = document.getElementById('consult-panel');
 const consultMessagesEl = document.getElementById('consult-messages');
 const consultForm = document.getElementById('consult-form');
@@ -520,7 +521,6 @@ window.addEventListener('resize', syncMeditationCanvasSize);
 
 const readingPanel = document.getElementById('reading-panel');
 const readingStatusDot = document.getElementById('reading-status-dot');
-const readingStatusText = document.getElementById('reading-status-text');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
 const readingScrollEl = document.getElementById('reading-scroll');
 const readingContentEl = document.getElementById('reading-content');
@@ -588,10 +588,59 @@ function resetBlackCurtain() {
   }
 }
 
-let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
+let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後剩餘牌組往下散落出畫面
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
 let postDrawStage = 'NONE';
 let postDrawTimer = 0;
+let deckScatterOutSpecs = new Array(MAX_CARDS).fill(null);
+
+/**
+ * 初始化剩餘未抽卡牌「往下散落出畫面」的各牌隨機軌跡參數：
+ * - 下排先鬆動滑落、上排接續傾瀉，帶自然時間差與橫向散開、旋轉與微幅紙張翻飛感
+ * - 確保進度抵達 1 時每一張牌（含陰影）皆完整落出畫面下緣 (+Z) 之外
+ */
+function prepareDeckScatterDown() {
+  const n = physics.activeCount;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const c = physics.cards[i];
+    if (c.isDrawn) continue;
+    if (c.z < minZ) minZ = c.z;
+    if (c.z > maxZ) maxZ = c.z;
+  }
+  const spanZ = Math.max(0.5, maxZ - minZ);
+  const baseExitZ = currentFullBotZ + CARD_LENGTH * 1.45 + 1.5;
+
+  for (let i = 0; i < MAX_CARDS; i++) {
+    const c = physics.cards[i];
+    if (i >= n || c.isDrawn) {
+      deckScatterOutSpecs[i] = null;
+      continue;
+    }
+    const rowOrder = Math.max(0, Math.min(1, (maxZ - c.z) / spanZ));
+    const delay = rowOrder * 0.21 + Math.random() * 0.13; // 0 ~ 0.34 秒層次散落
+    const outwardPush = c.x * (0.26 + Math.random() * 0.32);
+    const randomDriftX = (Math.random() - 0.5) * 2.15;
+    const dx = outwardPush + randomDriftX;
+    const dz = Math.max(4.6, baseExitZ - c.z) + Math.random() * 2.6;
+    const spinDir = dx >= 0 ? 1 : -1;
+    const spinYaw = (Math.random() - 0.5) * 1.45 + spinDir * (0.14 + Math.random() * 0.28);
+    const flutterTiltX = (Math.random() - 0.5) * 0.22;
+    const flutterTiltZ = (Math.random() - 0.5) * 0.24;
+    const liftPeak = 0.032 + Math.random() * 0.068;
+
+    deckScatterOutSpecs[i] = {
+      delay,
+      dx,
+      dz,
+      spinYaw,
+      flutterTiltX,
+      flutterTiltZ,
+      liftPeak
+    };
+  }
+}
 
 // 冥想默念儀式狀態機：'INACTIVE' | 'WAITING_HOLD' | 'HOLDING' | 'RELEASE_COUNTDOWN' | 'DISSIPATING'
 let meditationState = 'INACTIVE';
@@ -860,13 +909,8 @@ function setSorayaUiState(mode, dimBackground = false) {
 
   if (mode === 'THINKING') {
     sorayaStatusDot.classList.add('thinking');
-    sorayaStatusText.textContent = '沉思中…';
-  } else if (mode === 'SPEAKING') {
-    sorayaStatusDot.classList.remove('thinking');
-    sorayaStatusText.textContent = '回應中';
   } else {
     sorayaStatusDot.classList.remove('thinking');
-    sorayaStatusText.textContent = '傾聽中';
   }
 }
 
@@ -972,20 +1016,11 @@ consultForm.addEventListener('submit', async (e) => {
   chatHistory.push({ role: 'user', text });
   appendUserBubble(text);
 
-  // 索拉雅閉眼沉思並微暗周圍燭影，同時在對話框顯示柔和提示氣泡
+  // 索拉雅閉眼沉思並微暗周圍燭影，純粹以接下來對話框的話語自然回應，不顯示多餘狀態字詞
   setSorayaUiState('THINKING', true);
-  const thinkingBubble = document.createElement('div');
-  thinkingBubble.className = 'chat-bubble assistant typing-indicator';
-  thinkingBubble.textContent = '正在細聽你的心緒…';
-  consultMessagesEl.appendChild(thinkingBubble);
-  scrollChatToBottom();
 
   const res = await sorayaConsult(chatHistory);
   if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
-
-  if (thinkingBubble.parentNode) {
-    thinkingBubble.parentNode.removeChild(thinkingBubble);
-  }
 
   chatHistory.push({ role: 'assistant', text: res.reply });
 
@@ -1226,7 +1261,6 @@ function startReadingStreamInto(containerEl, sections, runId) {
         }
         isReadingStreamComplete = true;
         if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-        if (readingStatusText) readingStatusText.textContent = '解讀完成';
         setSorayaUiState('IDLE', false);
 
         // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
@@ -1290,7 +1324,6 @@ async function enterStage7FullReading() {
   readingPanel.classList.remove('hidden');
 
   if (readingStatusDot) readingStatusDot.classList.add('thinking');
-  if (readingStatusText) readingStatusText.textContent = '思考中…';
 
   // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
   sorayaStage.setActive(true);
@@ -1333,15 +1366,7 @@ async function enterStage7FullReading() {
   );
   if (!typedOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
 
-  // 顯示柔和呼吸感應列，維持閉眼微暗沉思至少滿 2 秒（若真實 API 超過 2 秒則自然等待至回應抵達）
-  const waitHintEl = document.createElement('div');
-  waitHintEl.className = 'reading-thinking-wait';
-  waitHintEl.textContent = '✦ 正在梳理牌意脈絡… ✦';
-  readingContentEl.appendChild(waitHintEl);
-  if (!userTouchedReadingBox && readingScrollEl) {
-    readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
-  }
-
+  // 維持閉眼微暗沉思至少滿 2 秒，純粹以對話框裡索拉雅的話語引導（若真實 API 超過 2 秒則自然等待至回應抵達）
   let readingRes = null;
   try {
     const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 2000)]);
@@ -1360,17 +1385,12 @@ async function enterStage7FullReading() {
     };
   }
 
-  if (waitHintEl.parentNode) {
-    waitHintEl.parentNode.removeChild(waitHintEl);
-  }
-
   latestReadingSections = readingRes.sections || [];
 
   // 2) 結果回來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，一段一段往下出現結果並自動捲動
   document.body.classList.remove('soraya-contemplating');
   sorayaStage.awakenToFullBrightness('SPEAKING');
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-  if (readingStatusText) readingStatusText.textContent = '解讀中';
 
   const sectionsFlowEl = document.createElement('div');
   sectionsFlowEl.className = 'reading-sections-flow';
@@ -1489,11 +1509,7 @@ function syncHudByMode() {
 
     if (drawnCount >= totalSlots) {
       btnSecondary.style.display = 'none';
-      if (postDrawStage === 'DISMISS_DECK' || postDrawStage === 'PRE_REVEAL_PAUSE') {
-        statusHint.textContent = '正在收起剩餘牌組…';
-      } else {
-        statusHint.textContent = '牌陣已選齊，正在收妥卡牌…';
-      }
+      statusHint.textContent = '牌陣已選齊';
     } else {
       btnSecondary.textContent = '重新洗牌';
       const nextSlot = currentSpread.slots[drawnCount];
@@ -1920,11 +1936,12 @@ function animate(now) {
     }
   }
 
-  // 階段 5 -> 階段 6 過渡：等待最後一張抽出牌與剩餘牌組完整往上收空後，進入階段 6 (抽牌單張展示)
+  // 階段 5 -> 階段 6 過渡：最後一張抽出牌收妥後，剩餘卡牌往下散落出畫面，接著進入階段 6 (抽牌單張展示)
   if (postDrawStage === 'WAIT_CARD_EXIT') {
     if (theater.areAllDrawnCardsCollected()) {
       postDrawTimer += clampedFrameDt;
-      if (postDrawTimer >= 0.14) {
+      if (postDrawTimer >= 0.08) {
+        prepareDeckScatterDown();
         postDrawStage = 'DISMISS_DECK';
         postDrawTimer = 0;
         deckDismissProgress = 0.001;
@@ -1932,7 +1949,7 @@ function animate(now) {
       }
     }
   } else if (postDrawStage === 'DISMISS_DECK') {
-    deckDismissProgress = Math.min(1, deckDismissProgress + clampedFrameDt * 1.38);
+    deckDismissProgress = Math.min(1, deckDismissProgress + clampedFrameDt * 1.08);
     if (deckDismissProgress >= 1) {
       cardInstanced.visible = false;
       shadowInstanced.visible = false;
@@ -1942,18 +1959,14 @@ function animate(now) {
     }
   } else if (postDrawStage === 'PRE_REVEAL_PAUSE') {
     postDrawTimer += clampedFrameDt;
-    if (postDrawTimer >= 0.22) {
+    if (postDrawTimer >= 0.18) {
       postDrawStage = 'NONE';
       enterStage6SingleReveal();
     }
   }
 
   if (cardInstanced.visible) {
-    const dismissEase =
-      deckDismissProgress > 0
-        ? deckDismissProgress * deckDismissProgress * (3 - 2 * deckDismissProgress)
-        : 0;
-    const sweepUpDist = currentFullTopZ * 2.1 + CARD_LENGTH + 1.5;
+    const isScatteringOut = deckDismissProgress > 0;
 
     for (let i = 0; i < MAX_CARDS; i++) {
       const c = physics.cards[i];
@@ -1964,18 +1977,43 @@ function animate(now) {
         continue;
       }
 
-      // 未抽的牌向中央微攏並直接往正上方 (-Z) 移出畫面外，維持真實牌面原尺寸；冥想按壓時帶極輕微呼吸共鳴浮動
-      const rx = c.x * (1 - dismissEase * 0.42);
-      const rz = c.z - dismissEase * sweepUpDist;
-      const medBreathLift =
-        meditationAuraAlpha > 0.002 && physics.mode === 'STACKED'
-          ? meditationAuraAlpha *
-            (0.006 + 0.008 * (0.5 - 0.5 * Math.cos(meditationElapsed * 1.48))) *
-            (i / Math.max(1, activeCount))
-          : 0;
+      let rx = c.x;
+      let ry = c.y;
+      let rz = c.z;
+      let rAngle = c.angle;
+      let rTiltX = c.tiltX;
+      let rTiltZ = c.tiltZ;
 
-      dummyObj.position.set(rx, c.y + medBreathLift, rz);
-      dummyObj.rotation.set(c.tiltX, c.angle, c.tiltZ, 'YXZ');
+      if (isScatteringOut) {
+        // 抽完牌陣後，剩餘卡牌由下排至上排依序鬆開、橫向散落並加速往下 (+Z) 滑落出畫面外
+        const spec = deckScatterOutSpecs[i];
+        if (spec) {
+          const u = Math.max(
+            0,
+            Math.min(1, (deckDismissProgress - spec.delay) / Math.max(0.1, 1 - spec.delay))
+          );
+          const easeZ = 0.18 * u + 0.82 * u * u;
+          const easeSpread = u * (1.35 - 0.35 * u);
+          const flutter = Math.sin(u * Math.PI);
+
+          rx = c.x + spec.dx * easeSpread;
+          rz = c.z + spec.dz * easeZ;
+          ry = c.y + spec.liftPeak * flutter;
+          rAngle = c.angle + spec.spinYaw * easeSpread;
+          rTiltX = c.tiltX + spec.flutterTiltX * flutter;
+          rTiltZ = c.tiltZ + spec.flutterTiltZ * flutter;
+        } else {
+          rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH + 2.0);
+        }
+      } else if (meditationAuraAlpha > 0.002 && physics.mode === 'STACKED') {
+        ry +=
+          meditationAuraAlpha *
+          (0.006 + 0.008 * (0.5 - 0.5 * Math.cos(meditationElapsed * 1.48))) *
+          (i / Math.max(1, activeCount));
+      }
+
+      dummyObj.position.set(rx, ry, rz);
+      dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
       dummyObj.scale.setScalar(1.0);
       dummyObj.updateMatrix();
       cardInstanced.setMatrixAt(i, dummyObj.matrix);
@@ -1983,10 +2021,10 @@ function animate(now) {
         debugInstanced.setMatrixAt(i, dummyObj.matrix);
       }
 
-      const shadowOffset = Math.min(0.08, c.y * 0.35);
+      const shadowOffset = Math.min(0.11, ry * 0.35);
       shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0015, rz + shadowOffset);
-      shadowDummy.rotation.set(0, c.angle, 0);
-      const sScale = 1.0 + Math.min(0.06, c.y * 0.25);
+      shadowDummy.rotation.set(0, rAngle, 0);
+      const sScale = 1.0 + Math.min(0.07, ry * 0.25);
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
       shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
