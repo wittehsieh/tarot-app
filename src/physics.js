@@ -417,28 +417,29 @@ export class TarotShufflePhysics {
     }
 
     const maxHalfSpanX = Math.max(1.0, Math.min(this.visibleHalfX - HALF_W - 0.16, 4.7));
-    const archHeight = aspect < 0.95 ? 0.14 : 0.20;
+    const archHeight = aspect < 0.95 ? 0.10 : 0.15;
 
     // 嚴格確保最上方第一排（含拱形隆起與牌長上緣）完全位於頂部說明牌匾下方，絕不重疊遮擋
-    const fallbackTopCenterZ = -this.visibleHalfZ + HALF_L + (aspect < 0.95 ? 1.32 : 1.02);
+    const fallbackTopCenterZ = -this.visibleHalfZ + HALF_L + (aspect < 0.95 ? 1.28 : 0.98);
     const minRow0CenterZ =
       this.fannedTopEdgeZ !== null
-        ? Math.max(fallbackTopCenterZ, this.fannedTopEdgeZ + HALF_L + archHeight + 0.26)
+        ? Math.max(fallbackTopCenterZ, this.fannedTopEdgeZ + HALF_L + archHeight + 0.20)
         : fallbackTopCenterZ;
 
-    const fallbackBotCenterZ = this.visibleHalfZ - HALF_L + 0.14;
+    const fallbackBotCenterZ = this.visibleHalfZ - HALF_L + 0.18;
     const maxRowLastCenterZ =
       this.fannedBotEdgeZ !== null
-        ? Math.min(fallbackBotCenterZ, this.fannedBotEdgeZ - HALF_L - 0.10)
+        ? Math.min(fallbackBotCenterZ, this.fannedBotEdgeZ - HALF_L - 0.08)
         : fallbackBotCenterZ;
 
     const availableSpan = Math.max(0.9, maxRowLastCenterZ - minRow0CenterZ);
-    const maxGap = aspect < 0.95 ? 1.66 : 1.40;
+    // 拉開各排垂直間距（大於牌長 1.36），讓每一列之間都保有清晰舒適的桌面間隔
+    const maxGap = aspect < 0.95 ? 1.78 : 1.72;
     const rowGap = numRows > 1 ? Math.min(maxGap, availableSpan / (numRows - 1)) : 0;
     const blockSpan = (numRows - 1) * rowGap;
     const firstRowCenterZ = Math.max(
       minRow0CenterZ,
-      (minRow0CenterZ + maxRowLastCenterZ - blockSpan) * 0.5 + 0.06
+      (minRow0CenterZ + maxRowLastCenterZ - blockSpan) * 0.5 + 0.02
     );
 
     this.tierSlots = new Array(n);

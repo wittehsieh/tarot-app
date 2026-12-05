@@ -405,17 +405,17 @@ function updateFannedHudClearance() {
     const baseTopPx = Math.max(10, badgeRect.top);
     const pillsHidden = slotPillsEl ? slotPillsEl.classList.contains('hidden') : false;
     const reservePillsPx = pillsHidden ? 28 : 0;
-    // 額外預留 22px 緩衝（涵蓋雙行提示與呼吸間距），避免頂部說明卡壓到第一排牌
+    // 預留頂部說明卡與進度銘牌緩衝，避免壓到第一排牌，同時保留充足垂直空間給列間距
     const clearanceBottomPx = Math.min(
-      h * 0.44,
-      baseTopPx + Math.max(80, badgeRect.height + reservePillsPx) + 22
+      h * 0.40,
+      baseTopPx + Math.max(76, badgeRect.height + reservePillsPx) + 16
     );
     const topHit = clientEventToTable(w * 0.5, clearanceBottomPx);
     if (topHit) topEdgeZ = topHit.z;
   }
 
   // 底部預留「重新洗牌」按鈕高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
-  const clearanceBotPx = Math.max(h * 0.64, h - 72);
+  const clearanceBotPx = Math.max(h * 0.68, h - 64);
   const botHit = clientEventToTable(w * 0.5, clearanceBotPx);
   const botEdgeZ = botHit ? botHit.z : null;
 
@@ -431,7 +431,8 @@ function updateCameraAndBounds() {
 
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
   const minWorldWidth = 5.6;
-  const minWorldHeight = 7.4;
+  // 確保即使在內嵌瀏覽器較短視窗下，4 排（直向）或 3 排（橫向）抽牌列之間仍保有清晰垂直間隔
+  const minWorldHeight = aspect < 0.95 ? 10.3 : 8.4;
 
   const distForHeight = minWorldHeight / (2 * Math.tan(vFovRad / 2));
   const distForWidth = minWorldWidth / (2 * Math.tan(vFovRad / 2) * aspect);
@@ -588,19 +589,25 @@ function resetBlackCurtain() {
   }
 }
 
-let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後剩餘牌組往下散落出畫面
+let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後剩餘牌組由下往上依序柔順落下
+let deckDismissElapsed = 0;
+let deckDismissMaxDuration = 1.6;
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
 let postDrawStage = 'NONE';
 let postDrawTimer = 0;
 let deckScatterOutSpecs = new Array(MAX_CARDS).fill(null);
 
 /**
- * 初始化剩餘未抽卡牌「往下散落出畫面」的各牌隨機軌跡參數：
- * - 下排先鬆動滑落、上排接續傾瀉，帶自然時間差與橫向散開、旋轉與微幅紙張翻飛感
- * - 確保進度抵達 1 時每一張牌（含陰影）皆完整落出畫面下緣 (+Z) 之外
+ * 初始化剩餘未抽卡牌「由下往上依序柔順落下」的各牌軌跡參數：
+ * - 嚴格依照牌列由最下排往最上排逐列啟動（每列間隔 0.22s，列內帶輕柔微幅波紋）
+ * - 零初速平滑起步，帶羽毛般的輕微水平飄移與微轉，各列依落下距離自然配速，從容滑出畫面下緣 (+Z)
  */
 function prepareDeckScatterDown() {
   const n = physics.activeCount;
+  if (physics.tierSlots.length !== n) {
+    physics.buildTiersLayout();
+  }
+
   let minZ = Infinity;
   let maxZ = -Infinity;
   for (let i = 0; i < n; i++) {
@@ -610,7 +617,8 @@ function prepareDeckScatterDown() {
     if (c.z > maxZ) maxZ = c.z;
   }
   const spanZ = Math.max(0.5, maxZ - minZ);
-  const baseExitZ = currentFullBotZ + CARD_LENGTH * 1.45 + 1.5;
+  const baseExitZ = currentFullBotZ + CARD_LENGTH * 1.35 + 1.15;
+  let maxEndTime = 0.8;
 
   for (let i = 0; i < MAX_CARDS; i++) {
     const c = physics.cards[i];
@@ -618,28 +626,52 @@ function prepareDeckScatterDown() {
       deckScatterOutSpecs[i] = null;
       continue;
     }
-    const rowOrder = Math.max(0, Math.min(1, (maxZ - c.z) / spanZ));
-    const delay = rowOrder * 0.21 + Math.random() * 0.13; // 0 ~ 0.34 秒層次散落
-    const outwardPush = c.x * (0.26 + Math.random() * 0.32);
-    const randomDriftX = (Math.random() - 0.5) * 2.15;
-    const dx = outwardPush + randomDriftX;
-    const dz = Math.max(4.6, baseExitZ - c.z) + Math.random() * 2.6;
-    const spinDir = dx >= 0 ? 1 : -1;
-    const spinYaw = (Math.random() - 0.5) * 1.45 + spinDir * (0.14 + Math.random() * 0.28);
-    const flutterTiltX = (Math.random() - 0.5) * 0.22;
-    const flutterTiltZ = (Math.random() - 0.5) * 0.24;
-    const liftPeak = 0.032 + Math.random() * 0.068;
+
+    const slot = physics.tierSlots[Math.max(0, Math.min(n - 1, Math.round(c.rank)))];
+    let bottomOrder = 0;
+    let uCol = 0;
+    if (slot) {
+      // 最下面一排 bottomOrder = 0 最先落下，接著依序往上排推進
+      bottomOrder = Math.max(0, slot.numRows - 1 - slot.row);
+      uCol = slot.count > 1 ? (slot.col / (slot.count - 1)) * 2 - 1 : 0;
+    } else {
+      bottomOrder = Math.max(0, Math.min(1, (maxZ - c.z) / spanZ)) * 3;
+    }
+
+    // 列與列之間留出明確的 0.22s 層次差，同列內僅帶極輕柔的波紋時間差 (0 ~ 0.075s)
+    const rowWave = (1 - Math.abs(uCol)) * 0.042 + Math.random() * 0.032;
+    const delay = bottomOrder * 0.22 + rowWave;
+
+    const dz = Math.max(3.8, baseExitZ - c.z) + Math.random() * 0.55;
+    // 上排距離較遠，依距離柔和延長落下時間，讓每一排落下的視覺速度同樣從容柔順
+    const duration = 0.74 + Math.max(0, dz - 3.8) * 0.048 + Math.random() * 0.045;
+
+    const dx = c.x * 0.10 + (Math.random() - 0.5) * 0.42;
+    const swayAmp = (Math.random() - 0.5) * 0.14;
+    const spinYaw = c.x * 0.032 + (Math.random() - 0.5) * 0.24;
+    const flutterTiltX = -0.042 - Math.random() * 0.04;
+    const flutterTiltZ = (Math.random() - 0.5) * 0.075;
+    const liftPeak = 0.018 + Math.random() * 0.026;
 
     deckScatterOutSpecs[i] = {
       delay,
+      duration,
       dx,
       dz,
+      swayAmp,
       spinYaw,
       flutterTiltX,
       flutterTiltZ,
       liftPeak
     };
+
+    if (delay + duration > maxEndTime) {
+      maxEndTime = delay + duration;
+    }
   }
+
+  deckDismissElapsed = 0;
+  deckDismissMaxDuration = maxEndTime;
 }
 
 // 冥想默念儀式狀態機：'INACTIVE' | 'WAITING_HOLD' | 'HOLDING' | 'RELEASE_COUNTDOWN' | 'DISSIPATING'
@@ -1949,7 +1981,8 @@ function animate(now) {
       }
     }
   } else if (postDrawStage === 'DISMISS_DECK') {
-    deckDismissProgress = Math.min(1, deckDismissProgress + clampedFrameDt * 1.08);
+    deckDismissElapsed += clampedFrameDt;
+    deckDismissProgress = Math.min(1, deckDismissElapsed / Math.max(0.2, deckDismissMaxDuration));
     if (deckDismissProgress >= 1) {
       cardInstanced.visible = false;
       shadowInstanced.visible = false;
@@ -1985,23 +2018,25 @@ function animate(now) {
       let rTiltZ = c.tiltZ;
 
       if (isScatteringOut) {
-        // 抽完牌陣後，剩餘卡牌由下排至上排依序鬆開、橫向散落並加速往下 (+Z) 滑落出畫面外
+        // 抽完牌陣後，剩餘卡牌由最下排往最上排依序輕柔鬆開，零初速柔順滑落出畫面下緣 (+Z)
         const spec = deckScatterOutSpecs[i];
         if (spec) {
           const u = Math.max(
             0,
-            Math.min(1, (deckDismissProgress - spec.delay) / Math.max(0.1, 1 - spec.delay))
+            Math.min(1, (deckDismissElapsed - spec.delay) / Math.max(0.1, spec.duration))
           );
-          const easeZ = 0.18 * u + 0.82 * u * u;
-          const easeSpread = u * (1.35 - 0.35 * u);
-          const flutter = Math.sin(u * Math.PI);
+          // 零初速柔順起步 (C1 連續餘弦緩入混合柔二次曲線)，如羽毛般自然飄落無頓挫
+          const easeZ = 0.58 * (1 - Math.cos(u * Math.PI * 0.5)) + 0.42 * (u * u);
+          const easeLateral = u * u * (3 - 2 * u);
+          const floatArc = Math.sin(u * Math.PI);
+          const swayX = spec.swayAmp * Math.sin(u * Math.PI * 1.15);
 
-          rx = c.x + spec.dx * easeSpread;
+          rx = c.x + spec.dx * easeLateral + swayX;
           rz = c.z + spec.dz * easeZ;
-          ry = c.y + spec.liftPeak * flutter;
-          rAngle = c.angle + spec.spinYaw * easeSpread;
-          rTiltX = c.tiltX + spec.flutterTiltX * flutter;
-          rTiltZ = c.tiltZ + spec.flutterTiltZ * flutter;
+          ry = c.y + spec.liftPeak * floatArc;
+          rAngle = c.angle + spec.spinYaw * easeLateral;
+          rTiltX = c.tiltX + spec.flutterTiltX * floatArc;
+          rTiltZ = c.tiltZ + spec.flutterTiltZ * floatArc;
         } else {
           rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH + 2.0);
         }
