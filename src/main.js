@@ -1506,7 +1506,8 @@ async function enterStage7FullReading() {
 /**
  * 階段 6 結束轉入階段 7：
  * 1) 先 Fade Out 成純黑 (0.68s)
- * 2) 全黑瞬間切換至階段 7 舞台（此時舞台本身也是純黑 0 亮度），立即卸下黑幕交由舞台著色器「先把人慢慢點亮、背景浮現至微暗」
+ * 2) 在 100% 純黑布幕遮蔽下，立即將階段 7 舞台切為 100% 不透明純黑並完成首幀繪製
+ * 3) 確認底層舞台已是純黑後，無過渡直接卸下黑幕，交由舞台著色器從全黑單向漸亮索拉雅（中間絕不閃亮）
  */
 function transitionStage6ToStage7WithBlackFade() {
   const runId = flow.runId;
@@ -1518,19 +1519,25 @@ function transitionStage6ToStage7WithBlackFade() {
 
   stageBlackCurtainEl.classList.add('active');
 
+  // 預留 740ms 確保 0.68s 黑幕已 100% 完全遮黑
   flow.setTimeout(() => {
     if (!flow.isActiveRun(runId)) return;
     enterStage7FullReading();
 
-    // 舞台首幀已是純黑，平順交棒給 WebGL 燭光漸亮索拉雅
-    stageBlackCurtainEl.classList.add('instant-release');
-    stageBlackCurtainEl.classList.remove('active');
-    flow.setTimeout(() => {
-      if (stageBlackCurtainEl) {
-        stageBlackCurtainEl.classList.remove('instant-release');
-      }
-    }, 240);
-  }, 700);
+    // 等兩個繪製幀確保 #sanctuary-screen (opacity:1) 與 WebGL 純黑首幀已提交至螢幕緩衝區，再瞬間卸下黑幕
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!flow.isActiveRun(runId) || !stageBlackCurtainEl) return;
+        stageBlackCurtainEl.classList.add('instant-release');
+        stageBlackCurtainEl.classList.remove('active');
+        flow.setTimeout(() => {
+          if (stageBlackCurtainEl) {
+            stageBlackCurtainEl.classList.remove('instant-release');
+          }
+        }, 60);
+      });
+    });
+  }, 740);
 }
 
 btnNewConsultation.addEventListener('click', () => {

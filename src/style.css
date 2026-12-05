@@ -239,6 +239,20 @@ body.sanctuary-mode #sanctuary-screen {
     visibility 0s linear 0s;
 }
 
+/* 階段 6 全黑過場進入階段 7 時：帳篷舞台在全黑布幕後方立即 100% 不透明就緒，徹底杜絕底層 3D 牌桌透光閃白 */
+body.reading-view #sanctuary-screen,
+body.stage7-black-seed #sanctuary-screen {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: scale(1) !important;
+  transition: none !important;
+}
+
+body.reading-view #canvas-container,
+body.reading-view #spotlight-vignette {
+  visibility: hidden !important;
+}
+
 #soraya-stage-canvas {
   position: absolute;
   inset: 0;
@@ -1137,9 +1151,7 @@ body.stage7-black-seed .sanctuary-top-crest {
 }
 
 .stage-black-curtain.instant-release {
-  transition:
-    opacity 0.18s linear,
-    visibility 0s linear 0.18s !important;
+  transition: none !important;
 }
 
 /* ==================== 冥想默念儀式層：幻惑炫彩溫柔微呼吸光暈 ==================== */
