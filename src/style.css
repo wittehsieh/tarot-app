@@ -714,7 +714,7 @@ body.stage7-black-seed .sanctuary-top-crest {
   padding: 11px 28px;
 }
 
-/* ==================== 階段四：對話框頂端真實牌陣擺放＋點擊拿近＋即時串流解讀 ==================== */
+/* ==================== 階段 7：下半部解牌捲動對話框＋雙按鈕＋全畫面書頁詳細結果 ==================== */
 .reading-spread-pill {
   font-family: var(--font-serif);
   font-size: 11.5px;
@@ -731,142 +731,6 @@ body.stage7-black-seed .sanctuary-top-crest {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-/* 固定高度不允許 Flexbox 壓縮，完整呈現真實牌陣相對位置 */
-.reading-spread-wrap {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 11px;
-  touch-action: pan-y;
-}
-
-.reading-spread-board {
-  position: relative;
-  width: 100%;
-  height: var(--board-h, 152px);
-  flex: 0 0 auto;
-  flex-shrink: 0;
-  touch-action: pan-y;
-  border-radius: 4px;
-  background-image:
-    radial-gradient(ellipse at 50% 50%, rgba(44, 30, 62, 0.62) 0%, rgba(11, 7, 19, 0.92) 100%),
-    url('./assets/ui/oil_canvas_patch.webp');
-  background-size: 100% 100%, 280px auto;
-  border: 1px solid rgba(218, 174, 92, 0.42);
-  box-shadow:
-    inset 0 0 22px rgba(4, 2, 10, 0.85),
-    inset 0 0 0 1px rgba(255, 232, 180, 0.08),
-    0 4px 12px rgba(0, 0, 0, 0.52);
-  overflow: hidden;
-}
-
-.spread-guide-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.spread-slot-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  background: transparent;
-  border: none;
-  padding: 2px;
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: pan-y;
-  transition: transform 0.18s ease, filter 0.18s ease, opacity 0.22s ease;
-}
-
-.spread-slot-node:hover {
-  transform: translate(-50%, -50%) scale(1.06);
-  filter: brightness(1.08);
-}
-
-.spread-slot-node:active {
-  transform: translate(-50%, -50%) scale(0.96);
-}
-
-.spread-slot-node .ssn-badge {
-  font-family: var(--font-serif);
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1.15;
-  padding: 1px 5px;
-  border-radius: 2px;
-  background: rgba(12, 8, 22, 0.86);
-  border: 1px solid rgba(224, 180, 96, 0.48);
-  color: #f4d696;
-  white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-}
-
-.spread-slot-node .ssn-card-frame {
-  width: var(--card-w, 38px);
-  height: var(--card-h, 64px);
-  border-radius: 3px;
-  border: 1.2px solid #eab965;
-  background: rgba(16, 10, 26, 0.72);
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.78),
-    0 0 10px rgba(226, 178, 88, 0.22);
-  overflow: hidden;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
-}
-
-.spread-slot-node .ssn-card-frame img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.spread-slot-node .ssn-card-frame img.rev {
-  transform: rotate(180deg);
-}
-
-/* 當該牌被拿近到畫面中央時，原位留下淡淡金色虛線牌位框 */
-.spread-slot-node.is-lifted .ssn-card-frame {
-  border-style: dashed;
-  border-color: rgba(236, 194, 112, 0.58);
-  background: rgba(218, 174, 88, 0.08);
-  box-shadow: inset 0 0 8px rgba(228, 182, 92, 0.18);
-}
-
-.spread-slot-node.is-lifted .ssn-card-frame img {
-  opacity: 0.14;
-}
-
-.spread-slot-node .ssn-name {
-  font-family: var(--font-serif);
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: #ffe7aa;
-  white-space: nowrap;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98);
-}
-
-.spread-slot-node .ssn-name.rev {
-  color: #cadaff;
-}
-
-.reading-spread-tip {
-  font-size: 11px;
-  text-align: center;
-  color: rgba(238, 214, 168, 0.72);
-  letter-spacing: 0.06em;
-}
-
 .reading-scroll {
   flex: 1 1 0;
   min-height: 0;
@@ -876,14 +740,14 @@ body.stage7-black-seed .sanctuary-top-crest {
   touch-action: pan-y;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-right: 4px;
+  padding: 2px 4px 4px 2px;
 }
 
 .reading-scroll * {
   touch-action: pan-y;
 }
 
-/* 階段 7 開場：索拉雅於牌陣下方先說出沉思台詞的專屬對話氣泡與等待感應提示 */
+/* 階段 7 開場：索拉雅先顯示思考台詞的對話氣泡與等待感應提示 */
 .reading-preface-bubble {
   max-width: 100%;
   margin-bottom: 10px;
@@ -907,18 +771,9 @@ body.stage7-black-seed .sanctuary-top-crest {
 }
 
 .reading-sections-flow {
-  animation: readingRevealFadeIn 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes readingRevealFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .reading-section {
@@ -933,11 +788,18 @@ body.stage7-black-seed .sanctuary-top-crest {
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 188, 0.14),
     0 5px 14px rgba(0, 0, 0, 0.48);
-  margin-bottom: 8px;
+  animation: readingRevealFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.reading-section:last-child {
-  margin-bottom: 2px;
+@keyframes readingRevealFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .reading-section h3 {
@@ -977,152 +839,318 @@ body.stage7-black-seed .sanctuary-top-crest {
   }
 }
 
+/* 講完後於對話框下方並排顯示「詳細結果 / 再占一次」 */
 .reading-footer {
   flex: 0 0 auto;
   flex-shrink: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-top: 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 3px;
+  animation: readingRevealFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ==================== 牌陣單牌點擊「拿近放大＋牌位意義」浮層 ==================== */
-.spread-zoom-overlay {
+.reading-footer.hidden {
+  display: none;
+}
+
+.reading-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  letter-spacing: 0.1em;
+}
+
+/* ==================== 全畫面書頁形式「詳細結果」展示層 ==================== */
+.detail-book-modal {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100dvh;
-  z-index: 120;
+  z-index: 160;
+  background-color: rgba(4, 2, 9, 0.92);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(20, 13, 32, 0.65) 0%, rgba(4, 2, 9, 0.96) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 420px auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  pointer-events: auto;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  opacity: 0;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.spread-zoom-overlay.hidden {
+.detail-book-modal.hidden {
   display: none;
 }
 
-.spread-zoom-backdrop {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(16, 11, 28, 0.72) 0%,
-    rgba(5, 3, 11, 0.9) 100%
-  );
-  opacity: 0;
-  transition: opacity 0.36s ease;
-}
-
-.spread-zoom-overlay.active .spread-zoom-backdrop {
+.detail-book-modal.active {
   opacity: 1;
 }
 
-.spread-zoom-stage {
-  position: relative;
-  z-index: 2;
-  width: min(420px, calc(100vw - 28px));
+.detail-book-frame {
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  max-height: 880px;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/loading_bookplate.webp');
+  border-image-slice: 288 228 288 228 fill;
+  border-image-width: clamp(64px, 16vw, 96px) clamp(50px, 12.5vw, 76px);
+  border-image-repeat: stretch;
+  box-shadow:
+    0 26px 68px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(208, 164, 84, 0.36);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 8px;
-  pointer-events: none;
+  padding: clamp(36px, 8.5vw, 52px) clamp(24px, 6.2vw, 38px) clamp(26px, 6.5vw, 38px);
+  overflow: hidden;
+  transform: scale(0.97);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.spread-zoom-card-wrap {
-  width: clamp(152px, 41vw, 198px);
-  aspect-ratio: 300 / 516;
-  border-radius: 7px;
-  border: 2px solid #f2c977;
+.detail-book-modal.active .detail-book-frame {
+  transform: scale(1);
+}
+
+.detail-book-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 6px 8px 2px;
+}
+
+.detail-book-scroll * {
+  touch-action: pan-y;
+}
+
+.detail-book-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.book-header {
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(218, 176, 96, 0.42);
+}
+
+.book-eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.24em;
+  color: #eccb86;
+  margin-bottom: 5px;
+}
+
+.book-title {
+  font-size: clamp(18px, 4.8vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #fff6df;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+}
+
+.book-question {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.58;
+  color: rgba(246, 226, 184, 0.9);
+  padding: 7px 12px;
+  border-radius: 3px;
+  background: rgba(16, 10, 26, 0.62);
+  border: 1px solid rgba(214, 172, 92, 0.28);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.book-chapter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ffe29e;
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.book-chapter-heading::before,
+.book-chapter-heading::after {
+  content: "";
+  flex: 1 1 auto;
+  max-width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 182, 98, 0.72), transparent);
+}
+
+.book-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.book-card-entry {
+  padding: 12px 13px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(135deg, rgba(20, 13, 32, 0.88), rgba(32, 20, 28, 0.84)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 300px auto;
+  border: 1px solid rgba(218, 174, 92, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 188, 0.14),
+    0 6px 16px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.book-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.book-card-thumb {
+  flex: 0 0 auto;
+  width: 62px;
+  height: 106px;
+  border-radius: 4px;
+  border: 1.5px solid #edb963;
   background: #120c1c;
   box-shadow:
-    0 22px 52px rgba(0, 0, 0, 0.92),
-    0 0 28px rgba(232, 186, 98, 0.34);
+    0 5px 14px rgba(0, 0, 0, 0.82),
+    0 0 12px rgba(228, 180, 90, 0.22);
   overflow: hidden;
-  transform-origin: center center;
-  will-change: transform;
 }
 
-.spread-zoom-card-wrap img {
+.book-card-thumb img {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
 }
 
-.spread-zoom-card-wrap img.rev {
+.book-card-thumb img.rev {
   transform: rotate(180deg);
 }
 
-.spread-zoom-meaning-box {
-  width: 100%;
-  padding: 16px 20px 15px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
-  border-image-slice: 180 196 180 196 fill;
-  border-image-width: 32px 36px;
-  border-image-repeat: stretch;
-  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.92));
+.book-card-meta {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 5px;
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  align-items: flex-start;
+  gap: 4px;
 }
 
-.spread-zoom-overlay.active .spread-zoom-meaning-box {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.szm-slot-pill {
-  font-size: 11.5px;
+.book-slot-pill {
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 11px;
+  padding: 2px 9px;
   border-radius: 2px;
   background: rgba(212, 166, 78, 0.24);
-  border: 1px solid rgba(238, 196, 114, 0.56);
+  border: 1px solid rgba(238, 196, 114, 0.54);
   color: #ffe4a4;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
-.szm-card-title {
-  font-size: 17px;
+.book-card-name {
+  font-size: 16px;
   font-weight: 700;
   color: #fff8e6;
-  margin-top: 2px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  line-height: 1.3;
 }
 
-.szm-slot-role {
+.book-card-role {
   font-size: 11.5px;
-  color: rgba(238, 212, 162, 0.78);
-  letter-spacing: 0.04em;
+  line-height: 1.45;
+  color: rgba(238, 214, 168, 0.8);
 }
 
-.szm-meaning-text {
+.book-card-meaning {
   font-size: 13.5px;
-  line-height: 1.62;
+  line-height: 1.66;
   color: #f8ecd2;
-  margin-top: 4px;
-  text-align: left;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  padding-top: 7px;
+  border-top: 1px dashed rgba(214, 172, 92, 0.28);
+  user-select: text;
+  -webkit-user-select: text;
 }
 
-.szm-tap-hint {
-  margin-top: 6px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: rgba(242, 216, 166, 0.72);
+.book-reading-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.book-reading-block {
+  padding: 12px 14px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(135deg, rgba(22, 15, 34, 0.86), rgba(34, 21, 27, 0.84)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 320px auto;
+  border: 1px solid rgba(214, 170, 88, 0.36);
+  border-left: 3px solid #dfaf56;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.46);
+}
+
+.book-reading-block h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f7d286;
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+
+.book-reading-block p {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #f8ecd4;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.book-end-ornament {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgba(232, 194, 120, 0.65);
+  padding: 4px 0 6px;
+}
+
+.detail-book-footer {
+  flex: 0 0 auto;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(216, 174, 94, 0.32);
+  display: flex;
+  justify-content: center;
+}
+
+.book-close-btn {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 28px;
+  font-size: 14px;
+  letter-spacing: 0.2em;
 }
 
 /* ==================== 牌陣揭曉轉入解牌階段純黑淡入淡出過場幕 ==================== */
@@ -1435,6 +1463,7 @@ body.closeup-active #spotlight-vignette.active {
 }
 
 body.closeup-active #hud-top,
+body[data-stage="6_SINGLE_REVEAL"] #hud-top,
 body.meditation-mode #hud-top,
 body.sanctuary-mode #hud-top {
   opacity: 0;

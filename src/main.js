@@ -522,19 +522,17 @@ const readingPanel = document.getElementById('reading-panel');
 const readingStatusDot = document.getElementById('reading-status-dot');
 const readingStatusText = document.getElementById('reading-status-text');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
-const readingSpreadBoardEl = document.getElementById('reading-spread-board');
 const readingScrollEl = document.getElementById('reading-scroll');
 const readingContentEl = document.getElementById('reading-content');
+const readingFooterEl = document.getElementById('reading-footer');
+const btnDetailResult = document.getElementById('btn-detail-result');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
-// 對話框頂端牌陣點擊「拿近放大＋牌位意義」浮層 DOM
-const spreadZoomOverlayEl = document.getElementById('spread-card-zoom-overlay');
-const spreadZoomCardWrapEl = document.getElementById('spread-zoom-card-wrap');
-const spreadZoomCardImgEl = document.getElementById('spread-zoom-card-img');
-const szmSlotPillEl = document.getElementById('szm-slot-pill');
-const szmCardTitleEl = document.getElementById('szm-card-title');
-const szmSlotRoleEl = document.getElementById('szm-slot-role');
-const szmMeaningTextEl = document.getElementById('szm-meaning-text');
+// 全畫面書頁形式「詳細結果」展示層 DOM
+const detailBookModalEl = document.getElementById('detail-book-modal');
+const detailBookScrollEl = document.getElementById('detail-book-scroll');
+const detailBookBodyEl = document.getElementById('detail-book-body');
+const btnCloseDetailBook = document.getElementById('btn-close-detail-book');
 const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
 // 建立索拉雅 2.5D 四層景深油畫舞台動畫器
@@ -558,6 +556,19 @@ let typewriterTimer = null;
 let readingStreamTimer = null;
 let isReadingStreamComplete = false;
 let hasAutoOpenedReading = false;
+let userTouchedReadingBox = false;
+let latestReadingSections = [];
+let detailBookCloseTimer = null;
+
+// 若玩家在解牌串流過程中主動碰觸或滾動對話框，立即停止自動捲動，尊重玩家閱讀節奏
+function markUserTouchedReadingBox() {
+  userTouchedReadingBox = true;
+}
+if (readingPanel) {
+  readingPanel.addEventListener('pointerdown', markUserTouchedReadingBox, { passive: true });
+  readingPanel.addEventListener('touchstart', markUserTouchedReadingBox, { passive: true });
+  readingPanel.addEventListener('wheel', markUserTouchedReadingBox, { passive: true });
+}
 
 function waitActiveRun(runId, ms) {
   return new Promise((resolve) => {
@@ -576,98 +587,6 @@ function resetBlackCurtain() {
     readingPanel.classList.remove('from-black-hidden');
   }
 }
-
-// 牌陣點擊拿近 FLIP 動畫狀態
-let activeZoomSlotIdx = -1;
-let isZoomAnimating = false;
-let zoomCloseTimer = null;
-
-// 各牌陣於下半部對話框頂端面板中的 2D 精巧幾何配置（百分比座標 + 引導連線 + 零壓縮比例）
-const SPREAD_2D_LAYOUTS = {
-  time_flow_3: {
-    boardH: 96,
-    cardW: 35,
-    cardH: 58,
-    coords: [
-      { x: 18, y: 50 },
-      { x: 50, y: 50 },
-      { x: 82, y: 50 }
-    ],
-    edges: [
-      [0, 1],
-      [1, 2]
-    ]
-  },
-  mind_body_spirit_3: {
-    boardH: 138,
-    cardW: 31,
-    cardH: 50,
-    coords: [
-      { x: 24, y: 73 },
-      { x: 76, y: 73 },
-      { x: 50, y: 27 }
-    ],
-    edges: [
-      [0, 1],
-      [1, 2],
-      [2, 0]
-    ]
-  },
-  four_elements_4: {
-    boardH: 148,
-    cardW: 29,
-    cardH: 48,
-    coords: [
-      { x: 50, y: 24 },
-      { x: 18, y: 50 },
-      { x: 82, y: 50 },
-      { x: 50, y: 76 }
-    ],
-    edges: [
-      [0, 1],
-      [0, 2],
-      [1, 3],
-      [2, 3],
-      [0, 3],
-      [1, 2]
-    ]
-  },
-  relationship_mirror_4: {
-    boardH: 140,
-    cardW: 30,
-    cardH: 49,
-    coords: [
-      { x: 27, y: 26 },
-      { x: 73, y: 26 },
-      { x: 27, y: 74 },
-      { x: 73, y: 74 }
-    ],
-    edges: [
-      [0, 1],
-      [0, 2],
-      [1, 3],
-      [2, 3]
-    ]
-  },
-  two_paths_5: {
-    boardH: 150,
-    cardW: 29,
-    cardH: 47,
-    coords: [
-      { x: 50, y: 76 },
-      { x: 32, y: 50 },
-      { x: 68, y: 50 },
-      { x: 15, y: 24 },
-      { x: 85, y: 24 }
-    ],
-    edges: [
-      [0, 1],
-      [1, 3],
-      [0, 2],
-      [2, 4]
-    ]
-  }
-};
 
 let deckDismissProgress = 0; // 0 = 正常顯示牌海, 0..1 = 抽齊後牌海柔和退場
 // 'NONE' | 'WAIT_CARD_EXIT' | 'DISMISS_DECK' | 'PRE_REVEAL_PAUSE'
@@ -993,17 +912,19 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   readingStreamTimer = null;
   resetBlackCurtain();
   stopMeditationRitual();
-  forceResetSpreadCardZoom();
+  forceCloseDetailBookModal();
 
   activeQuestionText = '';
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
+  latestReadingSections = [];
   chatHistory = [];
   isConsultBusy = false;
 
   vignetteEl.classList.remove('active');
   consultPanel.classList.remove('hidden');
   readingPanel.classList.add('hidden');
+  if (readingFooterEl) readingFooterEl.classList.add('hidden');
   consultForm.classList.remove('hidden');
   consultReadyBar.classList.add('hidden');
   consultInput.value = '';
@@ -1105,183 +1026,120 @@ btnSkipConsult.addEventListener('click', () => {
   enterStage3Meditate(rndSpread, '');
 });
 
-function forceResetSpreadCardZoom() {
-  if (zoomCloseTimer) {
-    clearTimeout(zoomCloseTimer);
-    zoomCloseTimer = null;
+function forceCloseDetailBookModal() {
+  if (detailBookCloseTimer) {
+    clearTimeout(detailBookCloseTimer);
+    detailBookCloseTimer = null;
   }
-  activeZoomSlotIdx = -1;
-  isZoomAnimating = false;
-  if (spreadZoomOverlayEl) {
-    spreadZoomOverlayEl.classList.remove('active');
-    spreadZoomOverlayEl.classList.add('hidden');
-  }
-  if (spreadZoomCardWrapEl) {
-    spreadZoomCardWrapEl.style.transition = 'none';
-    spreadZoomCardWrapEl.style.transform = '';
-  }
-  if (readingSpreadBoardEl) {
-    readingSpreadBoardEl
-      .querySelectorAll('.spread-slot-node.is-lifted')
-      .forEach((el) => el.classList.remove('is-lifted'));
+  if (detailBookModalEl) {
+    detailBookModalEl.classList.remove('active');
+    detailBookModalEl.classList.add('hidden');
   }
 }
 
 /**
- * 點擊對話框頂端牌陣中的某張牌：自原本牌位平滑飛至畫面中央拿近放大，並顯示該牌於此牌位的意義
+ * 開啟全畫面書頁形式「詳細結果」：
+ * 1) 依序介紹每一張抽到的牌在牌陣中的意義（附真實卡面圖與正逆位）
+ * 2) 完整呈現索拉雅的全篇解析結果
+ * 3) 書頁下方設有「關閉」按鈕
  */
-function openSpreadCardZoom(slotIdx) {
-  if (activeZoomSlotIdx >= 0 || isZoomAnimating) return;
-  const item = theater.drawnItems[slotIdx];
-  if (!item || !spreadZoomOverlayEl || !spreadZoomCardWrapEl || !readingSpreadBoardEl) return;
-
-  const nodeEl = readingSpreadBoardEl.querySelector(`.spread-slot-node[data-slot-idx="${slotIdx}"]`);
-  const frameEl = nodeEl ? nodeEl.querySelector('.ssn-card-frame') : null;
-  if (!nodeEl || !frameEl) return;
-
-  const originRect = frameEl.getBoundingClientRect();
-  activeZoomSlotIdx = slotIdx;
-  isZoomAnimating = true;
-
-  const info = getCardInSpreadMeaningZh(item, slotIdx, currentSpread);
-  if (spreadZoomCardImgEl) {
-    spreadZoomCardImgEl.src = item.deckCard.imageUrl;
-    spreadZoomCardImgEl.alt = item.deckCard.zhName;
-    spreadZoomCardImgEl.classList.toggle('rev', Boolean(item.isReversed));
-  }
-  if (szmSlotPillEl) szmSlotPillEl.textContent = info.slotBadge;
-  if (szmCardTitleEl) szmCardTitleEl.textContent = info.cardTitle;
-  if (szmSlotRoleEl) szmSlotRoleEl.textContent = info.slotRole;
-  if (szmMeaningTextEl) szmMeaningTextEl.textContent = info.meaningText;
-
-  nodeEl.classList.add('is-lifted');
-  spreadZoomOverlayEl.classList.remove('hidden', 'active');
-
-  // 先量測目標放大牌框在畫面中央的自然幾何位置 (FLIP)
-  spreadZoomCardWrapEl.style.transition = 'none';
-  spreadZoomCardWrapEl.style.transform = 'translate(0px, 0px) scale(1, 1)';
-  const targetRect = spreadZoomCardWrapEl.getBoundingClientRect();
-
-  const dx = originRect.left + originRect.width * 0.5 - (targetRect.left + targetRect.width * 0.5);
-  const dy = originRect.top + originRect.height * 0.5 - (targetRect.top + targetRect.height * 0.5);
-  const sx = originRect.width / Math.max(1, targetRect.width);
-  const sy = originRect.height / Math.max(1, targetRect.height);
-
-  spreadZoomCardWrapEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-  void spreadZoomCardWrapEl.offsetWidth;
-
-  spreadZoomCardWrapEl.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
-  spreadZoomCardWrapEl.style.transform = 'translate(0px, 0px) scale(1, 1)';
-  spreadZoomOverlayEl.classList.add('active');
-
-  zoomCloseTimer = setTimeout(() => {
-    isZoomAnimating = false;
-  }, 430);
-}
-
-/**
- * 再點擊一次：將拿近的牌平滑退回對話框頂端原本的牌陣位置
- */
-function closeSpreadCardZoom() {
-  if (activeZoomSlotIdx < 0 || isZoomAnimating) return;
-  if (!spreadZoomOverlayEl || !spreadZoomCardWrapEl || !readingSpreadBoardEl) {
-    forceResetSpreadCardZoom();
-    return;
+function openDetailBookModal() {
+  if (!detailBookModalEl || !detailBookBodyEl) return;
+  if (detailBookCloseTimer) {
+    clearTimeout(detailBookCloseTimer);
+    detailBookCloseTimer = null;
   }
 
-  const slotIdx = activeZoomSlotIdx;
-  const nodeEl = readingSpreadBoardEl.querySelector(`.spread-slot-node[data-slot-idx="${slotIdx}"]`);
-  const frameEl = nodeEl ? nodeEl.querySelector('.ssn-card-frame') : null;
-  if (!nodeEl || !frameEl) {
-    forceResetSpreadCardZoom();
-    return;
-  }
+  const spreadTitle = currentSpread ? currentSpread.name : '塔羅牌陣解析';
+  const questionHtml = activeQuestionText
+    ? `<div class="book-question">所問之事：${escapeHtml(activeQuestionText)}</div>`
+    : '';
 
-  isZoomAnimating = true;
-  const currentRect = spreadZoomCardWrapEl.getBoundingClientRect();
-  const originRect = frameEl.getBoundingClientRect();
-
-  const dx = originRect.left + originRect.width * 0.5 - (currentRect.left + currentRect.width * 0.5);
-  const dy = originRect.top + originRect.height * 0.5 - (currentRect.top + currentRect.height * 0.5);
-  const sx = originRect.width / Math.max(1, currentRect.width);
-  const sy = originRect.height / Math.max(1, currentRect.height);
-
-  spreadZoomOverlayEl.classList.remove('active');
-  spreadZoomCardWrapEl.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
-  spreadZoomCardWrapEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-
-  zoomCloseTimer = setTimeout(() => {
-    forceResetSpreadCardZoom();
-  }, 390);
-}
-
-if (spreadZoomOverlayEl) {
-  spreadZoomOverlayEl.addEventListener('click', () => {
-    closeSpreadCardZoom();
-  });
-}
-
-/**
- * 依據當前牌陣的真實幾何放法，在對話框最上方繪製可點擊互動牌陣
- */
-function renderInteractiveSpreadBoard() {
-  if (!readingSpreadBoardEl || !currentSpread) return;
-  const layout = SPREAD_2D_LAYOUTS[currentSpread.id] || SPREAD_2D_LAYOUTS.time_flow_3;
-
-  readingSpreadBoardEl.style.setProperty('--board-h', `${layout.boardH}px`);
-  readingSpreadBoardEl.style.setProperty('--card-w', `${layout.cardW}px`);
-  readingSpreadBoardEl.style.setProperty('--card-h', `${layout.cardH}px`);
-
-  const linesSvg = (layout.edges || [])
-    .map(([a, b]) => {
-      const pa = layout.coords[a];
-      const pb = layout.coords[b];
-      if (!pa || !pb) return '';
-      return `<line x1="${pa.x}%" y1="${pa.y}%" x2="${pb.x}%" y2="${pb.y}%" stroke="rgba(226, 182, 96, 0.26)" stroke-width="1.2" stroke-dasharray="3 3" />`;
-    })
-    .join('');
-
-  const nodesHtml = theater.drawnItems
-    .map((it, idx) => {
-      const pos = layout.coords[idx] || { x: 50, y: 50 };
-      const revCls = it.isReversed ? 'rev' : '';
-      const shortTitle = it.isReversed ? `${it.deckCard.zhName}·逆` : it.deckCard.zhName;
+  const cardsHtml = theater.drawnItems
+    .map((item, idx) => {
+      const info = getCardInSpreadMeaningZh(item, idx, currentSpread);
+      const revCls = item.isReversed ? 'rev' : '';
       return `
-        <button
-          type="button"
-          class="spread-slot-node"
-          data-slot-idx="${idx}"
-          style="left: ${pos.x}%; top: ${pos.y}%;"
-          aria-label="查看第 ${idx + 1} 張 ${escapeHtml(it.slot.label)}：${escapeHtml(it.deckCard.zhName)}"
-        >
-          <span class="ssn-badge">${idx + 1}.${escapeHtml(it.slot.label)}</span>
-          <div class="ssn-card-frame">
-            <img class="${revCls}" src="${it.deckCard.imageUrl}" alt="${escapeHtml(it.deckCard.zhName)}" />
+        <article class="book-card-entry">
+          <div class="book-card-head">
+            <div class="book-card-thumb">
+              <img class="${revCls}" src="${item.deckCard.imageUrl}" alt="${escapeHtml(item.deckCard.zhName)}" />
+            </div>
+            <div class="book-card-meta">
+              <span class="book-slot-pill">${escapeHtml(info.slotBadge)}</span>
+              <h4 class="book-card-name">${escapeHtml(info.cardTitle)}</h4>
+              <div class="book-card-role">${escapeHtml(info.slotRole)}</div>
+            </div>
           </div>
-          <span class="ssn-name ${revCls}">${escapeHtml(shortTitle)}</span>
-        </button>
+          <p class="book-card-meaning">${escapeHtml(info.meaningText)}</p>
+        </article>
       `;
     })
     .join('');
 
-  readingSpreadBoardEl.innerHTML = `
-    <svg class="spread-guide-svg" preserveAspectRatio="none">${linesSvg}</svg>
-    ${nodesHtml}
+  const sectionsHtml = (latestReadingSections || [])
+    .map(
+      (sec) => `
+        <section class="book-reading-block">
+          <h3>${escapeHtml(sec.title)}</h3>
+          <p>${escapeHtml(sec.body)}</p>
+        </section>
+      `
+    )
+    .join('');
+
+  detailBookBodyEl.innerHTML = `
+    <header class="book-header">
+      <div class="book-eyebrow">✦ 星光塔羅帳篷 · 占卜詳解書頁 ✦</div>
+      <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
+      ${questionHtml}
+    </header>
+
+    <div class="book-chapter-heading">壹 · 牌陣逐張牌義詳解</div>
+    <div class="book-cards-list">${cardsHtml}</div>
+
+    <div class="book-chapter-heading">貳 · 索拉雅完整解析</div>
+    <div class="book-reading-list">${sectionsHtml}</div>
+
+    <div class="book-end-ornament">— ✦ —</div>
   `;
 
-  readingSpreadBoardEl.querySelectorAll('.spread-slot-node').forEach((btn) => {
-    btn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const idx = Number(btn.getAttribute('data-slot-idx'));
-      if (!Number.isNaN(idx)) {
-        openSpreadCardZoom(idx);
-      }
-    });
+  if (detailBookScrollEl) {
+    detailBookScrollEl.scrollTop = 0;
+  }
+
+  detailBookModalEl.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    detailBookModalEl.classList.add('active');
+  });
+}
+
+function closeDetailBookModal() {
+  if (!detailBookModalEl) return;
+  detailBookModalEl.classList.remove('active');
+  if (detailBookCloseTimer) clearTimeout(detailBookCloseTimer);
+  detailBookCloseTimer = setTimeout(() => {
+    detailBookModalEl.classList.add('hidden');
+    detailBookCloseTimer = null;
+  }, 320);
+}
+
+if (btnDetailResult) {
+  btnDetailResult.addEventListener('click', () => {
+    openDetailBookModal();
+  });
+}
+
+if (btnCloseDetailBook) {
+  btnCloseDetailBook.addEventListener('click', () => {
+    closeDetailBookModal();
   });
 }
 
 /**
- * 在指定容器內逐字串流輸出 AI 解牌段落（保留上方的互動牌陣與索拉雅開場話語一起捲動）
+ * 一段一段往下串流輸出 AI 解牌結果：
+ * - 過程中自動往下捲動視窗（若玩家主動碰觸對話框則立即停止自動捲動）
+ * - 全部講完後顯示下方「詳細結果 / 再占一次」雙按鈕
  */
 function startReadingStreamInto(containerEl, sections, runId) {
   if (readingStreamTimer) {
@@ -1291,16 +1149,24 @@ function startReadingStreamInto(containerEl, sections, runId) {
 
   if (!sections || sections.length === 0) {
     isReadingStreamComplete = true;
+    if (readingFooterEl) readingFooterEl.classList.remove('hidden');
     return;
   }
 
   let secIdx = 0;
   let charIdx = 0;
+  let pauseTicks = 0;
   let currentChars = [];
   let activeTextSpan = null;
   const cursorSpan = document.createElement('span');
   cursorSpan.className = 'ai-stream-cursor';
   cursorSpan.textContent = '✦';
+
+  function autoScrollReadingIfUntouched() {
+    if (!userTouchedReadingBox && readingScrollEl) {
+      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+    }
+  }
 
   function beginSection(index) {
     const sec = sections[index];
@@ -1321,6 +1187,7 @@ function startReadingStreamInto(containerEl, sections, runId) {
 
     currentChars = Array.from(sec.body);
     charIdx = 0;
+    autoScrollReadingIfUntouched();
   }
 
   beginSection(0);
@@ -1332,25 +1199,25 @@ function startReadingStreamInto(containerEl, sections, runId) {
       return;
     }
 
-    // 只有當使用者已經主動往下滑動閱讀且接近底部時才自動跟隨，避免剛展開時把上方牌陣捲走
-    const shouldFollowBottom =
-      readingScrollEl &&
-      readingScrollEl.scrollTop > 42 &&
-      readingScrollEl.scrollHeight - readingScrollEl.scrollTop - readingScrollEl.clientHeight < 82;
+    // 段落與段落之間短暫停頓，呈現「一段一段往下出現」的清晰節奏
+    if (pauseTicks > 0) {
+      pauseTicks--;
+      if (pauseTicks === 0) {
+        beginSection(secIdx);
+      }
+      return;
+    }
 
     charIdx += 3;
     if (activeTextSpan) {
       activeTextSpan.textContent = currentChars.slice(0, charIdx).join('');
     }
-
-    if (shouldFollowBottom && readingScrollEl) {
-      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
-    }
+    autoScrollReadingIfUntouched();
 
     if (charIdx >= currentChars.length) {
       secIdx++;
       if (secIdx < sections.length) {
-        beginSection(secIdx);
+        pauseTicks = 10;
       } else {
         flow.clearInterval(readingStreamTimer);
         readingStreamTimer = null;
@@ -1361,13 +1228,21 @@ function startReadingStreamInto(containerEl, sections, runId) {
         if (readingStatusDot) readingStatusDot.classList.remove('thinking');
         if (readingStatusText) readingStatusText.textContent = '牌陣解析完成';
         setSorayaUiState('IDLE', false);
+
+        // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
+        if (readingFooterEl) {
+          readingFooterEl.classList.remove('hidden');
+        }
+        requestAnimationFrame(() => {
+          autoScrollReadingIfUntouched();
+        });
       }
     }
   }, 24);
 }
 
 /**
- * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐字浮現她的沉思過場話語（絕不中途睜眼或閃亮）
+ * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐字浮現她的思考過場話語
  */
 function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
   return new Promise((resolve) => {
@@ -1382,6 +1257,9 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
       }
       idx += 2;
       prefaceEl.textContent = chars.slice(0, idx).join('');
+      if (!userTouchedReadingBox && readingScrollEl) {
+        readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+      }
 
       if (idx >= chars.length) {
         flow.clearInterval(timer);
@@ -1392,23 +1270,27 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
 }
 
 /**
- * 階段 7：完整結果解析（對話框嚴格位於畫面下半部，不遮擋上半部索拉雅）
- * 1) 從全黑揭開時：燭光先將閉著眼的索拉雅慢慢點亮，隨後背景僅浮現至微暗（絕不先全亮再變暗）
- * 2) 下半部對話框浮現並先顯示頂端真實牌陣，接著出現索拉雅沉思台詞，維持閉眼微暗等待 2 秒（與 API 回應）
- * 3) 結果出來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，完整解析結果往下出現
+ * 階段 7：完整結果解析（對話框嚴格位於畫面下半部，不顯示牌陣區塊，不遮擋上半部索拉雅）
+ * 1) 從全黑揭開時：燭光先將閉著眼的索拉雅慢慢點亮，隨後背景僅浮現至微暗
+ * 2) 下半部對話框先顯示索拉雅的思考台詞，維持閉眼微暗等待 2 秒（與 API 回應）
+ * 3) 結果回來後：索拉雅睜開雙眼、背景恢復全亮，解析結果一段一段往下出現並自動捲動（觸碰即停捲）
+ * 4) 講完後下方出現「詳細結果 / 再占一次」，點擊詳細結果開啟全畫面書頁詳解
  */
 async function enterStage7FullReading() {
   const runId = flow.runId;
-  forceResetSpreadCardZoom();
+  forceCloseDetailBookModal();
+  userTouchedReadingBox = false;
+  latestReadingSections = [];
 
   flow.transitionTo(FLOW_STAGES.FULL_READING);
   document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
   consultPanel.classList.add('hidden');
+  if (readingFooterEl) readingFooterEl.classList.add('hidden');
   readingPanel.classList.add('from-black-hidden');
   readingPanel.classList.remove('hidden');
 
   if (readingStatusDot) readingStatusDot.classList.add('thinking');
-  if (readingStatusText) readingStatusText.textContent = '閉眼感受牌陣中…';
+  if (readingStatusText) readingStatusText.textContent = '閉眼思考牌陣中…';
 
   // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
   sorayaStage.setActive(true);
@@ -1416,9 +1298,7 @@ async function enterStage7FullReading() {
   sorayaStage.beginSpotlightFromBlackContemplation();
   sorayaStage.update(0.0001, performance.now());
 
-  // 1) 先準備好對話框最上方的互動牌陣
   readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
-  renderInteractiveSpreadBoard();
   isReadingStreamComplete = false;
   readingContentEl.innerHTML = '';
   if (readingScrollEl) readingScrollEl.scrollTop = 0;
@@ -1430,18 +1310,17 @@ async function enterStage7FullReading() {
     drawnItems: theater.drawnItems
   });
 
-  // 讓頂端門楣與下半部牌陣對話框隨人物燭光緩緩浮現
+  // 讓頂端門楣與下半部對話框隨人物燭光緩緩浮現
   const seedOk = await waitActiveRun(runId, 340);
   if (!seedOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
   document.body.classList.remove('stage7-black-seed');
   void readingPanel.offsetWidth;
   readingPanel.classList.remove('from-black-hidden');
 
-  // 待人物已被燭光柔和點亮、下半部牌陣框浮現就緒後，出現索拉雅的沉思台詞
-  const revealOk = await waitActiveRun(runId, 680);
+  const revealOk = await waitActiveRun(runId, 520);
   if (!revealOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
 
-  // 2) 索拉雅對話出現在牌陣下方（全程保持閉眼＋背景微暗）
+  // 1) 對話框先顯示索拉雅「讓我思考一下」風格台詞（全程保持閉眼＋背景微暗）
   const prefaceBubble = document.createElement('div');
   prefaceBubble.className = 'chat-bubble assistant reading-preface-bubble';
   readingContentEl.appendChild(prefaceBubble);
@@ -1457,8 +1336,11 @@ async function enterStage7FullReading() {
   // 顯示柔和呼吸感應列，維持閉眼微暗沉思至少滿 2 秒（若真實 API 超過 2 秒則自然等待至回應抵達）
   const waitHintEl = document.createElement('div');
   waitHintEl.className = 'reading-thinking-wait';
-  waitHintEl.textContent = '✦ 索拉雅正閉眼傾聽牌陣脈絡… ✦';
+  waitHintEl.textContent = '✦ 索拉雅正閉眼思考牌陣脈絡… ✦';
   readingContentEl.appendChild(waitHintEl);
+  if (!userTouchedReadingBox && readingScrollEl) {
+    readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+  }
 
   let readingRes = null;
   try {
@@ -1472,7 +1354,7 @@ async function enterStage7FullReading() {
       sections: [
         {
           title: '✦ 牌陣感應稍受干擾',
-          body: '剛才星光帳篷的訊號稍微晃動了一下，你可以先點擊上方牌陣查看每張牌的牌位意義，或稍後再占一局。'
+          body: '剛才星光帳篷的訊號稍微晃動了一下，你可以點擊下方「詳細結果」查看每張牌在牌陣中的意義，或再占一次。'
         }
       ]
     };
@@ -1482,7 +1364,9 @@ async function enterStage7FullReading() {
     waitHintEl.parentNode.removeChild(waitHintEl);
   }
 
-  // 3) 結果出來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，完整解析結果往下出現
+  latestReadingSections = readingRes.sections || [];
+
+  // 2) 結果回來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，一段一段往下出現結果並自動捲動
   document.body.classList.remove('soraya-contemplating');
   sorayaStage.awakenToFullBrightness('SPEAKING');
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');
@@ -1492,15 +1376,7 @@ async function enterStage7FullReading() {
   sectionsFlowEl.className = 'reading-sections-flow';
   readingContentEl.appendChild(sectionsFlowEl);
 
-  startReadingStreamInto(sectionsFlowEl, readingRes.sections, runId);
-
-  // 若使用者尚未主動捲動，輕柔往下帶出一點點讓剛浮現的「✦ 核心總結」標題自然露面，同時仍可隨時往上滑看牌陣
-  flow.setTimeout(() => {
-    if (readingScrollEl && readingScrollEl.scrollTop < 16) {
-      const targetTop = Math.max(0, Math.min(84, prefaceBubble.offsetTop - 8));
-      readingScrollEl.scrollTo({ top: targetTop, behavior: 'smooth' });
-    }
-  }, 120);
+  startReadingStreamInto(sectionsFlowEl, latestReadingSections, runId);
 }
 
 /**
@@ -1648,10 +1524,11 @@ function enterStage3Meditate(spread, questionText = '') {
   typewriterTimer = null;
   readingStreamTimer = null;
   resetBlackCurtain();
-  forceResetSpreadCardZoom();
+  forceCloseDetailBookModal();
 
   consultPanel.classList.add('hidden');
   readingPanel.classList.add('hidden');
+  if (readingFooterEl) readingFooterEl.classList.add('hidden');
   sorayaStage.setActive(false);
 
   currentSpread = spread || pickRandomSpread();

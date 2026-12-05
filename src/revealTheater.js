@@ -623,7 +623,7 @@ export class RevealTheater {
         this.cardPhaseTimer = 0;
         if (this.currentRevealIdx >= this.drawnItems.length) {
           this.stage = 'COMPLETE';
-          this.setCloseupFocusUI(false);
+          // 保持 closeup-active 不解除，避免單張展示結束進入黑幕淡出時頂部說明牌匾再次彈出
           this.hideCloseupBanner();
           this.applyLighting(1.0, 0);
           this.updateCloseupBackdrop(0);

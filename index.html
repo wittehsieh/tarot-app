@@ -109,7 +109,7 @@
           </div>
         </div>
 
-        <!-- 下半部 B：階段 7 (完整結果解析) 頂端牌陣＋索拉雅沉思過場＋完整結果解析面板 -->
+        <!-- 下半部 B：階段 7 (完整結果解析) 索拉雅沉思過場＋逐段自動捲動解析＋底部雙按鈕 -->
         <div id="reading-panel" class="sanctuary-card reading-card hidden">
           <div class="sanctuary-card-header">
             <div class="persona-badge">
@@ -120,37 +120,34 @@
             <span id="reading-spread-name" class="reading-spread-pill"></span>
           </div>
 
-          <!-- 解牌捲動區：頂端真實牌陣區塊與下方即時串流解析一起滑動 -->
+          <!-- 解牌捲動區：先顯示思考台詞，結果回傳後逐段往下出現並自動捲動（觸碰即停止自動捲動） -->
           <div id="reading-scroll" class="reading-scroll">
-            <div id="reading-spread-wrap" class="reading-spread-wrap">
-              <div id="reading-spread-board" class="reading-spread-board"></div>
-              <div class="reading-spread-tip">✦ 點擊牌陣中任一張牌，可拿近查看此牌位意義</div>
-            </div>
             <div id="reading-content"></div>
           </div>
 
-          <div class="reading-footer">
-            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn full-width-shuffle-btn">
-              ✦ 重新提問・再占一局
+          <!-- 講完後於對話框下方浮現兩個按鈕：詳細結果 / 再占一次 -->
+          <div id="reading-footer" class="reading-footer hidden">
+            <button id="btn-detail-result" type="button" class="glass-btn secondary-btn reading-action-btn">
+              ✦ 詳細結果
+            </button>
+            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn reading-action-btn">
+              ✦ 再占一次
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 對話框牌陣點擊拿近放大檢視層（再點擊一次退回對話框原本位置） -->
-    <div id="spread-card-zoom-overlay" class="spread-zoom-overlay hidden" role="dialog" aria-modal="true">
-      <div id="spread-zoom-backdrop" class="spread-zoom-backdrop"></div>
-      <div id="spread-zoom-stage" class="spread-zoom-stage">
-        <div id="spread-zoom-card-wrap" class="spread-zoom-card-wrap">
-          <img id="spread-zoom-card-img" src="" alt="" />
+    <!-- 全畫面書頁形式「詳細結果」展示層：依序介紹每張牌在牌陣的意義＋完整解析結果＋底部關閉按鈕 -->
+    <div id="detail-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="占卜詳細結果書頁">
+      <div class="detail-book-frame">
+        <div id="detail-book-scroll" class="detail-book-scroll">
+          <div id="detail-book-body" class="detail-book-body"></div>
         </div>
-        <div id="spread-zoom-meaning-box" class="spread-zoom-meaning-box">
-          <div id="szm-slot-pill" class="szm-slot-pill"></div>
-          <div id="szm-card-title" class="szm-card-title"></div>
-          <div id="szm-slot-role" class="szm-slot-role"></div>
-          <p id="szm-meaning-text" class="szm-meaning-text"></p>
-          <div class="szm-tap-hint">✦ 再點一下即可將牌放回原本位置</div>
+        <div class="detail-book-footer">
+          <button id="btn-close-detail-book" type="button" class="glass-btn primary-btn book-close-btn">
+            關閉
+          </button>
         </div>
       </div>
     </div>
