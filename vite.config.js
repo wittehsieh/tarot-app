@@ -66,7 +66,7 @@ function createTarotApiMiddleware(mode) {
       return sendJson(res, 200, {
         ok: true,
         hasGeminiKey: hasKey,
-        consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-4-hydrogen',
+        consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite',
         readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon'
       });
     }

@@ -10,5 +10,5 @@ enabled = true
 
 [vars]
 ALLOWED_ORIGIN = "*"
-GEMINI_CONSULT_MODEL = "gemini-4-hydrogen"
+GEMINI_CONSULT_MODEL = "gemini-3.5-flash-lite"
 GEMINI_READ_MODEL = "gemini-4-neon"

@@ -39,18 +39,7 @@ const STAGE1_SYSTEM_PROMPT = `你是一位溫暖、敏銳、有洞察力的塔�
 
 const CLARIFY_MODEL_SCHEMA = {
   type: 'object',
-  required: [
-    'status',
-    'reply',
-    'missingAspects',
-    'coreQuestion',
-    'questionCategory',
-    'userConcerns',
-    'emotionalTone',
-    'spreadId',
-    'spreadReason',
-    'slotReadingFocuses'
-  ],
+  required: ['status', 'reply'],
   properties: {
     status: {
       type: 'string',
@@ -58,16 +47,16 @@ const CLARIFY_MODEL_SCHEMA = {
     },
     reply: {
       type: 'string',
-      description: '索拉雅對使用者說的溫暖繁體中文對話'
+      description: '索拉雅對使用者說的溫暖繁體中文對話（2～3 句內）'
     },
     missingAspects: {
       type: 'array',
       items: { type: 'string' },
-      description: '尚待釐清的面向；ready 時傳空陣列 []'
+      description: '僅 clarifying 時選填尚待釐清的面向'
     },
     coreQuestion: {
       type: 'string',
-      description: 'ready 時為濃縮後的一句完整繁中核心問題；clarifying 時傳空字串 ""'
+      description: '僅 status 為 ready 時必填：濃縮後的一句完整繁中核心問題'
     },
     questionCategory: {
       type: 'string',
@@ -87,11 +76,11 @@ const CLARIFY_MODEL_SCHEMA = {
     userConcerns: {
       type: 'array',
       items: { type: 'string' },
-      description: 'ready 時列出 2～3 點使用者潛在疑慮或最放不下的顧慮；clarifying 時傳 []'
+      description: '僅 status 為 ready 時必填：列出 2～3 點使用者潛在疑慮或最放不下的顧慮'
     },
     emotionalTone: {
       type: 'string',
-      description: 'ready 時摘要使用者當下情緒基調；clarifying 時傳 ""'
+      description: '僅 status 為 ready 時必填：摘要使用者當下情緒基調'
     },
     spreadId: {
       type: 'string',
@@ -99,12 +88,12 @@ const CLARIFY_MODEL_SCHEMA = {
     },
     spreadReason: {
       type: 'string',
-      description: 'ready 時說明選用此牌陣的一句話繁中理由；clarifying 時傳 ""'
+      description: '僅 status 為 ready 時必填：說明選用此牌陣的一句話繁中理由'
     },
     slotReadingFocuses: {
       type: 'array',
       items: { type: 'string' },
-      description: 'ready 時依該牌陣牌位順序提供每個牌位針對本次問題的觀察重點；clarifying 時傳 []'
+      description: '僅 status 為 ready 時必填：依該牌陣牌位順序提供每個牌位的觀察重點'
     }
   }
 };
@@ -328,11 +317,12 @@ async function callGeminiInteractionJson({
 }
 
 /**
- * 處理階段一：問診釐清與牌陣選配 (`gemini-4-hydrogen`)
+ * 處理階段一：問診釐清與牌陣選配（預設 `gemini-3.5-flash-lite` + `thinking_level: "minimal"` 極速回覆，自動備援 `gemini-4-hydrogen`）
  */
 export async function handleTarotConsult({ messages = [], env = {} }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
-  const consultModel = env.GEMINI_CONSULT_MODEL || 'gemini-4-hydrogen';
+  const consultModel = env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite';
+  const supportsMinimal = /3\.(1|5|6)-flash|3-flash/.test(consultModel);
 
   const userTurns = messages.filter((m) => m.role === 'user').length;
   const formattedTranscript = messages
@@ -340,7 +330,7 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
     .join('\n');
 
   const inputPrompt = [
-    `【目前問卜者發言輪數】：第 ${userTurns} 輪（注意：若已達第 4 輪，請務必主動收斂為 status: "ready"，不可再追問）`,
+    `【目前問卜者發言輪數】：第 ${userTurns} 輪（若仍需追問請只輸出 status 與 reply；若已明確或已達第 4 輪，請收斂為 status: "ready" 並填妥定題與牌陣欄位）`,
     '【對話紀錄】：',
     formattedTranscript
   ].join('\n');
@@ -348,7 +338,9 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     primaryModel: consultModel,
-    thinkingLevel: 'low',
+    fallbackModel: 'gemini-4-hydrogen',
+    thinkingLevel: supportsMinimal ? 'minimal' : 'low',
+    fallbackThinkingLevel: 'low',
     systemInstruction: STAGE1_SYSTEM_PROMPT,
     inputText: inputPrompt,
     schema: CLARIFY_MODEL_SCHEMA
@@ -420,7 +412,7 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
 export async function handleTarotRead({ payload, env = {} }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
   const readModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
-  const fallbackModel = env.GEMINI_CONSULT_MODEL || 'gemini-4-hydrogen';
+  const fallbackModel = env.GEMINI_READ_FALLBACK_MODEL || 'gemini-4-hydrogen';
 
   const drawBrief = payload?.drawBrief || {};
   const drawnCards = Array.isArray(payload?.drawnCards) ? payload.drawnCards : [];

@@ -982,6 +982,26 @@ function appendUserBubble(text) {
   scrollChatToBottom();
 }
 
+function showThinkingHint(containerEl, scrollFn) {
+  if (!containerEl) return null;
+  const el = document.createElement('div');
+  el.className = 'soraya-thinking-hint';
+  el.textContent = '思考中…';
+  containerEl.appendChild(el);
+  if (typeof scrollFn === 'function') scrollFn();
+  return el;
+}
+
+async function fadeOutAndRemoveThinkingHint(el, runId) {
+  if (!el || !el.parentNode) return true;
+  el.classList.add('fade-out');
+  const ok = await waitActiveRun(runId, 340);
+  if (el.parentNode) {
+    el.parentNode.removeChild(el);
+  }
+  return ok;
+}
+
 /**
  * 量測文字在實際容器寬度下的視覺斷行結果（依雙換行區分段落，確保逐行顯影時字詞不跳行）
  */
@@ -1405,11 +1425,19 @@ consultForm.addEventListener('submit', async (e) => {
   chatHistory.push({ role: 'user', text });
   appendUserBubble(text);
 
-  // 索拉雅閉眼沉思並微暗周圍燭影，純粹以接下來對話框的話語自然回應，不顯示多餘狀態字詞
+  // 索拉雅閉眼沉思並微暗周圍燭影，同時於對話框內浮現淡淡緩慢閃爍的「思考中…」
   setSorayaUiState('THINKING', true);
+  const thinkingHintEl = showThinkingHint(consultMessagesEl, scrollChatToBottom);
 
   const res = await sorayaConsult(chatHistory);
-  if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) {
+    if (thinkingHintEl?.parentNode) thinkingHintEl.parentNode.removeChild(thinkingHintEl);
+    return;
+  }
+
+  // 結果回來後先柔和淡出「思考中…」，再開始逐行印出索拉雅的回覆
+  const fadeOk = await fadeOutAndRemoveThinkingHint(thinkingHintEl, runId);
+  if (!fadeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
 
   chatHistory.push({ role: 'assistant', text: res.reply });
 
@@ -1835,14 +1863,31 @@ async function enterStage7FullReading() {
   );
   if (!typedOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
 
-  // 維持閉眼微暗沉思至少滿 2 秒，純粹以對話框裡索拉雅的話語引導（若真實 API 超過 2 秒則自然等待至回應抵達）
+  // 在索拉雅沉思等待解牌結果時，於對話框下方浮現淡淡緩慢閃爍的「思考中…」
+  const readingThinkingHintEl = showThinkingHint(readingContentEl, () => {
+    if (!userTouchedReadingBox && readingScrollEl) {
+      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+    }
+  });
+
+  // 維持閉眼微暗沉思至少滿 1.6 秒（若真實 API 超過則自然等待至回應抵達）
   let readingRes = null;
   try {
-    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 2000)]);
-    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 1600)]);
+    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+      if (readingThinkingHintEl?.parentNode) {
+        readingThinkingHintEl.parentNode.removeChild(readingThinkingHintEl);
+      }
+      return;
+    }
     readingRes = res;
   } catch (err) {
-    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+      if (readingThinkingHintEl?.parentNode) {
+        readingThinkingHintEl.parentNode.removeChild(readingThinkingHintEl);
+      }
+      return;
+    }
     console.error('Reading API failed:', err);
     readingRes = {
       sections: [
@@ -1857,7 +1902,10 @@ async function enterStage7FullReading() {
   latestReadingResult = readingRes.readingResult || null;
   latestReadingSections = readingRes.sections || [];
 
-  // 2) 結果回來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，一段一段往下出現結果並自動捲動
+  // 2) 結果回來後先柔和淡出「思考中…」，索拉雅睜開雙眼、背景恢復全亮，再逐段印出解析結果
+  const hintFadeOk = await fadeOutAndRemoveThinkingHint(readingThinkingHintEl, runId);
+  if (!hintFadeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+
   document.body.classList.remove('soraya-contemplating');
   sorayaStage.awakenToFullBrightness('SPEAKING');
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');

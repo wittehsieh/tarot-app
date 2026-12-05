@@ -625,6 +625,35 @@ body.stage7-black-seed .sanctuary-top-crest {
   font-style: italic;
 }
 
+/* 等待索拉雅回覆時的淡淡「思考中…」緩慢閃爍提示，結果回來後柔和淡出 */
+.soraya-thinking-hint {
+  align-self: flex-start;
+  padding: 4px 8px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: rgba(245, 224, 180, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88);
+  animation: thinkingGentleBlink 2.2s ease-in-out infinite;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.soraya-thinking-hint.fade-out {
+  animation: none;
+  opacity: 0 !important;
+  transform: translateY(-3px);
+}
+
+@keyframes thinkingGentleBlink {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
 /* 正式版：索拉雅釐清問題後自動選定牌陣與核心提問的鑲金定題牌箋 */
 .consult-chosen-spread {
   width: 100%;
