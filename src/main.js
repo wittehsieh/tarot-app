@@ -594,6 +594,37 @@ let userTouchedReadingBox = false;
 let latestReadingSections = [];
 let latestReadingResult = null;
 let detailBookCloseTimer = null;
+let prefetchedReadingPromise = null;
+let prefetchedReadingRunId = -1;
+
+function clearPrefetchedReading() {
+  prefetchedReadingPromise = null;
+  prefetchedReadingRunId = -1;
+}
+
+/**
+ * 抽齊最後一張並進入翻牌展示時即在背景預先呼叫解牌 API，大幅縮短階段 7 等待時間
+ */
+function startPrefetchReadingForCurrentRun() {
+  if (!currentSpread || !theater.drawnItems || theater.drawnItems.length === 0) {
+    return null;
+  }
+  if (prefetchedReadingPromise && prefetchedReadingRunId === flow.runId) {
+    return prefetchedReadingPromise;
+  }
+  const runId = flow.runId;
+  prefetchedReadingRunId = runId;
+  const promise = sorayaReadSpread({
+    drawBrief: activeDrawBrief,
+    crystallizedQuestion: activeQuestionText,
+    spread: currentSpread,
+    drawnItems: theater.drawnItems.slice()
+  });
+  // 防止背景預取尚未進入階段 7 前因網路失敗出現未捕捉 rejection
+  promise.catch(() => {});
+  prefetchedReadingPromise = promise;
+  return promise;
+}
 
 // 若玩家在解牌串流過程中主動碰觸或滾動對話框，立即停止自動捲動，尊重玩家閱讀節奏
 function markUserTouchedReadingBox() {
@@ -1272,8 +1303,10 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   activeDrawBrief = null;
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
+  clearPrefetchedReading();
   latestReadingSections = [];
   latestReadingResult = null;
+  clearPrefetchedReading();
   chatHistory = [];
   isConsultBusy = false;
 
@@ -1832,13 +1865,17 @@ async function enterStage7FullReading() {
   readingContentEl.innerHTML = '';
   if (readingScrollEl) readingScrollEl.scrollTop = 0;
 
-  // 同步發起非同步解牌請求（傳遞標準 DrawSessionBrief 交接資料，未來可直接換成真實 LLM API fetch）
-  const apiPromise = sorayaReadSpread({
-    drawBrief: activeDrawBrief,
-    crystallizedQuestion: activeQuestionText,
-    spread: currentSpread,
-    drawnItems: theater.drawnItems
-  });
+  // 優先承接翻牌階段已在背景預先啟動的解牌請求，避免重複呼叫並大幅縮短等待時間
+  const apiPromise =
+    prefetchedReadingPromise && prefetchedReadingRunId === runId
+      ? prefetchedReadingPromise
+      : startPrefetchReadingForCurrentRun() ||
+        sorayaReadSpread({
+          drawBrief: activeDrawBrief,
+          crystallizedQuestion: activeQuestionText,
+          spread: currentSpread,
+          drawnItems: theater.drawnItems
+        });
 
   // 讓頂端門楣與下半部對話框隨人物燭光緩緩浮現
   const seedOk = await waitActiveRun(runId, 340);
@@ -1870,10 +1907,10 @@ async function enterStage7FullReading() {
     }
   });
 
-  // 維持閉眼微暗沉思至少滿 1.6 秒（若真實 API 超過則自然等待至回應抵達）
+  // 維持閉眼微暗沉思至少滿 0.7 秒（若背景預取已完成即迅速銜接，尚未完成則持續顯示淡淡「思考中…」直到結果抵達）
   let readingRes = null;
   try {
-    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 1600)]);
+    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 700)]);
     if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
       if (readingThinkingHintEl?.parentNode) {
         readingThinkingHintEl.parentNode.removeChild(readingThinkingHintEl);
@@ -2102,6 +2139,7 @@ function enterStage3Meditate(spread, briefOrQuestion = '') {
   }
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
+  clearPrefetchedReading();
 
   vignetteEl.classList.remove('active');
   deckDismissProgress = 0;
@@ -2148,10 +2186,11 @@ function enterStage5Draw() {
 }
 
 /**
- * 階段 6：抽牌單張展示（桌面清空後進入暗場聚光燈，逐張拿近翻開展示單張短牌義）
+ * 階段 6：抽牌單張展示（桌面清空後進入暗場聚光燈，逐張拿近翻開展示單張短牌義；同步確認背景解牌預取已啟動）
  */
 function enterStage6SingleReveal() {
   flow.transitionTo(FLOW_STAGES.SINGLE_REVEAL);
+  startPrefetchReadingForCurrentRun();
   theater.beginSpotlightIntro();
 }
 
@@ -2172,9 +2211,10 @@ physics.onPreselectChange = null;
 physics.onCardDraw = (card) => {
   theater.addDrawnCard(card);
   if (theater.drawnItems.length >= currentSpread.slots.length) {
-    // 選完牌陣最後一張決定的瞬間，立即鎖死所有卡牌互動並隱藏預選金框，防止快速連點殘留金框
+    // 選完牌陣最後一張決定的瞬間：鎖死卡牌互動，並立即在背景預先啟動 AI 解牌請求（讓整個收牌與翻牌期間同步運算）
     physics.lockCardInteraction();
     highlightMesh.visible = false;
+    startPrefetchReadingForCurrentRun();
     postDrawStage = 'WAIT_CARD_EXIT';
     postDrawTimer = 0;
     syncHudByMode();
