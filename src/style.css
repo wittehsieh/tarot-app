@@ -792,28 +792,53 @@ body.stage7-black-seed .sanctuary-top-crest {
   font-size: 13.5px;
   line-height: 1.62;
   color: #f8ecd4;
-  white-space: pre-line;
+  white-space: normal;
   user-select: text;
   -webkit-user-select: text;
 }
 
-.ai-stream-cursor {
-  display: inline-block;
-  margin-left: 3px;
-  font-size: 11px;
-  color: #ffd982;
-  text-shadow: 0 0 8px rgba(255, 217, 130, 0.85);
-  animation: streamStarBlink 0.9s ease-in-out infinite;
+/* 索拉雅話語與解牌段落：逐行由左而右柔和顯影遮罩 */
+.soraya-reveal-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0;
+  will-change: mask-position, -webkit-mask-position, opacity;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 36%,
+    rgba(0, 0, 0, 0.48) 50%,
+    transparent 64%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 36%,
+    rgba(0, 0, 0, 0.48) 50%,
+    transparent 64%,
+    transparent 100%
+  );
+  -webkit-mask-size: 280% 100%;
+  mask-size: 280% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0%;
+  mask-position: 100% 0%;
 }
 
-@keyframes streamStarBlink {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
+.soraya-reveal-line.done {
+  opacity: 1 !important;
+  will-change: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.soraya-para-gap {
+  height: 9px;
 }
 
 /* 講完後於對話框下方並排顯示「詳細結果 / 再占一次」 */

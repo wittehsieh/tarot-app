@@ -944,29 +944,259 @@ function appendUserBubble(text) {
   scrollChatToBottom();
 }
 
-function typewriteAssistantBubble(fullText, onDone) {
-  if (typewriterTimer) {
-    flow.clearInterval(typewriterTimer);
-    typewriterTimer = null;
+/**
+ * 量測文字在實際容器寬度下的視覺斷行結果（依雙換行區分段落，確保逐行顯影時字詞不跳行）
+ */
+function measureParagraphVisualLines(containerEl, fullText, { lockBubbleWidth = false } = {}) {
+  const rawParagraphs = String(fullText || '')
+    .split(/\n{2,}/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (rawParagraphs.length === 0) return [];
+
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'visibility:hidden;pointer-events:none;white-space:pre-wrap;word-break:break-word;padding-right:6px;';
+  containerEl.appendChild(probe);
+
+  // 若為自適應寬度對話氣泡，先以全文撐出自然氣泡寬度並鎖定，避免逐行加入時氣泡忽窄忽寬
+  if (lockBubbleWidth) {
+    probe.textContent = rawParagraphs.join('\n');
+    const measuredW = Math.ceil(containerEl.getBoundingClientRect().width);
+    if (measuredW > 24) {
+      containerEl.style.width = `${measuredW}px`;
+    }
   }
+
+  const resultParagraphs = [];
+
+  for (const para of rawParagraphs) {
+    const hardLines = para.split('\n');
+    const visualLines = [];
+
+    for (const hardLine of hardLines) {
+      if (!hardLine) continue;
+      probe.textContent = hardLine;
+      const textNode = probe.firstChild;
+      if (!textNode) continue;
+
+      const chars = Array.from(hardLine);
+      const probeRect = probe.getBoundingClientRect();
+      if (probeRect.width <= 4) {
+        // 視窗極端隱藏時的保底切行
+        for (let k = 0; k < chars.length; k += 20) {
+          visualLines.push(chars.slice(k, k + 20).join(''));
+        }
+        continue;
+      }
+
+      const range = document.createRange();
+      let cu = 0;
+      let curLine = '';
+      let lineTop = null;
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const nextCu = cu + ch.length;
+        range.setStart(textNode, cu);
+        range.setEnd(textNode, nextCu);
+        const rects = range.getClientRects();
+        const rect = rects.length > 0 ? rects[rects.length - 1] : null;
+        cu = nextCu;
+
+        if (rect && rect.height > 0) {
+          if (lineTop === null) {
+            lineTop = rect.top;
+            curLine = ch;
+          } else if (rect.top - lineTop > 5) {
+            if (curLine) visualLines.push(curLine);
+            lineTop = rect.top;
+            curLine = ch;
+          } else {
+            curLine += ch;
+          }
+        } else {
+          curLine += ch;
+        }
+      }
+      if (curLine) visualLines.push(curLine);
+    }
+
+    if (visualLines.length > 0) {
+      resultParagraphs.push(visualLines);
+    }
+  }
+
+  if (probe.parentNode) {
+    probe.parentNode.removeChild(probe);
+  }
+  return resultParagraphs;
+}
+
+/**
+ * 將文字在容器內「一行一行由左而右柔和 Fade In」，且每段結束後停頓 0.5 秒再繼續下一段
+ */
+function revealParagraphsLineByLine(
+  containerEl,
+  fullText,
+  {
+    lockBubbleWidth = false,
+    baseLineMs = 220,
+    msPerChar = 20,
+    minLineMs = 420,
+    maxLineMs = 780,
+    overlapRatio = 0.84,
+    paraPauseMs = 500,
+    shouldContinue = () => true,
+    onLineReveal = null
+  } = {}
+) {
+  return new Promise((resolve) => {
+    const paragraphs = measureParagraphVisualLines(containerEl, fullText, { lockBubbleWidth });
+    if (paragraphs.length === 0) {
+      resolve(true);
+      return;
+    }
+
+    const schedule = [];
+    let cursorMs = 0;
+
+    for (let p = 0; p < paragraphs.length; p++) {
+      if (p > 0) {
+        schedule.push({ isGap: true, startMs: cursorMs, durMs: 0, spawned: false, done: false });
+      }
+      const lines = paragraphs[p];
+      for (let j = 0; j < lines.length; j++) {
+        const lineText = lines[j];
+        const charLen = Array.from(lineText).length;
+        const durMs = Math.max(minLineMs, Math.min(maxLineMs, baseLineMs + charLen * msPerChar));
+        schedule.push({
+          isGap: false,
+          text: lineText,
+          startMs: cursorMs,
+          durMs,
+          el: null,
+          spawned: false,
+          done: false
+        });
+
+        if (j < lines.length - 1) {
+          cursorMs += durMs * overlapRatio;
+        } else {
+          // 該段最後一行完整浮現後，若有下一段則停頓 0.5 秒 (500ms) 再繼續
+          cursorMs += durMs + (p < paragraphs.length - 1 ? paraPauseMs : 0);
+        }
+      }
+    }
+
+    const t0 = performance.now();
+
+    function tick(now) {
+      if (!shouldContinue()) {
+        resolve(false);
+        return;
+      }
+
+      const elapsed = now - t0;
+      let allDone = true;
+      let spawnedNewLine = false;
+
+      for (let k = 0; k < schedule.length; k++) {
+        const item = schedule[k];
+        if (item.done) continue;
+
+        if (elapsed < item.startMs) {
+          allDone = false;
+          continue;
+        }
+
+        if (!item.spawned) {
+          item.spawned = true;
+          if (item.isGap) {
+            const gapEl = document.createElement('div');
+            gapEl.className = 'soraya-para-gap';
+            containerEl.appendChild(gapEl);
+            item.done = true;
+            spawnedNewLine = true;
+            continue;
+          }
+          const span = document.createElement('span');
+          span.className = 'soraya-reveal-line';
+          span.textContent = item.text;
+          containerEl.appendChild(span);
+          item.el = span;
+          spawnedNewLine = true;
+        }
+
+        const u = Math.min(1, (elapsed - item.startMs) / Math.max(1, item.durMs));
+        // 溫柔流暢的由左而右推進曲線
+        const ease = 0.35 * Math.sin(u * Math.PI * 0.5) + 0.65 * (0.5 - 0.5 * Math.cos(u * Math.PI));
+        const posStr = `${((1 - ease) * 100).toFixed(2)}% 0%`;
+        const fadeInLead = u < 0.14 ? (u / 0.14).toFixed(3) : '1';
+
+        if (item.el) {
+          item.el.style.opacity = fadeInLead;
+          item.el.style.webkitMaskPosition = posStr;
+          item.el.style.maskPosition = posStr;
+        }
+
+        if (u >= 1) {
+          item.done = true;
+          if (item.el) {
+            item.el.classList.add('done');
+            item.el.style.webkitMaskPosition = '';
+            item.el.style.maskPosition = '';
+          }
+        } else {
+          allDone = false;
+        }
+      }
+
+      if (spawnedNewLine && typeof onLineReveal === 'function') {
+        onLineReveal();
+      }
+
+      if (allDone) {
+        if (typeof onLineReveal === 'function') onLineReveal();
+        resolve(true);
+      } else {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    requestAnimationFrame(tick);
+  });
+}
+
+let consultBubbleSeq = 0;
+
+function typewriteAssistantBubble(fullText, onDone) {
+  const mySeq = ++consultBubbleSeq;
+  const runId = flow.runId;
+
   const el = document.createElement('div');
   el.className = 'chat-bubble assistant';
   consultMessagesEl.appendChild(el);
+  scrollChatToBottom();
 
   setSorayaUiState('SPEAKING', false);
-  let idx = 0;
-  const chars = Array.from(fullText);
-  typewriterTimer = flow.setInterval(() => {
-    idx += 2;
-    el.textContent = chars.slice(0, idx).join('');
-    scrollChatToBottom();
-    if (idx >= chars.length) {
-      flow.clearInterval(typewriterTimer);
-      typewriterTimer = null;
-      setSorayaUiState('IDLE', false);
-      if (typeof onDone === 'function') onDone();
-    }
-  }, 28);
+
+  revealParagraphsLineByLine(el, fullText, {
+    lockBubbleWidth: true,
+    baseLineMs: 230,
+    msPerChar: 20,
+    minLineMs: 430,
+    maxLineMs: 800,
+    overlapRatio: 0.84,
+    paraPauseMs: 500,
+    shouldContinue: () => mySeq === consultBubbleSeq && flow.isActiveRun(runId),
+    onLineReveal: scrollChatToBottom
+  }).then((finished) => {
+    if (!finished) return;
+    setSorayaUiState('IDLE', false);
+    if (typeof onDone === 'function') onDone();
+  });
 }
 
 /**
@@ -1194,15 +1424,15 @@ if (btnCloseDetailBook) {
 }
 
 /**
- * 一段一段往下串流輸出 AI 解牌結果：
+ * 一段一段、逐行由左而右柔和 Fade In 輸出 AI 解牌結果：
+ * - 每段（含區塊內子段落與各大段落之間）結束後皆停頓 0.5 秒再繼續下一段
  * - 過程中自動往下捲動視窗（若玩家主動碰觸對話框則立即停止自動捲動）
  * - 全部講完後顯示下方「詳細結果 / 再占一次」雙按鈕
  */
-function startReadingStreamInto(containerEl, sections, runId) {
-  if (readingStreamTimer) {
-    flow.clearInterval(readingStreamTimer);
-    readingStreamTimer = null;
-  }
+let readingStreamSeq = 0;
+
+async function startReadingStreamInto(containerEl, sections, runId) {
+  const myStreamSeq = ++readingStreamSeq;
 
   if (!sections || sections.length === 0) {
     isReadingStreamComplete = true;
@@ -1210,118 +1440,97 @@ function startReadingStreamInto(containerEl, sections, runId) {
     return;
   }
 
-  let secIdx = 0;
-  let charIdx = 0;
-  let pauseTicks = 0;
-  let currentChars = [];
-  let activeTextSpan = null;
-  const cursorSpan = document.createElement('span');
-  cursorSpan.className = 'ai-stream-cursor';
-  cursorSpan.textContent = '✦';
-
   function autoScrollReadingIfUntouched() {
     if (!userTouchedReadingBox && readingScrollEl) {
       readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
     }
   }
 
-  function beginSection(index) {
-    const sec = sections[index];
+  const isStillActive = () =>
+    myStreamSeq === readingStreamSeq &&
+    flow.isActiveRun(runId) &&
+    flow.stage === FLOW_STAGES.FULL_READING;
+
+  for (let secIdx = 0; secIdx < sections.length; secIdx++) {
+    if (!isStillActive()) return;
+
+    const sec = sections[secIdx];
     const secEl = document.createElement('div');
     secEl.className = 'reading-section';
 
     const h3 = document.createElement('h3');
-    h3.textContent = sec.title;
-
     const p = document.createElement('p');
-    activeTextSpan = document.createElement('span');
-    p.appendChild(activeTextSpan);
-    p.appendChild(cursorSpan);
-
     secEl.appendChild(h3);
     secEl.appendChild(p);
     containerEl.appendChild(secEl);
-
-    currentChars = Array.from(sec.body);
-    charIdx = 0;
     autoScrollReadingIfUntouched();
+
+    // 1) 段落小標題由左而右柔和顯影
+    const titleOk = await revealParagraphsLineByLine(h3, sec.title, {
+      lockBubbleWidth: false,
+      baseLineMs: 300,
+      msPerChar: 16,
+      minLineMs: 380,
+      maxLineMs: 560,
+      overlapRatio: 1.0,
+      paraPauseMs: 0,
+      shouldContinue: isStillActive,
+      onLineReveal: autoScrollReadingIfUntouched
+    });
+    if (!titleOk || !isStillActive()) return;
+
+    // 2) 段落內文逐行由左而右柔和 Fade In（內部若有雙換行子段落，每段結束亦停頓 0.5 秒）
+    const bodyOk = await revealParagraphsLineByLine(p, sec.body, {
+      lockBubbleWidth: false,
+      baseLineMs: 210,
+      msPerChar: 17,
+      minLineMs: 400,
+      maxLineMs: 720,
+      overlapRatio: 0.84,
+      paraPauseMs: 500,
+      shouldContinue: isStillActive,
+      onLineReveal: autoScrollReadingIfUntouched
+    });
+    if (!bodyOk || !isStillActive()) return;
+
+    // 3) 每段結束後，停頓 0.5 秒 (500ms) 再繼續下一段
+    if (secIdx < sections.length - 1) {
+      const pauseOk = await waitActiveRun(runId, 500);
+      if (!pauseOk || !isStillActive()) return;
+    }
   }
 
-  beginSection(0);
+  isReadingStreamComplete = true;
+  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+  setSorayaUiState('IDLE', false);
 
-  readingStreamTimer = flow.setInterval(() => {
-    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-      flow.clearInterval(readingStreamTimer);
-      readingStreamTimer = null;
-      return;
-    }
-
-    // 段落與段落之間短暫停頓，呈現「一段一段往下出現」的清晰節奏
-    if (pauseTicks > 0) {
-      pauseTicks--;
-      if (pauseTicks === 0) {
-        beginSection(secIdx);
-      }
-      return;
-    }
-
-    charIdx += 3;
-    if (activeTextSpan) {
-      activeTextSpan.textContent = currentChars.slice(0, charIdx).join('');
-    }
+  // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
+  if (readingFooterEl) {
+    readingFooterEl.classList.remove('hidden');
+  }
+  requestAnimationFrame(() => {
     autoScrollReadingIfUntouched();
-
-    if (charIdx >= currentChars.length) {
-      secIdx++;
-      if (secIdx < sections.length) {
-        pauseTicks = 10;
-      } else {
-        flow.clearInterval(readingStreamTimer);
-        readingStreamTimer = null;
-        if (cursorSpan.parentNode) {
-          cursorSpan.parentNode.removeChild(cursorSpan);
-        }
-        isReadingStreamComplete = true;
-        if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-        setSorayaUiState('IDLE', false);
-
-        // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
-        if (readingFooterEl) {
-          readingFooterEl.classList.remove('hidden');
-        }
-        requestAnimationFrame(() => {
-          autoScrollReadingIfUntouched();
-        });
-      }
-    }
-  }, 24);
+  });
 }
 
 /**
- * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐字浮現她的思考過場話語
+ * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐行由左而右柔和浮現她的思考過場話語
  */
 function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
-  return new Promise((resolve) => {
-    const chars = Array.from(fullText);
-    let idx = 0;
-
-    const timer = flow.setInterval(() => {
-      if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-        flow.clearInterval(timer);
-        resolve(false);
-        return;
-      }
-      idx += 2;
-      prefaceEl.textContent = chars.slice(0, idx).join('');
+  return revealParagraphsLineByLine(prefaceEl, fullText, {
+    lockBubbleWidth: false,
+    baseLineMs: 230,
+    msPerChar: 20,
+    minLineMs: 430,
+    maxLineMs: 800,
+    overlapRatio: 0.84,
+    paraPauseMs: 500,
+    shouldContinue: () => flow.isActiveRun(runId) && flow.stage === FLOW_STAGES.FULL_READING,
+    onLineReveal: () => {
       if (!userTouchedReadingBox && readingScrollEl) {
         readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
       }
-
-      if (idx >= chars.length) {
-        flow.clearInterval(timer);
-        resolve(true);
-      }
-    }, 28);
+    }
   });
 }
 
