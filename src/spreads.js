@@ -198,32 +198,32 @@ export const TAROT_SPREADS = [
       {
         label: '抉擇核心',
         hint: '面對這個選擇時你最核心的內在動機',
-        portrait: { x: 0.0, z: 2.06 },
-        landscape: { x: 0.0, z: 1.16 }
+        portrait: { x: 0.0, z: 2.12 },
+        landscape: { x: 0.0, z: 1.18 }
       },
       {
         label: '選項 A 過程',
         hint: '踏上道路 A 近期會經歷的變化',
-        portrait: { x: -0.88, z: 0.06 },
+        portrait: { x: -0.88, z: 0.05 },
         landscape: { x: -1.24, z: 0.06 }
       },
       {
         label: '選項 B 過程',
         hint: '踏上道路 B 近期會經歷的變化',
-        portrait: { x: 0.88, z: 0.06 },
+        portrait: { x: 0.88, z: 0.05 },
         landscape: { x: 1.24, z: 0.06 }
       },
       {
         label: '選項 A 結果',
         hint: '選擇道路 A 最終帶來的收穫與局勢',
-        portrait: { x: -1.48, z: -1.92 },
-        landscape: { x: -2.36, z: -1.04 }
+        portrait: { x: -1.48, z: -2.02 },
+        landscape: { x: -2.36, z: -1.06 }
       },
       {
         label: '選項 B 結果',
         hint: '選擇道路 B 最終帶來的收穫與局勢',
-        portrait: { x: 1.48, z: -1.92 },
-        landscape: { x: 2.36, z: -1.04 }
+        portrait: { x: 1.48, z: -2.02 },
+        landscape: { x: 2.36, z: -1.06 }
       }
     ]
   }
