@@ -1,6 +1,12 @@
 name = "tarot-soraya-api"
 main = "src/index.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-05"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [vars]
 ALLOWED_ORIGIN = "*"

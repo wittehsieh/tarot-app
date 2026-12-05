@@ -51,7 +51,8 @@ function sendJson(res, statusCode, payload) {
 
 function createTarotApiMiddleware(mode) {
   return async (req, res, next) => {
-    const url = req.url ? req.url.split('?')[0] : '';
+    const rawUrl = req.url ? req.url.split('?')[0] : '';
+    const url = rawUrl.replace(/^\/tarot-app(?=\/api\/)/, '');
     if (!url.startsWith('/api/')) {
       return next();
     }

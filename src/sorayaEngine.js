@@ -814,12 +814,14 @@ export function getCardInSpreadMeaningZh(item, slotIdx) {
   };
 }
 
+const DEFAULT_CLOUD_WORKER_BASE = 'https://tarot-soraya-api.sengallery.workers.dev';
+
 /**
  * 解析後端 Gemini API 端點網址：
  * 1. 支援網址參數 `?api=https://xxx.workers.dev` 臨時指定並寫入 sessionStorage
- * 2. 支援環境變數 `VITE_TAROT_API_BASE`（GitHub Pages 正式環境連接 Cloudflare Worker）
- * 3. 本機開發 / 區網手機預覽（localhost / 127.0.0.1 / 192.168.x.x 等）自動走相對路徑 `/api/...`
- * 4. 若在純靜態 GitHub Pages 且尚未設定 Worker 網址，回傳 `null` 直接啟用離線智慧引擎零延遲保底
+ * 2. 支援環境變數 `VITE_TAROT_API_BASE` 覆寫
+ * 3. 本機開發 / 區網手機預覽（localhost / 127.0.0.1 / 192.168.x.x 等）自動走本機 `/api/...`
+ * 4. 線上正式版（如 GitHub Pages）預設自動連線至已部署的 Cloudflare Worker (`DEFAULT_CLOUD_WORKER_BASE`)
  */
 function resolveTarotApiEndpoint(endpointPath) {
   let configuredBase = '';
@@ -864,6 +866,7 @@ function resolveTarotApiEndpoint(endpointPath) {
     if (isLocalOrLan) {
       return endpointPath;
     }
+    return `${DEFAULT_CLOUD_WORKER_BASE}${endpointPath}`;
   }
 
   return null;
