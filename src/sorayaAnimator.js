@@ -36,7 +36,8 @@ const STAGE_QUAD_FRAG = `
   uniform sampler2D uTex;
   uniform float uIsTable;
   uniform float uSpotPulse;
-  uniform float uContemplateDim;
+  uniform float uCharLit;
+  uniform float uBgLit;
 
   void main() {
     if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) {
@@ -48,18 +49,19 @@ const STAGE_QUAD_FRAG = `
     }
 
     if (uIsTable > 0.5) {
-      // 強化桌面中央神秘暖金聚光呼吸感，閉眼沉思時四周桌緣柔和壓暗
+      // 桌面中央緊鄰索拉雅雙手處隨人物燭光 (uCharLit) 先行柔和亮起，四周桌緣隨背景亮度 (uBgLit) 保持微暗或回亮
       vec2 dSpot = (vUv - vec2(0.50, 0.615)) / vec2(0.24, 0.125);
       float spot = exp(-dot(dSpot, dSpot));
       col.rgb *= (0.94 + spot * (0.16 + 0.10 * uSpotPulse));
       col.rgb += vec3(0.055, 0.036, 0.008) * spot * uSpotPulse;
-      col.rgb *= mix(1.0, 0.58 + 0.20 * spot, uContemplateDim);
+      float tableLit = mix(uBgLit, max(uBgLit, uCharLit * 0.80), spot * 0.85);
+      col.rgb *= tableLit;
     } else {
-      // 背景帳篷保持深邃神秘暗調；當索拉雅閉眼專心感受牌陣時，背景柔和壓暗營造靜謐冥思感
+      // 背景帳篷獨立由 uBgLit 控制：從全黑浮現時僅停在微暗 (約 0.30)，待解牌結果完成才平滑升至 1.0 全亮
       vec2 dLantern = (vUv - vec2(0.50, 0.075)) / vec2(0.14, 0.09);
       float lGlow = exp(-dot(dLantern, dLantern));
-      col.rgb += vec3(0.05, 0.032, 0.01) * lGlow * uSpotPulse * (1.0 - 0.55 * uContemplateDim);
-      col.rgb *= mix(1.0, 0.42, uContemplateDim);
+      col.rgb += vec3(0.05, 0.032, 0.01) * lGlow * uSpotPulse * uBgLit;
+      col.rgb *= uBgLit;
     }
 
     // 超寬螢幕左右邊緣平滑融入深黑底色
@@ -157,7 +159,8 @@ const CHAR_RIG_FRAG = `
   uniform float uIsArmsPass;
   uniform float uBlink;
   uniform float uTableGlow;
-  uniform float uContemplateDim;
+  uniform float uCharLit;
+  uniform float uBgLit;
 
   float evalCubic(vec4 c, float t) {
     return c.x + t * (c.y + t * (c.z + t * c.w));
@@ -308,10 +311,16 @@ const CHAR_RIG_FRAG = `
     float uplightMask = smoothstep(0.18, 0.85, vUv.y) * (1.0 - abs(vUv.x - 0.5) * 1.1);
     col.rgb += col.rgb * vec3(0.09, 0.06, 0.018) * max(0.0, uplightMask) * uTableGlow;
 
-    // 閉眼沉思時外圍披肩微暗收斂，聚焦於寧靜臉龐與雙手燭光
-    vec2 focusDelta = (vUv - vec2(0.50, 0.40)) / vec2(0.28, 0.30);
-    float focusKeep = exp(-dot(focusDelta, focusDelta));
-    col.rgb *= mix(1.0, 0.74 + 0.20 * focusKeep, uContemplateDim);
+    // 由臉龐與交握雙手燭光核心 (0.50, 0.44) 向外柔和暈開點亮索拉雅，呈現「人從全黑中慢慢被燭光點亮」的層次感
+    vec2 focusDelta = (vUv - vec2(0.50, 0.44)) / vec2(0.36, 0.42);
+    float centerWeight = exp(-dot(focusDelta, focusDelta));
+    float radialReveal = clamp(uCharLit * (0.76 + 0.36 * centerWeight), 0.0, 1.0);
+    float smoothCharLit = radialReveal * radialReveal * (3.0 - 2.0 * radialReveal);
+
+    // 當背景處於微暗沉思狀態 (uBgLit < 1) 時，外圍披肩微幅收斂，聚焦於寧靜閉眼的臉龐與雙手
+    float outerAmbient = mix(0.76 + 0.24 * centerWeight, 1.0, uBgLit);
+    vec3 candleWarmth = mix(vec3(1.12, 0.91, 0.68), vec3(1.0, 1.0, 1.0), smoothCharLit);
+    col.rgb *= smoothCharLit * outerAmbient * candleWarmth;
 
     gl_FragColor = col;
   }
@@ -343,7 +352,11 @@ export class SorayaStage2D {
     this.gestureDir = 1;
     this.leanCurrent = 1.0;
     this.thinkCloseBlend = 0;
-    this.contemplateBlend = 0;
+    this.charLit = 1.0;
+    this.targetCharLit = 1.0;
+    this.bgLit = 1.0;
+    this.targetBgLit = 1.0;
+    this.bgRevealDelay = 0;
     this.readingViewOffset = 0;
 
     // 桌面聚光光錐內漂浮的金色微塵粒子
@@ -429,7 +442,8 @@ export class SorayaStage2D {
       uTex: gl.getUniformLocation(this.quadProg, 'uTex'),
       uIsTable: gl.getUniformLocation(this.quadProg, 'uIsTable'),
       uSpotPulse: gl.getUniformLocation(this.quadProg, 'uSpotPulse'),
-      uContemplateDim: gl.getUniformLocation(this.quadProg, 'uContemplateDim')
+      uCharLit: gl.getUniformLocation(this.quadProg, 'uCharLit'),
+      uBgLit: gl.getUniformLocation(this.quadProg, 'uBgLit')
     };
 
     this.charLocs = {
@@ -450,7 +464,8 @@ export class SorayaStage2D {
       uIsArmsPass: gl.getUniformLocation(this.charProg, 'uIsArmsPass'),
       uBlink: gl.getUniformLocation(this.charProg, 'uBlink'),
       uTableGlow: gl.getUniformLocation(this.charProg, 'uTableGlow'),
-      uContemplateDim: gl.getUniformLocation(this.charProg, 'uContemplateDim')
+      uCharLit: gl.getUniformLocation(this.charProg, 'uCharLit'),
+      uBgLit: gl.getUniformLocation(this.charProg, 'uBgLit')
     };
 
     this.totalTextures = 5;
@@ -560,6 +575,46 @@ export class SorayaStage2D {
     }
   }
 
+  /**
+   * 階段 2 一般問診時設定背景是否微暗，或恢復全亮 (1.0)
+   */
+  setStageLighting({ charLit = 1.0, bgLit = 1.0, immediate = false } = {}) {
+    this.targetCharLit = charLit;
+    this.targetBgLit = bgLit;
+    this.bgRevealDelay = 0;
+    if (immediate) {
+      this.charLit = charLit;
+      this.bgLit = bgLit;
+    }
+  }
+
+  /**
+   * 階段 7 從純黑幕揭開：
+   * 初始畫面為純黑 (charLit=0, bgLit=0) 且索拉雅已輕闔雙眼 (blink=1)，
+   * 接著燭光先將「人慢慢點亮」(charLit -> 0.94)，隨後「背景僅浮現至微暗」(bgLit -> 0.30)，絕不先全亮再變暗！
+   */
+  beginSpotlightFromBlackContemplation() {
+    this.state = 'THINKING';
+    this.thinkCloseBlend = 1.0;
+    this.blinkValue = 1.0;
+    this.blinkQueue = [];
+    this.charLit = 0.0;
+    this.bgLit = 0.0;
+    this.targetCharLit = 0.94;
+    this.targetBgLit = 0.30;
+    this.bgRevealDelay = 0.36;
+  }
+
+  /**
+   * 階段 7 解牌結果就緒：索拉雅睜開雙眼，背景由微暗平滑恢復至溫暖全亮 (1.0)
+   */
+  awakenToFullBrightness(nextState = 'SPEAKING') {
+    this.setState(nextState);
+    this.bgRevealDelay = 0;
+    this.targetCharLit = 1.0;
+    this.targetBgLit = 1.0;
+  }
+
   triggerWarmGesture() {
     if (this.gesturePhase <= 0.01) {
       this.gesturePhase = 0.001;
@@ -580,18 +635,18 @@ export class SorayaStage2D {
     const viewAspect = w / Math.max(1, h);
 
     let scaleX, scaleY;
-    let offsetY = 0.015 - this.readingViewOffset;
+    // 確保索拉雅頭頂至手肘桌面完整穩居畫面上半部，與下半部對話框零重疊
+    let offsetY = 0.010 - this.readingViewOffset;
 
     if (viewAspect <= STAGE_ASPECT) {
       // 直向手機螢幕：垂直完整對齊並水平滿版鋪開，四層景深 100% 鎖定對齊
       scaleY = 1.04;
       scaleX = (STAGE_ASPECT / viewAspect) * scaleY;
     } else {
-      // 橫向與桌機螢幕：優先保證索拉雅頭頂至桌面聚光區完整入鏡，不裁切手肘與桌面
-      const wideBoost = Math.min(1.32, 1.0 + (viewAspect - STAGE_ASPECT) * 0.22);
-      scaleY = 1.12 * wideBoost;
+      // 橫向與桌機螢幕：控制垂直縮放讓索拉雅手肘落於畫面中線上方，絕不被下半部對話框遮住
+      scaleY = 1.06;
       scaleX = (STAGE_ASPECT / viewAspect) * scaleY;
-      offsetY = 0.055 - this.readingViewOffset * 0.75;
+      offsetY = -0.015 - this.readingViewOffset * 0.5;
     }
 
     return { scaleX, scaleY, offsetX: 0, offsetY };
@@ -602,17 +657,17 @@ export class SorayaStage2D {
     const clampedDt = Math.min(dt, 0.05);
     const t = nowMs * 0.001;
 
-    // 解牌面板較高時，舞台鏡頭平滑微幅上移讓索拉雅與桌沿手肘依然優雅露出
+    // 對話框已嚴格限制於畫面下半部 (<=44dvh)，僅需極輕微視覺平衡位移，保持頭頂至雙肘完整露出
     const isReadingView = document.body.classList.contains('reading-view');
-    const targetReadOffset = isReadingView ? 0.065 : 0.0;
+    const targetReadOffset = isReadingView ? 0.012 : 0.0;
     this.readingViewOffset += (targetReadOffset - this.readingViewOffset) * Math.min(1, clampedDt * 4.5);
 
     // 1. 平滑視線與微視差追蹤
     this.pointerSmoothX += (this.pointerTargetX - this.pointerSmoothX) * Math.min(1, clampedDt * 2.4);
 
-    // 2. 自然眨眼與思考閉眼＋背景微暗沉澱（全程 C1 連續平滑過渡）
+    // 2. 自然眨眼與思考閉眼（全程 C1 連續平滑過渡）
     const targetThinkClose = this.state === 'THINKING' ? 1.0 : 0.0;
-    const thinkStep = (this.state === 'THINKING' ? 2.4 : 2.1) * clampedDt;
+    const thinkStep = (this.state === 'THINKING' ? 2.4 : 1.95) * clampedDt;
     if (this.thinkCloseBlend < targetThinkClose) {
       this.thinkCloseBlend = Math.min(1.0, this.thinkCloseBlend + thinkStep);
     } else if (this.thinkCloseBlend > targetThinkClose) {
@@ -621,14 +676,30 @@ export class SorayaStage2D {
     const tc = this.thinkCloseBlend;
     const smoothThinkClose = tc * tc * (3 - 2 * tc);
 
-    const dimRate = (this.state === 'THINKING' ? 1.75 : 2.05) * clampedDt;
-    if (this.contemplateBlend < targetThinkClose) {
-      this.contemplateBlend = Math.min(1.0, this.contemplateBlend + dimRate);
-    } else if (this.contemplateBlend > targetThinkClose) {
-      this.contemplateBlend = Math.max(0.0, this.contemplateBlend - dimRate);
+    // 人物燭光與背景微暗／全亮獨立平滑推進（支援由全黑先點亮索拉雅、背景微暗，解牌後恢復全亮）
+    const charStep = (this.targetCharLit > this.charLit ? 0.86 : 1.5) * clampedDt;
+    if (this.charLit < this.targetCharLit) {
+      this.charLit = Math.min(this.targetCharLit, this.charLit + charStep);
+    } else if (this.charLit > this.targetCharLit) {
+      this.charLit = Math.max(this.targetCharLit, this.charLit - charStep);
     }
-    const cd = this.contemplateBlend;
-    const smoothContemplateDim = cd * cd * (3 - 2 * cd);
+
+    if (this.bgRevealDelay > 0) {
+      this.bgRevealDelay = Math.max(0, this.bgRevealDelay - clampedDt);
+    } else {
+      const bgRate = this.bgLit < 0.32 && this.targetBgLit <= 0.35 ? 0.34 : 1.25;
+      const bgStep = bgRate * clampedDt;
+      if (this.bgLit < this.targetBgLit) {
+        this.bgLit = Math.min(this.targetBgLit, this.bgLit + bgStep);
+      } else if (this.bgLit > this.targetBgLit) {
+        this.bgLit = Math.max(this.targetBgLit, this.bgLit - bgStep);
+      }
+    }
+
+    const cl = this.charLit;
+    const smoothCharLit = cl * cl * (3 - 2 * cl);
+    const bl = this.bgLit;
+    const smoothBgLit = bl * bl * (3 - 2 * bl);
 
     this.blinkTimer -= clampedDt;
     if (this.blinkTimer <= 0 && this.blinkQueue.length === 0 && this.state !== 'THINKING') {
@@ -717,10 +788,11 @@ export class SorayaStage2D {
       leanScale: this.leanCurrent,
       blink: this.blinkValue,
       spotPulse,
-      contemplateDim: smoothContemplateDim
+      charLit: smoothCharLit,
+      bgLit: smoothBgLit
     });
 
-    this.renderAmbientFx(clampedDt, t, spotPulse, smoothContemplateDim);
+    this.renderAmbientFx(clampedDt, t, spotPulse, smoothCharLit, smoothBgLit);
   }
 
   renderFourLayerStage(params) {
@@ -728,7 +800,7 @@ export class SorayaStage2D {
     if (!gl || !this.quadProg || !this.charProg || this.loadedCount < this.totalTextures) return;
 
     gl.viewport(0, 0, this.stageCanvas.width, this.stageCanvas.height);
-    gl.clearColor(0.02, 0.012, 0.04, 1.0);
+    gl.clearColor(0.0, 0.0, 0.0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     const { scaleX, scaleY, offsetX, offsetY } = this.computeStageTransform();
@@ -752,7 +824,8 @@ export class SorayaStage2D {
     gl.uniform1f(this.quadLocs.uParallaxX, bgParallaxX);
     gl.uniform1f(this.quadLocs.uIsTable, 0.0);
     gl.uniform1f(this.quadLocs.uSpotPulse, params.spotPulse);
-    gl.uniform1f(this.quadLocs.uContemplateDim, params.contemplateDim);
+    gl.uniform1f(this.quadLocs.uCharLit, params.charLit);
+    gl.uniform1f(this.quadLocs.uBgLit, params.bgLit);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texBgAlcove);
@@ -778,8 +851,9 @@ export class SorayaStage2D {
     gl.uniform1f(this.charLocs.uLeanScale, params.leanScale);
     gl.uniform1f(this.charLocs.uIsArmsPass, 0.0);
     gl.uniform1f(this.charLocs.uBlink, params.blink);
-    gl.uniform1f(this.charLocs.uTableGlow, params.spotPulse);
-    gl.uniform1f(this.charLocs.uContemplateDim, params.contemplateDim);
+    gl.uniform1f(this.charLocs.uTableGlow, params.spotPulse * params.charLit);
+    gl.uniform1f(this.charLocs.uCharLit, params.charLit);
+    gl.uniform1f(this.charLocs.uBgLit, params.bgLit);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texBodyOpen);
@@ -802,7 +876,8 @@ export class SorayaStage2D {
     gl.uniform1f(this.quadLocs.uParallaxX, tableParallaxX);
     gl.uniform1f(this.quadLocs.uIsTable, 1.0);
     gl.uniform1f(this.quadLocs.uSpotPulse, params.spotPulse);
-    gl.uniform1f(this.quadLocs.uContemplateDim, params.contemplateDim);
+    gl.uniform1f(this.quadLocs.uCharLit, params.charLit);
+    gl.uniform1f(this.quadLocs.uBgLit, params.bgLit);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texTableFg);
@@ -823,15 +898,17 @@ export class SorayaStage2D {
     gl.drawArrays(gl.TRIANGLES, 0, this.gridVertexCount);
   }
 
-  renderAmbientFx(dt, t, spotPulse, contemplateDim = 0) {
+  renderAmbientFx(dt, t, spotPulse, charLit = 1, bgLit = 1) {
     if (!this.fxCtx || !this.fxCanvas) return;
     const ctx = this.fxCtx;
     const w = this.fxCanvas.width;
     const h = this.fxCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // 桌面中央聚光往上升騰的柔和金色靈光霧氣（閉眼沉思時微幅收斂靜謐感）
-    const fxScale = 1 - contemplateDim * 0.35;
+    if (charLit <= 0.01) return;
+
+    // 桌面中央聚光往上升騰的柔和金色靈光霧氣（隨人物燭光同步浮現）
+    const fxScale = charLit * (0.62 + 0.38 * bgLit);
     const spotCenterY = h * (0.58 - this.readingViewOffset * 0.7);
     const gradSpot = ctx.createRadialGradient(
       w * 0.5,
@@ -847,8 +924,8 @@ export class SorayaStage2D {
     ctx.fillStyle = gradSpot;
     ctx.fillRect(0, h * 0.15, w, h * 0.75);
 
-    // 聚光光束中緩緩上浮的微細金塵（閉眼沉思時放慢漂浮速度）
-    const motionScale = 1 - contemplateDim * 0.42;
+    // 聚光光束中緩緩上浮的微細金塵（閉眼微暗沉思時漂浮速度更靜謐）
+    const motionScale = 0.55 + 0.45 * bgLit;
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       p.x += (p.vx * dt + Math.sin(t * 0.8 + p.phase) * 0.00022) * motionScale;

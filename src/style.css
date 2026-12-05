@@ -211,7 +211,7 @@ body {
   width: 100%;
   height: 100dvh;
   z-index: 30;
-  background-color: #05030a;
+  background-color: #000000;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -270,11 +270,16 @@ body.soraya-contemplating #sanctuary-screen::after {
 }
 
 .sanctuary-top-crest {
-  transition: opacity 0.55s ease;
+  transition: opacity 0.85s ease;
 }
 
 body.soraya-contemplating .sanctuary-top-crest {
-  opacity: 0.56;
+  opacity: 0.42;
+}
+
+body.stage7-black-seed .sanctuary-top-crest {
+  opacity: 0 !important;
+  transition: none !important;
 }
 
 #soraya-fx-canvas {
@@ -350,33 +355,48 @@ body.soraya-contemplating .sanctuary-top-crest {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
-/* ==================== 厚塗油畫紅寶石立體鑲金對話框面板 ==================== */
+/* ==================== 厚塗油畫紅寶石立體鑲金對話框面板（嚴格限制於畫面下半部，絕不遮擋上半部角色） ==================== */
 .sanctuary-card {
   flex: 0 0 auto;
   width: min(532px, 100%);
-  max-height: 42dvh;
+  max-height: 43dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 19px 16px;
+  gap: 7px;
+  padding: 14px 18px 14px;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 0;
   border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
   border-image-slice: 180 196 180 196 fill;
-  border-image-width: 36px 40px;
+  border-image-width: 34px 38px;
   border-image-repeat: stretch;
   filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.9));
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sanctuary-card.hidden {
   display: none;
 }
 
+/* 解牌對話框同樣嚴格維持在畫面下半部 (44dvh)，完整保留上半部索拉雅與聚光桌沿，內部牌陣與解讀統一上下滑動 */
 .reading-card {
-  height: min(77dvh, 700px);
-  max-height: 77dvh;
+  height: 44dvh;
+  max-height: 44dvh;
+  padding: 12px 17px 12px;
+  gap: 6px;
+}
+
+.reading-card.from-black-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.reading-card .reading-footer .full-width-shuffle-btn {
+  padding: 8px 22px;
+  font-size: 13.5px;
 }
 
 /* 對話框頂部人物銘牌列＋手繪鎏金雙線分隔飾紋 */
@@ -1116,6 +1136,12 @@ body.soraya-contemplating .sanctuary-top-crest {
     visibility 0s linear 0s;
 }
 
+.stage-black-curtain.instant-release {
+  transition:
+    opacity 0.18s linear,
+    visibility 0s linear 0.18s !important;
+}
+
 /* ==================== 冥想默念儀式層：幻惑炫彩溫柔微呼吸光暈 ==================== */
 #meditation-layer {
   position: fixed;
@@ -1576,8 +1602,13 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
     border-image-width: 8px 23px;
   }
   .sanctuary-card {
-    padding: 15px 16px 15px;
-    border-image-width: 32px 35px;
+    padding: 13px 15px 13px;
+    border-image-width: 30px 33px;
+  }
+  .reading-card {
+    height: 43dvh;
+    max-height: 43dvh;
+    padding: 11px 14px 11px;
   }
   .chat-bubble {
     font-size: 13.5px;

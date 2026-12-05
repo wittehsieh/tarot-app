@@ -568,8 +568,12 @@ function waitActiveRun(runId, ms) {
 }
 
 function resetBlackCurtain() {
+  document.body.classList.remove('stage7-black-seed');
   if (stageBlackCurtainEl) {
-    stageBlackCurtainEl.classList.remove('active');
+    stageBlackCurtainEl.classList.remove('active', 'instant-release');
+  }
+  if (readingPanel) {
+    readingPanel.classList.remove('from-black-hidden');
   }
 }
 
@@ -578,12 +582,12 @@ let activeZoomSlotIdx = -1;
 let isZoomAnimating = false;
 let zoomCloseTimer = null;
 
-// 各牌陣於對話框頂端面板中的 2D 真實幾何配置（百分比座標 + 引導連線 + 專屬高度零壓縮）
+// 各牌陣於下半部對話框頂端面板中的 2D 精巧幾何配置（百分比座標 + 引導連線 + 零壓縮比例）
 const SPREAD_2D_LAYOUTS = {
   time_flow_3: {
-    boardH: 114,
-    cardW: 40,
-    cardH: 68,
+    boardH: 96,
+    cardW: 35,
+    cardH: 58,
     coords: [
       { x: 18, y: 50 },
       { x: 50, y: 50 },
@@ -595,13 +599,13 @@ const SPREAD_2D_LAYOUTS = {
     ]
   },
   mind_body_spirit_3: {
-    boardH: 178,
-    cardW: 35,
-    cardH: 56,
+    boardH: 138,
+    cardW: 31,
+    cardH: 50,
     coords: [
-      { x: 24, y: 74 },
-      { x: 76, y: 74 },
-      { x: 50, y: 26 }
+      { x: 24, y: 73 },
+      { x: 76, y: 73 },
+      { x: 50, y: 27 }
     ],
     edges: [
       [0, 1],
@@ -610,14 +614,14 @@ const SPREAD_2D_LAYOUTS = {
     ]
   },
   four_elements_4: {
-    boardH: 194,
-    cardW: 33,
-    cardH: 55,
+    boardH: 148,
+    cardW: 29,
+    cardH: 48,
     coords: [
-      { x: 50, y: 23 },
+      { x: 50, y: 24 },
       { x: 18, y: 50 },
       { x: 82, y: 50 },
-      { x: 50, y: 77 }
+      { x: 50, y: 76 }
     ],
     edges: [
       [0, 1],
@@ -629,14 +633,14 @@ const SPREAD_2D_LAYOUTS = {
     ]
   },
   relationship_mirror_4: {
-    boardH: 182,
-    cardW: 34,
-    cardH: 56,
+    boardH: 140,
+    cardW: 30,
+    cardH: 49,
     coords: [
-      { x: 27, y: 25 },
-      { x: 73, y: 25 },
-      { x: 27, y: 75 },
-      { x: 73, y: 75 }
+      { x: 27, y: 26 },
+      { x: 73, y: 26 },
+      { x: 27, y: 74 },
+      { x: 73, y: 74 }
     ],
     edges: [
       [0, 1],
@@ -646,15 +650,15 @@ const SPREAD_2D_LAYOUTS = {
     ]
   },
   two_paths_5: {
-    boardH: 194,
-    cardW: 33,
-    cardH: 54,
+    boardH: 150,
+    cardW: 29,
+    cardH: 47,
     coords: [
-      { x: 50, y: 76.5 },
+      { x: 50, y: 76 },
       { x: 32, y: 50 },
       { x: 68, y: 50 },
-      { x: 15, y: 23.5 },
-      { x: 85, y: 23.5 }
+      { x: 15, y: 24 },
+      { x: 85, y: 24 }
     ],
     edges: [
       [0, 1],
@@ -924,7 +928,16 @@ function scrollChatToBottom() {
 
 function setSorayaUiState(mode, dimBackground = false) {
   sorayaStage.setState(mode);
-  document.body.classList.toggle('soraya-contemplating', Boolean(mode === 'THINKING' && dimBackground));
+  const shouldDim = Boolean(mode === 'THINKING' && dimBackground);
+  document.body.classList.toggle('soraya-contemplating', shouldDim);
+
+  if (flow.stage !== FLOW_STAGES.FULL_READING) {
+    if (shouldDim) {
+      sorayaStage.setStageLighting({ charLit: 0.95, bgLit: 0.44 });
+    } else {
+      sorayaStage.setStageLighting({ charLit: 1.0, bgLit: 1.0 });
+    }
+  }
 
   if (mode === 'THINKING') {
     sorayaStatusDot.classList.add('thinking');
@@ -999,6 +1012,7 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   consultMessagesEl.innerHTML = '';
 
   setSorayaUiState('IDLE', false);
+  sorayaStage.setStageLighting({ charLit: 1.0, bgLit: 1.0, immediate: true });
   sorayaStage.setActive(true);
 
   if (keepLoadingStage) {
@@ -1353,14 +1367,12 @@ function startReadingStreamInto(containerEl, sections, runId) {
 }
 
 /**
- * 逐字打出索拉雅看著牌陣準備閉眼沉思的過場台詞，並在台詞中段自然進入「閉眼＋背景微暗」狀態
+ * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐字浮現她的沉思過場話語（絕不中途睜眼或閃亮）
  */
-function typewriteReadingContemplationBubble(prefaceEl, fullText, runId, onEnterDeepThink) {
+function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
   return new Promise((resolve) => {
     const chars = Array.from(fullText);
     let idx = 0;
-    let enteredThink = false;
-    setSorayaUiState('SPEAKING', false);
 
     const timer = flow.setInterval(() => {
       if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
@@ -1371,17 +1383,8 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId, onEnter
       idx += 2;
       prefaceEl.textContent = chars.slice(0, idx).join('');
 
-      // 說到「先給我一點時間閉上眼…」時同步輕闔雙眼並壓暗背景燭影
-      if (!enteredThink && idx >= 12) {
-        enteredThink = true;
-        if (typeof onEnterDeepThink === 'function') onEnterDeepThink();
-      }
-
       if (idx >= chars.length) {
         flow.clearInterval(timer);
-        if (!enteredThink && typeof onEnterDeepThink === 'function') {
-          onEnterDeepThink();
-        }
         resolve(true);
       }
     }, 28);
@@ -1389,28 +1392,31 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId, onEnter
 }
 
 /**
- * 階段 7：完整結果解析
- * 1) 先在對話框頂端顯示真實牌陣（可隨時點擊任一張牌拿近查看牌位意義）
- * 2) 索拉雅於牌陣下方說出沉思台詞，同時閉上雙眼、背景微暗，並同步等待後端 API 與 2 秒靜心感受
- * 3) 結果就緒後，索拉雅睜開雙眼、背景恢復溫暖亮度，完整解析結果由下方順暢展開
+ * 階段 7：完整結果解析（對話框嚴格位於畫面下半部，不遮擋上半部索拉雅）
+ * 1) 從全黑揭開時：燭光先將閉著眼的索拉雅慢慢點亮，隨後背景僅浮現至微暗（絕不先全亮再變暗）
+ * 2) 下半部對話框浮現並先顯示頂端真實牌陣，接著出現索拉雅沉思台詞，維持閉眼微暗等待 2 秒（與 API 回應）
+ * 3) 結果出來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，完整解析結果往下出現
  */
-async function enterStage7FullReading(startSequenceAfterMs = 180) {
+async function enterStage7FullReading() {
   const runId = flow.runId;
   forceResetSpreadCardZoom();
 
   flow.transitionTo(FLOW_STAGES.FULL_READING);
+  document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
   consultPanel.classList.add('hidden');
+  readingPanel.classList.add('from-black-hidden');
   readingPanel.classList.remove('hidden');
 
-  setSorayaUiState('IDLE', false);
-  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-  if (readingStatusText) readingStatusText.textContent = '凝視牌陣中';
+  if (readingStatusDot) readingStatusDot.classList.add('thinking');
+  if (readingStatusText) readingStatusText.textContent = '閉眼感受牌陣中…';
 
+  // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
   sorayaStage.setActive(true);
   sorayaStage.resize();
-  sorayaStage.update(0.016, performance.now());
+  sorayaStage.beginSpotlightFromBlackContemplation();
+  sorayaStage.update(0.0001, performance.now());
 
-  // 1) 先顯示牌陣於對話框最上方
+  // 1) 先準備好對話框最上方的互動牌陣
   readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
   renderInteractiveSpreadBoard();
   isReadingStreamComplete = false;
@@ -1424,12 +1430,18 @@ async function enterStage7FullReading(startSequenceAfterMs = 180) {
     drawnItems: theater.drawnItems
   });
 
-  if (startSequenceAfterMs > 0) {
-    const ok = await waitActiveRun(runId, startSequenceAfterMs);
-    if (!ok || flow.stage !== FLOW_STAGES.FULL_READING) return;
-  }
+  // 讓頂端門楣與下半部牌陣對話框隨人物燭光緩緩浮現
+  const seedOk = await waitActiveRun(runId, 340);
+  if (!seedOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
+  document.body.classList.remove('stage7-black-seed');
+  void readingPanel.offsetWidth;
+  readingPanel.classList.remove('from-black-hidden');
 
-  // 2) 索拉雅對話出現在牌陣下方，並閉上雙眼、背景微暗專心感受牌陣
+  // 待人物已被燭光柔和點亮、下半部牌陣框浮現就緒後，出現索拉雅的沉思台詞
+  const revealOk = await waitActiveRun(runId, 680);
+  if (!revealOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
+
+  // 2) 索拉雅對話出現在牌陣下方（全程保持閉眼＋背景微暗）
   const prefaceBubble = document.createElement('div');
   prefaceBubble.className = 'chat-bubble assistant reading-preface-bubble';
   readingContentEl.appendChild(prefaceBubble);
@@ -1438,12 +1450,7 @@ async function enterStage7FullReading(startSequenceAfterMs = 180) {
   const typedOk = await typewriteReadingContemplationBubble(
     prefaceBubble,
     contemplationLine,
-    runId,
-    () => {
-      setSorayaUiState('THINKING', true);
-      if (readingStatusDot) readingStatusDot.classList.add('thinking');
-      if (readingStatusText) readingStatusText.textContent = '閉眼感受牌陣中…';
-    }
+    runId
   );
   if (!typedOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
 
@@ -1475,8 +1482,9 @@ async function enterStage7FullReading(startSequenceAfterMs = 180) {
     waitHintEl.parentNode.removeChild(waitHintEl);
   }
 
-  // 3) 結果出來後：索拉雅睜開雙眼、背景恢復溫暖亮度，完整解析結果往下出現
-  setSorayaUiState('SPEAKING', false);
+  // 3) 結果出來後：索拉雅睜開雙眼、背景平滑恢復溫暖全亮，完整解析結果往下出現
+  document.body.classList.remove('soraya-contemplating');
+  sorayaStage.awakenToFullBrightness('SPEAKING');
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');
   if (readingStatusText) readingStatusText.textContent = '溫柔解讀中';
 
@@ -1485,32 +1493,43 @@ async function enterStage7FullReading(startSequenceAfterMs = 180) {
   readingContentEl.appendChild(sectionsFlowEl);
 
   startReadingStreamInto(sectionsFlowEl, readingRes.sections, runId);
+
+  // 若使用者尚未主動捲動，輕柔往下帶出一點點讓剛浮現的「✦ 核心總結」標題自然露面，同時仍可隨時往上滑看牌陣
+  flow.setTimeout(() => {
+    if (readingScrollEl && readingScrollEl.scrollTop < 16) {
+      const targetTop = Math.max(0, Math.min(84, prefaceBubble.offsetTop - 8));
+      readingScrollEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
+  }, 120);
 }
 
 /**
- * 階段 6 結束轉入階段 7：Fade Out 成純黑 -> 幕後切換至階段 7 並先擺好頂端牌陣 -> Fade In 展開沉思與解說
+ * 階段 6 結束轉入階段 7：
+ * 1) 先 Fade Out 成純黑 (0.68s)
+ * 2) 全黑瞬間切換至階段 7 舞台（此時舞台本身也是純黑 0 亮度），立即卸下黑幕交由舞台著色器「先把人慢慢點亮、背景浮現至微暗」
  */
 function transitionStage6ToStage7WithBlackFade() {
   const runId = flow.runId;
   resetBlackCurtain();
   if (!stageBlackCurtainEl) {
-    enterStage7FullReading(120);
+    enterStage7FullReading();
     return;
   }
 
-  // 1) 先淡出成純黑 (0.68s)
   stageBlackCurtainEl.classList.add('active');
 
-  // 2) 全黑狀態下無縫切換至階段 7（先顯示頂端牌陣，索拉雅張眼凝視）
   flow.setTimeout(() => {
     if (!flow.isActiveRun(runId)) return;
-    // 待黑幕拉開讓玩家先看清頂端牌陣與索拉雅後 (約 760ms)，再浮現索拉雅沉思台詞並閉眼微暗等待 2 秒
-    enterStage7FullReading(760);
+    enterStage7FullReading();
 
+    // 舞台首幀已是純黑，平順交棒給 WebGL 燭光漸亮索拉雅
+    stageBlackCurtainEl.classList.add('instant-release');
+    stageBlackCurtainEl.classList.remove('active');
     flow.setTimeout(() => {
-      if (!flow.isActiveRun(runId)) return;
-      stageBlackCurtainEl.classList.remove('active');
-    }, 150);
+      if (stageBlackCurtainEl) {
+        stageBlackCurtainEl.classList.remove('instant-release');
+      }
+    }, 240);
   }, 700);
 }
 
