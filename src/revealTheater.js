@@ -527,15 +527,15 @@ export class RevealTheater {
     }
 
     if (this.stage === 'INTRO_DIM') {
-      // 三段式依序呈現 (共 2.18s)：
-      // 1) 0.00 ~ 0.96s：畫面變暗＋聚光燈亮起，抽出的卡牌落入桌面牌陣位置並完全就定位
-      // 2) 1.00 ~ 1.46s：卡牌就定位後，金色矩形框才在卡牌周圍浮現出來
-      // 3) 1.42 ~ 1.88s：金框浮現後，框下方的牌位意義大字才柔和顯現，停頓片刻後進入逐張翻牌
+      // 三段式柔和依序呈現 (共 3.12s)：
+      // 1) 0.00 ~ 0.98s：畫面變暗＋聚光燈亮起，抽出的卡牌落入桌面牌陣位置並完全就定位
+      // 2) 1.06 ~ 2.02s：卡牌穩穩落定後，金色矩形框以餘弦 S 曲線緩緩溫潤浮現
+      // 3) 1.72 ~ 2.68s：接著框下方的牌位意義大字再緩慢柔和顯影，靜置片刻後進入逐張翻牌
       this.stageTimer += clampedDt;
       const t = this.stageTimer;
-      const totalDur = 2.18;
-      const settleDur = 0.96;
-      const dimEase = easeInOutCubic(clamp(t / 0.85, 0, 1));
+      const totalDur = 3.12;
+      const settleDur = 0.98;
+      const dimEase = easeInOutCubic(clamp(t / 0.90, 0, 1));
 
       this.dimFactor = dimEase;
       this.applyLighting(this.dimFactor, 0);
@@ -545,7 +545,7 @@ export class RevealTheater {
       const cardRawT = clamp(t / settleDur, 0, 1);
       for (let i = 0; i < n; i++) {
         const item = this.drawnItems[i];
-        // 依牌位順序帶微時間差從上方滑入中央牌陣，於 0.96s 前全數穩穩落定
+        // 依牌位順序帶微時間差從上方滑入中央牌陣，於 0.98s 前全數穩穩落定
         const stagger = n > 1 ? (i / (n - 1)) * 0.24 : 0;
         const localRaw = clamp((cardRawT - stagger * 0.8) / (1 - stagger * 0.8), 0, 1);
         const easeT = easeOutCubic(localRaw);
@@ -566,9 +566,12 @@ export class RevealTheater {
         item.shadow.rotation.y = item.introFromYaw;
       }
 
-      const frameIntroAlpha = easeOutCubic(clamp((t - 1.00) / 0.46, 0, 1));
-      const labelIntroAlpha = easeOutCubic(clamp((t - 1.42) / 0.46, 0, 1));
-      this.updateSlotFramesAndLabels3D(frameIntroAlpha, labelIntroAlpha);
+      const frameU = clamp((t - 1.06) / 0.96, 0, 1);
+      const labelU = clamp((t - 1.72) / 0.96, 0, 1);
+      // 採用零初速、零末速的餘弦 S 緩動，讓金框與文字如燭光顯影般溫柔漸現
+      const frameIntroAlpha = 0.5 - 0.5 * Math.cos(frameU * Math.PI);
+      const labelIntroAlpha = 0.5 - 0.5 * Math.cos(labelU * Math.PI);
+      this.updateSlotFramesAndLabels3D(frameIntroAlpha, labelIntroAlpha, 1 - labelIntroAlpha);
 
       if (t >= totalDur) {
         this.stage = 'SEQUENTIAL_FLIP';
@@ -732,26 +735,25 @@ export class RevealTheater {
     item.revealed = true;
   }
 
-  updateSlotFramesAndLabels3D(frameAlpha = 1, labelAlpha = frameAlpha) {
+  updateSlotFramesAndLabels3D(frameAlpha = 1, labelAlpha = frameAlpha, labelRiseOffset = 0) {
     for (let i = 0; i < this.drawnItems.length; i++) {
       const item = this.drawnItems[i];
-      if (frameAlpha <= 0.008) {
+      if (frameAlpha <= 0.005) {
         item.frameMesh.visible = false;
         item.frameMat.opacity = 0;
       } else {
         item.frameMesh.visible = true;
         item.frameMesh.position.set(item.spreadX, 0.0045, item.spreadZ);
-        // 金框浮現時帶極細膩的 0.97 -> 1.00 凝聚感
-        const fScale = item.spreadScale * (0.97 + 0.03 * Math.min(1, frameAlpha));
-        item.frameMesh.scale.setScalar(fScale);
+        item.frameMesh.scale.setScalar(item.spreadScale);
         item.frameMat.opacity = frameAlpha;
       }
 
-      if (labelAlpha <= 0.008) {
+      if (labelAlpha <= 0.005) {
         item.labelMesh.visible = false;
         item.labelMat.opacity = 0;
       } else {
-        const labelOffsetZ = (SLOT_FRAME_L * 0.5 + 0.24) * item.spreadScale;
+        const labelOffsetZ =
+          (SLOT_FRAME_L * 0.5 + 0.24 + labelRiseOffset * 0.045) * item.spreadScale;
         item.labelMesh.visible = true;
         item.labelMesh.position.set(item.spreadX, 0.0058, item.spreadZ + labelOffsetZ);
         item.labelMesh.scale.setScalar(item.spreadScale);
