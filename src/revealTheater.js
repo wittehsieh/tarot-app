@@ -823,7 +823,7 @@ export class RevealTheater {
       item.labelMat.opacity = 0;
     } else {
       const labelOffsetZ =
-        (SLOT_FRAME_L * 0.5 + 0.24 + labelRiseOffset * 0.04) * item.spreadScale;
+        (SLOT_FRAME_L * 0.5 + 0.195 + labelRiseOffset * 0.04) * item.spreadScale;
       item.labelMesh.visible = true;
       item.labelMesh.position.set(item.spreadX, 0.0058, item.spreadZ + labelOffsetZ);
       item.labelMesh.scale.setScalar(item.spreadScale);
@@ -926,7 +926,7 @@ function createGoldenSlotFrameTexture() {
 }
 
 /**
- * 繪製金色矩形框正下方的牌位意義大字（字體加大加粗，手機螢幕一眼清晰可讀，不寫牌名）
+ * 繪製金色矩形框正下方的牌位意義大字（純文字無底色無邊框，手機螢幕清晰易讀）
  */
 function drawSlotLabelCanvas(canvas, roleText) {
   const ctx = canvas.getContext('2d');
@@ -941,29 +941,12 @@ function drawSlotLabelCanvas(canvas, roleText) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // 深色絲絨圓角底襯＋細緻淡金邊，讓放大後的字體在手機暗場下對比鮮明清晰
-  const textW = ctx.measureText(roleText).width;
-  const pillW = clamp(textW + 84, 240, w - 16);
-  const pillH = 128;
-  const px = (w - pillW) * 0.5;
-  const py = (h - pillH) * 0.5;
-
-  ctx.save();
-  ctx.beginPath();
-  traceRoundedRect(ctx, px, py, pillW, pillH, 26);
-  ctx.fillStyle = 'rgba(10, 7, 20, 0.86)';
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(226, 186, 108, 0.48)';
-  ctx.stroke();
-  ctx.restore();
-
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.96)';
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
   ctx.fillStyle = '#ffebb8';
-  ctx.fillText(roleText, w * 0.5, h * 0.5 + 3);
+  ctx.fillText(roleText, w * 0.5, h * 0.5 + 2);
   ctx.restore();
 }
 
