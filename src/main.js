@@ -1290,7 +1290,7 @@ async function enterStage7FullReading() {
   readingPanel.classList.remove('hidden');
 
   if (readingStatusDot) readingStatusDot.classList.add('thinking');
-  if (readingStatusText) readingStatusText.textContent = '閉眼思考牌陣中…';
+  if (readingStatusText) readingStatusText.textContent = '靜心思考中…';
 
   // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
   sorayaStage.setActive(true);
@@ -1336,7 +1336,7 @@ async function enterStage7FullReading() {
   // 顯示柔和呼吸感應列，維持閉眼微暗沉思至少滿 2 秒（若真實 API 超過 2 秒則自然等待至回應抵達）
   const waitHintEl = document.createElement('div');
   waitHintEl.className = 'reading-thinking-wait';
-  waitHintEl.textContent = '✦ 索拉雅正閉眼思考牌陣脈絡… ✦';
+  waitHintEl.textContent = '✦ 索拉雅正靜心梳理牌意中… ✦';
   readingContentEl.appendChild(waitHintEl);
   if (!userTouchedReadingBox && readingScrollEl) {
     readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
