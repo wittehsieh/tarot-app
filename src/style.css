@@ -601,6 +601,92 @@ body.stage7-black-seed .sanctuary-top-crest {
   font-style: italic;
 }
 
+/* 測試版：索拉雅開場提問後直接浮現的 10 大牌陣快速選擇列表 */
+.spread-quick-picker {
+  width: 100%;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: readingRevealFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spread-quick-header {
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: rgba(242, 214, 156, 0.88);
+  padding: 2px 4px 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+.spread-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spread-quick-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(20, 14, 31, 0.92) 0%, rgba(33, 21, 28, 0.88) 100%);
+  border: 1px solid rgba(214, 170, 88, 0.38);
+  border-left: 3px solid #e0b058;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 186, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.5);
+  color: #faeed5;
+  font-family: var(--font-serif);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.spread-quick-item:hover {
+  border-color: rgba(248, 210, 128, 0.78);
+  background: linear-gradient(135deg, rgba(32, 22, 46, 0.95) 0%, rgba(48, 31, 38, 0.92) 100%);
+}
+
+.spread-quick-item:active {
+  transform: scale(0.985);
+}
+
+.spread-quick-item .sq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spread-quick-item .sq-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff6df;
+  letter-spacing: 0.05em;
+}
+
+.spread-quick-item .sq-count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffe3a2;
+  padding: 1px 7px;
+  border-radius: 2px;
+  background: rgba(196, 146, 62, 0.24);
+  border: 1px solid rgba(232, 188, 102, 0.48);
+}
+
+.spread-quick-item .sq-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(238, 218, 182, 0.8);
+}
+
 /* ==================== 凹雕鑲金輸入槽與 24K 鍛敲金箔按鈕 ==================== */
 .chat-input-bar {
   display: flex;
@@ -973,6 +1059,24 @@ body.stage7-black-seed .sanctuary-top-crest {
   border: 1px solid rgba(214, 172, 92, 0.28);
   user-select: text;
   -webkit-user-select: text;
+}
+
+.book-concerns-wrap {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.book-concern-chip {
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: rgba(236, 212, 166, 0.82);
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: rgba(22, 15, 34, 0.55);
+  border-left: 2px solid rgba(218, 174, 92, 0.55);
 }
 
 .book-chapter-heading {

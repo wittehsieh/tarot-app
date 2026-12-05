@@ -599,6 +599,195 @@ function buildCrystallizedQuestion(userTexts, ctx, spreadId) {
 }
 
 /**
+ * 依據對話脈絡與選定牌陣推導「問題分類」、「使用者潛在疑慮清單」與「當下情緒基調」
+ */
+function inferQuestionMetaAndConcerns(ctx, spreadId) {
+  const CATEGORY_BY_SPREAD = {
+    single_guidance_1: 'daily',
+    time_flow_3: 'timeline',
+    mind_body_spirit_3: 'inner',
+    four_elements_4: 'holistic',
+    relationship_mirror_4: 'relationship',
+    two_paths_5: 'choice',
+    shadow_work_5: 'shadow',
+    horseshoe_7: 'breakthrough',
+    venus_love_8: 'deep_love',
+    celtic_cross_10: 'life_crossroads'
+  };
+
+  const questionCategory = CATEGORY_BY_SPREAD[spreadId] || 'timeline';
+  const concerns = [];
+  let emotionalTone = '帶著期待與謹慎，希望透過牌面釐清方向';
+
+  if (spreadId === 'two_paths_5' || ctx.hasChoice) {
+    concerns.push('擔心選錯方向會帶來後悔或承擔預期外的代價');
+    concerns.push('不清楚兩條路在實際執行過程中的真實阻力與長遠收穫');
+    emotionalTone = '站在兩難路口反覆權衡，渴望看清利弊後安心下決定';
+  } else if (spreadId === 'venus_love_8' || ctx.isDeepRomance) {
+    concerns.push('不確定對方表面態度背後真正的想法與在乎程度');
+    concerns.push('害怕繼續投入會再次受傷，卻又放不下彼此之間的羈絆');
+    emotionalTone = '情感牽掛深切，在期待靠近與自我保護之間拉扯';
+  } else if (spreadId === 'relationship_mirror_4' || ctx.isTwoPersonInteraction) {
+    concerns.push('不確定雙方認知與期待是否對等，擔心溝通產生誤解');
+    concerns.push('想找出橫在兩人之間的關鍵卡點與合適的互動距離');
+    emotionalTone = '在意彼此關係動態，希望能找到舒服對頻的相處方式';
+  } else if (spreadId === 'shadow_work_5' || ctx.isShadowLoop) {
+    concerns.push('困擾於自己為何總在相似的情境或關係模式裡重複打轉');
+    concerns.push('習慣以堅強或討好的外在面具應對，卻忽略了心底真實的不安');
+    emotionalTone = '渴望誠實面對內在脆弱，尋求深層療癒與自我突破';
+  } else if (spreadId === 'horseshoe_7' || ctx.isStuckComplexProblem) {
+    concerns.push('事情停滯卡關已久，擔心背後有自己沒察覺的盲點或外在變數');
+    concerns.push('迫切需要具體可執行的突破行動，而非空泛的安慰');
+    emotionalTone = '面對長期瓶頸感到焦灼悶滯，期盼找到破局轉機';
+  } else if (spreadId === 'celtic_cross_10' || ctx.isMajorCrossroads) {
+    concerns.push('外在環境壓力與內心長遠理想交織，不確定全局最終會走向何處');
+    concerns.push('希望同時看清潛意識深層顧慮與眼前最關鍵的交錯挑戰');
+    emotionalTone = '身處重要人生轉折點，慎重尋求全方位的深度指引';
+  } else if (spreadId === 'mind_body_spirit_3' || ctx.hasInner) {
+    concerns.push('頭腦的理性判斷與內心真實情緒互相拉扯，造成持續內耗');
+    concerns.push('一時找不到讓自己重新安定下來、恢復動力的重心');
+    emotionalTone = '略帶疲憊與迷惘，需要溫柔梳理內在思緒與感受';
+  } else if (spreadId === 'four_elements_4' || ctx.hasHolistic) {
+    concerns.push('擔心計畫或現況在行動力、人際、策略或現實資源上有顧此失彼的短板');
+    concerns.push('希望確認落地執行時最需要補強的環節');
+    emotionalTone = '務實審慎，希望能全面盤點各維度條件並穩健推進';
+  } else if (spreadId === 'single_guidance_1') {
+    concerns.push('想把握當下最順流的心態與行動節奏');
+    concerns.push('留意眼前容易忽略的細節或需要避開的盲點');
+    emotionalTone = '平靜專注，尋求當下最精準的一句核心提醒';
+  } else {
+    concerns.push('不確定目前的局勢接下來會如何自然演變');
+    concerns.push('想釐清過去累積的成因如何影響當下，以便提前做好準備');
+    emotionalTone = '希望順著時間脈絡看清事情全貌，踏實掌握下一步';
+  }
+
+  return { questionCategory, userConcerns: concerns, emotionalTone };
+}
+
+/**
+ * 建立標準「AI 問診 ➔ 抽牌與解牌階段」交接資料契約 (DrawSessionBrief)
+ */
+export function buildDrawSessionBrief({
+  coreQuestion,
+  questionCategory = 'timeline',
+  userConcerns = [],
+  emotionalTone = '',
+  spreadId,
+  spreadReason = ''
+}) {
+  const spread = findSpreadById(spreadId);
+  const cleanCore = (coreQuestion || '').trim() || `關於「${spread.name}」的核心指引為何？`;
+  const normalizedConcerns =
+    Array.isArray(userConcerns) && userConcerns.length > 0
+      ? userConcerns
+      : ['釐清目前處境的核心盲點', '確認接下來最合適的心態與行動方向'];
+
+  return {
+    coreQuestion: cleanCore,
+    questionCategory,
+    userConcerns: normalizedConcerns,
+    emotionalTone: emotionalTone || '靜心專注，期待透過牌面獲得清晰方向',
+    spreadId: spread.id,
+    spreadName: spread.name,
+    spreadReason: spreadReason || spread.desc,
+    slotFocusMap: spread.slots.map((slot, idx) => ({
+      slotIndex: idx,
+      slotLabel: slot.label,
+      readingFocus: `${slot.hint}（回應核心提問：${cleanCore.replace(/[？?]+$/, '')}）`
+    }))
+  };
+}
+
+/**
+ * 「直接抽牌」專用交接資料：固定採用「單張指引牌陣 (single_guidance_1)」抽取今日運勢與最需要注意的事
+ */
+export function buildDailyGuidanceDrawBrief() {
+  return buildDrawSessionBrief({
+    coreQuestion: '今日整體運勢與當下最需要注意的事為何？',
+    questionCategory: 'daily',
+    userConcerns: [
+      '今日整體能量走向與適合把握的順流機會',
+      '今天在人際、工作或情緒上最需要留意的細節與提醒'
+    ],
+    emotionalTone: '平靜開放，準備迎接今日的運勢提醒與心態定錨',
+    spreadId: 'single_guidance_1',
+    spreadReason: '以單張指引聚焦今日整體能量流動，點出今天最值得留意的關鍵提醒。'
+  });
+}
+
+/**
+ * 測試版快速選取任意牌陣時的交接資料產生器（若使用者已輸入問題則保留問題，否則自動帶入對應主題提問）
+ */
+export function buildQuickSpreadDrawBrief(spreadId, rawUserText = '') {
+  const trimmed = (rawUserText || '').trim();
+  if (!trimmed && spreadId === 'single_guidance_1') {
+    return buildDailyGuidanceDrawBrief();
+  }
+
+  const spread = findSpreadById(spreadId);
+  const DEFAULT_QUESTIONS_BY_SPREAD = {
+    single_guidance_1: '今日整體運勢與當下最需要注意的事為何？',
+    time_flow_3: '目前心中掛念的這件事，過去成因、當下處境與接下來發展走向為何？',
+    mind_body_spirit_3: '面對近期的狀態，我目前的理性盲點、內心真實感受與靈性調適指引為何？',
+    four_elements_4: '針對近期關注的計畫與生活，在行動、情感、思維與現實四個面向的平衡指引為何？',
+    relationship_mirror_4: '在這段關係與互動中，我與對方目前的狀態、彼此課題與未來走向為何？',
+    two_paths_5: '面對眼前的選項 A 與選項 B，兩條路各自會經歷什麼樣的過程與結果？',
+    shadow_work_5: '面對反覆出現的內在卡點，我的外在面具、內在陰影、核心課題與成長路徑為何？',
+    horseshoe_7: '針對目前卡關的處境，背後的隱藏因素、主要阻礙、外在環境與具體破局行動為何？',
+    venus_love_8: '在這段深層感情裡，雙方的真心、互動影響、潛意識課題與接下來的感情指引為何？',
+    celtic_cross_10: '面對現階段的重要人生課題，從當下交錯挑戰、潛意識根源到外在環境與最終結果的全局脈絡為何？'
+  };
+
+  const ctx = analyzeDialogueContext(trimmed ? [trimmed] : []);
+  const coreQuestion = trimmed
+    ? buildCrystallizedQuestion([trimmed], ctx, spread.id)
+    : DEFAULT_QUESTIONS_BY_SPREAD[spread.id] || `透過「${spread.name}」探索當下的核心指引為何？`;
+  const { questionCategory, userConcerns, emotionalTone } = inferQuestionMetaAndConcerns(
+    ctx,
+    spread.id
+  );
+  const { reason } = selectBestSpread({ ...ctx, explicitSpreadId: spread.id });
+
+  return buildDrawSessionBrief({
+    coreQuestion,
+    questionCategory,
+    userConcerns,
+    emotionalTone,
+    spreadId: spread.id,
+    spreadReason: reason
+  });
+}
+
+/**
+ * 建立「抽牌翻牌完成 ➔ 送交 AI 深度解牌」的標準請求結構 (ReadingRequestPayload)
+ */
+export function buildReadingRequestPayload({ drawBrief, spread, drawnItems }) {
+  const activeSpread = spread || findSpreadById(drawBrief?.spreadId);
+  const effectiveBrief =
+    drawBrief ||
+    buildQuickSpreadDrawBrief(activeSpread.id, '');
+
+  return {
+    drawBrief: effectiveBrief,
+    drawnCards: drawnItems.map((item, idx) => ({
+      slotIndex: idx,
+      slotLabel: item.slot.label,
+      slotHint: item.slot.hint,
+      readingFocus:
+        effectiveBrief.slotFocusMap?.[idx]?.readingFocus || item.slot.hint,
+      cardId: item.deckCard.id,
+      cardEnName: item.deckCard.enName,
+      cardZhName: item.deckCard.zhName,
+      orientation: item.isCrossed
+        ? 'crossed'
+        : item.isReversed
+          ? 'reversed'
+          : 'upright'
+    }))
+  };
+}
+
+/**
  * 回傳單張抽中卡牌於當前牌陣指定位置中的完整意義說明
  */
 export function getCardInSpreadMeaningZh(item, slotIdx) {
@@ -626,7 +815,7 @@ export function getCardInSpreadMeaningZh(item, slotIdx) {
 }
 
 /**
- * 階段一：索拉雅純文字問診與牌陣推薦（離線智慧引擎，遵循 tarot-divination Skill）
+ * 階段一：索拉雅純文字問診與牌陣推薦（離線智慧引擎，遵循 tarot-divination Skill 交接資料契約）
  * @param {Array<{role: 'assistant'|'user', text: string}>} messages
  */
 export async function sorayaConsult(messages) {
@@ -695,16 +884,29 @@ export async function sorayaConsult(messages) {
       status: 'clarifying',
       reply,
       missingAspects: ['context_or_focus'],
+      drawBrief: null,
       crystallizedQuestion: null,
       recommendedSpreadId: null,
       spreadReason: null
     };
   }
 
-  // 問題已明確（或滿 3 輪由索拉雅溫柔協助收斂定題）
+  // 問題已明確（或滿 3 輪由索拉雅溫柔協助收斂定題）：建立標準 DrawSessionBrief 交接物件
   const { spreadId, reason } = selectBestSpread(ctx);
   const spread = findSpreadById(spreadId);
   const crystallizedQuestion = buildCrystallizedQuestion(userTexts, ctx, spreadId);
+  const { questionCategory, userConcerns, emotionalTone } = inferQuestionMetaAndConcerns(
+    ctx,
+    spread.id
+  );
+  const drawBrief = buildDrawSessionBrief({
+    coreQuestion: crystallizedQuestion,
+    questionCategory,
+    userConcerns,
+    emotionalTone,
+    spreadId: spread.id,
+    spreadReason: reason
+  });
 
   const reply =
     ctx.turnCount === 1
@@ -715,18 +917,29 @@ export async function sorayaConsult(messages) {
     status: 'ready',
     reply,
     missingAspects: [],
-    crystallizedQuestion,
-    recommendedSpreadId: spread.id,
-    spreadName: spread.name,
-    spreadReason: reason
+    drawBrief,
+    crystallizedQuestion: drawBrief.coreQuestion,
+    recommendedSpreadId: drawBrief.spreadId,
+    spreadName: drawBrief.spreadName,
+    spreadReason: drawBrief.spreadReason
   };
 }
 
 /**
  * 階段七：產生索拉雅解牌內容（目前以擬真本地資料呈現，後續可直接替換為真實 LLM API）
  */
-export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawnItems }) {
-  const cleanQ = (crystallizedQuestion || '').replace(/[？?]+$/g, '').trim();
+export function buildMockAiReadingSections({
+  drawBrief,
+  crystallizedQuestion,
+  spread,
+  drawnItems
+}) {
+  const effectiveBrief =
+    drawBrief ||
+    buildQuickSpreadDrawBrief(spread.id, crystallizedQuestion || '');
+  const coreQ = effectiveBrief.coreQuestion || crystallizedQuestion || '';
+  const cleanQ = coreQ.replace(/[？?]+$/g, '').trim();
+  const concerns = effectiveBrief.userConcerns || [];
   const reversedCount = drawnItems.filter((it) => it.isReversed).length;
   const majorCount = drawnItems.filter((it) => it.deckCard.id.startsWith('major_')).length;
 
@@ -739,8 +952,8 @@ export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawn
   let energyPreface = '';
   if (drawnItems.length === 1) {
     energyPreface = firstItem.deckCard.id.startsWith('major_')
-      ? '這張大阿爾克那直接點出了當下最關鍵的心態核心。'
-      : '這張牌精準映照出你此刻最值得留意的日常細節與行動節奏。';
+      ? '這張大阿爾克那直接點出了今天最核心的能量主題。'
+      : '這張牌細膩映照出今天日常節奏裡最值得留意的關鍵細節。';
   } else if (majorCount >= Math.max(2, Math.ceil(drawnItems.length * 0.35))) {
     energyPreface = `這次牌陣中出現了 ${majorCount} 張大阿爾克那，代表這件事正觸動你生命裡相當重要的轉折。`;
   } else if (reversedCount > drawnItems.length / 2) {
@@ -750,7 +963,13 @@ export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawn
     energyPreface = '整組牌的流動相當清晰，事情的脈絡其實比你原本擔心的更有跡可循。';
   }
 
-  const questionLead = cleanQ ? `回到你想問的事——${cleanQ}。` : `從這組「${spread.name}」來看，`;
+  const isDailyDraw = effectiveBrief.questionCategory === 'daily' && drawnItems.length === 1;
+  const questionLead = isDailyDraw
+    ? '先來看看你今天的整體運勢與最需要注意的事。'
+    : cleanQ
+      ? `回到你想問的事——${cleanQ}。`
+      : `從這組「${spread.name}」來看，`;
+
   const summaryBody =
     drawnItems.length === 1
       ? `${questionLead}${energyPreface}落在「${firstItem.slot.label}」的《${firstItem.deckCard.zhName}》（${orientOf(firstItem)}）正輕聲提醒著：${lastMeaning}`
@@ -772,9 +991,18 @@ export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawn
 
   const paragraphs = [];
   if (spread.id === 'single_guidance_1' && drawnItems.length === 1) {
-    paragraphs.push(
-      `單張牌的力量在於純粹聚焦。《${firstItem.deckCard.zhName}》以${orientOf(firstItem)}出現，並不是要你立刻做出劇烈改變，而是邀請你在面對眼前的事時，先校準好自己的呼吸與視角——${meaningOf(firstItem)}`
-    );
+    if (isDailyDraw) {
+      const cautionNote = firstItem.isReversed
+        ? '今天特別要注意別因為一時心急或過度勉強自己而打亂步調，遇到卡頓的地方先停下來深呼吸，留一點彈性給自己。'
+        : '今天只要順著這份穩定的能量推進即可，特別留意別讓瑣碎雜音分散了你原本清晰的專注力。';
+      paragraphs.push(
+        `就今日整體運勢而言，《${firstItem.deckCard.zhName}》（${orientOf(firstItem)}）帶來的主軸是：${meaningOf(firstItem)}${cautionNote}`
+      );
+    } else {
+      paragraphs.push(
+        `單張牌的力量在於純粹聚焦。《${firstItem.deckCard.zhName}》以${orientOf(firstItem)}出現，並不是要你立刻做出劇烈改變，而是邀請你在面對眼前的事時，先校準好自己的呼吸與視角——${meaningOf(firstItem)}`
+      );
+    }
   } else if (spread.id === 'mind_body_spirit_3' && drawnItems.length >= 3) {
     const [mind, heart, spirit] = drawnItems;
     paragraphs.push(
@@ -854,20 +1082,31 @@ export function buildMockAiReadingSections({ crystallizedQuestion, spread, drawn
         ? drawnItems[7]
         : lastItem;
   const adviceMeaning = meaningOf(adviceSourceItem);
-  const adviceBody = `接下來這段時間，不妨把重心放回「${adviceSourceItem.slot.label}」《${adviceSourceItem.deckCard.zhName}》給你的提醒——${adviceMeaning}不用急著在一天之內想通所有答案，先從能讓自己呼吸平穩下來的一小步開始，當心定下來了，方向自然會越來越清楚。`;
+  const concernEcho =
+    !isDailyDraw && concerns.length > 0
+      ? `至於你心裡在意的「${concerns[0]}」，牌面其實已經給了你溫柔的定心丸。`
+      : '';
+  const adviceBody = isDailyDraw
+    ? `今天出門或展開手邊的事情前，把《${adviceSourceItem.deckCard.zhName}》的提醒放在心上——${adviceMeaning}順著自己的步調穩穩前進，今天會是踏實而有收穫的一天。`
+    : `${concernEcho}接下來這段時間，不妨把重心放回「${adviceSourceItem.slot.label}」《${adviceSourceItem.deckCard.zhName}》給你的提醒——${adviceMeaning}不用急著在一天之內想通所有答案，先從能讓自己呼吸平穩下來的一小步開始，當心定下來了，方向自然會越來越清楚。`;
 
   return [
     { title: '✦ 整體脈絡', body: summaryBody },
     { title: '✦ 牌面細節觀察', body: slotDetailsBody },
-    { title: '✦ 牌意串聯', body: paragraphs.join('\n\n') },
+    { title: isDailyDraw ? '✦ 今日運勢與留意事項' : '✦ 牌意串聯', body: paragraphs.join('\n\n') },
     { title: '✦ 給你的建議', body: adviceBody }
   ];
 }
 
-const CONTEMPLATION_LINES_ZH = [
+const CONTEMPLATION_LINES_MULTI_ZH = [
   '好，這幾張牌的連結很有意思……先給我一點時間靜下來仔細想一下，馬上整理給你聽。',
   '嗯……我看見這幾張牌彼此呼應的方向了。先讓我稍微沉澱、理一下思緒，再慢慢跟你說。',
   '牌都到齊了呢，這組牌透露的訊息滿細膩的……先讓我靜靜思考一下，等我一下喔。'
+];
+
+const CONTEMPLATION_LINES_SINGLE_ZH = [
+  '好，這張牌帶來的訊息很純粹……先讓我靜下心感受一下它想提醒你的事，馬上跟你說。',
+  '嗯……我看見這張牌畫面裡的重點了。先讓我稍微沉澱一下思緒，再慢慢說給你聽喔。'
 ];
 
 let contemplationCursor = 0;
@@ -875,25 +1114,38 @@ let contemplationCursor = 0;
 /**
  * 階段七開場：索拉雅看著剛擺好的牌陣、準備閉眼沉思並等待後端 AI 解牌 API 時的溫暖過場話語
  */
-export function getSorayaContemplationLine() {
-  const line = CONTEMPLATION_LINES_ZH[contemplationCursor % CONTEMPLATION_LINES_ZH.length];
+export function getSorayaContemplationLine(cardCount = 3) {
+  const pool = cardCount === 1 ? CONTEMPLATION_LINES_SINGLE_ZH : CONTEMPLATION_LINES_MULTI_ZH;
+  const line = pool[contemplationCursor % pool.length];
   contemplationCursor += 1;
   return line;
 }
 
 /**
  * 階段七非同步解牌 API 介面：
- * 後續串接真實 LLM API 時，僅需在此處替換為 `fetch(...)` 回傳相同 `{ sections }` 結構即可無縫銜接閉眼等待動畫。
+ * 接收標準 ReadingRequestPayload 所需輸入（drawBrief + spread + drawnItems），
+ * 後續串接真實 LLM API 時，僅需將 `payload` 直接 `fetch` 送出並回傳 `{ sections, requestPayload }`。
  */
-export async function sorayaReadSpread({ crystallizedQuestion, spread, drawnItems }) {
-  // 模擬網路請求基礎回傳（外層流程會確保在索拉雅說完沉思台詞後至少閉眼等待 2 秒，若真實 API 較慢則自然等到 API 完成）
-  await delay(350);
-  const sections = buildMockAiReadingSections({
-    crystallizedQuestion,
+export async function sorayaReadSpread({
+  drawBrief,
+  crystallizedQuestion,
+  spread,
+  drawnItems
+}) {
+  const requestPayload = buildReadingRequestPayload({
+    drawBrief,
     spread,
     drawnItems
   });
-  return { sections };
+  // 模擬網路請求基礎回傳（外層流程會確保在索拉雅說完沉思台詞後至少閉眼等待 2 秒，若真實 API 較慢則自然等到 API 完成）
+  await delay(350);
+  const sections = buildMockAiReadingSections({
+    drawBrief: requestPayload.drawBrief,
+    crystallizedQuestion: requestPayload.drawBrief.coreQuestion || crystallizedQuestion,
+    spread,
+    drawnItems
+  });
+  return { sections, requestPayload };
 }
 
 function delay(ms) {

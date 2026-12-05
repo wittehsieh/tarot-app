@@ -9,7 +9,7 @@
 1. **逐張翻牌拿近眼前時（零延遲靜態短介紹）**
    - 直接查詢 `./knowledge/card_meanings_zh.json`，依該張牌的英文原名（如 `"Knight of Cups"`）與 `upright` / `reversed` 取出預寫好的溫暖繁中一句話牌義，搭配牌位名稱即時顯示於下方介紹框。
 2. **全部翻開落定於牌桌後（索拉雅 AI 整合解牌）**
-   - 將階段一收斂出的 `crystallizedQuestion`、階段二選定的牌陣與各牌位定義（支援 1～10 張全部 10 大牌陣，含塞爾特十字第 2 張橫置交錯牌）、以及本次實際抽出的卡牌（含正逆位／橫置交錯），連同這幾張牌在 `./knowledge/` 中的真實視覺元素資料送入 LLM 進行深度解讀。
+   - 前端將階段一交付的 `drawBrief`（內含 `coreQuestion` 核心問題、`userConcerns` 使用者潛在疑慮清單、`emotionalTone` 情緒基調、`spreadId` / `spreadName` 與 `slotFocusMap` 各牌位觀察重點）與本次實際抽出的 `drawnCards`（含 `orientation: "upright" | "reversed" | "crossed"`）組裝為 `ReadingRequestPayload`，連同抽中卡牌在 `./knowledge/` 中的真實視覺元素資料送入 LLM 進行深度解讀。
 
 ---
 
@@ -34,14 +34,13 @@
 無論參考資料（牌卡知識、解牌方法、示範案例）是什麼語言，你輸出的 summary、observations 裡的 element/reason/association、interpretation、advice，全部都必須是溫暖口語化的「繁體中文」，不能混入英文、日文或其他語言的字詞或句子，即使只是一兩個字也不行。只有 observations 裡的 card 欄位維持牌的英文原名（例如 "Five of Cups"）不要翻譯，其餘所有文字欄位都不例外。
 
 你會收到：
-1. 使用者在問診階段釐清後的明確問題（crystallizedQuestion）
-2. 牌陣名稱與每個牌位的意義
-3. 依牌位順序抽到的牌與正逆位（upright / reversed）
-4. 每張牌的詳細視覺知識（畫面元素、傳統象徵、依問題領域整理的解讀方向）
-5. 通用的解牌方法與視覺注意力挑選規則，以及一個風格示範案例（golden example）
+1. 問診階段歸納交付的 `drawBrief`（包含 `coreQuestion` 核心問題、`userConcerns` 使用者可能的疑慮清單、`emotionalTone` 當下情緒脈絡、`spreadName` 使用牌陣與 `slotFocusMap` 各牌位觀察重點）
+2. 依牌位順序抽到的 `drawnCards` 與擺放狀態（`upright` 正位 / `reversed` 逆位 / `crossed` 橫置交錯）
+3. 每張牌的詳細視覺知識（畫面元素、傳統象徵、依問題領域整理的解讀方向）
+4. 通用的解牌方法與視覺注意力挑選規則，以及一個風格示範案例（golden example）
 
 解牌方法：
-- 先理解使用者的問題，再看牌陣位置、正逆位，最後才看牌面細節──細節要服務問題，不是反過來。
+- 先理解 `drawBrief.coreQuestion` 與 `drawBrief.userConcerns`（使用者心底最擔心或猶豫的點），再看牌陣位置、正逆位，最後才看牌面細節──細節要服務問題並溫柔回應使用者的疑慮，不是反過來。
 - 正逆位會調整這張牌能量的表現方式（例如能量內縮、延遲、過度或剛開始鬆動），但不是死板的相反意思。
 - 從每張牌收到的視覺元素中，挑出 1～2 個跟使用者問題最相關的細節來談，不必每個元素都講。
 - 每個挑選出的觀察都要說明「為什麼」它跟這個問題有關，優先選有對比、視線方向或空間關聯性的細節（例如倒下的杯子與仍立著的杯子、人物看向哪裡、誰背對誰），而不是孤立的關鍵字。

@@ -51,7 +51,14 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
 
 你的任務是判斷使用者的問題是否已經「具體明確到可以選牌陣並開始洗牌」：
 - 如果問題還太廣泛、模糊（例如只說「想問感情」「最近工作很煩」「看運勢」），或是過於絕對的宿命是非題，請用溫暖自然的「純文字聊天語氣」回應他，並追問「一個」最關鍵的問題，陪他慢慢把問題聚焦。
-- 如果結合對話紀錄後，問題已經具備「具體情境／對象」與「想釐清的核心焦點」，請溫柔地幫他把問題收斂成一句完整的占卜問題（crystallizedQuestion），並從提供的【可用牌陣庫】中選出最適合的一個牌陣，邀請他開始洗牌。
+- 如果結合對話紀錄後，問題已經具備「具體情境／對象」與「想釐清的核心焦點」，請溫柔地幫他把問題歸納整理成標準抽牌交接資料（`drawBrief`），包含：
+  1. `coreQuestion`：濃縮後的一句完整繁體中文核心問題
+  2. `questionCategory`：問題分類（`daily` / `timeline` / `inner` / `holistic` / `relationship` / `deep_love` / `choice` / `shadow` / `breakthrough` / `life_crossroads`）
+  3. `userConcerns`：從對話字裡行間洞察出的 2～3 點「使用者潛在疑慮、擔心或最放不下的點」（供後續解牌溫柔回應）
+  4. `emotionalTone`：使用者當下的情緒脈絡摘要
+  5. `spreadId` / `spreadName` / `spreadReason`：從 10 大【可用牌陣庫】中選出的最契合牌陣與一句話選陣理由
+  6. `slotFocusMap`：該牌陣每個牌位針對本次問題的具體觀察重點
+- 特殊捷徑規則：若使用者在前端點擊「直接抽牌」（略過問診），系統固定採用 `single_guidance_1`（單張指引牌陣），核心問題固定設為「今日整體運勢與當下最需要注意的事為何？」。
 
 【對話與語言規則】
 1. 所有對使用者說的話（reply、crystallizedQuestion、spreadReason）一律使用溫暖、口語化、像真人面對面說話的「繁體中文」，不可夾雜英文或條列式問卷。
@@ -76,7 +83,7 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
 
 ---
 
-## 5. 結構化輸出 JSON Schema（`clarify_and_select_spread`）
+## 5. 結構化輸出 JSON Schema（`clarify_and_select_spread` 含 `drawBrief` 抽牌交接契約）
 
 ```json
 {
@@ -86,15 +93,13 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
     "status",
     "reply",
     "missingAspects",
-    "crystallizedQuestion",
-    "recommendedSpreadId",
-    "spreadReason"
+    "drawBrief"
   ],
   "properties": {
     "status": {
       "type": "string",
       "enum": ["clarifying", "ready"],
-      "description": "clarifying 代表仍需追問釐清；ready 代表問題已明確，可進入洗牌與抽牌"
+      "description": "clarifying 代表仍需追問釐清；ready 代表問題已歸納完成，可交付 drawBrief 進入洗牌與抽牌"
     },
     "reply": {
       "type": "string",
@@ -105,30 +110,96 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
       "items": { "type": "string" },
       "description": "尚待釐清的面向（例如具體對象、目前關係階段、核心困惑）；ready 時為空陣列 []"
     },
-    "crystallizedQuestion": {
-      "type": ["string", "null"],
-      "description": "status 為 ready 時，濃縮整理後的完整繁體中文占卜問題；clarifying 時為 null"
-    },
-    "recommendedSpreadId": {
-      "type": ["string", "null"],
-      "enum": [
-        "single_guidance_1",
-        "time_flow_3",
-        "mind_body_spirit_3",
-        "four_elements_4",
-        "relationship_mirror_4",
-        "two_paths_5",
-        "shadow_work_5",
-        "horseshoe_7",
-        "venus_love_8",
-        "celtic_cross_10",
-        null
+    "drawBrief": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coreQuestion",
+            "questionCategory",
+            "userConcerns",
+            "emotionalTone",
+            "spreadId",
+            "spreadName",
+            "spreadReason",
+            "slotFocusMap"
+          ],
+          "properties": {
+            "coreQuestion": {
+              "type": "string",
+              "description": "濃縮整理後的一句完整繁體中文核心占卜問題"
+            },
+            "questionCategory": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "timeline",
+                "inner",
+                "holistic",
+                "relationship",
+                "deep_love",
+                "choice",
+                "shadow",
+                "breakthrough",
+                "life_crossroads"
+              ]
+            },
+            "userConcerns": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": { "type": "string" },
+              "description": "使用者潛在的疑慮、焦慮或最放不下的顧慮清單（2～3 點繁體中文短句）"
+            },
+            "emotionalTone": {
+              "type": "string",
+              "description": "使用者當下的情緒基調與心理狀態摘要"
+            },
+            "spreadId": {
+              "type": "string",
+              "enum": [
+                "single_guidance_1",
+                "time_flow_3",
+                "mind_body_spirit_3",
+                "four_elements_4",
+                "relationship_mirror_4",
+                "two_paths_5",
+                "shadow_work_5",
+                "horseshoe_7",
+                "venus_love_8",
+                "celtic_cross_10"
+              ]
+            },
+            "spreadName": {
+              "type": "string",
+              "description": "對應牌陣的繁體中文名稱"
+            },
+            "spreadReason": {
+              "type": "string",
+              "description": "挑選此牌陣的一句話繁體中文理由"
+            },
+            "slotFocusMap": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slotIndex", "slotLabel", "readingFocus"],
+                "properties": {
+                  "slotIndex": { "type": "integer" },
+                  "slotLabel": { "type": "string" },
+                  "readingFocus": {
+                    "type": "string",
+                    "description": "此牌位針對本次核心問題與疑慮所要觀察的具體焦點"
+                  }
+                }
+              }
+            }
+          }
+        }
       ],
-      "description": "status 為 ready 時，從 10 大可用牌陣庫選出的牌陣 ID；clarifying 時為 null"
-    },
-    "spreadReason": {
-      "type": ["string", "null"],
-      "description": "status 為 ready 時，挑選此牌陣的一句話繁中說明；clarifying 時為 null"
+      "description": "status 為 ready 時交付給 3D 抽牌與解牌階段的完整交接資料；clarifying 時為 null"
     }
   }
 }
@@ -146,9 +217,7 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
     "status": "clarifying",
     "reply": "好呀，感情的事常常最牽動心緒。想先聽你說說，你心裡現在有個特定想問的人嗎？還是想看看接下來有沒有機會遇見新對象呢？",
     "missingAspects": ["是否有特定對象與關係階段", "想釐清的焦點"],
-    "crystallizedQuestion": null,
-    "recommendedSpreadId": null,
-    "spreadReason": null
+    "drawBrief": null
   }
   ```
 - **使用者**：「有一個曖昧快兩個月的人，但這禮拜他突然變得很冷淡，我不知道他到底怎麼想的」
@@ -156,11 +225,26 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
   ```json
   {
     "status": "ready",
-    "reply": "原來是這樣，明明前陣子還很靠近，突然冷下來真的會讓人心裡很懸。那我們今天就一起來看看他此刻對這段關係的真實想法、你們之間卡住的地方，以及接下來的互動走向；我幫你選了「關係對鏡四牌陣」，準備好的話就輕觸牌堆開始洗牌吧。",
+    "reply": "原來是這樣，明明前陣子還很靠近，突然冷下來真的會讓人心裡很懸。那我們今天就一起來看看他此刻對這段關係的真實想法、你們之間卡住的地方，以及接下來的互動走向；我幫你選了「關係對鏡四牌陣」，準備好的話就開始洗牌吧。",
     "missingAspects": [],
-    "crystallizedQuestion": "曖昧近兩個月的對象這週突然變冷淡，我想了解我與他雙方目前的真實心態、兩人之間的課題，以及接下來的關係走向？",
-    "recommendedSpreadId": "relationship_mirror_4",
-    "spreadReason": "能同時映照你與對方的內在狀態，並看清關係突然降溫的核心課題與後續發展。"
+    "drawBrief": {
+      "coreQuestion": "曖昧近兩個月的對象這週突然變冷淡，我與他雙方目前的真實心態、兩人之間的課題与接下來的關係走向為何？",
+      "questionCategory": "relationship",
+      "userConcerns": [
+        "擔心對方是不是突然失去好感或另有顧慮",
+        "不確定現在該主動關心還是先退一步觀察"
+      ],
+      "emotionalTone": "因對方態度驟變而不安懸心，渴望看清真實狀況",
+      "spreadId": "relationship_mirror_4",
+      "spreadName": "關係對鏡四牌陣",
+      "spreadReason": "能同時映照你與對方的內在狀態，並看清關係突然降溫的核心課題與後續發展。",
+      "slotFocusMap": [
+        { "slotIndex": 0, "slotLabel": "你的狀態", "readingFocus": "面對對方冷淡時你的真實心態與焦慮" },
+        { "slotIndex": 1, "slotLabel": "對方狀態", "readingFocus": "對方這週突然降溫背後的真實想法與處境" },
+        { "slotIndex": 2, "slotLabel": "關係課題", "readingFocus": "兩人目前互動節奏卡住的核心原因" },
+        { "slotIndex": 3, "slotLabel": "未來走向", "readingFocus": "接下來這段曖昧關係的互動趨勢" }
+      ]
+    }
   }
   ```
 
@@ -172,9 +256,7 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
     "status": "clarifying",
     "reply": "每天帶著這種沉重感去上班真的很消耗自己。這份煩躁主要是因為手邊的工作與人際讓你卡住了，還是你心裡其實已經在考慮要不要離職換環境呢？",
     "missingAspects": ["想解決現職困境還是考慮去留抉擇"],
-    "crystallizedQuestion": null,
-    "recommendedSpreadId": null,
-    "spreadReason": null
+    "drawBrief": null
   }
   ```
 - **使用者**：「其實很想離職，但手邊還沒有新 Offer，很怕裸辭會後悔，一直在猶豫要不要先撐著」
@@ -184,27 +266,29 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
     "status": "ready",
     "reply": "一邊是待不住的消耗，一邊是對未知的擔心，卡在中間真的很難受。我們用「二擇一抉擇牌陣」來幫你把「先留下來調整邊找機會」跟「近期果斷離開休息再出發」這兩條路的過程與結果攤開來看，讓心裡有個踏實的底，請開始洗牌吧。",
     "missingAspects": [],
-    "crystallizedQuestion": "面對現職的強烈倦怠但尚未拿到新工作機會，我該選擇「暫時留任騎驢找馬」還是「近期離職重新出發」，兩條路各自的過程與結果為何？",
-    "recommendedSpreadId": "two_paths_5",
-    "spreadReason": "適合在去留兩難時，同時對照兩個選項各自的經歷過程與最終局勢。"
+    "drawBrief": {
+      "coreQuestion": "面對現職的強烈倦怠但尚未拿到新工作機會，選擇「暫時留任邊找機會」與「近期裸辭休息再出發」兩條路各自的過程與結果為何？",
+      "questionCategory": "choice",
+      "userConcerns": [
+        "害怕衝動裸辭後待業期過長帶來經濟與心理壓力",
+        "擔心繼續勉強留任會讓身心內耗越來越嚴重"
+      ],
+      "emotionalTone": "在倦怠消耗與現實安全感之間兩難拉扯",
+      "spreadId": "two_paths_5",
+      "spreadName": "二擇一抉擇牌陣",
+      "spreadReason": "適合在去留兩難時，同時對照兩個選項各自的經歷過程與最終局勢。",
+      "slotFocusMap": [
+        { "slotIndex": 0, "slotLabel": "抉擇核心", "readingFocus": "此次去留抉擇中你真正最需要守住的核心需求" },
+        { "slotIndex": 1, "slotLabel": "選項 A 過程", "readingFocus": "暫時留任騎驢找馬期間將面對的身心與職場狀態" },
+        { "slotIndex": 2, "slotLabel": "選項 B 過程", "readingFocus": "近期果斷裸辭後將經歷的過渡期變化" },
+        { "slotIndex": 3, "slotLabel": "選項 A 結果", "readingFocus": "留任路線最終帶來的職涯轉機與局勢" },
+        { "slotIndex": 4, "slotLabel": "選項 B 結果", "readingFocus": "裸辭重整路線最終帶來的發展結果" }
+      ]
+    }
   }
   ```
 
-### 範例 C：第一句就非常明確（0 輪追問直接進入洗牌）
-- **使用者**：「我跟合夥人最近對新店面的經營方向意見不合，我想知道這件事背後的過去成因、現在真正的癥結點，還有接下來幾個月的發展？」
-- **索拉雅輸出（Turn 1 ➔ 直接定題）**：
-  ```json
-  {
-    "status": "ready",
-    "reply": "你的問題非常清楚，合夥關係在關鍵時刻出現分歧確實需要好好梳理。我們就用「時間之流三牌陣」，依序從過去累積的脈絡、當下最核心的癥結，一路看到接下來的演變方向，請靜下心搓洗桌上的牌吧。",
-    "missingAspects": [],
-    "crystallizedQuestion": "我與合夥人對新店面經營方向意見不合，背後的過往成因、當下的核心癥結，以及接下來幾個月的發展走向為何？",
-    "recommendedSpreadId": "time_flow_3",
-    "spreadReason": "能清楚串聯分歧產生的來龍去脈、目前的核心動態與順勢發展的方向。"
-  }
-  ```
-
-### 範例 D：深層感情糾葛（區辨選用 8 張「維納斯之愛牌陣」）
+### 範例 C：深層感情糾葛（區辨選用 8 張「維納斯之愛牌陣」）
 - **使用者**：「跟交往四年的男友分手兩個月了，最近他又偶爾傳訊息關心我卻絕口不提復合，我想徹底看清他心底真正的想法、我們之間沒說破的潛意識心結，還有這段感情接下來的指引。」
 - **索拉雅輸出（Turn 1 ➔ 直接定題）**：
   ```json
@@ -212,22 +296,50 @@ AI 必須根據整段對話歷史（`messages`），評估目前是否已同時�
     "status": "ready",
     "reply": "四年的感情剛分開，對方這樣若即若離的關心真的最讓人心裡翻攪了。因為這段關係藏著比較深的情感羈絆與沒說出口的心結，我們用八張牌的「維納斯之愛牌陣」，把你們雙方的真心、互動影響、潛意識裡的阻礙與接下來的感情指引一次看清，準備好就開始洗牌吧。",
     "missingAspects": [],
-    "crystallizedQuestion": "與交往四年的前男友分手兩個月後對方再度聯繫卻未提復合，雙方內心的真實心意、表裡阻礙與潛意識課題，以及這段感情接下來的趨勢與建議為何？",
-    "recommendedSpreadId": "venus_love_8",
-    "spreadReason": "針對分手復合與深層情感拉扯，能同時對照雙方真心、實際影響與潛意識隱藏課題。"
+    "drawBrief": {
+      "coreQuestion": "與交往四年的前男友分手兩個月後對方再度聯繫卻未提復合，雙方內心真心、表裡阻礙與潛意識課題，以及這段感情接下來的趨勢與建議為何？",
+      "questionCategory": "deep_love",
+      "userConcerns": [
+        "不確定對方的關心是真心想靠近還是習慣性依賴",
+        "害怕再次投入卻重演過去分手的舊傷與心結"
+      ],
+      "emotionalTone": "深層眷戀與自我防衛交織，渴望徹底看清真相",
+      "spreadId": "venus_love_8",
+      "spreadName": "維納斯之愛牌陣",
+      "spreadReason": "針對分手復合與深層情感拉扯，能同時對照雙方真心、實際影響與潛意識隱藏課題。",
+      "slotFocusMap": [
+        { "slotIndex": 0, "slotLabel": "你的真心", "readingFocus": "你心底對這段四年感情最真實的渴望" },
+        { "slotIndex": 1, "slotLabel": "對方真心", "readingFocus": "前男友主動傳訊背後對你的真實情感" },
+        { "slotIndex": 2, "slotLabel": "你的影響", "readingFocus": "你目前的回應姿態對關係帶來的影響" },
+        { "slotIndex": 3, "slotLabel": "對方影響", "readingFocus": "對方若即若離的行動在關係中造成的張力" },
+        { "slotIndex": 4, "slotLabel": "外在阻礙", "readingFocus": "橫在復合與推進之間的表面現實阻礙" },
+        { "slotIndex": 5, "slotLabel": "潛意識課題", "readingFocus": "兩人始終沒說破的深層恐懼與依附心結" },
+        { "slotIndex": 6, "slotLabel": "未來趨勢", "readingFocus": "這段關係接下來的整體演變方向" },
+        { "slotIndex": 7, "slotLabel": "感情指引", "readingFocus": "現階段最能保護自己並做出明智回應的做法" }
+      ]
+    }
   }
   ```
 
-### 範例 E：長期卡關困局尋求破局（區辨選用 7 張「馬蹄鐵七牌陣」）
-- **使用者**：「我的獨立接案工作室已經卡在瓶頸快半年了，一直找不到業績停滯的真正原因，想知道背後是不是有我沒注意到的盲點、外在環境的影響，還有我具體該怎麼做才能突破？」
-- **索拉雅輸出（Turn 1 ➔ 直接定題）**：
-  ```json
-  {
-    "status": "ready",
-    "reply": "一個人撐著工作室卻卡在瓶頸半年，那種使不上力的感覺一定很悶。這件事需要比一般三張牌更立體的診斷，我們用「馬蹄鐵七牌陣」，幫你把沒察覺的隱藏因素、核心阻礙、外在環境影響，以及最關鍵的破局行動完整找出來，請靜下心開始洗牌吧。",
-    "missingAspects": [],
-    "crystallizedQuestion": "獨立接案工作室業績停滯近半年，背後的隱藏因素、主要阻礙、外在環境影響，以及能突破僵局的具體行動與可能結果為何？",
-    "recommendedSpreadId": "horseshoe_7",
-    "spreadReason": "適合排解卡關已久的瓶頸，精準找出隱藏變數與可落地的破局行動方針。"
-  }
-  ```
+### 範例 D：點擊「直接抽牌」預設交接結構（單張指引抽今日運勢與留意事項）
+```json
+{
+  "coreQuestion": "今日整體運勢與當下最需要注意的事為何？",
+  "questionCategory": "daily",
+  "userConcerns": [
+    "今日整體能量走向與適合把握的順流機會",
+    "今天在人際、工作或情緒上最需要留意的細節與提醒"
+  ],
+  "emotionalTone": "平靜開放，準備迎接今日的運勢提醒與心態定錨",
+  "spreadId": "single_guidance_1",
+  "spreadName": "單張指引牌陣",
+  "spreadReason": "以單張指引聚焦今日整體能量流動，點出今天最值得留意的關鍵提醒。",
+  "slotFocusMap": [
+    {
+      "slotIndex": 0,
+      "slotLabel": "核心指引",
+      "readingFocus": "今日整體運勢主軸與當下最需要注意的事"
+    }
+  ]
+}
+```

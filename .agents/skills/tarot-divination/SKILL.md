@@ -18,15 +18,21 @@ description: >-
 
 ```text
 [階段一：純文字聊天問診釐清]
-  使用者輸入初始問題
-   ├─ 若太廣泛／模糊／宿命是非題 ➔ status: "clarifying"
+  使用者輸入初始問題（或點擊「直接抽牌」跳過問診）
+   ├─ 點擊「直接抽牌」 ➔ 自動產生每日運勢 DrawSessionBrief
+   │    固定採用 single_guidance_1（單張指引牌陣），核心問題：「今日整體運勢與當下最需要注意的事為何？」
+   ├─ 若提問太廣泛／模糊／宿命是非題 ➔ status: "clarifying"
    │    索拉雅以溫暖口語繁中同理回應，一次只追問「1 個」關鍵問題（最多追問 3 輪）
    └─ 當具備「具體主體處境＋核心探索焦點」 ➔ status: "ready"
-        產出濃縮後的 crystallizedQuestion + recommendedSpreadId + spreadReason
+        產出標準交接物件 drawBrief (DrawSessionBrief)：
+        包含 coreQuestion（核心問題）、userConcerns（使用者可能的疑慮清單）、
+        emotionalTone（情緒脈絡）、spreadId / spreadName / spreadReason（使用牌陣與理由）、
+        slotFocusMap（各牌位針對此問題的觀察重點）
           │
           ▼
 [階段二：3D 牌桌洗牌與連續慢拉抽牌]
-  鎖定 recommendedSpreadId 對應的牌陣（1～10 張，共 10 大牌陣）
+  前端接收 drawBrief，鎖定 spreadId 對應的牌陣（1～10 張，共 10 大牌陣）
+   ➔ 注入意念頁顯示 drawBrief.coreQuestion 引導默念
    ➔ 78 張牌打散搓洗（保留真實空間拓撲順序與正逆位）
    ➔ 收攏展開為多排微弧階梯牌列
    ➔ 依各牌位引導，按住卡牌拉出達 0.75 牌高亮起金框後放開逐張抽出
@@ -34,12 +40,13 @@ description: >-
           ▼
 [階段三：暗場聚光燈逐張近看翻牌]
   抽出動畫與剩餘牌組收空動畫完整播畢後，進入暗場聚光燈
-   ➔ 逐張拿近眼前翻開，即時顯示 card_meanings_zh.json 正逆位繁中一句話短牌義
+   ➔ 每張牌落地瞬間由上而下浮現金框、再浮現牌位名稱，全部到位後逐張拿近翻開
           │
           ▼
 [階段四：索拉雅視覺細節整合解牌]
-  結合 crystallizedQuestion + 牌陣牌位意義 + 抽中卡牌正逆位 + RWS 視覺元素庫
-   ➔ 挑出關鍵畫面細節與跨牌呼應，輸出溫暖口語繁中結構化解讀（summary / observations / interpretation / advice）
+  前端組裝 ReadingRequestPayload = { drawBrief, drawnCards } 送交 AI 解牌
+   ➔ 結合 drawBrief.coreQuestion + drawBrief.userConcerns + 抽中卡牌正逆位 + RWS 視覺元素庫
+   ➔ 挑出關鍵畫面細節與跨牌呼應，溫柔回應核心問題並化解潛在疑慮（summary / observations / interpretation / advice）
 ```
 
 ---
@@ -58,6 +65,58 @@ description: >-
    - [card_meanings_zh.json](./references/knowledge/card_meanings_zh.json)：78 張牌正逆位繁體中文一句話牌義（用於翻牌當下即時展示）。
    - [tarot_reading_method.json](./references/knowledge/tarot_reading_method.json) ＆ [visual_attention_rules.json](./references/knowledge/visual_attention_rules.json)：12 步解牌法與視覺焦點評分規則。
    - 牌面視覺元素詳解：[major_arcana.json](./references/knowledge/major_arcana.json)、[wands.json](./references/knowledge/wands.json)、[cups.json](./references/knowledge/cups.json)、[swords.json](./references/knowledge/swords.json)、[pentacles.json](./references/knowledge/pentacles.json)。
+
+---
+
+## 跨階段標準資料溝通契約（AI ↔ 抽牌階段 Handoff Protocol）
+
+前後端（及 AI 問診引擎 `src/sorayaEngine.js` 與 3D 牌桌 `src/main.js`）統一採用以下兩份 JSON 契約溝通：
+
+### 1. AI 問診歸納 ➔ 交付抽牌階段：`DrawSessionBrief`（`drawBrief`）
+當問診完成（`status === "ready"`）或點擊「直接抽牌」時，AI 歸納輸出此結構供 3D 洗牌抽牌與後續解牌使用：
+```json
+{
+  "coreQuestion": "同時拿到新創與大公司的 Offer，兩條路各自的發展過程與最終結果為何？",
+  "questionCategory": "choice",
+  "userConcerns": [
+    "擔心新創風險過高缺乏穩定保障",
+    "害怕留在大公司錯失職涯突破與成長空間"
+  ],
+  "emotionalTone": "站在兩難路口反覆權衡，渴望看清利弊後安心下決定",
+  "spreadId": "two_paths_5",
+  "spreadName": "二擇一抉擇牌陣",
+  "spreadReason": "能同時對照兩個選項各自的經歷過程與最終局勢。",
+  "slotFocusMap": [
+    { "slotIndex": 0, "slotLabel": "抉擇核心", "readingFocus": "此次選擇背後真正最在意的底層價值" },
+    { "slotIndex": 1, "slotLabel": "選項 A 過程", "readingFocus": "選擇新創近期將經歷的適應與變化" },
+    { "slotIndex": 2, "slotLabel": "選項 B 過程", "readingFocus": "選擇大公司近期將經歷的環境與節奏" },
+    { "slotIndex": 3, "slotLabel": "選項 A 結果", "readingFocus": "新創路線帶來的長遠收穫與局勢" },
+    { "slotIndex": 4, "slotLabel": "選項 B 結果", "readingFocus": "大公司路線帶來的長遠收穫與局勢" }
+  ]
+}
+```
+- **「直接抽牌」預設契約**：若使用者不經問診直接點擊右上角「直接抽牌」，固定產生 `spreadId: "single_guidance_1"`、`questionCategory: "daily"`、`coreQuestion: "今日整體運勢與當下最需要注意的事為何？"` 的 `DrawSessionBrief`。
+
+### 2. 抽牌翻牌完成 ➔ 送交 AI 解牌階段：`ReadingRequestPayload`
+當使用者在 3D 牌桌抽完並翻開全部牌面後，前端將原封保留的 `drawBrief` 與實際抽出的 `drawnCards` 一併送入解牌 API：
+```json
+{
+  "drawBrief": { "...同上 DrawSessionBrief..." },
+  "drawnCards": [
+    {
+      "slotIndex": 0,
+      "slotLabel": "抉擇核心",
+      "slotHint": "面對這個選擇時你最核心的內在動機",
+      "readingFocus": "此次選擇背後真正最在意的底層價值",
+      "cardId": "major_06_lovers",
+      "cardEnName": "The Lovers",
+      "cardZhName": "戀人",
+      "orientation": "upright"
+    }
+  ]
+}
+```
+（註：`orientation` 值為 `"upright"` | `"reversed"` | `"crossed"`，其中 `"crossed"` 專用於塞爾特十字第 2 張橫置交錯牌。）
 
 ---
 

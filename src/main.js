@@ -22,7 +22,9 @@ import {
   sorayaConsult,
   sorayaReadSpread,
   getSorayaContemplationLine,
-  getCardInSpreadMeaningZh
+  getCardInSpreadMeaningZh,
+  buildDailyGuidanceDrawBrief,
+  buildQuickSpreadDrawBrief
 } from './sorayaEngine.js';
 import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
@@ -547,6 +549,7 @@ const flow = new TarotFlowController();
 
 let currentSpread = null;
 let activeQuestionText = '';
+let activeDrawBrief = null;
 let chatHistory = [];
 let isConsultBusy = false;
 let typewriterTimer = null;
@@ -1211,6 +1214,7 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   forceCloseDetailBookModal();
 
   activeQuestionText = '';
+  activeDrawBrief = null;
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
   latestReadingSections = [];
@@ -1245,12 +1249,73 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   }
 }
 
+/**
+ * 測試版牌陣快速選擇列表：在索拉雅說完開場提問後直接附於對話串中，
+ * 讓測試者可直接點選任一牌陣（1～10 張）立即進入抽牌流程，若輸入框已有輸入文字也會一併帶入核心問題
+ */
+function appendTestSpreadSelectorList() {
+  if (!consultMessagesEl || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  const existing = consultMessagesEl.querySelector('.spread-quick-picker');
+  if (existing) existing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'spread-quick-picker';
+
+  const header = document.createElement('div');
+  header.className = 'spread-quick-header';
+  header.textContent = '✦ 測試版：可直接點選牌陣進入洗牌抽牌（亦可於下方輸入問題）';
+  wrap.appendChild(header);
+
+  const list = document.createElement('div');
+  list.className = 'spread-quick-list';
+
+  for (const spread of TAROT_SPREADS) {
+    const itemBtn = document.createElement('button');
+    itemBtn.type = 'button';
+    itemBtn.className = 'spread-quick-item';
+    const descText =
+      spread.id === 'single_guidance_1'
+        ? '抽取今日整體運勢與當下最需要注意的事'
+        : spread.desc;
+
+    itemBtn.innerHTML = `
+      <span class="sq-top">
+        <span class="sq-name">${escapeHtml(spread.name)}</span>
+        <span class="sq-count">${spread.slots.length} 張</span>
+      </span>
+      <span class="sq-desc">${escapeHtml(descText)}</span>
+    `;
+
+    itemBtn.addEventListener('click', () => {
+      if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
+      consultInput.blur();
+      const userDraft =
+        consultInput.value.trim() ||
+        chatHistory
+          .filter((m) => m.role === 'user')
+          .map((m) => m.text)
+          .join('，');
+      const brief = buildQuickSpreadDrawBrief(spread.id, userDraft);
+      enterStage3Meditate(spread, brief);
+    });
+
+    list.appendChild(itemBtn);
+  }
+
+  wrap.appendChild(list);
+  consultMessagesEl.appendChild(wrap);
+  // 保持索拉雅開場提問與下方牌陣選單開頭同時清楚可見，方便直接點選或往下滑動挑選
+  consultMessagesEl.scrollTop = 0;
+}
+
 function startSorayaOpeningGreeting() {
   if (chatHistory.length > 0 || flow.stage !== FLOW_STAGES.CLARIFY) return;
   const greeting =
     '歡迎來到星光帳篷，我是索拉雅。先坐下來深呼吸一下吧——今天是什麼事牽動著你，想來聽聽牌怎麼說呢？';
   chatHistory.push({ role: 'assistant', text: greeting });
-  typewriteAssistantBubble(greeting);
+  typewriteAssistantBubble(greeting, () => {
+    appendTestSpreadSelectorList();
+  });
 }
 
 consultForm.addEventListener('submit', async (e) => {
@@ -1280,7 +1345,9 @@ consultForm.addEventListener('submit', async (e) => {
     const matchedSpread =
       TAROT_SPREADS.find((s) => s.id === res.recommendedSpreadId) || TAROT_SPREADS[0];
     currentSpread = matchedSpread;
-    activeQuestionText = res.crystallizedQuestion || text;
+    activeDrawBrief =
+      res.drawBrief || buildQuickSpreadDrawBrief(matchedSpread.id, res.crystallizedQuestion || text);
+    activeQuestionText = activeDrawBrief.coreQuestion || res.crystallizedQuestion || text;
 
     typewriteAssistantBubble(res.reply, () => {
       if (!flow.isActiveRun(runId)) return;
@@ -1303,14 +1370,19 @@ consultForm.addEventListener('submit', async (e) => {
 btnEnterTable.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
-  enterStage3Meditate(currentSpread || pickRandomSpread(), activeQuestionText);
+  const spread = currentSpread || TAROT_SPREADS[0];
+  const brief = activeDrawBrief || buildQuickSpreadDrawBrief(spread.id, activeQuestionText);
+  enterStage3Meditate(spread, brief);
 });
 
 btnSkipConsult.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
-  const rndSpread = pickRandomSpread(currentSpread ? currentSpread.id : null);
-  enterStage3Meditate(rndSpread, '');
+  // 直接抽牌：固定採用「單張指引牌陣 (single_guidance_1)」抽取今日整體運勢與當下最需要注意的事
+  const dailyBrief = buildDailyGuidanceDrawBrief();
+  const singleSpread =
+    TAROT_SPREADS.find((s) => s.id === 'single_guidance_1') || TAROT_SPREADS[0];
+  enterStage3Meditate(singleSpread, dailyBrief);
 });
 
 function forceCloseDetailBookModal() {
@@ -1341,6 +1413,12 @@ function openDetailBookModal() {
   const questionHtml = activeQuestionText
     ? `<div class="book-question">「${escapeHtml(activeQuestionText)}」</div>`
     : '';
+  const concernsHtml =
+    activeDrawBrief?.userConcerns && activeDrawBrief.userConcerns.length > 0
+      ? `<div class="book-concerns-wrap">${activeDrawBrief.userConcerns
+          .map((c) => `<span class="book-concern-chip">✦ ${escapeHtml(c)}</span>`)
+          .join('')}</div>`
+      : '';
 
   const cardsHtml = theater.drawnItems
     .map((item, idx) => {
@@ -1380,6 +1458,7 @@ function openDetailBookModal() {
       <div class="book-eyebrow">✦ 星光塔羅帳篷 ✦</div>
       <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
       ${questionHtml}
+      ${concernsHtml}
     </header>
 
     <div class="book-chapter-heading">各牌位牌義</div>
@@ -1567,8 +1646,9 @@ async function enterStage7FullReading() {
   readingContentEl.innerHTML = '';
   if (readingScrollEl) readingScrollEl.scrollTop = 0;
 
-  // 同步發起非同步解牌請求（未來可直接換成真實 LLM API fetch）
+  // 同步發起非同步解牌請求（傳遞標準 DrawSessionBrief 交接資料，未來可直接換成真實 LLM API fetch）
   const apiPromise = sorayaReadSpread({
+    drawBrief: activeDrawBrief,
     crystallizedQuestion: activeQuestionText,
     spread: currentSpread,
     drawnItems: theater.drawnItems
@@ -1589,7 +1669,7 @@ async function enterStage7FullReading() {
   prefaceBubble.className = 'chat-bubble assistant reading-preface-bubble';
   readingContentEl.appendChild(prefaceBubble);
 
-  const contemplationLine = getSorayaContemplationLine();
+  const contemplationLine = getSorayaContemplationLine(theater.drawnItems.length);
   const typedOk = await typewriteReadingContemplationBubble(
     prefaceBubble,
     contemplationLine,
@@ -1790,9 +1870,9 @@ function syncHudByMode() {
 }
 
 /**
- * 階段 3：注入意念（帶著選定牌陣與問題進入牌桌中央牌堆，按住默念三次、放開滿 1 秒後進入階段 4 洗牌）
+ * 階段 3：注入意念（接收選定牌陣與標準 DrawSessionBrief 交接資料進入牌桌，按住默念三次、放開滿 1 秒後進入階段 4 洗牌）
  */
-function enterStage3Meditate(spread, questionText = '') {
+function enterStage3Meditate(spread, briefOrQuestion = '') {
   flow.nextRun();
   typewriterTimer = null;
   readingStreamTimer = null;
@@ -1805,7 +1885,14 @@ function enterStage3Meditate(spread, questionText = '') {
   sorayaStage.setActive(false);
 
   currentSpread = spread || pickRandomSpread();
-  activeQuestionText = questionText;
+  if (briefOrQuestion && typeof briefOrQuestion === 'object') {
+    activeDrawBrief = briefOrQuestion;
+    activeQuestionText = briefOrQuestion.coreQuestion || '';
+  } else {
+    const qStr = typeof briefOrQuestion === 'string' ? briefOrQuestion : '';
+    activeDrawBrief = buildQuickSpreadDrawBrief(currentSpread.id, qStr);
+    activeQuestionText = activeDrawBrief.coreQuestion || qStr;
+  }
   isReadingStreamComplete = false;
   hasAutoOpenedReading = false;
 
