@@ -761,14 +761,30 @@ export function buildQuickSpreadDrawBrief(spreadId, rawUserText = '') {
 /**
  * 建立「抽牌翻牌完成 ➔ 送交 AI 深度解牌」的標準請求結構 (ReadingRequestPayload)
  */
-export function buildReadingRequestPayload({ drawBrief, spread, drawnItems }) {
+export function buildReadingRequestPayload({
+  drawBrief,
+  spread,
+  drawnItems,
+  chatHistory = []
+}) {
   const activeSpread = spread || findSpreadById(drawBrief?.spreadId);
   const effectiveBrief =
     drawBrief ||
     buildQuickSpreadDrawBrief(activeSpread.id, '');
 
+  const hasUserMessages = Array.isArray(chatHistory) && chatHistory.some((m) => m?.role === 'user');
+  const consultationMessages = hasUserMessages
+    ? chatHistory
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && String(m.text || '').trim())
+        .map((m) => ({
+          role: m.role,
+          text: String(m.text).trim()
+        }))
+    : [];
+
   return {
     drawBrief: effectiveBrief,
+    consultationMessages,
     drawnCards: drawnItems.map((item, idx) => ({
       slotIndex: idx,
       slotLabel: item.slot.label,
@@ -1255,12 +1271,14 @@ export async function sorayaReadSpread({
   drawBrief,
   crystallizedQuestion,
   spread,
-  drawnItems
+  drawnItems,
+  chatHistory = []
 }) {
   const requestPayload = buildReadingRequestPayload({
     drawBrief,
     spread,
-    drawnItems
+    drawnItems,
+    chatHistory
   });
   const isDailyDraw =
     requestPayload.drawBrief.questionCategory === 'daily' && drawnItems.length === 1;

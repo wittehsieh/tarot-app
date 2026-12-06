@@ -619,7 +619,8 @@ function startPrefetchReadingForCurrentRun() {
     drawBrief: activeDrawBrief,
     crystallizedQuestion: activeQuestionText,
     spread: currentSpread,
-    drawnItems: theater.drawnItems.slice()
+    drawnItems: theater.drawnItems.slice(),
+    chatHistory: chatHistory.slice()
   });
   // 防止背景預取尚未進入階段 7 前因網路失敗出現未捕捉 rejection
   promise.catch(() => {});
@@ -2022,7 +2023,8 @@ async function enterStage7FullReading() {
           drawBrief: activeDrawBrief,
           crystallizedQuestion: activeQuestionText,
           spread: currentSpread,
-          drawnItems: theater.drawnItems
+          drawnItems: theater.drawnItems,
+          chatHistory: chatHistory.slice()
         });
 
   // 讓頂端門楣與下半部對話框隨人物燭光緩緩浮現
