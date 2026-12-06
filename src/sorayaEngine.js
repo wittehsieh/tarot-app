@@ -1064,109 +1064,109 @@ export function buildReadingResponsePayload({
 
   const isDailyDraw = effectiveBrief.questionCategory === 'daily' && drawnItems.length === 1;
 
-  // 1) verdict：直球總論
+  // 1) verdict：白話核心能量映照
   let verdict = '';
   if (isDailyDraw) {
-    verdict = `先講結論：今天你的主軸非常明確——${meaningOf(firstItem)}不用管旁邊的人怎麼急，今天照著你自己的節奏推進最有利。`;
+    verdict = `這張牌映照出你今天的內在能量主軸：${meaningOf(firstItem)}不用被外界匆忙的步調帶著跑，順著自己的呼吸節奏前行會最舒服自在。`;
   } else if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [, , issueCard] = drawnItems;
-    verdict = `先講結論：${cleanQ ? `關於「${cleanQ}」，` : ''}這組牌顯示你們現在真正的問題根本不是表面吵的小事，而是卡在「${cleanSentence(meaningOf(issueCard))}」。短期內硬講道理只會更僵，誰先停下爭輸贏，局面才會鬆動。`;
+    verdict = `${cleanQ ? `回到你想探索的「${cleanQ}」，` : ''}這組牌映照出的核心能量，其實並不在表面事件的爭論，而在於關係流動中浮現的「${cleanSentence(meaningOf(issueCard))}」——雙方心裡都有各自還沒被好好安放的感受。`;
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
     const [coreCard] = drawnItems;
-    verdict = `先講結論：你之所以卡在兩條路中間下不了決定，是因為你心裡真正最在乎的是「${cleanSentence(meaningOf(coreCard))}」——哪一邊能給你這份踏實感，哪一邊就是現階段對的路。`;
+    verdict = `這組牌映照出你在面對抉擇時，內心深處真正渴望守護的能量重心是：「${cleanSentence(meaningOf(coreCard))}」。哪一條路能讓你的心感到這份踏實，哪一邊就更貼近現在的你。`;
   } else {
     const midItem = drawnItems[Math.min(1, drawnItems.length - 1)];
-    verdict = `先講結論：這件事目前卡住的核心非常清楚——${meaningOf(midItem)}現在不適合蒙著頭硬衝，先把眼前這道卡點拆開，後面才會順。`;
+    verdict = `這組牌溫柔映照出你目前的內在能量重心：「${cleanSentence(meaningOf(midItem))}」。與其勉強自己在緊繃中推進，先讓心裡這股卡住的感受鬆開，能量自然會重新流動起來。`;
   }
 
-  // 2) situationAnalysis：現況深度白話剖析
+  // 2) situationAnalysis：內心狀態與關係能量流動
   const paragraphs = [];
   if (drawnItems.length === 1) {
     paragraphs.push(
-      `你目前的真實狀態很直接：《${firstItem.deckCard.zhName}》反映出${cleanSentence(meaningOf(firstItem))}。你心裡其實已經有底，只是偶爾會被瑣事分心。`
+      `先感受看看你此刻的內在狀態：《${firstItem.deckCard.zhName}》映照出你心裡正處於「${cleanSentence(meaningOf(firstItem))}」的頻率，其實你的直覺已經隱約知道今天該把心力留給什麼。`
     );
     paragraphs.push(
-      '今天在工作與日常互動上，只要先把最重要的一件事敲定，剩下的順勢收尾即可，不必替別人的情緒買單。'
+      '在日常工作與人際往來中，今天的能量適合溫和專注，把重心放回讓自己感到踏實的一兩件小事上。'
     );
   } else if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [selfCard, otherCard, issueCard] = drawnItems;
     paragraphs.push(
-      `先看你這邊：你目前的狀態是「${cleanSentence(meaningOf(selfCard))}」，很多話你平常忍著沒發作，但心裡其實已經緊繃到臨界點了。`
+      `先映照你這邊的內心狀態：《${selfCard.deckCard.zhName}》呈現出你心裡目前帶著「${cleanSentence(meaningOf(selfCard))}」的感受，或許有一股一直撐著的緊繃或疲憊，正渴望有個安心放鬆的空間。`
     );
     paragraphs.push(
-      `再看對方那邊：對方現在則是「${cleanSentence(meaningOf(otherCard))}」，心裡卡著沒消化完的失落感；結果兩個人一碰到「${issueCard.slot.label}」（${cleanSentence(meaningOf(issueCard))}），很容易一言不合就擦槍走火。`
+      `而對方位置上的《${otherCard.deckCard.zhName}》，則映照出對方內在正處於「${cleanSentence(meaningOf(otherCard))}」的心境；當這兩股狀態交會於「${issueCard.slot.label}」（${cleanSentence(meaningOf(issueCard))}）時，彼此的能量就容易顯得有些不同步。`
     );
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
     const [, pA1, pB1, pA2, pB2] = drawnItems;
     paragraphs.push(
-      `直接攤開選項 A 的真實代價與結果：前期你會先遇到「${cleanSentence(meaningOf(pA1))}」，後面則會走向「${cleanSentence(meaningOf(pA2))}」。`
+      `若順著選項 A 的能量軌跡感受：過程中的心境氛圍偏向「${cleanSentence(meaningOf(pA1))}」，後續則會漸漸走向「${cleanSentence(meaningOf(pA2))}」。`
     );
     paragraphs.push(
-      `而選項 B 的真實路線則是：過程偏向「${cleanSentence(meaningOf(pB1))}」，最後帶來「${cleanSentence(meaningOf(pB2))}」。兩邊好壞很分明，看你現階段要的是突破還是安穩。`
+      `而選項 B 呈現的能量氛圍則是：過程經歷「${cleanSentence(meaningOf(pB1))}」，並延伸出「${cleanSentence(meaningOf(pB2))}」的狀態。兩條路映照的是兩種不同的體驗節奏。`
     );
   } else {
     const secondItem = drawnItems[Math.min(1, drawnItems.length - 1)];
     paragraphs.push(
-      `你從「${firstItem.slot.label}」（${cleanSentence(meaningOf(firstItem))}）一路撐到現在，已經耗掉不少心力了。`
+      `從「${firstItem.slot.label}」（${cleanSentence(meaningOf(firstItem))}）一路走到現在，你的內心其實已經承載了不少細微的情緒與思考。`
     );
     paragraphs.push(
-      `而眼前的實際局面（「${secondItem.slot.label}」）很直白地指出：${meaningOf(secondItem)}這正是你接下來必須優先處理的關鍵點。`
+      `而目前在「${secondItem.slot.label}」浮現的能量則是：${meaningOf(secondItem)}這份狀態正在輕聲邀請你停下來，好好照顧自己內在真正的感受。`
     );
   }
   const situationAnalysis = paragraphs.join('\n\n');
 
-  // 3) intuitiveHit：索拉雅看著牌面突然看穿的那個點
+  // 3) intuitiveHit：來自牌面細節的一道溫柔覺察
   const focusItem = drawnItems[Math.min(1, drawnItems.length - 1)];
   const focusVisual = RWS_VISUAL_DETAILS_ZH[focusItem.deckCard.enName];
   const intuitiveHit = focusVisual
-    ? `看著這組牌擺在一起，我有一個很強烈的直覺——特別是「${focusItem.slot.label}」那張《${focusItem.deckCard.zhName}》，畫面裡「${focusVisual.scene}」，這讓我感覺其實你心裡真正過不去的不是表面那件事，而是有一種「明明已經盡力配合了，卻還是不被理解」的悶氣一直憋在胸口，對不對？`
-    : `看著這幾張牌擺在一起，我有一個很強烈的直覺——你表面上在問下一步怎麼做，但其實你心底早就知道問題出在哪裡，只是一直在等對方先退一步，或等一個讓自己不後悔的理由。`;
+    ? `看著「${focusItem.slot.label}」這張《${focusItem.deckCard.zhName}》，畫面裡「${focusVisual.scene}」的意象特別觸動我的直覺——也想輕輕邀請你往心裡感受看看：在這件事底下，真正讓你覺得牽掛或消耗的，會不會是某份還沒被好好傾聽、也還沒被自己溫柔接住的心意呢？`
+    : `看著這幾張牌彼此呼應的畫面，有一個細微的感應想邀請你感受看看——或許你心底真正需要的並不是一個急迫的標準答案，而是允許自己先卸下緊繃，給內心一點喘息的空間。`;
 
-  // 4) realOutlook：誠實預判接下來的真實走向
+  // 4) realOutlook：接下來的能量流動與留意點
   const realOutlook = isDailyDraw
-    ? `順著《${lastItem.deckCard.zhName}》看今天接下來的走向：${meaningOf(lastItem)}只要別在臨時小事上心急口快，今天整體會過得相當順手。`
-    : `老實說，順著「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》來看，接下來幾週的走向很明確：${meaningOf(lastItem)}如果繼續用原本硬碰硬或悶著不說的老方法，很容易再卡一次；但只要你先在關鍵時機踩住煞車、換個切入點，局面馬上就會鬆開。`;
+    ? `順著《${lastItem.deckCard.zhName}》的能量往後看：${meaningOf(lastItem)}今天只要在感覺心急時稍微放慢半拍，整體的心境與人際流動都會相當柔和順暢。`
+    : `順著「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》感受接下來的能量走向：${meaningOf(lastItem)}\n\n這股流動裡蘊含著重新梳理步調的轉機；唯一需要溫柔留意的，是別在彼此心緒還緊繃或疲憊的時候急著推進結論，留一點緩衝空間，能量自然會往更柔和的方向流動。`;
 
-  // 5) actionSteps：一針見血的破局做法
+  // 5) actionSteps：溫和具體的心態調頻與行動方向
   const actionSteps = isDailyDraw
     ? [
         {
-          title: '先把今天最關鍵的一件事做完再管瑣事',
-          detail: '別一開始就把時間切碎給別人，先搞定你自己最在乎的那件事，整天心情都會很穩。'
+          title: '把心力先留給今天最讓你有感的一件事',
+          detail: '不用急著回應所有外在雜音，先安穩完成一件讓你心裡踏實的事，就能定住整天的能量。'
         },
         {
-          title: '想急著回話時先停三秒鐘',
-          detail: '遇到讓你皺眉的訊息或對話，慢三秒再開口，就能直接避開今天唯一容易踩雷的地方。'
+          title: '感覺緊繃時先給自己三個深呼吸的空白',
+          detail: '當思緒變快或情緒微起時，稍微停頓一下回到當下的感受，就能避開不必要的內耗。'
         }
       ]
     : [
         {
-          title: '發現又在爭對錯時，立刻閉嘴踩煞車',
-          detail: '現在爭贏道理對你一點好處都沒有，感覺火氣或焦慮上來時，先喊暫停十分鐘離開現場降溫。'
+          title: '先安頓好自己的心緒，再開啟重要交流',
+          detail: '當感覺內在能量緊繃或疲憊時，先給自己一點獨處沉澱的時間，等心平穩了，表達出來的話語才會有溫度。'
         },
         {
-          title: '別管枝微末節，直接處理真正卡住的那個結',
-          detail: `針對「${lastItem.slot.label}」點出的重點（${cleanSentence(meaningOf(lastItem))}），挑一個沒壓力的時間把真正的心裡話平靜講開，比在日常小事上拉扯有效十倍。`
+          title: '把注意力從外在對錯，輕輕轉回彼此的真實感受',
+          detail: `順著「${lastItem.slot.label}」映照的方向（${cleanSentence(meaningOf(lastItem))}），試著溫柔表達自己心裡的需要，也留空間聽聽對方的感受。`
         }
       ];
 
-  // 6) concernAnswers：直白回答疑問
+  // 6) concernAnswers：溫柔回應在意點
   const concernAnswers = concerns.map((cText, idx) => {
     const refItem = drawnItems[Math.min(idx, drawnItems.length - 1)];
     return {
       concern: cText,
-      answer: `直接看「${refItem.slot.label}」的《${refItem.deckCard.zhName}》：${meaningOf(refItem)}這就是目前最真實的答案，不用再來回猜測。`
+      answer: `從「${refItem.slot.label}」的《${refItem.deckCard.zhName}》映照來看：${meaningOf(refItem)}當你看見這份內在狀態，心裡的不安也會慢慢找到安放的位置。`
     };
   });
 
-  // 7) cardReadings：逐張牌直白解讀
+  // 7) cardReadings：逐張牌映照的內在訊息
   const cardReadings = drawnItems.map((item, idx) => {
     const enName = item.deckCard.enName;
     const zhName = item.deckCard.zhName;
     const shortMeaning = meaningOf(item);
     const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
       element: `${zhName}的畫面情境`,
-      scene: `牌面中呈現出《${zhName}》鮮明的處境`
+      scene: `牌面中呈現出《${zhName}》鮮明的象徵意象`
     };
 
     return {
@@ -1177,7 +1177,7 @@ export function buildReadingResponsePayload({
       cardZhName: zhName,
       orientation: orientCodeOf(item),
       sharpTake: cleanSentence(shortMeaning),
-      candidReading: `落在「${item.slot.label}」抽到《${zhName}》，直接點出這裡的真實狀況就是：${shortMeaning}就像牌面上「${visual.scene}」，完全映照出這個環節最真實的模樣。`
+      candidReading: `在「${item.slot.label}」浮現的《${zhName}》，映照出此處的內在能量狀態：${shortMeaning}就像畫面裡「${visual.scene}」，溫柔反映出這個環節此刻的心境氛圍。`
     };
   });
 
@@ -1193,7 +1193,7 @@ export function buildReadingResponsePayload({
 }
 
 /**
- * 將直球判斷＋靈光直覺 `ReadingResponsePayload` 轉為階段七對話框逐段口語顯示區塊
+ * 將白話內心與能量映射 `ReadingResponsePayload` 轉為階段七對話框逐段口語顯示區塊
  */
 export function readingResponseToSpokenSections(readingResult, isDailyDraw = false) {
   const stepsText = (readingResult.actionSteps || [])
@@ -1206,15 +1206,15 @@ export function readingResponseToSpokenSections(readingResult, isDailyDraw = fal
 
   return [
     {
-      title: isDailyDraw ? '✦ 今日直球結論與狀態' : '✦ 直球結論與你們的真實狀態',
+      title: isDailyDraw ? '✦ 今日牌面映照的內在能量' : '✦ 牌面映照的內在狀態與能量',
       body: [readingResult.verdict, readingResult.situationAnalysis].filter(Boolean).join('\n\n')
     },
     {
-      title: '✦ 我從牌面上突然看出來的一個點',
+      title: '✦ 從牌面細節浮現的一道覺察',
       body: readingResult.intuitiveHit || ''
     },
     {
-      title: isDailyDraw ? '✦ 接下來走向與今天怎麼做' : '✦ 接下來會發生什麼 ＆ 你該怎麼做',
+      title: isDailyDraw ? '✦ 今日能量走向與調頻提醒' : '✦ 接下來的能量流動與調適方向',
       body: outlookAndActionBody
     }
   ].filter((sec) => sec.body);

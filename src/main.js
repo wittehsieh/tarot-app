@@ -1568,7 +1568,7 @@ function openDetailBookModal() {
       rr.concernAnswers && rr.concernAnswers.length > 0
         ? `
           <section class="book-reading-block">
-            <h3>✦ 直接回答你心裡的疑問</h3>
+            <h3>✦ 回應你心裡的在意點</h3>
             ${rr.concernAnswers
               .map(
                 (crItem) => `
@@ -1585,7 +1585,7 @@ function openDetailBookModal() {
 
     mainSectionsHtml = `
       <section class="book-reading-block">
-        <h3>✦ 直球結論與真實狀態</h3>
+        <h3>✦ 牌面映照的內在狀態與能量</h3>
         <div class="book-core-issue">${escapeHtml(rr.verdict)}</div>
         <p>${escapeHtml(rr.situationAnalysis)}</p>
       </section>
@@ -1594,21 +1594,21 @@ function openDetailBookModal() {
         rr.intuitiveHit
           ? `
             <section class="book-intuitive-card">
-              <h3>✦ 我從牌面上突然看出來的一個點</h3>
+              <h3>✦ 從牌面細節浮現的一道覺察</h3>
               <p>${escapeHtml(rr.intuitiveHit)}</p>
             </section>
           `
           : ''
       }
 
-      <div class="book-chapter-heading">接下來的真實走向與做法</div>
+      <div class="book-chapter-heading">接下來的能量流動與調適</div>
       <div class="book-reading-list">
         <section class="book-reading-block">
-          <h3>✦ 接下來會發生什麼事</h3>
+          <h3>✦ 接下來的能量走向與留意點</h3>
           <p>${escapeHtml(rr.realOutlook)}</p>
         </section>
         <section class="book-reading-block">
-          <h3>✦ 你現在最該做的事</h3>
+          <h3>✦ 溫和具體的調適建議</h3>
           <div class="book-action-steps">${actionStepsHtml}</div>
         </section>
         ${concernBlocks}
@@ -1693,7 +1693,7 @@ function openDetailBookModal() {
 
     ${mainSectionsHtml}
 
-    <div class="book-chapter-heading">這幾張牌怎麼說</div>
+    <div class="book-chapter-heading">各張牌映照的內在訊息</div>
     <div class="book-cards-list">${cardsHtml}</div>
 
     <div class="book-end-ornament">— ✦ —</div>
@@ -1741,7 +1741,7 @@ function buildDetailBookPlainText() {
 
   if (rr && typeof rr.verdict === 'string') {
     lines.push('');
-    lines.push('【直球結論與真實狀態】');
+    lines.push('【牌面映照的內在狀態與能量】');
     lines.push(rr.verdict);
     if (rr.situationAnalysis) {
       lines.push('');
@@ -1750,19 +1750,19 @@ function buildDetailBookPlainText() {
 
     if (rr.intuitiveHit) {
       lines.push('');
-      lines.push('【從牌面上突然看出來的一個點】');
+      lines.push('【從牌面細節浮現的一道覺察】');
       lines.push(rr.intuitiveHit);
     }
 
     if (rr.realOutlook) {
       lines.push('');
-      lines.push('【接下來會發生什麼事】');
+      lines.push('【接下來的能量走向與留意點】');
       lines.push(rr.realOutlook);
     }
 
     if (Array.isArray(rr.actionSteps) && rr.actionSteps.length > 0) {
       lines.push('');
-      lines.push('【現在最該做的事】');
+      lines.push('【溫和具體的調適建議】');
       rr.actionSteps.forEach((step, idx) => {
         lines.push(`${idx + 1}. ${step.title}：${step.detail}`);
       });
@@ -1770,7 +1770,7 @@ function buildDetailBookPlainText() {
 
     if (Array.isArray(rr.concernAnswers) && rr.concernAnswers.length > 0) {
       lines.push('');
-      lines.push('【直接回答疑問】');
+      lines.push('【回應心裡的在意點】');
       rr.concernAnswers.forEach((ca) => {
         lines.push(`・${ca.concern}`);
         lines.push(`  ${ca.answer}`);
@@ -1779,7 +1779,7 @@ function buildDetailBookPlainText() {
 
     if (Array.isArray(rr.cardReadings) && rr.cardReadings.length > 0) {
       lines.push('');
-      lines.push('【這幾張牌怎麼說】');
+      lines.push('【各張牌映照的內在訊息】');
       rr.cardReadings.forEach((cr, idx) => {
         const orientLabel =
           cr.orientation === 'crossed'
