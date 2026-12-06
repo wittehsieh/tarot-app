@@ -118,15 +118,33 @@ description: >-
 ```
 （註：`orientation` 值為 `"upright"` | `"reversed"` | `"crossed"`，其中 `"crossed"` 專用於塞爾特十字第 2 張橫置交錯牌。）
 
-### 3. AI 深度解牌 ➔ 回傳前端對話框與詳細結果書頁：`ReadingResponsePayload`
-嚴格對齊 `tarot_reading_method.json` **12 步判讀流程**與 `visual_attention_rules.json` **視覺注意力規則**，由 AI 回傳單一結構化物件（完整 JSON Schema 詳見 [stage3-visual-reading-prompt.md](./references/stage3-visual-reading-prompt.md)）：
+### 3. AI 白話實用解牌 ➔ 回傳前端對話框與詳細結果書頁：`ReadingResponsePayload`
+嚴格採用**「白話實用五步解牌框架（診斷問題核心 ➔ 說明目前狀態 ➔ 預見好事與挑戰 ➔ 具體動詞行動步驟 ➔ 牌面生活比喻）」**，完全禁用大／小阿爾克那、四元素缺失、能量外顯／內縮等塔羅專有名詞（完整 JSON Schema 詳見 [stage3-visual-reading-prompt.md](./references/stage3-visual-reading-prompt.md)）：
 ```json
 {
-  "questionAnswer": "[步驟 1 & 11] 直指核心問題的溫暖開場定錨",
-  "spreadOverview": {
-    "arcanaAndSuitPattern": "[步驟 9] 大阿爾克那比重、四元素花色集中度與缺失維度盤點",
-    "energyDynamics": "[步驟 3 & 9] 正逆位分布與整組牌能量流動節奏"
-  },
+  "coreIssue": "一針見血用 2～3 句白話點破問題到底出在哪個核心盲點",
+  "currentSituation": "用 2 段白話（\\n\\n 分段）說明你目前的真實感受，以及對方立場或當前局勢",
+  "upcomingGood": [
+    "接下來可能遇到的好事、轉機或有利條件 1",
+    "接下來可能遇到的好事、轉機或有利條件 2"
+  ],
+  "upcomingChallenges": [
+    "接下來要留意的挑戰、摩擦地雷或壞狀況 1",
+    "接下來要留意的挑戰、摩擦地雷或壞狀況 2"
+  ],
+  "actionSteps": [
+    {
+      "title": "動詞開頭的具體做法標題（4～12 字）",
+      "detail": "今天或這週就能照著做的生活化具體做法"
+    }
+  ],
+  "keyReminder": "溫暖踏實的一句收尾定心話",
+  "concernAnswers": [
+    {
+      "concern": "擔心新創風險過高缺乏穩定保障",
+      "answer": "用白話直接給出清楚回應"
+    }
+  ],
   "cardReadings": [
     {
       "slotIndex": 0,
@@ -135,30 +153,11 @@ description: >-
       "cardEnName": "The Lovers",
       "cardZhName": "戀人",
       "orientation": "upright",
-      "orientationMeaning": "[步驟 2 & 3] 牌位角色結合正逆位／橫置的能量表現方式",
-      "salientObservations": [
-        {
-          "element": "[步驟 5] 雲端天使祝福下的對望雙人",
-          "visualRelation": "[步驟 6 & 7] 兩人赤誠相對，身後分別立著果樹與火焰樹形成感性與價值的對照",
-          "contextualAssociation": "[步驟 8] 映照出你在兩個選擇之間最在意的其實是哪一邊真正契合內心價值觀"
-        }
-      ],
-      "slotSynthesis": "[步驟 8] 此牌位針對核心提問的一句話判讀小結"
+      "plainHeadline": "這張牌在此位置的一句白話重點",
+      "visualMetaphor": "結合真實牌面畫面打一個好懂的生活比喻（零幻覺、零術語）",
+      "positionAdvice": "這張牌在此位置給使用者的一句具體提醒"
     }
-  ],
-  "crossCardComparison": "[步驟 9] 跨牌位之間的鏡像落差、拉扯張力或視線動線呼應",
-  "narrativeSynthesis": "[步驟 10] 順著牌陣專屬軸線串聯的完整故事脈絡",
-  "concernResponses": [
-    {
-      "concern": "擔心新創風險過高缺乏穩定保障",
-      "response": "[步驟 11] 結合牌面給予的具體回應與定心提醒"
-    }
-  ],
-  "actionableAdvice": "[步驟 11] 具體、溫和、當下即可踏出第一步的行動建議",
-  "uncertainty": {
-    "level": "low | moderate | high",
-    "note": "[步驟 12] 點出可控變數與能量軌跡彈性（非宿命判決）"
-  }
+  ]
 }
 ```
 

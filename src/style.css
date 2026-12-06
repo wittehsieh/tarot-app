@@ -1207,43 +1207,147 @@ body.stage7-black-seed .sanctuary-top-crest {
 }
 
 .book-sub-note {
-  margin-top: 7px;
-  padding: 6px 10px;
+  margin-top: 10px;
+  padding: 8px 11px;
   border-radius: 3px;
-  background: rgba(16, 11, 25, 0.58);
-  border-left: 2.5px solid rgba(224, 180, 96, 0.56);
-  font-size: 12.5px;
-  line-height: 1.56;
-  color: rgba(242, 222, 182, 0.88);
+  background: rgba(16, 11, 25, 0.62);
+  border-left: 2.5px solid rgba(224, 180, 96, 0.62);
+  font-size: 13px;
+  line-height: 1.62;
+  color: rgba(248, 232, 198, 0.94);
 }
 
-.book-obs-box {
-  padding: 8px 10px;
-  border-radius: 3px;
-  background: rgba(14, 9, 22, 0.62);
-  border: 1px solid rgba(212, 168, 88, 0.28);
+.book-core-issue {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgba(38, 24, 18, 0.68);
+  border: 1px solid rgba(236, 192, 108, 0.48);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.68;
+  color: #fff4da;
+  margin-bottom: 10px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.book-subhead {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3ce82;
+  margin-bottom: 5px;
+}
+
+.book-outlook-grid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
 
-.book-obs-title {
-  font-size: 12px;
+.book-outlook-card {
+  padding: 12px 14px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(135deg, rgba(20, 14, 30, 0.88), rgba(28, 19, 25, 0.86)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 320px auto;
+  border: 1px solid rgba(214, 170, 88, 0.34);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.46);
+}
+
+.book-outlook-card.good {
+  border-left: 3.5px solid #e8c16d;
+}
+
+.book-outlook-card.challenge {
+  border-left: 3.5px solid #d9826c;
+}
+
+.book-outlook-card h3 {
+  font-size: 13.5px;
   font-weight: 700;
-  color: #ffe3a3;
-  letter-spacing: 0.04em;
+  margin-bottom: 7px;
+  letter-spacing: 0.05em;
 }
 
-.book-obs-rel {
-  font-size: 12.5px;
-  line-height: 1.54;
-  color: rgba(244, 228, 198, 0.86);
+.book-outlook-card.good h3 {
+  color: #ffe39e;
 }
 
-.book-obs-assoc {
-  font-size: 12.5px;
-  line-height: 1.54;
-  color: #faeed5;
+.book-outlook-card.challenge h3 {
+  color: #ffbfa8;
+}
+
+.book-bullet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-bullet-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13.5px;
+  line-height: 1.66;
+  color: #f8ecd4;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.book-bullet-list li::before {
+  content: "・";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ecc472;
+  font-weight: 700;
+}
+
+.book-outlook-card.challenge .book-bullet-list li::before {
+  color: #eb9880;
+}
+
+.book-action-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.book-action-item {
+  padding: 9px 11px;
+  border-radius: 3px;
+  background: rgba(14, 9, 22, 0.62);
+  border: 1px solid rgba(218, 176, 94, 0.3);
+}
+
+.book-action-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffe4a3;
+  margin-bottom: 3px;
+  line-height: 1.45;
+}
+
+.book-action-detail {
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+  color: #f6ead2 !important;
+  margin: 0;
+}
+
+.book-card-headline {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #ffe5a6;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: rgba(34, 22, 16, 0.56);
+  border-left: 2.5px solid #e4b560;
 }
 
 .book-slot-synthesis {

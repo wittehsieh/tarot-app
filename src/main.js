@@ -1531,11 +1531,11 @@ function forceCloseDetailBookModal() {
 }
 
 /**
- * 開啟全畫面書頁形式「詳細結果」（完整對接 12 步判讀法 `ReadingResponsePayload`）：
- * 1) 核心提問總結與全局牌陣氣象（大阿爾克那與四花色分布、正逆位能量動態）
- * 2) 逐張牌位深度視覺判讀（卡面圖＋牌位正逆位詮釋＋畫面元素／空間互動關係／處境投射＋牌位小結）
- * 3) 跨牌對照與牌陣敘事整合
- * 4) 潛在疑慮逐項解答、具體行動建議與能量彈性說明
+ * 開啟全畫面書頁形式「詳細結果」（對接白話實用五步解牌框架 `ReadingResponsePayload`）：
+ * 1) 問題核心點破與你／對方的目前狀態
+ * 2) 接下來可能遇到的好事轉機 vs 要留意的挑戰地雷
+ * 3) 具體可執行的下一步行動清單與顧慮解答
+ * 4) 逐張牌白話故事解讀（結合牌面畫面比喻，零塔羅專有名詞）
  */
 function openDetailBookModal() {
   if (!detailBookModalEl || !detailBookBodyEl) return;
@@ -1550,16 +1550,97 @@ function openDetailBookModal() {
     ? `<div class="book-question">「${escapeHtml(activeQuestionText)}」</div>`
     : '';
 
-  const overviewHtml = rr?.spreadOverview
-    ? `
+  let mainSectionsHtml = '';
+  if (rr && typeof rr.coreIssue === 'string') {
+    const goodItemsHtml = (rr.upcomingGood || [])
+      .filter(Boolean)
+      .map((txt) => `<li>${escapeHtml(txt)}</li>`)
+      .join('');
+    const challengeItemsHtml = (rr.upcomingChallenges || [])
+      .filter(Boolean)
+      .map((txt) => `<li>${escapeHtml(txt)}</li>`)
+      .join('');
+
+    const actionStepsHtml = (rr.actionSteps || [])
+      .map(
+        (step, idx) => `
+          <div class="book-action-item">
+            <div class="book-action-title">${idx + 1}. ${escapeHtml(step.title)}</div>
+            <p class="book-action-detail">${escapeHtml(step.detail)}</p>
+          </div>
+        `
+      )
+      .join('');
+
+    const concernBlocks =
+      rr.concernAnswers && rr.concernAnswers.length > 0
+        ? `
+          <section class="book-reading-block">
+            <h3>✦ 回應你心裡的顧慮</h3>
+            ${rr.concernAnswers
+              .map(
+                (crItem) => `
+                  <div class="book-concern-qa">
+                    <div class="book-concern-q">・${escapeHtml(crItem.concern)}</div>
+                    <p>${escapeHtml(crItem.answer)}</p>
+                  </div>
+                `
+              )
+              .join('')}
+          </section>
+        `
+        : '';
+
+    mainSectionsHtml = `
       <section class="book-reading-block">
-        <h3>✦ 核心回應與全局能量盤點</h3>
-        <p>${escapeHtml(rr.questionAnswer)}</p>
-        <div class="book-sub-note">${escapeHtml(rr.spreadOverview.arcanaAndSuitPattern)}</div>
-        <div class="book-sub-note">${escapeHtml(rr.spreadOverview.energyDynamics)}</div>
+        <h3>✦ 問題到底出在哪裡</h3>
+        <div class="book-core-issue">${escapeHtml(rr.coreIssue)}</div>
+        <div class="book-subhead">目前的真實狀態</div>
+        <p>${escapeHtml(rr.currentSituation)}</p>
       </section>
-    `
-    : '';
+
+      <div class="book-chapter-heading">接下來的好事與挑戰</div>
+      <div class="book-outlook-grid">
+        <section class="book-outlook-card good">
+          <h3>✦ 可能迎來的好事與轉機</h3>
+          <ul class="book-bullet-list">${goodItemsHtml}</ul>
+        </section>
+        <section class="book-outlook-card challenge">
+          <h3>✦ 要留意的挑戰與地雷</h3>
+          <ul class="book-bullet-list">${challengeItemsHtml}</ul>
+        </section>
+      </div>
+
+      <div class="book-chapter-heading">具體該怎麼面對</div>
+      <div class="book-reading-list">
+        <section class="book-reading-block">
+          <h3>✦ 馬上能做的具體行動</h3>
+          <div class="book-action-steps">${actionStepsHtml}</div>
+          ${
+            rr.keyReminder
+              ? `<div class="book-sub-note">✦ 給你的定心話：${escapeHtml(rr.keyReminder)}</div>`
+              : ''
+          }
+        </section>
+        ${concernBlocks}
+      </div>
+    `;
+  } else {
+    mainSectionsHtml = `
+      <div class="book-reading-list">
+        ${(latestReadingSections || [])
+          .map(
+            (sec) => `
+              <section class="book-reading-block">
+                <h3>${escapeHtml(sec.title)}</h3>
+                <p>${escapeHtml(sec.body)}</p>
+              </section>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+  }
 
   const cardsHtml = theater.drawnItems
     .map((item, idx) => {
@@ -1567,24 +1648,13 @@ function openDetailBookModal() {
       const info = getCardInSpreadMeaningZh(item, idx);
       const revCls = item.isReversed ? 'rev' : '';
 
-      if (cr) {
+      if (cr && cr.visualMetaphor) {
         const orientLabel =
           cr.orientation === 'crossed'
             ? '橫置交錯'
             : cr.orientation === 'reversed'
               ? '逆位'
               : '正位';
-        const obsHtml = (cr.salientObservations || [])
-          .map(
-            (obs) => `
-              <div class="book-obs-box">
-                <div class="book-obs-title">視覺焦點｜${escapeHtml(obs.element)}</div>
-                <div class="book-obs-rel">${escapeHtml(obs.visualRelation)}</div>
-                <div class="book-obs-assoc">${escapeHtml(obs.contextualAssociation)}</div>
-              </div>
-            `
-          )
-          .join('');
 
         return `
           <article class="book-card-entry">
@@ -1598,9 +1668,17 @@ function openDetailBookModal() {
                 <div class="book-card-role">${escapeHtml(item.slot.hint)}</div>
               </div>
             </div>
-            <p class="book-card-meaning">${escapeHtml(cr.orientationMeaning)}</p>
-            ${obsHtml}
-            <div class="book-slot-synthesis">✦ 牌位小結：${escapeHtml(cr.slotSynthesis)}</div>
+            ${
+              cr.plainHeadline
+                ? `<div class="book-card-headline">「${escapeHtml(cr.plainHeadline)}」</div>`
+                : ''
+            }
+            <p class="book-card-meaning">${escapeHtml(cr.visualMetaphor)}</p>
+            ${
+              cr.positionAdvice
+                ? `<div class="book-slot-synthesis">✦ 提醒：${escapeHtml(cr.positionAdvice)}</div>`
+                : ''
+            }
           </article>
         `;
       }
@@ -1623,67 +1701,16 @@ function openDetailBookModal() {
     })
     .join('');
 
-  let synthesisAndAdviceHtml = '';
-  if (rr) {
-    const concernBlocks =
-      rr.concernResponses && rr.concernResponses.length > 0
-        ? `
-          <section class="book-reading-block">
-            <h3>✦ 疑慮回應</h3>
-            ${rr.concernResponses
-              .map(
-                (crItem) => `
-                  <div class="book-concern-qa">
-                    <div class="book-concern-q">・${escapeHtml(crItem.concern)}</div>
-                    <p>${escapeHtml(crItem.response)}</p>
-                  </div>
-                `
-              )
-              .join('')}
-          </section>
-        `
-        : '';
-
-    synthesisAndAdviceHtml = `
-      <section class="book-reading-block">
-        <h3>✦ 跨牌對照與脈絡整合</h3>
-        <p>${escapeHtml(rr.crossCardComparison)}</p>
-        <p class="book-para-top">${escapeHtml(rr.narrativeSynthesis)}</p>
-      </section>
-      ${concernBlocks}
-      <section class="book-reading-block">
-        <h3>✦ 行動建議與能量彈性</h3>
-        <p>${escapeHtml(rr.actionableAdvice)}</p>
-        <div class="book-sub-note">${escapeHtml(rr.uncertainty.note)}</div>
-      </section>
-    `;
-  } else {
-    synthesisAndAdviceHtml = (latestReadingSections || [])
-      .map(
-        (sec) => `
-          <section class="book-reading-block">
-            <h3>${escapeHtml(sec.title)}</h3>
-            <p>${escapeHtml(sec.body)}</p>
-          </section>
-        `
-      )
-      .join('');
-  }
-
   detailBookBodyEl.innerHTML = `
     <header class="book-header">
-      <div class="book-eyebrow">✦ 星光塔羅帳篷 ✦</div>
       <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
       ${questionHtml}
     </header>
 
-    ${overviewHtml}
+    ${mainSectionsHtml}
 
-    <div class="book-chapter-heading">各牌位視覺判讀</div>
+    <div class="book-chapter-heading">這幾張牌怎麼說</div>
     <div class="book-cards-list">${cardsHtml}</div>
-
-    <div class="book-chapter-heading">跨牌整合與指引</div>
-    <div class="book-reading-list">${synthesisAndAdviceHtml}</div>
 
     <div class="book-end-ornament">— ✦ —</div>
   `;

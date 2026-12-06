@@ -3,6 +3,15 @@ import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import { handleTarotConsult, handleTarotRead } from './server/tarotGeminiCore.js';
 
+let cachedRwsKnowledge = null;
+function getLocalRwsKnowledge() {
+  if (!cachedRwsKnowledge) {
+    const jsonPath = path.resolve(process.cwd(), 'server/rwsKnowledgeCompact.json');
+    cachedRwsKnowledge = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  }
+  return cachedRwsKnowledge;
+}
+
 function readLiveServerEnv(mode) {
   const baseEnv = loadEnv(mode, process.cwd(), '');
   // 每次請求即時讀取 .env.local，貼上 GEMINI_API_KEY 後免重啟 npm run dev 即可立即生效
@@ -67,7 +76,7 @@ function createTarotApiMiddleware(mode) {
         ok: true,
         hasGeminiKey: hasKey,
         consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite',
-        readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon'
+        readModel: env.GEMINI_READ_MODEL || 'gemini-4-hydrogen'
       });
     }
 
@@ -91,7 +100,8 @@ function createTarotApiMiddleware(mode) {
         const body = await readJsonBody(req);
         const result = await handleTarotRead({
           payload: body,
-          env
+          env,
+          rwsKnowledge: getLocalRwsKnowledge()
         });
         return sendJson(res, 200, result);
       } catch (err) {

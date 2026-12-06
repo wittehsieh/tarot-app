@@ -1,5 +1,25 @@
 import { handleTarotConsult, handleTarotRead } from '../../server/tarotGeminiCore.js';
 
+const RWS_KNOWLEDGE_CDN_URL = 'https://wittehsieh.github.io/tarot-app/rwsKnowledgeCompact.json';
+let cachedRwsKnowledge = null;
+
+async function getWorkerRwsKnowledge(env) {
+  if (cachedRwsKnowledge) return cachedRwsKnowledge;
+  const targetUrl = env?.RWS_KNOWLEDGE_URL || RWS_KNOWLEDGE_CDN_URL;
+  try {
+    const res = await fetch(targetUrl, {
+      cf: { cacheTtl: 86400, cacheEverything: true }
+    });
+    if (res.ok) {
+      cachedRwsKnowledge = await res.json();
+      return cachedRwsKnowledge;
+    }
+  } catch {
+    // 若靜態知識庫暫時無法連線，仍可依牌名進行白話解牌，不阻斷主流程
+  }
+  return null;
+}
+
 function buildCorsHeaders(request, env) {
   const origin = request.headers.get('Origin') || '*';
   const allowed = env.ALLOWED_ORIGIN || '*';
@@ -16,6 +36,7 @@ function jsonResponse(data, status, corsHeaders) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
+      'Access-Control-Allow-Origin': corsHeaders['Access-Control-Allow-Origin'],
       'Content-Type': 'application/json; charset=utf-8',
       ...corsHeaders
     }
@@ -39,7 +60,7 @@ export default {
           ok: true,
           hasGeminiKey: Boolean(env.GEMINI_API_KEY),
           consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite',
-          readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon'
+          readModel: env.GEMINI_READ_MODEL || 'gemini-4-hydrogen'
         },
         200,
         corsHeaders
@@ -66,9 +87,11 @@ export default {
     if (request.method === 'POST' && pathname === '/api/read') {
       try {
         const body = await request.json();
+        const rwsKnowledge = await getWorkerRwsKnowledge(env);
         const result = await handleTarotRead({
           payload: body,
-          env
+          env,
+          rwsKnowledge
         });
         return jsonResponse(result, 200, corsHeaders);
       } catch (err) {
