@@ -565,6 +565,7 @@ const btnNewConsultation = document.getElementById('btn-new-consultation');
 const detailBookModalEl = document.getElementById('detail-book-modal');
 const detailBookScrollEl = document.getElementById('detail-book-scroll');
 const detailBookBodyEl = document.getElementById('detail-book-body');
+const btnCopyDetailBook = document.getElementById('btn-copy-detail-book');
 const btnCloseDetailBook = document.getElementById('btn-close-detail-book');
 const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
@@ -1701,12 +1702,144 @@ function openDetailBookModal() {
   if (detailBookScrollEl) {
     detailBookScrollEl.scrollTop = 0;
   }
+  if (btnCopyDetailBook) {
+    btnCopyDetailBook.textContent = '複製文字';
+    btnCopyDetailBook.classList.remove('copied');
+  }
 
   detailBookModalEl.classList.remove('hidden');
   requestAnimationFrame(() => {
     detailBookModalEl.classList.add('active');
   });
 }
+
+/**
+ * 將問題、抽到的牌與完整解說整理為乾淨好讀的純文字，供使用者一鍵複製留存或分享
+ */
+function buildDetailBookPlainText() {
+  const spreadTitle = currentSpread ? currentSpread.name : '牌陣解讀';
+  const rr = latestReadingResult;
+  const lines = [];
+
+  lines.push(`【占卜牌陣】${spreadTitle}`);
+  if (activeQuestionText) {
+    lines.push(`【占卜問題】${activeQuestionText}`);
+  }
+
+  if (theater.drawnItems && theater.drawnItems.length > 0) {
+    lines.push('');
+    lines.push('【抽到的牌】');
+    theater.drawnItems.forEach((item, idx) => {
+      const orientLabel = item.isCrossed
+        ? '橫置交錯'
+        : item.isReversed
+          ? '逆位'
+          : '正位';
+      lines.push(`${idx + 1}. ${item.slot.label}：${item.deckCard.zhName}（${orientLabel}）`);
+    });
+  }
+
+  if (rr && typeof rr.verdict === 'string') {
+    lines.push('');
+    lines.push('【直球結論與真實狀態】');
+    lines.push(rr.verdict);
+    if (rr.situationAnalysis) {
+      lines.push('');
+      lines.push(rr.situationAnalysis);
+    }
+
+    if (rr.intuitiveHit) {
+      lines.push('');
+      lines.push('【從牌面上突然看出來的一個點】');
+      lines.push(rr.intuitiveHit);
+    }
+
+    if (rr.realOutlook) {
+      lines.push('');
+      lines.push('【接下來會發生什麼事】');
+      lines.push(rr.realOutlook);
+    }
+
+    if (Array.isArray(rr.actionSteps) && rr.actionSteps.length > 0) {
+      lines.push('');
+      lines.push('【現在最該做的事】');
+      rr.actionSteps.forEach((step, idx) => {
+        lines.push(`${idx + 1}. ${step.title}：${step.detail}`);
+      });
+    }
+
+    if (Array.isArray(rr.concernAnswers) && rr.concernAnswers.length > 0) {
+      lines.push('');
+      lines.push('【直接回答疑問】');
+      rr.concernAnswers.forEach((ca) => {
+        lines.push(`・${ca.concern}`);
+        lines.push(`  ${ca.answer}`);
+      });
+    }
+
+    if (Array.isArray(rr.cardReadings) && rr.cardReadings.length > 0) {
+      lines.push('');
+      lines.push('【這幾張牌怎麼說】');
+      rr.cardReadings.forEach((cr, idx) => {
+        const orientLabel =
+          cr.orientation === 'crossed'
+            ? '橫置交錯'
+            : cr.orientation === 'reversed'
+              ? '逆位'
+              : '正位';
+        lines.push(`${idx + 1}. ${cr.slotLabel}｜${cr.cardZhName}（${orientLabel}）`);
+        if (cr.sharpTake) {
+          lines.push(`「${cr.sharpTake}」`);
+        }
+        if (cr.candidReading) {
+          lines.push(cr.candidReading);
+        }
+        if (idx < rr.cardReadings.length - 1) {
+          lines.push('');
+        }
+      });
+    }
+  } else {
+    (latestReadingSections || []).forEach((sec) => {
+      lines.push('');
+      lines.push(`【${sec.title.replace(/^✦\s*/, '')}】`);
+      lines.push(sec.body);
+    });
+  }
+
+  return lines.join('\n').trim();
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback to textarea copy for standalone / older iOS WebViews
+    }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+let copyFeedbackTimer = null;
 
 function closeDetailBookModal() {
   if (!detailBookModalEl) return;
@@ -1721,6 +1854,26 @@ function closeDetailBookModal() {
 if (btnDetailResult) {
   btnDetailResult.addEventListener('click', () => {
     openDetailBookModal();
+  });
+}
+
+if (btnCopyDetailBook) {
+  btnCopyDetailBook.addEventListener('click', async () => {
+    const plainText = buildDetailBookPlainText();
+    if (!plainText) return;
+    const copied = await copyTextToClipboard(plainText);
+    if (copied) {
+      btnCopyDetailBook.textContent = '✓ 已複製';
+      btnCopyDetailBook.classList.add('copied');
+      if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+      copyFeedbackTimer = setTimeout(() => {
+        if (btnCopyDetailBook) {
+          btnCopyDetailBook.textContent = '複製文字';
+          btnCopyDetailBook.classList.remove('copied');
+        }
+        copyFeedbackTimer = null;
+      }, 1800);
+    }
   });
 }
 
