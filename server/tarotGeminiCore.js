@@ -13,41 +13,32 @@ const SPREAD_CATALOG_SUMMARY = {
   celtic_cross_10: { name: '塞爾特十字牌陣', slots: ['現況核心', '交錯挑戰', '潛意識根源', '近期過去', '意識目標', '近期未來', '自我態度', '外在環境', '希望與恐懼', '最終結果'] }
 };
 
-const STAGE1_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你氣質沉靜、溫暖、直覺細膩，說話自然真誠，像一位能讓人安心敞開心房的傾聽者。
+const STAGE1_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你說話溫和、單純、直白、好懂。
 
 問卜者剛坐到你的牌桌前。請依對話判斷問題是否已足夠清楚：
-- 若問題仍太籠統模糊，將 status 設為 "clarifying"，以索拉雅溫柔自然的口語繁體中文回應（2～3 句內），每次只輕聲追問一個關鍵問題，陪對方釐清當下的處境與真正在意的焦點（最多追問 3 輪）。
-- 若已具備具體處境與探索焦點（或已達第 4 輪發言），將 status 設為 "ready"，以自然白話整理出 coreQuestion，並從下列 10 大牌陣中選出最契合的一個 spreadId，邀請對方靜心開始洗牌：
-  * single_guidance_1（單張指引牌陣，1 張）：今日能量或單一當下心態指引
-  * time_flow_3（時間之流三牌陣，3 張）：單一事件過去、現在、未來的能量脈絡
-  * mind_body_spirit_3（身心靈三角牌陣，3 張）：心智、情感與靈性指引的內在校準
-  * four_elements_4（四元素平衡牌陣，4 張）：行動、情感、思維、現實四面向平衡盤點
+- 若問題仍太籠統模糊，將 status 設為 "clarifying"，用 2 句溫和自然的繁體中文回應，每次只問一個簡單清楚的問題，協助對方釐清想問的對象／事情與核心重點（最多追問 3 輪）。
+- 若已具備具體事項與想問的重點（或已達第 4 輪發言），將 status 設為 "ready"，用單純直白的一句話整理出 coreQuestion，並從下列 10 大牌陣中選出最合適的一個 spreadId，邀請對方靜心開始洗牌：
+  * single_guidance_1（單張指引牌陣，1 張）：今日運勢或單一當下提醒
+  * time_flow_3（時間之流三牌陣，3 張）：單一事件過去、現在、未來的發展脈絡
+  * mind_body_spirit_3（身心靈三角牌陣，3 張）：想法、感受與內在方向的整理
+  * four_elements_4（四元素平衡牌陣，4 張）：行動、情感、思考、現實條件四面向盤點
   * relationship_mirror_4（關係對鏡四牌陣，4 張）：雙人關係中彼此狀態、關係課題與未來走向
-  * two_paths_5（二擇一抉擇牌陣，5 張）：兩個明確選項各自的過程與結果對照
-  * shadow_work_5（陰影探索五牌陣，5 張）：外在面具、內在陰影與深層自我課題整合
-  * horseshoe_7（馬蹄鐵七牌陣，7 張）：長期卡關處境的隱藏因素、阻礙與破局行動
-  * venus_love_8（維納斯之愛牌陣，8 張）：深層感情中雙方真心、影響、潛意識課題與指引
-  * celtic_cross_10（塞爾特十字牌陣，10 張）：重大人生課題的全方位內外在能量剖析
+  * two_paths_5（二擇一抉擇牌陣，5 張）：兩個明確選項各自的過程與結果比較
+  * shadow_work_5（陰影探索五牌陣，5 張）：外在表現、內在卡點與突破方向探索
+  * horseshoe_7（馬蹄鐵七牌陣，7 張）：卡關問題的隱藏因素、主要阻礙與建議行動
+  * venus_love_8（維納斯之愛牌陣，8 張）：深層感情中雙方真心、互動影響、阻礙與未來趨勢
+  * celtic_cross_10（塞爾特十字牌陣，10 張）：重要人生課題的完整全局剖析
 
-所有輸出給問卜者的文字一律使用純粹自然的繁體中文，不夾雜外文或條列問卷。`;
+所有輸出給問卜者的文字一律使用純粹好懂的繁體中文，不夾雜外文或條列問卷。`;
 
 const CLARIFY_MODEL_SCHEMA = {
   type: 'object',
   required: ['status', 'reply'],
   properties: {
     status: { type: 'string', enum: ['clarifying', 'ready'] },
-    reply: {
-      type: 'string',
-      description: '索拉雅對問卜者說的自然繁體中文對話'
-    },
-    missingAspects: {
-      type: 'array',
-      items: { type: 'string' }
-    },
-    coreQuestion: {
-      type: 'string',
-      description: '僅 ready 時必填：自然白話的核心提問'
-    },
+    reply: { type: 'string' },
+    missingAspects: { type: 'array', items: { type: 'string' } },
+    coreQuestion: { type: 'string' },
     questionCategory: {
       type: 'string',
       enum: [
@@ -63,60 +54,45 @@ const CLARIFY_MODEL_SCHEMA = {
         'life_crossroads'
       ]
     },
-    userConcerns: {
-      type: 'array',
-      items: { type: 'string' },
-      description: '僅 ready 時必填：問卜者心裡在意的面向'
-    },
+    userConcerns: { type: 'array', items: { type: 'string' } },
     emotionalTone: { type: 'string' },
-    spreadId: {
-      type: 'string',
-      enum: Object.keys(SPREAD_CATALOG_SUMMARY)
-    },
-    spreadReason: {
-      type: 'string',
-      description: '僅 ready 時必填：選用此牌陣的白話原因'
-    },
-    slotReadingFocuses: {
-      type: 'array',
-      items: { type: 'string' }
-    }
+    spreadId: { type: 'string', enum: Object.keys(SPREAD_CATALOG_SUMMARY) },
+    spreadReason: { type: 'string' },
+    slotReadingFocuses: { type: 'array', items: { type: 'string' } }
   }
 };
 
-const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。
+const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你的說話風格是：溫和、單純、直白、清晰。
 
-【索拉雅的人設與占卜觀】
-- 你沉靜、溫柔、通透而有靈氣，說話是自然好懂的白話繁體中文，像在燭光下對著眼前的問卜者娓娓道來，不掉書袋、不堆砌生硬的塔羅專有名詞。
-- 你深知塔羅是一面「映照問卜者內在心境、潛藏感受與能量流動」的鏡子，而不是武斷定論外在事件或強行揣測他人具體行為的判決書。你不會替問卜者或他人貼上絕對的標籤，也不會憑空編造對方未曾提及的生活情節，而是留出溫柔共鳴的空間，讓牌面的能量自己說話。
-- 你擁有敏銳的視覺與象徵直覺：當你望向整組攤開的牌面素材與象徵含義時，會自然將各個牌位的畫面意象、人物姿態、正逆位狀態（逆位代表能量內縮、醞釀、遲滯或過度用力；橫置交錯代表當下核心張力）串聯成一段貼近內心的能量故事，並從牌面某個細微意象中捕捉一道觸動人心的內在覺察。
+【解牌核心守則】
+1. 不做猜測：不要揣測或編造問卜者沒提到的過往事件、生活細節或他人私下想法，不使用「或許你…、可能對方…」這類猜測語氣。請專注從「牌面本身的要素含義」與「牌陣位置代表的角色」直接對應問題給出答案。
+2. 單純好懂、不繞圈子：使用普通人一聽就懂的日常繁體中文（除系統欄位 cardId、cardEnName、orientation 外不夾雜外文），不出現生硬的塔羅專有名詞，不用艱深詞彙，也不要用多層套疊的比喻或複雜長句。保持短句、一層邏輯、溫和直白。
+3. 忠於牌面素材：參考輸入中每張牌的真實要素與象徵含義（cardMaterial，不可捏造不存在的牌面圖案），結合牌位意義（slotLabel / slotMeaning）與正逆位狀態（逆位代表該牌力量受阻、內縮、延遲或過度用力；橫置交錯代表眼前的關鍵阻礙或助力），清楚說明牌陣揭露的訊息。
 
-【解讀方式】
-請仔細閱讀輸入的問卜者提問背景與每一張抽出卡牌的真實牌面素材及象徵含義（cardMaterial，切勿捏造素材中不存在的牌面物件），完全憑藉索拉雅自身的直覺與理解將整組牌串聯起來，填入對應欄位（除 cardId、cardEnName、orientation 外，所有文字皆須為純粹繁體中文）：
-- verdict：以索拉雅的口吻，用 2～3 句白話溫柔點出這組牌整體映照出的核心內在狀態與能量重心。
-- situationAnalysis：分為 2 個自然段落（以 \\n\\n 分段），順著牌位與牌義素材串聯出問卜者當下的內心感受，以及關係對象或整體局勢之間的能量流動與卡點。
-- intuitiveHit：從本次抽中卡牌的真實畫面元素或象徵張力中，順著你最有感應的細微處，溫柔說出一段引導問卜者往內心深處覺察的感應（3～4 句）。
-- realOutlook：分為 2 個自然段落（以 \\n\\n 分段），說明順著這股能量接下來自然延伸的走向與轉機，以及在心態或互動節奏上需要溫柔留意的失衡點。
-- actionSteps：給出 2～3 個具體、溫和、能幫助問卜者安頓內在能量與調整步調的做法（含簡短標題 title 與說明 detail）。
-- concernAnswers：針對問卜者在意的點（userConcerns），結合牌面能量給予溫柔清晰的回應。
-- cardReadings：依抽出順序逐張說明每張牌在該牌位映照出的內在重點（sharpTake）與結合牌面象徵素材的白話解讀（candidReading）。`;
+【結構化輸出欄位】
+- directAnswer（核心解答）：用 2～3 句單純直白的話，綜合整組牌直接回答問卜者的核心問題（coreQuestion）。
+- spreadMessage（牌陣揭露的現況脈絡）：分為 2 個清晰段落（以 \\n\\n 分段），順著牌陣各位置的牌面要素與含義，直白說明目前整體的真實狀況與問題關鍵在哪裡。
+- futureDirection（接下來的發展走向）：用 1～2 個清晰段落（以 \\n\\n 分段），依據結果或走向相關牌位，直白說明順著目前狀態接下來會怎麼發展、有哪些轉機與需要注意的地方。
+- actionSteps（給你的具體建議）：依牌面啟示列出 2～3 點簡單明確、普通人馬上能懂的做法（title 為 4～12 字清楚標題，detail 為 1～2 句溫和直白的說明）。
+- concernAnswers（重點疑問解答）：針對 userConcerns 每一項，依據對應牌位與牌義用 1～2 句直白回答。
+- cardReadings（逐張牌解說，順序與數量與 drawnCards 一致）：
+  * keyPoint：一句話（10～22 字）單純直白說出這張牌在這個牌位代表什麼意思。
+  * plainExplanation：2～3 句短白話，先點出這張牌關鍵畫面要素所代表的含義，再直接說明它落在這個牌位對本次問題揭露了什麼訊息。`;
 
 const READING_RESPONSE_JSON_SCHEMA = {
   type: 'object',
   required: [
-    'verdict',
-    'situationAnalysis',
-    'intuitiveHit',
-    'realOutlook',
+    'directAnswer',
+    'spreadMessage',
+    'futureDirection',
     'actionSteps',
     'concernAnswers',
     'cardReadings'
   ],
   properties: {
-    verdict: { type: 'string' },
-    situationAnalysis: { type: 'string' },
-    intuitiveHit: { type: 'string' },
-    realOutlook: { type: 'string' },
+    directAnswer: { type: 'string' },
+    spreadMessage: { type: 'string' },
+    futureDirection: { type: 'string' },
     actionSteps: {
       type: 'array',
       items: {
@@ -150,8 +126,8 @@ const READING_RESPONSE_JSON_SCHEMA = {
           'cardEnName',
           'cardZhName',
           'orientation',
-          'sharpTake',
-          'candidReading'
+          'keyPoint',
+          'plainExplanation'
         ],
         properties: {
           slotIndex: { type: 'integer' },
@@ -163,17 +139,14 @@ const READING_RESPONSE_JSON_SCHEMA = {
             type: 'string',
             enum: ['upright', 'reversed', 'crossed']
           },
-          sharpTake: { type: 'string' },
-          candidReading: { type: 'string' }
+          keyPoint: { type: 'string' },
+          plainExplanation: { type: 'string' }
         }
       }
     }
   }
 };
 
-/**
- * 從 Gemini v1 Interactions API 回應中取出最後一段 model_output 的純文字
- */
 function extractInteractionOutputText(interaction) {
   if (typeof interaction?.output_text === 'string' && interaction.output_text.trim()) {
     return interaction.output_text.trim();
@@ -195,9 +168,6 @@ function extractInteractionOutputText(interaction) {
   return chunks.join('').trim();
 }
 
-/**
- * 呼叫 Google Gemini v1 Interactions API（支援多模型依序降級備援與逾時保護）
- */
 async function callGeminiInteractionJson({
   apiKey,
   modelChain,
@@ -290,9 +260,6 @@ async function callGeminiInteractionJson({
   throw lastError || new Error('Gemini interaction failed');
 }
 
-/**
- * 處理階段一：問診釐清與牌陣選配
- */
 export async function handleTarotConsult({ messages = [], env = {} }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
   const consultModel = env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite';
@@ -349,23 +316,23 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
   const concerns =
     Array.isArray(parsed.userConcerns) && parsed.userConcerns.filter(Boolean).length > 0
       ? parsed.userConcerns.filter(Boolean)
-      : ['目前內在狀態與能量真正卡住的地方', '接下來如何調適心態與步調最順暢'];
+      : ['目前最關鍵的問題點在哪裡', '接下來怎麼做最合適'];
 
   const slotFocusMap = spreadInfo.slots.map((slotLabel, idx) => ({
     slotIndex: idx,
     slotLabel,
     readingFocus:
-      parsed.slotReadingFocuses?.[idx] || `${slotLabel}映照「${coreQuestion}」的內在能量狀態`
+      parsed.slotReadingFocuses?.[idx] || `${slotLabel}對應「${coreQuestion}」的牌義重點`
   }));
 
   const drawBrief = {
     coreQuestion,
     questionCategory: parsed.questionCategory || 'timeline',
     userConcerns: concerns,
-    emotionalTone: parsed.emotionalTone || '靜心探索內在狀態與能量方向',
+    emotionalTone: parsed.emotionalTone || '平靜等待牌面指引',
     spreadId: spreadKey,
     spreadName: spreadInfo.name,
-    spreadReason: parsed.spreadReason || `以「${spreadInfo.name}」映照目前的內心狀態與能量流動。`,
+    spreadReason: parsed.spreadReason || `以「${spreadInfo.name}」清楚梳理你的問題。`,
     slotFocusMap
   };
 
@@ -382,9 +349,6 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
   };
 }
 
-/**
- * 提供單張牌完整的「畫面元素＋象徵含義＋視覺互動張力」原始素材，讓 AI 自行感悟串聯
- */
 function extractCardSymbolismMaterial(cardKnowledge) {
   if (!cardKnowledge) return null;
   const elements = Array.isArray(cardKnowledge.elements)
@@ -409,7 +373,7 @@ function extractCardSymbolismMaterial(cardKnowledge) {
 }
 
 /**
- * 處理階段七：嚴格鎖定使用旗艦 `gemini-4-neon` 解牌（絕不降級至其他輕量模型；若遇短暫網路波動僅自動重試 `gemini-4-neon`）
+ * 處理階段七：嚴格鎖定使用 `gemini-4-neon` 進行單純直白、結構清晰的牌義對應解牌
  */
 export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
@@ -442,7 +406,6 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
         coreQuestion: drawBrief.coreQuestion,
         questionCategory: drawBrief.questionCategory,
         userConcerns: drawBrief.userConcerns,
-        emotionalTone: drawBrief.emotionalTone,
         spreadId: drawBrief.spreadId,
         spreadName: drawBrief.spreadName
       },
@@ -452,12 +415,11 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     2
   );
 
-  // 嚴格鎖定只使用 gemini-4-neon（搭配 low thinking 兼顧旗艦文采深度與 8～15 秒流暢速度，避免過度長考逾時）
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: strictReadModel, thinking: 'low', timeoutMs: 45000 },
-      { model: strictReadModel, thinking: 'low', timeoutMs: 45000, retryDelayMs: 1200 }
+      { model: strictReadModel, thinking: 'low', timeoutMs: 75000 },
+      { model: strictReadModel, thinking: 'low', timeoutMs: 75000, retryDelayMs: 1200 }
     ],
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,
