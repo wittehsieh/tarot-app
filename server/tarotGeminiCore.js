@@ -452,12 +452,12 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     2
   );
 
-  // 嚴格鎖定只使用 gemini-4-neon（禁止降級至其他模型；僅在偶發 503/逾時時重試一次 gemini-4-neon）
+  // 嚴格鎖定只使用 gemini-4-neon（搭配 low thinking 兼顧旗艦文采深度與 8～15 秒流暢速度，避免過度長考逾時）
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: strictReadModel, thinking: 'high', timeoutMs: 36000 },
-      { model: strictReadModel, thinking: 'medium', timeoutMs: 30000, retryDelayMs: 1200 }
+      { model: strictReadModel, thinking: 'low', timeoutMs: 45000 },
+      { model: strictReadModel, thinking: 'low', timeoutMs: 45000, retryDelayMs: 1200 }
     ],
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,
