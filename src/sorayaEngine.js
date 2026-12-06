@@ -1288,19 +1288,36 @@ export async function sorayaReadSpread({
           Array.isArray(data.readingResult.cardReadings)
         ) {
           const sections = readingResponseToSpokenSections(data.readingResult, isDailyDraw);
+          const modelUsed = data.meta?.modelUsed || 'gemini-4-neon';
+          console.info('[Soraya] 解牌完成，使用模型：', modelUsed);
           return {
             readingResult: data.readingResult,
             sections,
             requestPayload,
             source: 'gemini',
-            modelUsed: data.meta?.modelUsed || 'gemini-4-hydrogen'
+            modelUsed
           };
         }
       } else {
         const errBody = await res.json().catch(() => ({}));
+        const errMsg = String(errBody.error || '');
+        if (/Free Tier|upgrade your tier|limit:\s*0/i.test(errMsg)) {
+          return {
+            readingResult: null,
+            sections: [
+              {
+                title: '✦ 尚未開通 Gemini 4 Neon 付費層級',
+                body: '目前已依你的設定嚴格鎖定只使用旗艦模型 gemini-4-neon 解牌（不再降級至其他模型）。\n\n系統偵測到目前這把 API 金鑰所屬的 Google AI Studio 專案仍處於免費方案（Free Tier），請前往 Google AI Studio（aistudio.google.com/apikey）為該專案綁定帳單升級至 Paid Tier 1；開通後無須重貼金鑰，直接重新占卜即可立即啟用 Gemini 4 Neon！'
+              }
+            ],
+            requestPayload,
+            source: 'tier-upgrade-required',
+            modelUsed: 'none'
+          };
+        }
         console.info(
           '[Soraya] /api/read 未啟用或回傳非 200，自動切換離線解牌保底：',
-          errBody.error || res.status
+          errMsg || res.status
         );
       }
     } catch (err) {

@@ -211,19 +211,17 @@ async function callGeminiInteractionJson({
     throw err;
   }
 
-  const seen = new Set();
-  const dedupedChain = [];
-  for (const item of modelChain) {
-    if (!item?.model || seen.has(item.model)) continue;
-    seen.add(item.model);
-    dedupedChain.push(item);
-  }
-
   let lastError = null;
 
-  for (let idx = 0; idx < dedupedChain.length; idx++) {
-    const { model, thinking = 'low', timeoutMs = 18000 } = dedupedChain[idx];
-    const hasNext = idx < dedupedChain.length - 1;
+  for (let idx = 0; idx < modelChain.length; idx++) {
+    const item = modelChain[idx];
+    if (!item?.model) continue;
+    const { model, thinking = 'low', timeoutMs = 18000, retryDelayMs = 0 } = item;
+    const hasNext = idx < modelChain.length - 1;
+
+    if (retryDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, retryDelayMs));
+    }
 
     try {
       const controller = new AbortController();
@@ -411,11 +409,11 @@ function extractCardSymbolismMaterial(cardKnowledge) {
 }
 
 /**
- * 處理階段七：提供純粹卡牌象徵與視覺素材，由索拉雅人設自行串聯詮釋
+ * 處理階段七：嚴格鎖定使用旗艦 `gemini-4-neon` 解牌（絕不降級至其他輕量模型；若遇短暫網路波動僅自動重試 `gemini-4-neon`）
  */
 export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
-  const configuredPrimary = env.GEMINI_READ_MODEL || 'gemini-4-hydrogen';
+  const strictReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
 
   const drawBrief = payload?.drawBrief || {};
   const drawnCards = Array.isArray(payload?.drawnCards) ? payload.drawnCards : [];
@@ -454,14 +452,12 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     2
   );
 
+  // 嚴格鎖定只使用 gemini-4-neon（禁止降級至其他模型；僅在偶發 503/逾時時重試一次 gemini-4-neon）
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: configuredPrimary, thinking: 'medium', timeoutMs: 16000 },
-      { model: 'gemini-4-hydrogen', thinking: 'medium', timeoutMs: 16000 },
-      { model: 'gemini-3.5-flash-lite', thinking: 'medium', timeoutMs: 16000 },
-      { model: 'gemini-3.1-flash-lite', thinking: 'medium', timeoutMs: 16000 },
-      { model: 'gemini-3.6-flash', thinking: 'medium', timeoutMs: 14000 }
+      { model: strictReadModel, thinking: 'high', timeoutMs: 36000 },
+      { model: strictReadModel, thinking: 'medium', timeoutMs: 30000, retryDelayMs: 1200 }
     ],
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,

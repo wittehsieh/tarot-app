@@ -60,7 +60,8 @@ export default {
           ok: true,
           hasGeminiKey: Boolean(env.GEMINI_API_KEY),
           consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite',
-          readModel: env.GEMINI_READ_MODEL || 'gemini-4-hydrogen'
+          readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon',
+          strictNeonOnly: true
         },
         200,
         corsHeaders
