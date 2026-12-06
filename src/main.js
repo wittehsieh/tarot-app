@@ -21,6 +21,7 @@ import { SorayaStage2D } from './sorayaAnimator.js';
 import {
   sorayaConsult,
   sorayaReadSpread,
+  sorayaFollowUpReading,
   getSorayaContemplationLine,
   getCardInSpreadMeaningZh,
   buildDailyGuidanceDrawBrief,
@@ -526,7 +527,9 @@ const consultForm = document.getElementById('consult-form');
 const consultInput = document.getElementById('consult-input');
 const consultSendBtn = document.getElementById('consult-send-btn');
 const consultReadyBar = document.getElementById('consult-ready-bar');
+const btnOpenHistory = document.getElementById('btn-open-history');
 const btnSkipConsult = document.getElementById('btn-skip-consult');
+const btnSupplementConsult = document.getElementById('btn-supplement-consult');
 const btnEnterTable = document.getElementById('btn-enter-table');
 
 // 冥想默念儀式 DOM 與柔焦炫彩呼吸畫布
@@ -557,16 +560,25 @@ const readingStatusDot = document.getElementById('reading-status-dot');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
 const readingScrollEl = document.getElementById('reading-scroll');
 const readingContentEl = document.getElementById('reading-content');
+const readingFollowupWrapEl = document.getElementById('reading-followup-wrap');
+const readingFollowupFormEl = document.getElementById('reading-followup-form');
+const readingFollowupInputEl = document.getElementById('reading-followup-input');
+const readingFollowupSendBtn = document.getElementById('reading-followup-send');
+const readingFollowupDoneEl = document.getElementById('reading-followup-done');
 const readingFooterEl = document.getElementById('reading-footer');
 const btnDetailResult = document.getElementById('btn-detail-result');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
-// 全畫面書頁形式「詳細結果」展示層 DOM
+// 全畫面書頁形式「詳細結果」與「過往紀錄簿」展示層 DOM
 const detailBookModalEl = document.getElementById('detail-book-modal');
 const detailBookScrollEl = document.getElementById('detail-book-scroll');
 const detailBookBodyEl = document.getElementById('detail-book-body');
 const btnCopyDetailBook = document.getElementById('btn-copy-detail-book');
 const btnCloseDetailBook = document.getElementById('btn-close-detail-book');
+const historyBookModalEl = document.getElementById('history-book-modal');
+const historyBookScrollEl = document.getElementById('history-book-scroll');
+const historyBookBodyEl = document.getElementById('history-book-body');
+const btnCloseHistoryBook = document.getElementById('btn-close-history-book');
 const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
 // 建立索拉雅 2.5D 四層景深油畫舞台動畫器
@@ -582,11 +594,16 @@ if (window.visualViewport) {
 // ==================== 七階段統一狀態機控制器 (1_LOADING .. 7_FULL_READING) ====================
 const flow = new TarotFlowController();
 
+const MAX_FOLLOWUP_TURNS = 2;
+const READING_HISTORY_STORAGE_KEY = 'SORAYA_READING_HISTORY_V1';
+const MAX_HISTORY_ENTRIES = 20;
+
 let currentSpread = null;
 let activeQuestionText = '';
 let activeDrawBrief = null;
 let chatHistory = [];
 let isConsultBusy = false;
+let isSupplementingConsult = false;
 let typewriterTimer = null;
 let readingStreamTimer = null;
 let isReadingStreamComplete = false;
@@ -594,9 +611,108 @@ let hasAutoOpenedReading = false;
 let userTouchedReadingBox = false;
 let latestReadingSections = [];
 let latestReadingResult = null;
+let currentFollowUps = [];
+let isFollowUpBusy = false;
+let activeHistoryEntryId = null;
+let viewingHistoryRecord = null;
 let detailBookCloseTimer = null;
+let historyBookCloseTimer = null;
 let prefetchedReadingPromise = null;
 let prefetchedReadingRunId = -1;
+
+function loadReadingHistory() {
+  try {
+    const raw = window.localStorage?.getItem(READING_HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReadingHistory(entries) {
+  try {
+    const trimmed = Array.isArray(entries) ? entries.slice(0, MAX_HISTORY_ENTRIES) : [];
+    window.localStorage?.setItem(READING_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore private browsing quota errors
+  }
+}
+
+function syncHistoryButtonBadge() {
+  if (!btnOpenHistory) return;
+  const count = loadReadingHistory().length;
+  btnOpenHistory.textContent = count > 0 ? `過往紀錄 (${count})` : '過往紀錄';
+}
+
+function formatHistoryTimestamp(isoStr) {
+  try {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+  } catch {
+    return '';
+  }
+}
+
+function recordCompletedReadingToHistory() {
+  if (!theater.drawnItems || theater.drawnItems.length === 0) return null;
+  if (!latestReadingResult && (!latestReadingSections || latestReadingSections.length === 0)) {
+    return null;
+  }
+
+  const entryId = `hist_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const entry = {
+    id: entryId,
+    createdAt: new Date().toISOString(),
+    spreadId: currentSpread?.id || '',
+    spreadName: currentSpread?.name || '牌陣解讀',
+    question: activeQuestionText || '',
+    drawnCards: theater.drawnItems.map((item, idx) => ({
+      slotIndex: idx,
+      slotLabel: item.slot.label,
+      slotHint: item.slot.hint,
+      cardId: item.deckCard.id,
+      cardEnName: item.deckCard.enName,
+      cardZhName: item.deckCard.zhName,
+      imageUrl: item.deckCard.imageUrl,
+      isReversed: Boolean(item.isReversed),
+      isCrossed: Boolean(item.isCrossed)
+    })),
+    readingResult: latestReadingResult || null,
+    sections: latestReadingSections || [],
+    followUps: []
+  };
+
+  const history = loadReadingHistory();
+  history.unshift(entry);
+  saveReadingHistory(history);
+  syncHistoryButtonBadge();
+  return entryId;
+}
+
+function updateHistoryEntryFollowUps(entryId, followUps) {
+  if (!entryId) return;
+  const history = loadReadingHistory();
+  const idx = history.findIndex((item) => item.id === entryId);
+  if (idx === -1) return;
+  history[idx].followUps = followUps.map((f) => ({
+    question: f.question,
+    answer: f.answer
+  }));
+  saveReadingHistory(history);
+}
+
+function deleteHistoryEntry(entryId) {
+  const history = loadReadingHistory().filter((item) => item.id !== entryId);
+  saveReadingHistory(history);
+  syncHistoryButtonBadge();
+}
 
 function clearPrefetchedReading() {
   prefetchedReadingPromise = null;
@@ -1300,6 +1416,7 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   resetBlackCurtain();
   stopMeditationRitual();
   forceCloseDetailBookModal();
+  forceCloseHistoryBookModal();
 
   activeQuestionText = '';
   activeDrawBrief = null;
@@ -1308,20 +1425,27 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   clearPrefetchedReading();
   latestReadingSections = [];
   latestReadingResult = null;
-  clearPrefetchedReading();
+  currentFollowUps = [];
+  isFollowUpBusy = false;
+  activeHistoryEntryId = null;
+  viewingHistoryRecord = null;
   chatHistory = [];
   isConsultBusy = false;
+  isSupplementingConsult = false;
 
   vignetteEl.classList.remove('active');
   consultPanel.classList.remove('hidden');
   readingPanel.classList.add('hidden');
+  if (readingFollowupWrapEl) readingFollowupWrapEl.classList.add('hidden');
   if (readingFooterEl) readingFooterEl.classList.add('hidden');
   consultForm.classList.remove('hidden');
   consultReadyBar.classList.add('hidden');
   consultInput.value = '';
+  consultInput.placeholder = '說說你心裡想問的事…';
   consultInput.disabled = false;
   consultSendBtn.disabled = false;
   consultMessagesEl.innerHTML = '';
+  syncHistoryButtonBadge();
 
   setSorayaUiState('IDLE', false);
   sorayaStage.setStageLighting({ charLit: 1.0, bgLit: 1.0, immediate: true });
@@ -1452,10 +1576,18 @@ consultForm.addEventListener('submit', async (e) => {
   if (!text) return;
 
   const runId = flow.runId;
+  const wasSupplementing = isSupplementingConsult;
+  isSupplementingConsult = false;
   isConsultBusy = true;
   consultInput.value = '';
+  consultInput.placeholder = '說說你心裡想問的事…';
   consultInput.disabled = true;
   consultSendBtn.disabled = true;
+
+  if (wasSupplementing && consultMessagesEl) {
+    const oldCard = consultMessagesEl.querySelector('.consult-chosen-spread');
+    if (oldCard) oldCard.remove();
+  }
 
   chatHistory.push({ role: 'user', text });
   appendUserBubble(text);
@@ -1464,7 +1596,7 @@ consultForm.addEventListener('submit', async (e) => {
   setSorayaUiState('THINKING', true);
   const thinkingHintEl = showThinkingHint(consultMessagesEl, scrollChatToBottom);
 
-  const res = await sorayaConsult(chatHistory);
+  const res = await sorayaConsult(chatHistory, { forceReady: wasSupplementing });
   if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) {
     if (thinkingHintEl?.parentNode) thinkingHintEl.parentNode.removeChild(thinkingHintEl);
     return;
@@ -1503,6 +1635,20 @@ consultForm.addEventListener('submit', async (e) => {
   }
 });
 
+if (btnSupplementConsult) {
+  btnSupplementConsult.addEventListener('click', () => {
+    if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
+    isSupplementingConsult = true;
+    consultReadyBar.classList.add('hidden');
+    consultForm.classList.remove('hidden');
+    consultInput.disabled = false;
+    consultSendBtn.disabled = false;
+    consultInput.placeholder = '補充剛才沒提到的背景或細節…';
+    consultInput.focus();
+    scrollChatToBottom();
+  });
+}
+
 btnEnterTable.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
@@ -1522,6 +1668,7 @@ btnSkipConsult.addEventListener('click', () => {
 });
 
 function forceCloseDetailBookModal() {
+  viewingHistoryRecord = null;
   if (detailBookCloseTimer) {
     clearTimeout(detailBookCloseTimer);
     detailBookCloseTimer = null;
@@ -1532,25 +1679,210 @@ function forceCloseDetailBookModal() {
   }
 }
 
+function forceCloseHistoryBookModal() {
+  if (historyBookCloseTimer) {
+    clearTimeout(historyBookCloseTimer);
+    historyBookCloseTimer = null;
+  }
+  if (historyBookModalEl) {
+    historyBookModalEl.classList.remove('active');
+    historyBookModalEl.classList.add('hidden');
+  }
+}
+
+function renderHistoryBookList() {
+  if (!historyBookBodyEl) return;
+  const entries = loadReadingHistory();
+
+  let listHtml = '';
+  if (entries.length === 0) {
+    listHtml = `
+      <div class="history-empty-state">
+        目前還沒有保存的占卜紀錄。<br />
+        每次完成牌陣解讀後，系統會自動幫你留存在這本紀錄簿裡（最多保留最近 ${MAX_HISTORY_ENTRIES} 筆）。
+      </div>
+    `;
+  } else {
+    listHtml = `
+      <div class="history-list">
+        ${entries
+          .map((entry) => {
+            const dateStr = formatHistoryTimestamp(entry.createdAt);
+            const cardCount = Array.isArray(entry.drawnCards) ? entry.drawnCards.length : 0;
+            const cardNamesStr = (entry.drawnCards || [])
+              .map((c) => {
+                const o = c.isCrossed ? '橫置' : c.isReversed ? '逆' : '正';
+                return `${c.cardZhName}(${o})`;
+              })
+              .join(' · ');
+            const previewAnswer =
+              entry.readingResult?.directAnswer ||
+              entry.sections?.[0]?.body ||
+              '點擊查看完整牌陣解說';
+            const followUpTag =
+              Array.isArray(entry.followUps) && entry.followUps.length > 0
+                ? ` · 含 ${entry.followUps.length} 則追問`
+                : '';
+
+            return `
+              <article class="history-item-card" data-history-id="${escapeHtml(entry.id)}">
+                <div class="history-item-top">
+                  <div class="history-item-badges">
+                    <span class="history-date-label">${escapeHtml(dateStr)}</span>
+                    <span class="history-spread-pill">${escapeHtml(entry.spreadName || '牌陣解讀')} · ${cardCount} 張${escapeHtml(followUpTag)}</span>
+                  </div>
+                  <button type="button" class="history-delete-btn" data-delete-history-id="${escapeHtml(entry.id)}">刪除</button>
+                </div>
+                ${
+                  entry.question
+                    ? `<div class="history-item-question">「${escapeHtml(entry.question)}」</div>`
+                    : ''
+                }
+                ${
+                  cardNamesStr
+                    ? `<div class="history-item-cards">${escapeHtml(cardNamesStr)}</div>`
+                    : ''
+                }
+                <div class="history-item-answer">${escapeHtml(previewAnswer)}</div>
+                <div class="history-item-cta">查看完整解牌與複製文字 ➔</div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  historyBookBodyEl.innerHTML = `
+    <header class="book-header">
+      <div class="book-eyebrow">✦ 星光占卜日記</div>
+      <h2 class="book-title">過往占卜紀錄</h2>
+    </header>
+    ${listHtml}
+    <div class="book-end-ornament">— ✦ —</div>
+  `;
+
+  historyBookBodyEl.querySelectorAll('[data-delete-history-id]').forEach((delBtn) => {
+    delBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const targetId = delBtn.getAttribute('data-delete-history-id');
+      if (!targetId) return;
+      deleteHistoryEntry(targetId);
+      renderHistoryBookList();
+    });
+  });
+
+  historyBookBodyEl.querySelectorAll('[data-history-id]').forEach((cardEl) => {
+    cardEl.addEventListener('click', () => {
+      const targetId = cardEl.getAttribute('data-history-id');
+      const found = loadReadingHistory().find((item) => item.id === targetId);
+      if (!found) return;
+      forceCloseHistoryBookModal();
+      openDetailBookModal(found);
+    });
+  });
+}
+
+function openHistoryBookModal() {
+  if (!historyBookModalEl || !historyBookBodyEl) return;
+  if (historyBookCloseTimer) {
+    clearTimeout(historyBookCloseTimer);
+    historyBookCloseTimer = null;
+  }
+  renderHistoryBookList();
+  if (historyBookScrollEl) historyBookScrollEl.scrollTop = 0;
+  historyBookModalEl.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    historyBookModalEl.classList.add('active');
+  });
+}
+
+function closeHistoryBookModal() {
+  if (!historyBookModalEl) return;
+  historyBookModalEl.classList.remove('active');
+  if (historyBookCloseTimer) clearTimeout(historyBookCloseTimer);
+  historyBookCloseTimer = setTimeout(() => {
+    historyBookModalEl.classList.add('hidden');
+    historyBookCloseTimer = null;
+  }, 320);
+}
+
+if (btnOpenHistory) {
+  btnOpenHistory.addEventListener('click', () => {
+    openHistoryBookModal();
+  });
+}
+
+if (btnCloseHistoryBook) {
+  btnCloseHistoryBook.addEventListener('click', () => {
+    closeHistoryBookModal();
+  });
+}
+
 /**
- * 開啟全畫面書頁形式「詳細結果」（對接直球判斷＋靈光直覺點破 `ReadingResponsePayload`）：
- * 1) 直球總論與雙方真實狀態深度剖析
- * 2) 索拉雅從牌面微妙細節突然看穿的那個點（intuitiveHit）
- * 3) 接下來會發生的真實走向預判 ＆ 最關鍵的破局行動
- * 4) 逐張牌透露的直白真相
+ * 開啟全畫面書頁形式「詳細結果」（支援當前占卜結果與 `localStorage` 過往歷史紀錄）：
+ * 包含核心解答、發展走向、具體建議、延伸追問紀錄與逐張牌圖解說
  */
-function openDetailBookModal() {
+function openDetailBookModal(historyRecord = null) {
   if (!detailBookModalEl || !detailBookBodyEl) return;
   if (detailBookCloseTimer) {
     clearTimeout(detailBookCloseTimer);
     detailBookCloseTimer = null;
   }
 
-  const spreadTitle = currentSpread ? currentSpread.name : '牌陣解讀';
-  const rr = latestReadingResult;
-  const questionHtml = activeQuestionText
-    ? `<div class="book-question">「${escapeHtml(activeQuestionText)}」</div>`
+  viewingHistoryRecord = historyRecord || null;
+
+  const spreadTitle = historyRecord
+    ? historyRecord.spreadName || '牌陣解讀'
+    : currentSpread
+      ? currentSpread.name
+      : '牌陣解讀';
+  const qText = historyRecord ? historyRecord.question || '' : activeQuestionText || '';
+  const rr = historyRecord ? historyRecord.readingResult : latestReadingResult;
+  const fallbackSecs = historyRecord ? historyRecord.sections || [] : latestReadingSections || [];
+  const followUpsList = historyRecord
+    ? historyRecord.followUps || []
+    : currentFollowUps || [];
+  const cardItems = historyRecord
+    ? (historyRecord.drawnCards || []).map((hc) => ({
+        isReversed: Boolean(hc.isReversed),
+        isCrossed: Boolean(hc.isCrossed),
+        slot: { label: hc.slotLabel || '', hint: hc.slotHint || '' },
+        deckCard: {
+          id: hc.cardId || '',
+          enName: hc.cardEnName || '',
+          zhName: hc.cardZhName || '',
+          imageUrl: hc.imageUrl || `./assets/cards/${hc.cardId}.jpg`
+        }
+      }))
+    : theater.drawnItems || [];
+
+  const dateEyebrowHtml =
+    historyRecord && historyRecord.createdAt
+      ? `<div class="book-eyebrow">✦ 占卜時間 · ${escapeHtml(formatHistoryTimestamp(historyRecord.createdAt))}</div>`
+      : '';
+  const questionHtml = qText
+    ? `<div class="book-question">「${escapeHtml(qText)}」</div>`
     : '';
+
+  const followUpsHtml =
+    followUpsList.length > 0
+      ? `
+        <section class="book-reading-block">
+          <h3>✦ 牌陣延伸追問</h3>
+          ${followUpsList
+            .map(
+              (fu, fIdx) => `
+                <div class="book-concern-qa">
+                  <div class="book-concern-q">追問 ${fIdx + 1}：${escapeHtml(fu.question)}</div>
+                  <p>${escapeHtml(fu.answer)}</p>
+                </div>
+              `
+            )
+            .join('')}
+        </section>
+      `
+      : '';
 
   let mainSectionsHtml = '';
   if (rr && typeof rr.directAnswer === 'string') {
@@ -1602,12 +1934,13 @@ function openDetailBookModal() {
           <div class="book-action-steps">${actionStepsHtml}</div>
         </section>
         ${concernBlocks}
+        ${followUpsHtml}
       </div>
     `;
   } else {
     mainSectionsHtml = `
       <div class="book-reading-list">
-        ${(latestReadingSections || [])
+        ${fallbackSecs
           .map(
             (sec) => `
               <section class="book-reading-block">
@@ -1617,11 +1950,12 @@ function openDetailBookModal() {
             `
           )
           .join('')}
+        ${followUpsHtml}
       </div>
     `;
   }
 
-  const cardsHtml = theater.drawnItems
+  const cardsHtml = cardItems
     .map((item, idx) => {
       const cr = rr?.cardReadings?.[idx];
       const info = getCardInSpreadMeaningZh(item, idx);
@@ -1677,6 +2011,7 @@ function openDetailBookModal() {
 
   detailBookBodyEl.innerHTML = `
     <header class="book-header">
+      ${dateEyebrowHtml}
       <h2 class="book-title">${escapeHtml(spreadTitle)}</h2>
       ${questionHtml}
     </header>
@@ -1696,6 +2031,9 @@ function openDetailBookModal() {
     btnCopyDetailBook.textContent = '複製文字';
     btnCopyDetailBook.classList.remove('copied');
   }
+  if (btnCloseDetailBook) {
+    btnCloseDetailBook.textContent = historyRecord ? '← 返回紀錄' : '關閉';
+  }
 
   detailBookModalEl.classList.remove('hidden');
   requestAnimationFrame(() => {
@@ -1704,22 +2042,39 @@ function openDetailBookModal() {
 }
 
 /**
- * 將問題、抽到的牌與完整解說整理為乾淨好讀的純文字，供使用者一鍵複製留存或分享
+ * 將問題、抽到的牌、完整解說與追問整理為乾淨好讀的純文字，供使用者一鍵複製留存或分享
  */
 function buildDetailBookPlainText() {
-  const spreadTitle = currentSpread ? currentSpread.name : '牌陣解讀';
-  const rr = latestReadingResult;
+  const rec = viewingHistoryRecord;
+  const spreadTitle = rec
+    ? rec.spreadName || '牌陣解讀'
+    : currentSpread
+      ? currentSpread.name
+      : '牌陣解讀';
+  const qText = rec ? rec.question || '' : activeQuestionText || '';
+  const rr = rec ? rec.readingResult : latestReadingResult;
+  const fallbackSecs = rec ? rec.sections || [] : latestReadingSections || [];
+  const followUpsList = rec ? rec.followUps || [] : currentFollowUps || [];
+  const cardItems = rec
+    ? (rec.drawnCards || []).map((hc) => ({
+        isReversed: Boolean(hc.isReversed),
+        isCrossed: Boolean(hc.isCrossed),
+        slot: { label: hc.slotLabel || '' },
+        deckCard: { zhName: hc.cardZhName || '' }
+      }))
+    : theater.drawnItems || [];
+
   const lines = [];
 
   lines.push(`【占卜牌陣】${spreadTitle}`);
-  if (activeQuestionText) {
-    lines.push(`【占卜問題】${activeQuestionText}`);
+  if (qText) {
+    lines.push(`【占卜問題】${qText}`);
   }
 
-  if (theater.drawnItems && theater.drawnItems.length > 0) {
+  if (cardItems.length > 0) {
     lines.push('');
     lines.push('【抽到的牌】');
-    theater.drawnItems.forEach((item, idx) => {
+    cardItems.forEach((item, idx) => {
       const orientLabel = item.isCrossed
         ? '橫置交錯'
         : item.isReversed
@@ -1763,6 +2118,15 @@ function buildDetailBookPlainText() {
       });
     }
 
+    if (followUpsList.length > 0) {
+      lines.push('');
+      lines.push('【牌陣延伸追問】');
+      followUpsList.forEach((fu, idx) => {
+        lines.push(`Q${idx + 1}：${fu.question}`);
+        lines.push(`A${idx + 1}：${fu.answer}`);
+      });
+    }
+
     if (Array.isArray(rr.cardReadings) && rr.cardReadings.length > 0) {
       lines.push('');
       lines.push('【逐張牌要素與牌位解說】');
@@ -1786,11 +2150,20 @@ function buildDetailBookPlainText() {
       });
     }
   } else {
-    (latestReadingSections || []).forEach((sec) => {
+    fallbackSecs.forEach((sec) => {
       lines.push('');
       lines.push(`【${sec.title.replace(/^✦\s*/, '')}】`);
       lines.push(sec.body);
     });
+
+    if (followUpsList.length > 0) {
+      lines.push('');
+      lines.push('【牌陣延伸追問】');
+      followUpsList.forEach((fu, idx) => {
+        lines.push(`Q${idx + 1}：${fu.question}`);
+        lines.push(`A${idx + 1}：${fu.answer}`);
+      });
+    }
   }
 
   return lines.join('\n').trim();
@@ -1829,11 +2202,16 @@ let copyFeedbackTimer = null;
 
 function closeDetailBookModal() {
   if (!detailBookModalEl) return;
+  const shouldReturnToHistory = Boolean(viewingHistoryRecord);
+  viewingHistoryRecord = null;
   detailBookModalEl.classList.remove('active');
   if (detailBookCloseTimer) clearTimeout(detailBookCloseTimer);
   detailBookCloseTimer = setTimeout(() => {
     detailBookModalEl.classList.add('hidden');
     detailBookCloseTimer = null;
+    if (shouldReturnToHistory) {
+      openHistoryBookModal();
+    }
   }, 320);
 }
 
@@ -1950,12 +2328,141 @@ async function startReadingStreamInto(containerEl, sections, runId) {
   if (readingStatusDot) readingStatusDot.classList.remove('thinking');
   setSorayaUiState('IDLE', false);
 
-  // 最後講完後，於對話框下方浮現「詳細結果 / 再占一次」雙按鈕
+  // 最後講完後，於對話框下方浮現「針對這組牌追問」輸入列與「詳細結果 / 再占一次」雙按鈕
+  syncFollowUpUi();
   if (readingFooterEl) {
     readingFooterEl.classList.remove('hidden');
   }
   requestAnimationFrame(() => {
     autoScrollReadingIfUntouched();
+  });
+}
+
+function syncFollowUpUi() {
+  if (!readingFollowupWrapEl || !readingFollowupFormEl || !readingFollowupInputEl || !readingFollowupDoneEl) {
+    return;
+  }
+  if (!isReadingStreamComplete || !latestReadingResult) {
+    readingFollowupWrapEl.classList.add('hidden');
+    return;
+  }
+
+  readingFollowupWrapEl.classList.remove('hidden');
+  const remaining = MAX_FOLLOWUP_TURNS - currentFollowUps.length;
+  if (remaining > 0) {
+    readingFollowupFormEl.classList.remove('hidden');
+    readingFollowupDoneEl.classList.add('hidden');
+    readingFollowupInputEl.placeholder = `針對這組牌追問細節（還可問 ${remaining} 次）…`;
+    readingFollowupInputEl.disabled = isFollowUpBusy;
+    if (readingFollowupSendBtn) readingFollowupSendBtn.disabled = isFollowUpBusy;
+  } else {
+    readingFollowupFormEl.classList.add('hidden');
+    readingFollowupDoneEl.classList.remove('hidden');
+  }
+}
+
+if (readingFollowupFormEl) {
+  readingFollowupFormEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (
+      flow.stage !== FLOW_STAGES.FULL_READING ||
+      !isReadingStreamComplete ||
+      isFollowUpBusy ||
+      currentFollowUps.length >= MAX_FOLLOWUP_TURNS
+    ) {
+      return;
+    }
+
+    const qText = readingFollowupInputEl.value.trim();
+    if (!qText) return;
+
+    const runId = flow.runId;
+    isFollowUpBusy = true;
+    readingFollowupInputEl.value = '';
+    readingFollowupInputEl.blur();
+    syncFollowUpUi();
+
+    let threadEl = readingContentEl.querySelector('.reading-followup-thread');
+    if (!threadEl) {
+      threadEl = document.createElement('div');
+      threadEl.className = 'reading-followup-thread';
+      readingContentEl.appendChild(threadEl);
+    }
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'chat-bubble user';
+    userBubble.textContent = qText;
+    threadEl.appendChild(userBubble);
+
+    userTouchedReadingBox = false;
+    const scrollReadingToBottom = () => {
+      if (!userTouchedReadingBox && readingScrollEl) {
+        readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+      }
+    };
+    scrollReadingToBottom();
+
+    if (readingStatusDot) readingStatusDot.classList.add('thinking');
+    setSorayaUiState('THINKING', true);
+    const hintEl = showThinkingHint(threadEl, scrollReadingToBottom);
+
+    let replyText = '';
+    try {
+      const res = await sorayaFollowUpReading({
+        question: qText,
+        drawBrief: activeDrawBrief,
+        spread: currentSpread,
+        drawnItems: theater.drawnItems,
+        chatHistory: chatHistory.slice(),
+        readingResult: latestReadingResult,
+        followUpHistory: currentFollowUps.map((f) => ({
+          question: f.question,
+          answer: f.answer
+        }))
+      });
+      replyText = res?.reply || '';
+    } catch (err) {
+      console.error('Follow-up API failed:', err);
+      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「詳細結果」對照牌義喔。';
+    }
+
+    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+      if (hintEl?.parentNode) hintEl.parentNode.removeChild(hintEl);
+      return;
+    }
+
+    const fadeOk = await fadeOutAndRemoveThinkingHint(hintEl, runId);
+    if (!fadeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+
+    if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+    setSorayaUiState('SPEAKING', false);
+
+    const ansBubble = document.createElement('div');
+    ansBubble.className = 'chat-bubble assistant';
+    threadEl.appendChild(ansBubble);
+    scrollReadingToBottom();
+
+    const revealed = await revealParagraphsLineByLine(ansBubble, replyText, {
+      lockBubbleWidth: false,
+      baseLineMs: 220,
+      msPerChar: 18,
+      minLineMs: 410,
+      maxLineMs: 760,
+      overlapRatio: 0.84,
+      paraPauseMs: 460,
+      shouldContinue: () => flow.isActiveRun(runId) && flow.stage === FLOW_STAGES.FULL_READING,
+      onLineReveal: scrollReadingToBottom
+    });
+
+    if (!revealed || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+
+    currentFollowUps.push({ question: qText, answer: replyText });
+    updateHistoryEntryFollowUps(activeHistoryEntryId, currentFollowUps);
+
+    isFollowUpBusy = false;
+    setSorayaUiState('IDLE', false);
+    syncFollowUpUi();
+    requestAnimationFrame(scrollReadingToBottom);
   });
 }
 
@@ -1990,13 +2497,18 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
 async function enterStage7FullReading() {
   const runId = flow.runId;
   forceCloseDetailBookModal();
+  forceCloseHistoryBookModal();
   userTouchedReadingBox = false;
   latestReadingSections = [];
   latestReadingResult = null;
+  currentFollowUps = [];
+  isFollowUpBusy = false;
+  activeHistoryEntryId = null;
 
   flow.transitionTo(FLOW_STAGES.FULL_READING);
   document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
   consultPanel.classList.add('hidden');
+  if (readingFollowupWrapEl) readingFollowupWrapEl.classList.add('hidden');
   if (readingFooterEl) readingFooterEl.classList.add('hidden');
   readingPanel.classList.add('from-black-hidden');
   readingPanel.classList.remove('hidden');
@@ -2088,6 +2600,9 @@ async function enterStage7FullReading() {
 
   latestReadingResult = readingRes.readingResult || null;
   latestReadingSections = readingRes.sections || [];
+  if (readingRes.source !== 'tier-upgrade-required' && latestReadingResult) {
+    activeHistoryEntryId = recordCompletedReadingToHistory();
+  }
 
   // 2) 結果回來後先柔和淡出「思考中…」，索拉雅睜開雙眼、背景恢復全亮，再逐段印出解析結果
   const hintFadeOk = await fadeOutAndRemoveThinkingHint(readingThinkingHintEl, runId);

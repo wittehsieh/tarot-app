@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
-import { handleTarotConsult, handleTarotRead } from './server/tarotGeminiCore.js';
+import {
+  handleTarotConsult,
+  handleTarotRead,
+  handleTarotFollowUp
+} from './server/tarotGeminiCore.js';
 
 let cachedRwsKnowledge = null;
 function getLocalRwsKnowledge() {
@@ -86,6 +90,7 @@ function createTarotApiMiddleware(mode) {
         const body = await readJsonBody(req);
         const result = await handleTarotConsult({
           messages: body.messages || [],
+          forceReady: Boolean(body.forceReady),
           env
         });
         return sendJson(res, 200, result);
@@ -108,6 +113,22 @@ function createTarotApiMiddleware(mode) {
       } catch (err) {
         return sendJson(res, err.statusCode || 500, {
           error: err.message || 'Read API failed'
+        });
+      }
+    }
+
+    if (req.method === 'POST' && url === '/api/followup') {
+      try {
+        const body = await readJsonBody(req);
+        const result = await handleTarotFollowUp({
+          payload: body,
+          env,
+          rwsKnowledge: getLocalRwsKnowledge()
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, err.statusCode || 500, {
+          error: err.message || 'Follow-up API failed'
         });
       }
     }

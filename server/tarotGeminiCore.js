@@ -17,7 +17,7 @@ const STAGE1_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
 
 問卜者剛坐到你的牌桌前。請依對話判斷問題是否已足夠清楚：
 - 若問題仍太籠統模糊，將 status 設為 "clarifying"，用 2 句溫和自然的繁體中文回應，每次只問一個簡單清楚的問題，協助對方釐清想問的對象／事情與核心重點（最多追問 3 輪）。
-- 若已具備具體事項與想問的重點（或已達第 4 輪發言），將 status 設為 "ready"，整理出以下資訊並邀請對方靜心開始洗牌：
+- 若已具備具體事項與想問的重點（或已達第 4 輪發言，或問卜者在定題後主動補充背景細節），將 status 設為 "ready"，把對話中所有提過的資訊完整整合，整理出以下欄位並溫和邀請對方開始洗牌：
   * coreQuestion：用單純直白的一句話寫出核心占卜問題。
   * knownContext：將問卜者在對話中親口提到的所有真實背景事實（例如雙方互動現況、家庭或感情身分狀態、工作處境、時間點等）完整保留整理成一段直白摘要，不可遺漏關鍵現實背景。
   * userConcerns：列出 2～3 個問卜者最想知道的「完整具體疑問句」（例如「對方對我到底有沒有實際好感」、「在目前的家庭與現實狀況下該推進還是保持距離」），嚴禁只寫兩四個字的抽象名詞標籤。
@@ -273,7 +273,7 @@ async function callGeminiInteractionJson({
   throw lastError || new Error('Gemini interaction failed');
 }
 
-export async function handleTarotConsult({ messages = [], env = {} }) {
+export async function handleTarotConsult({ messages = [], forceReady = false, env = {} }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
   const consultModel = env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite';
   const supportsMinimal = /3\.(1|5|6)-flash|3-flash/.test(consultModel);
@@ -285,6 +285,11 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
 
   const inputPrompt = [
     `【目前問卜者發言輪數】：第 ${userTurns} 輪`,
+    ...(forceReady
+      ? [
+          '【補充背景模式】：問卜者先前已完成定題，這一輪是主動補充額外背景細節。請務必將 status 設為 "ready"，將新補充的事實完整整合進 knownContext、coreQuestion 與 userConcerns，並用 1～2 句溫和白話回應已收到補充即可。'
+        ]
+      : []),
     '【對話紀錄】：',
     formattedTranscript
   ].join('\n');
@@ -302,7 +307,7 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
     schema: CLARIFY_MODEL_SCHEMA
   });
 
-  if (parsed.status !== 'ready') {
+  if (parsed.status !== 'ready' && !forceReady) {
     return {
       status: 'clarifying',
       reply: parsed.reply,
@@ -473,6 +478,98 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
 
   return {
     readingResult: parsed,
+    meta: { modelUsed, interactionId }
+  };
+}
+
+const STAGE4_FOLLOWUP_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你剛剛已經為問卜者完成了牌陣解讀，現在問卜者看著桌上同一組牌，向你提出延伸追問。
+
+【延伸追問守則】
+1. 不重新抽牌、緊扣原牌陣回答：請嚴格根據「桌上已抽出的這組牌（各牌位角色＋cardMaterial 真實畫面要素含義）」、問卜者的「已知對話背景」以及剛剛的「主解牌結論」，直接回答問卜者的追問。
+2. 單純、直白、有明確結論：第一句話就直接回答他問的重點（例如該怎麼回訊息、該做還是不該做、某張牌在這裡的確切意思），再補 2～4 句短白話說明牌面依據與具體做法。
+3. 口徑一致、不打太極、不腦補：立場必須與主解牌結論一致，不使用「或許你…、可能對方…」猜測未提過的事件，也不寫模稜兩可的抽象官腔詞。控制在 1～2 個簡短好讀的段落（總長約 80～180 字），溫和平實。`;
+
+const FOLLOWUP_RESPONSE_JSON_SCHEMA = {
+  type: 'object',
+  required: ['reply'],
+  properties: {
+    reply: { type: 'string' }
+  }
+};
+
+/**
+ * 處理階段七延伸追問：嚴格鎖定使用 `gemini-4-neon` 針對同一組已抽牌陣回答追問
+ */
+export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = null }) {
+  const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
+  const strictReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
+
+  const question = String(payload?.question || '').trim();
+  const drawBrief = payload?.drawBrief || {};
+  const drawnCards = Array.isArray(payload?.drawnCards) ? payload.drawnCards : [];
+  const readingResult = payload?.readingResult || {};
+  const followUpHistory = Array.isArray(payload?.followUpHistory) ? payload.followUpHistory : [];
+  const consultationMessages = Array.isArray(payload?.consultationMessages)
+    ? payload.consultationMessages
+    : [];
+
+  if (!question) {
+    const err = new Error('question is required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cardsMap = rwsKnowledge?.cards || {};
+  const drawnCardsWithMaterial = drawnCards.map((dc) => ({
+    slotIndex: dc.slotIndex,
+    slotLabel: dc.slotLabel,
+    slotMeaning: dc.slotHint,
+    cardZhName: dc.cardZhName,
+    cardEnName: dc.cardEnName,
+    orientation: dc.orientation,
+    cardMaterial: extractCardSymbolismMaterial(cardsMap[dc.cardEnName])
+  }));
+
+  const userDialogueTranscript = consultationMessages
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && String(m.text || '').trim())
+    .map((m) => `${m.role === 'user' ? '問卜者' : '索拉雅'}：${String(m.text).trim()}`)
+    .join('\n');
+
+  const inputContext = JSON.stringify(
+    {
+      consultation: {
+        coreQuestion: drawBrief.coreQuestion,
+        ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
+        ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
+        spreadName: drawBrief.spreadName
+      },
+      drawnCards: drawnCardsWithMaterial,
+      initialReadingSummary: {
+        directAnswer: readingResult.directAnswer || '',
+        spreadMessage: readingResult.spreadMessage || '',
+        futureDirection: readingResult.futureDirection || '',
+        actionSteps: readingResult.actionSteps || []
+      },
+      previousFollowUps: followUpHistory,
+      followUpQuestion: question
+    },
+    null,
+    2
+  );
+
+  const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
+    apiKey,
+    modelChain: [
+      { model: strictReadModel, thinking: 'low', timeoutMs: 60000 },
+      { model: strictReadModel, thinking: 'low', timeoutMs: 60000, retryDelayMs: 1200 }
+    ],
+    systemInstruction: STAGE4_FOLLOWUP_SYSTEM_PROMPT,
+    inputText: inputContext,
+    schema: FOLLOWUP_RESPONSE_JSON_SCHEMA
+  });
+
+  return {
+    reply: String(parsed?.reply || '').trim(),
     meta: { modelUsed, interactionId }
   };
 }

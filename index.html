@@ -84,9 +84,14 @@
               <span class="persona-dot" id="soraya-status-dot"></span>
               <span class="persona-name">索拉雅</span>
             </div>
-            <button id="btn-skip-consult" class="ghost-link-btn" type="button">
-              直接抽牌 ➔
-            </button>
+            <div class="header-actions-group">
+              <button id="btn-open-history" class="ghost-link-btn" type="button">
+                過往紀錄
+              </button>
+              <button id="btn-skip-consult" class="ghost-link-btn" type="button">
+                直接抽牌 ➔
+              </button>
+            </div>
           </div>
 
           <div id="consult-messages" class="chat-messages"></div>
@@ -103,15 +108,18 @@
             <button id="consult-send-btn" type="submit" class="send-btn">送出</button>
           </form>
 
-          <!-- 當問題已釐清定題並由索拉雅推薦牌陣後，對話輸入框直接切換為「開始洗牌」按鈕 -->
+          <!-- 當問題已釐清定題並由索拉雅推薦牌陣後，可選擇補充背景或直接開始洗牌 -->
           <div id="consult-ready-bar" class="ready-bar hidden">
-            <button id="btn-enter-table" type="button" class="glass-btn primary-btn full-width-shuffle-btn">
+            <button id="btn-supplement-consult" type="button" class="glass-btn secondary-btn ready-supplement-btn">
+              補充背景
+            </button>
+            <button id="btn-enter-table" type="button" class="glass-btn primary-btn ready-shuffle-btn">
               ✦ 開始洗牌
             </button>
           </div>
         </div>
 
-        <!-- 下半部 B：階段 7 (完整結果解析) 索拉雅沉思過場＋逐段自動捲動解析＋底部雙按鈕 -->
+        <!-- 下半部 B：階段 7 (完整結果解析) 索拉雅沉思過場＋逐段自動捲動解析＋延伸追問＋底部雙按鈕 -->
         <div id="reading-panel" class="sanctuary-card reading-card hidden">
           <div class="sanctuary-card-header">
             <div class="persona-badge">
@@ -124,6 +132,23 @@
           <!-- 解牌捲動區：先顯示思考台詞，結果回傳後逐段往下出現並自動捲動（觸碰即停止自動捲動） -->
           <div id="reading-scroll" class="reading-scroll">
             <div id="reading-content"></div>
+          </div>
+
+          <!-- 解牌結束後開放針對同一組牌陣追問最多 2 次 -->
+          <div id="reading-followup-wrap" class="reading-followup-wrap hidden">
+            <form id="reading-followup-form" class="chat-input-bar reading-followup-form" autocomplete="off">
+              <input
+                id="reading-followup-input"
+                type="text"
+                enterkeyhint="send"
+                autocomplete="off"
+                placeholder="針對這組牌追問細節（還可問 2 次）…"
+              />
+              <button id="reading-followup-send" type="submit" class="send-btn followup-send-btn">追問</button>
+            </form>
+            <div id="reading-followup-done" class="reading-followup-done hidden">
+              ✦ 已完成本次牌陣的 2 次延伸追問
+            </div>
           </div>
 
           <!-- 講完後於對話框下方浮現兩個按鈕：詳細結果 / 再占一次 -->
@@ -150,6 +175,20 @@
             複製文字
           </button>
           <button id="btn-close-detail-book" type="button" class="glass-btn primary-btn book-footer-btn">
+            關閉
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 全畫面「過往占卜紀錄簿」展示層（本機 localStorage 保存） -->
+    <div id="history-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="過往占卜紀錄">
+      <div class="detail-book-frame">
+        <div id="history-book-scroll" class="detail-book-scroll">
+          <div id="history-book-body" class="detail-book-body"></div>
+        </div>
+        <div class="detail-book-footer single-footer">
+          <button id="btn-close-history-book" type="button" class="glass-btn primary-btn book-footer-btn">
             關閉
           </button>
         </div>

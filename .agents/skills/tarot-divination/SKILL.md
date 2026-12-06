@@ -33,12 +33,15 @@ description: >-
 
 ## 二、完整流程與資料契約（End-to-End Handoff Protocol）
 
-### 1. 階段一：問診釐清與選牌陣（`/api/consult` ➔ `DrawSessionBrief`）
+### 1. 階段一：問診釐清、定題後補充背景與選牌陣（`/api/consult` ➔ `DrawSessionBrief`）
 - 若提問過於籠統，索拉雅以 2 句溫和白話追問 1 個關鍵問題（最多 3 輪）。
 - 問題明確後回傳 `status: "ready"`，同時保留 `knownContext`（問卜者親口提到的真實背景摘要）與完整的具體疑問句 `userConcerns`，並從 10 大牌陣選出最契合牌陣產出 `drawBrief`。
+- 定題後若問卜者點擊「補充背景」（`forceReady: true`），系統會將新補充的資訊完整併入 `knownContext`、`coreQuestion` 與 `userConcerns` 後維持 `status: "ready"`，讓問卜者確認無誤再進入洗牌。
 
-### 2. 階段六 ➔ 七：牌面要素與牌陣結構解牌（`/api/read` ➔ `ReadingResponsePayload`）
-固定由付費旗艦模型 **`gemini-4-neon`** 執行，回傳以下清晰結構與逐張牌解說：
+### 2. 階段六 ➔ 七：牌面要素與牌陣結構解牌（`/api/read` ➔ `ReadingResponsePayload`）與延伸追問（`/api/followup`）
+- 固定由付費旗艦模型 **`gemini-4-neon`** 執行主解牌，完成後自動存入本機占卜紀錄簿（`localStorage`，最多保留最近 20 筆）。
+- 解牌結束後開放針對桌上同一組已抽牌陣追問最多 **2 次**（`/api/followup`，同樣鎖定 `gemini-4-neon`），緊扣原牌陣要素含義、已知對話背景與主解牌結論直白作答，並同步更新本機紀錄與「複製文字」內容。
+- 主解牌回傳以下清晰結構與逐張牌解說：
 
 ```json
 {

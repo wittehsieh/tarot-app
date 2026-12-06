@@ -911,14 +911,15 @@ function resolveTarotApiEndpoint(endpointPath) {
  * 優先呼叫後端 Gemini 4 (`gemini-4-hydrogen`) `/api/consult`；若尚未填入金鑰或網路異常，自動無縫降級至離線智慧引擎。
  * @param {Array<{role: 'assistant'|'user', text: string}>} messages
  */
-export async function sorayaConsult(messages) {
+export async function sorayaConsult(messages, options = {}) {
+  const forceReady = Boolean(options.forceReady);
   const endpoint = resolveTarotApiEndpoint('/api/consult');
   if (endpoint && typeof fetch === 'function') {
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages })
+        body: JSON.stringify({ messages, forceReady })
       });
       if (res.ok) {
         const data = await res.json();
@@ -941,22 +942,24 @@ export async function sorayaConsult(messages) {
     }
   }
 
-  return sorayaConsultOffline(messages);
+  return sorayaConsultOffline(messages, { forceReady });
 }
 
 /**
  * 階段一離線保底問診引擎（遵循 tarot-divination Skill 交接資料契約）
  * @param {Array<{role: 'assistant'|'user', text: string}>} messages
  */
-export async function sorayaConsultOffline(messages) {
+export async function sorayaConsultOffline(messages, options = {}) {
   // 模擬索拉雅閉眼沉思傾聽的自然停頓 (0.85 秒)
   await delay(850);
 
+  const forceReady = Boolean(options.forceReady);
   const userTexts = messages.filter((m) => m.role === 'user').map((m) => m.text.trim()).filter(Boolean);
   const ctx = analyzeDialogueContext(userTexts);
 
   // 判斷是否已足夠明確（同時具備具體情境＋核心焦點，或已追問滿 3 輪觸發保底收斂）
   const isClearEnough =
+    forceReady ||
     ctx.turnCount >= 4 ||
     (!ctx.hasVagueFortune &&
       !ctx.isPureYesNoShort &&
@@ -1348,6 +1351,75 @@ export async function sorayaReadSpread({
     readingResult,
     sections,
     requestPayload,
+    source: 'offline-fallback',
+    modelUsed: 'offline-rws-engine'
+  };
+}
+
+/**
+ * 階段七延伸追問 API 介面：
+ * 不重新抽牌，帶著「同一組已抽牌陣＋問診對話脈絡＋主解牌結論」送交 `gemini-4-neon` 直接回答延伸追問
+ */
+export async function sorayaFollowUpReading({
+  question,
+  drawBrief,
+  spread,
+  drawnItems,
+  chatHistory = [],
+  readingResult = null,
+  followUpHistory = []
+}) {
+  const basePayload = buildReadingRequestPayload({
+    drawBrief,
+    spread,
+    drawnItems,
+    chatHistory
+  });
+
+  const payload = {
+    ...basePayload,
+    question,
+    readingResult,
+    followUpHistory
+  };
+
+  const endpoint = resolveTarotApiEndpoint('/api/followup');
+  if (endpoint && typeof fetch === 'function') {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.reply && typeof data.reply === 'string') {
+          return {
+            reply: data.reply.trim(),
+            source: 'gemini',
+            modelUsed: data.meta?.modelUsed || 'gemini-4-neon'
+          };
+        }
+      } else {
+        const errBody = await res.json().catch(() => ({}));
+        console.info('[Soraya] /api/followup 回傳非 200，切換離線保底：', errBody.error || res.status);
+      }
+    } catch (err) {
+      console.info('[Soraya] /api/followup 連線失敗，切換離線保底：', err?.message || err);
+    }
+  }
+
+  await delay(600);
+  const anchorItem = drawnItems[drawnItems.length - 1] || drawnItems[0];
+  const shortMeaning = anchorItem
+    ? getCardShortMeaningZh(anchorItem.deckCard.enName, anchorItem.isReversed)
+    : '';
+  const fallbackReply = anchorItem
+    ? `對照桌上「${anchorItem.slot.label}」位置的《${anchorItem.deckCard.zhName}》，牌面給出的直接答案是：${shortMeaning}順著剛剛給你的主方向踏實回應，不用急著過度試探，保持平穩清楚的態度對你最有利。`
+    : '順著剛剛牌陣指出的主方向平穩應對即可，先守住自己的步調與界線最合適。';
+
+  return {
+    reply: fallbackReply,
     source: 'offline-fallback',
     modelUsed: 'offline-rws-engine'
   };

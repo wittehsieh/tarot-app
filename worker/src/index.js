@@ -1,4 +1,8 @@
-import { handleTarotConsult, handleTarotRead } from '../../server/tarotGeminiCore.js';
+import {
+  handleTarotConsult,
+  handleTarotRead,
+  handleTarotFollowUp
+} from '../../server/tarotGeminiCore.js';
 
 const RWS_KNOWLEDGE_CDN_URL = 'https://wittehsieh.github.io/tarot-app/rwsKnowledgeCompact.json';
 let cachedRwsKnowledge = null;
@@ -73,6 +77,7 @@ export default {
         const body = await request.json();
         const result = await handleTarotConsult({
           messages: body.messages || [],
+          forceReady: Boolean(body.forceReady),
           env
         });
         return jsonResponse(result, 200, corsHeaders);
@@ -98,6 +103,25 @@ export default {
       } catch (err) {
         return jsonResponse(
           { error: err.message || 'Read API failed' },
+          err.statusCode || 500,
+          corsHeaders
+        );
+      }
+    }
+
+    if (request.method === 'POST' && pathname === '/api/followup') {
+      try {
+        const body = await request.json();
+        const rwsKnowledge = await getWorkerRwsKnowledge(env);
+        const result = await handleTarotFollowUp({
+          payload: body,
+          env,
+          rwsKnowledge
+        });
+        return jsonResponse(result, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse(
+          { error: err.message || 'Follow-up API failed' },
           err.statusCode || 500,
           corsHeaders
         );

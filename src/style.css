@@ -520,7 +520,13 @@ body.stage7-black-seed .sanctuary-top-crest {
     0 0 10px rgba(220, 170, 82, 0.25);
 }
 
-/* 右上角「直接隨機洗牌」深色油畫鑲金小牌匾 */
+/* 右上角「過往紀錄 / 直接抽牌」按鈕群組 */
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .ghost-link-btn {
   font-family: var(--font-serif);
   background: transparent;
@@ -827,7 +833,8 @@ body.stage7-black-seed .sanctuary-top-crest {
 }
 
 /* 16px 避免 iOS Safari 點擊輸入框自動縮放，外框套用深色油畫鉚釘鑲金凹槽 */
-#consult-input {
+#consult-input,
+#reading-followup-input {
   flex: 1 1 auto;
   min-width: 0;
   -webkit-appearance: none;
@@ -852,12 +859,14 @@ body.stage7-black-seed .sanctuary-top-crest {
   transition: filter 0.18s ease;
 }
 
-#consult-input::placeholder {
+#consult-input::placeholder,
+#reading-followup-input::placeholder {
   color: rgba(232, 210, 168, 0.48);
   font-family: var(--font-serif);
 }
 
-#consult-input:focus {
+#consult-input:focus,
+#reading-followup-input:focus {
   filter: brightness(1.08) drop-shadow(0 0 10px rgba(232, 186, 94, 0.42));
 }
 
@@ -899,10 +908,12 @@ body.stage7-black-seed .sanctuary-top-crest {
   cursor: default;
 }
 
-/* ==================== 定題完成：輸入框直接切換為「開始洗牌」鑲金按鈕 ==================== */
+/* ==================== 定題完成：顯示「補充背景 / ✦ 開始洗牌」雙按鈕 ==================== */
 .ready-bar {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: stretch;
   padding-top: 2px;
   flex: 0 0 auto;
 }
@@ -911,14 +922,25 @@ body.stage7-black-seed .sanctuary-top-crest {
   display: none;
 }
 
+.ready-supplement-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.ready-shuffle-btn,
 .full-width-shuffle-btn {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 15px;
-  letter-spacing: 0.16em;
-  padding: 11px 28px;
+  letter-spacing: 0.14em;
+  padding: 10px 22px;
 }
 
 /* ==================== 階段 7：下半部解牌捲動對話框＋雙按鈕＋全畫面書頁詳細結果 ==================== */
@@ -1052,6 +1074,39 @@ body.stage7-black-seed .sanctuary-top-crest {
 
 .soraya-para-gap {
   height: 9px;
+}
+
+/* 階段 7 牌陣延伸追問對話串與底部追問輸入列 */
+.reading-followup-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.reading-followup-wrap {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  padding-top: 4px;
+  animation: readingRevealFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reading-followup-wrap.hidden,
+.reading-followup-done.hidden {
+  display: none;
+}
+
+.followup-send-btn {
+  min-width: 74px;
+  padding: 8px 18px;
+}
+
+.reading-followup-done {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(238, 214, 168, 0.72);
+  letter-spacing: 0.08em;
+  padding: 3px 0 2px;
 }
 
 /* 講完後於對話框下方並排顯示「詳細結果 / 再占一次」 */
@@ -1583,6 +1638,10 @@ body.stage7-black-seed .sanctuary-top-crest {
   gap: 10px;
 }
 
+.detail-book-footer.single-footer {
+  grid-template-columns: 1fr;
+}
+
 .book-footer-btn {
   width: 100%;
   display: flex;
@@ -1596,6 +1655,129 @@ body.stage7-black-seed .sanctuary-top-crest {
 .book-footer-btn.copied {
   color: #ffe9aa;
   filter: brightness(1.14) drop-shadow(0 0 12px rgba(236, 192, 98, 0.45));
+}
+
+/* ==================== 過往占卜紀錄簿（本機 localStorage）清單樣式 ==================== */
+.history-empty-state {
+  text-align: center;
+  padding: 38px 16px;
+  color: rgba(242, 222, 184, 0.78);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-item-card {
+  padding: 12px 14px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(135deg, rgba(22, 15, 34, 0.9), rgba(34, 21, 27, 0.88)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 300px auto;
+  border: 1px solid rgba(218, 174, 92, 0.42);
+  border-left: 3.5px solid #e2b35a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 188, 0.14),
+    0 5px 15px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, filter 0.18s ease;
+}
+
+.history-item-card:hover {
+  border-color: rgba(248, 210, 128, 0.78);
+  filter: brightness(1.05);
+}
+
+.history-item-card:active {
+  transform: scale(0.988);
+}
+
+.history-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-item-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.history-date-label {
+  font-size: 11.5px;
+  color: rgba(236, 212, 166, 0.8);
+  letter-spacing: 0.04em;
+}
+
+.history-spread-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe4a4;
+  padding: 1px 8px;
+  border-radius: 2px;
+  background: rgba(212, 166, 78, 0.24);
+  border: 1px solid rgba(238, 196, 114, 0.5);
+}
+
+.history-delete-btn {
+  flex: 0 0 auto;
+  background: rgba(40, 22, 26, 0.65);
+  border: 1px solid rgba(218, 152, 118, 0.38);
+  border-radius: 3px;
+  color: rgba(248, 206, 186, 0.85);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.history-delete-btn:hover {
+  background: rgba(112, 36, 38, 0.78);
+  color: #fff2ec;
+}
+
+.history-item-question {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.48;
+  color: #fff6e2;
+}
+
+.history-item-cards {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #ecc982;
+}
+
+.history-item-answer {
+  font-size: 12.5px;
+  line-height: 1.56;
+  color: rgba(248, 236, 212, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.history-item-cta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f4cc76;
+  text-align: right;
+  letter-spacing: 0.06em;
+  margin-top: 1px;
 }
 
 /* ==================== 牌陣揭曉轉入解牌階段純黑淡入淡出過場幕 ==================== */
