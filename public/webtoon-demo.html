@@ -115,14 +115,14 @@
     }
 
     /* =========================================================
-       序幕英雄區（100dvh）：全黑 ➔ 底部閉眼思考 ➔ 變亮睜眼 ➔ 首格淡入
+       序幕英雄區（100dvh）：全黑 ➔ 整個場景下移於底部閉眼思考 ➔ 變亮睜眼 ➔ 首格淡入
        ========================================================= */
     .awakening-stage {
       position: relative;
       width: 100%;
       height: 100dvh;
-      min-height: 600px;
-      max-height: 920px;
+      min-height: 620px;
+      max-height: 940px;
       overflow: hidden;
       background: #020205;
       display: flex;
@@ -130,99 +130,155 @@
       justify-content: space-between;
     }
 
-    /* 背景星光帳篷：思考階段全暗 (0)，睜眼時柔和亮起 */
-    .stage-bg-alcove {
-      position: absolute;
-      inset: 0;
-      background: url("./assets/character/bg_alcove.webp") center top / cover no-repeat;
-      opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1), transform 2.4s ease-out;
-      pointer-events: none;
-    }
-
-    .awakening-stage.phase-thinking .stage-bg-alcove {
-      opacity: 0.06;
-    }
-
-    .awakening-stage.phase-awake .stage-bg-alcove,
-    .awakening-stage.phase-ready .stage-bg-alcove {
-      opacity: 0.56;
-      transform: scale(1.0);
-    }
-
-    /* 底部暖金燭火光暈 */
-    .stage-candle-glow {
+    /* 整個四層 2.5D 舞台場景（848:1264）綁定為單一整體一起往下移，確保背景、索拉雅、前景桌面、雙手 100% 鎖定零穿模 */
+    .unified-soraya-scene {
       position: absolute;
       left: 50%;
-      bottom: 4%;
-      width: 92%;
-      height: 58%;
-      transform: translateX(-50%);
-      background: radial-gradient(ellipse at 50% 62%, rgba(246, 178, 78, 0.30) 0%, rgba(188, 112, 34, 0.11) 42%, rgba(2, 2, 5, 0) 74%);
+      bottom: 0;
+      width: 100%;
+      aspect-ratio: 848 / 1264;
+      /* 整個場景一起往下移，讓桌面下半部退至螢幕底端外，使索拉雅與桌緣自然落在畫面底部 */
+      transform: translate(-50%, 41%);
       opacity: 0;
-      transition: opacity 1.2s ease, transform 1.6s ease;
+      transition:
+        opacity 1.15s ease,
+        transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
     }
 
-    .awakening-stage.phase-thinking .stage-candle-glow {
-      opacity: 0.48;
-      animation: candlePulse 3s ease-in-out infinite;
-    }
-
-    .awakening-stage.phase-awake .stage-candle-glow,
-    .awakening-stage.phase-ready .stage-candle-glow {
+    .awakening-stage.phase-thinking .unified-soraya-scene {
       opacity: 1;
-      transform: translateX(-50%) scale(1.12);
+      transform: translate(-50%, 39%);
     }
 
-    @keyframes candlePulse {
-      0%, 100% { opacity: 0.38; transform: translateX(-50%) scale(0.97); }
-      50% { opacity: 0.58; transform: translateX(-50%) scale(1.03); }
-    }
-
-    /* 索拉雅底部思考／睜眼圖層組 */
-    .soraya-bottom-anchor {
-      position: absolute;
-      left: 50%;
-      bottom: -2%;
-      width: min(104%, 490px);
-      aspect-ratio: 1 / 1;
-      transform: translateX(-50%) translateY(14px);
-      opacity: 0;
-      transition: opacity 1.1s ease, filter 1.3s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: brightness(0.32) saturate(0.75);
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .awakening-stage.phase-thinking .soraya-bottom-anchor {
+    .awakening-stage.phase-awake .unified-soraya-scene,
+    .awakening-stage.phase-ready .unified-soraya-scene {
       opacity: 1;
-      transform: translateX(-50%) translateY(4px);
-      filter: brightness(0.48) saturate(0.88) drop-shadow(0 0 24px rgba(235, 165, 68, 0.16));
-      animation: thinkBreath 3.8s ease-in-out infinite;
+      transform: translate(-50%, 36%);
     }
 
-    .awakening-stage.phase-awake .soraya-bottom-anchor,
-    .awakening-stage.phase-ready .soraya-bottom-anchor {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-      filter: brightness(1.03) saturate(1.04) drop-shadow(0 8px 34px rgba(242, 180, 84, 0.28));
-    }
-
-    @keyframes thinkBreath {
-      0%, 100% { transform: translateX(-50%) translateY(4px) scale(1); }
-      50% { transform: translateX(-50%) translateY(1px) scale(1.008); }
-    }
-
-    .soraya-layer {
+    /* Layer 0 (bg_alcove) & Layer 2 (table_foreground) 皆為完整 848x1264 舞台尺寸 */
+    .scene-full-layer {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Layer 0：背景星光帳篷（隨整個場景一起下移，頂端柔和羽化融入上方純黑夜色，思考時微暗、睜眼時變亮） */
+    .scene-bg-alcove {
+      z-index: 1;
+      opacity: 0;
+      filter: brightness(0.42) saturate(0.85);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 11%, #000 24%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 11%, #000 24%, #000 100%);
+      transition: opacity 1.4s ease, filter 1.4s ease;
+    }
+
+    .awakening-stage.phase-thinking .scene-bg-alcove {
+      opacity: 0.34;
+      filter: brightness(0.48) saturate(0.88);
+    }
+
+    .awakening-stage.phase-awake .scene-bg-alcove,
+    .awakening-stage.phase-ready .scene-bg-alcove {
+      opacity: 0.92;
+      filter: brightness(0.98) saturate(1.02);
+    }
+
+    /* 舞台桌面與人物之間暖金燭火光暈（鎖定在舞台座標內） */
+    .scene-candle-glow {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 86%;
+      height: 42%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse at 50% 50%, rgba(246, 178, 78, 0.34) 0%, rgba(188, 112, 34, 0.12) 46%, rgba(2, 2, 5, 0) 75%);
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .awakening-stage.phase-thinking .scene-candle-glow {
+      opacity: 0.55;
+      animation: sceneGlowPulse 3.2s ease-in-out infinite;
+    }
+
+    .awakening-stage.phase-awake .scene-candle-glow,
+    .awakening-stage.phase-ready .scene-candle-glow {
+      opacity: 1;
+    }
+
+    @keyframes sceneGlowPulse {
+      0%, 100% { opacity: 0.44; transform: translate(-50%, -50%) scale(0.97); }
+      50% { opacity: 0.66; transform: translate(-50%, -50%) scale(1.03); }
+    }
+
+    /* Layer 1 (身體) & Layer 3 (前景雙手) 嚴格對齊 sorayaAnimator 座標：(126/848, 148/1264, 596/848, 596/1264) */
+    .scene-char-slot {
+      position: absolute;
+      left: 14.8585%;
+      top: 11.7089%;
+      width: 70.2830%;
+      height: 47.1519%;
+      z-index: 3;
+      transform-origin: 50% 88%;
+      filter: brightness(0.52) saturate(0.88);
+      transition: filter 1.25s ease;
+      pointer-events: none;
+    }
+
+    .awakening-stage.phase-thinking .scene-char-slot {
+      filter: brightness(0.58) saturate(0.90);
+      animation: charSubtleBreath 3.8s ease-in-out infinite;
+    }
+
+    .awakening-stage.phase-awake .scene-char-slot,
+    .awakening-stage.phase-ready .scene-char-slot {
+      filter: brightness(1.02) saturate(1.02);
+    }
+
+    /* 手肘支點 (50%, 88%) 鎖定在桌面上微幅呼吸，絕不脫離桌面 */
+    @keyframes charSubtleBreath {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.008); }
+    }
+
+    .scene-char-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
       transition: opacity 0.65s ease;
+    }
+
+    /* Layer 2：前景塔羅牌桌（z-index: 4 蓋在索拉雅下半身之上、雙手之下，零穿透） */
+    .scene-table-fg {
+      z-index: 4;
+      filter: brightness(0.46) saturate(0.88);
+      transition: filter 1.25s ease;
+    }
+
+    .awakening-stage.phase-thinking .scene-table-fg {
+      filter: brightness(0.54) saturate(0.92);
+    }
+
+    .awakening-stage.phase-awake .scene-table-fg,
+    .awakening-stage.phase-ready .scene-table-fg {
+      filter: brightness(1.0) saturate(1.02);
+    }
+
+    /* Layer 3：索拉雅手肘與交握雙手前景層（z-index: 5 穩穩壓在前景桌面上） */
+    .scene-arms-front {
+      z-index: 5;
     }
 
     .soraya-eyes-open {
@@ -809,11 +865,8 @@
 
   <!-- 條漫主欄 -->
   <main class="webtoon-column">
-    <!-- 序幕：全黑 ➔ 底部閉眼思考 ➔ 變亮睜眼 ➔ 第一格開場淡入 -->
+    <!-- 序幕：全黑 ➔ 整個四層舞台場景一起下移在底部閉眼思考 ➔ 變亮睜眼 ➔ 第一格開場淡入 -->
     <section class="awakening-stage" id="awakening-stage">
-      <div class="stage-bg-alcove"></div>
-      <div class="stage-candle-glow"></div>
-
       <!-- 睜眼後淡入的題目與首句對話 -->
       <div class="opening-overlay-top">
         <div class="question-plaque">
@@ -835,12 +888,18 @@
         ✦ 索拉雅正低眉感應牌陣訊息……
       </div>
 
-      <!-- 底部索拉雅（閉眼思考 ➔ 變亮睜眼） -->
-      <div class="soraya-bottom-anchor">
-        <img class="soraya-layer soraya-eyes-closed" src="./assets/character/soraya_body_close.webp" alt="索拉雅閉眼思考" />
-        <img class="soraya-layer soraya-eyes-open" src="./assets/character/soraya_body_open.webp" alt="索拉雅睜開雙眼" />
-        <img class="soraya-layer" src="./assets/character/table_foreground.webp" alt="" />
-        <img class="soraya-layer" src="./assets/character/soraya_arms_front.webp" alt="" />
+      <!-- 整個 848:1264 四層場景綁定一起往下移（背景＋身體＋前景桌面＋前景雙手 100% 鎖定對齊，桌面絕不穿透身體） -->
+      <div class="unified-soraya-scene">
+        <img class="scene-full-layer scene-bg-alcove" src="./assets/character/bg_alcove.webp" alt="" />
+        <div class="scene-candle-glow"></div>
+        <div class="scene-char-slot">
+          <img class="scene-char-img soraya-eyes-closed" src="./assets/character/soraya_body_close.webp" alt="索拉雅閉眼思考" />
+          <img class="scene-char-img soraya-eyes-open" src="./assets/character/soraya_body_open.webp" alt="索拉雅睜開雙眼" />
+        </div>
+        <img class="scene-full-layer scene-table-fg" src="./assets/character/table_foreground.webp" alt="" />
+        <div class="scene-char-slot scene-arms-front">
+          <img class="scene-char-img" src="./assets/character/soraya_arms_front.webp" alt="" />
+        </div>
       </div>
 
       <div class="stage-bottom-vignette"></div>
