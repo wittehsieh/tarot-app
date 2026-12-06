@@ -457,11 +457,11 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: configuredPrimary, thinking: 'medium', timeoutMs: 24000 },
-      { model: 'gemini-4-hydrogen', thinking: 'medium', timeoutMs: 24000 },
-      { model: 'gemini-3.6-flash', thinking: 'medium', timeoutMs: 16000 },
+      { model: configuredPrimary, thinking: 'medium', timeoutMs: 16000 },
+      { model: 'gemini-4-hydrogen', thinking: 'medium', timeoutMs: 16000 },
       { model: 'gemini-3.5-flash-lite', thinking: 'medium', timeoutMs: 16000 },
-      { model: 'gemini-3.1-flash-lite', thinking: 'medium', timeoutMs: 16000 }
+      { model: 'gemini-3.1-flash-lite', thinking: 'medium', timeoutMs: 16000 },
+      { model: 'gemini-3.6-flash', thinking: 'medium', timeoutMs: 14000 }
     ],
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,
