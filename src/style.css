@@ -1642,6 +1642,10 @@ body.stage7-black-seed .sanctuary-top-crest {
   grid-template-columns: 1fr;
 }
 
+.book-footer-btn.hidden {
+  display: none;
+}
+
 .book-footer-btn {
   width: 100%;
   display: flex;

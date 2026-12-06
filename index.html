@@ -164,31 +164,17 @@
       </div>
     </section>
 
-    <!-- 全畫面「詳細結果」展示層：依序介紹每張牌在牌陣的意義＋完整解析結果＋底部關閉按鈕 -->
+    <!-- 全畫面書頁展示層（共用單一書框呈現「詳細結果」與「過往占卜紀錄」，切換內頁零閃爍） -->
     <div id="detail-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="詳細結果">
       <div class="detail-book-frame">
         <div id="detail-book-scroll" class="detail-book-scroll">
           <div id="detail-book-body" class="detail-book-body"></div>
         </div>
-        <div class="detail-book-footer">
+        <div id="detail-book-footer" class="detail-book-footer">
           <button id="btn-copy-detail-book" type="button" class="glass-btn secondary-btn book-footer-btn">
             複製文字
           </button>
           <button id="btn-close-detail-book" type="button" class="glass-btn primary-btn book-footer-btn">
-            關閉
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 全畫面「過往占卜紀錄簿」展示層（本機 localStorage 保存） -->
-    <div id="history-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="過往占卜紀錄">
-      <div class="detail-book-frame">
-        <div id="history-book-scroll" class="detail-book-scroll">
-          <div id="history-book-body" class="detail-book-body"></div>
-        </div>
-        <div class="detail-book-footer single-footer">
-          <button id="btn-close-history-book" type="button" class="glass-btn primary-btn book-footer-btn">
             關閉
           </button>
         </div>

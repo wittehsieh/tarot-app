@@ -569,16 +569,13 @@ const readingFooterEl = document.getElementById('reading-footer');
 const btnDetailResult = document.getElementById('btn-detail-result');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
-// 全畫面書頁形式「詳細結果」與「過往紀錄簿」展示層 DOM
+// 全畫面書頁形式「詳細結果」與「過往紀錄簿」共用單一展示層 DOM（內頁無縫切換不閃回桌面）
 const detailBookModalEl = document.getElementById('detail-book-modal');
 const detailBookScrollEl = document.getElementById('detail-book-scroll');
 const detailBookBodyEl = document.getElementById('detail-book-body');
+const detailBookFooterEl = document.getElementById('detail-book-footer');
 const btnCopyDetailBook = document.getElementById('btn-copy-detail-book');
 const btnCloseDetailBook = document.getElementById('btn-close-detail-book');
-const historyBookModalEl = document.getElementById('history-book-modal');
-const historyBookScrollEl = document.getElementById('history-book-scroll');
-const historyBookBodyEl = document.getElementById('history-book-body');
-const btnCloseHistoryBook = document.getElementById('btn-close-history-book');
 const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
 // 建立索拉雅 2.5D 四層景深油畫舞台動畫器
@@ -615,8 +612,8 @@ let currentFollowUps = [];
 let isFollowUpBusy = false;
 let activeHistoryEntryId = null;
 let viewingHistoryRecord = null;
+let detailBookViewMode = 'live-detail'; // 'live-detail' | 'history-list' | 'history-detail'
 let detailBookCloseTimer = null;
-let historyBookCloseTimer = null;
 let prefetchedReadingPromise = null;
 let prefetchedReadingRunId = -1;
 
@@ -1416,7 +1413,6 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   resetBlackCurtain();
   stopMeditationRitual();
   forceCloseDetailBookModal();
-  forceCloseHistoryBookModal();
 
   activeQuestionText = '';
   activeDrawBrief = null;
@@ -1669,6 +1665,7 @@ btnSkipConsult.addEventListener('click', () => {
 
 function forceCloseDetailBookModal() {
   viewingHistoryRecord = null;
+  detailBookViewMode = 'live-detail';
   if (detailBookCloseTimer) {
     clearTimeout(detailBookCloseTimer);
     detailBookCloseTimer = null;
@@ -1679,19 +1676,44 @@ function forceCloseDetailBookModal() {
   }
 }
 
-function forceCloseHistoryBookModal() {
-  if (historyBookCloseTimer) {
-    clearTimeout(historyBookCloseTimer);
-    historyBookCloseTimer = null;
+function resetDetailBookScrollToTop() {
+  if (!detailBookScrollEl) return;
+  detailBookScrollEl.scrollTop = 0;
+  if (typeof detailBookScrollEl.scrollTo === 'function') {
+    try {
+      detailBookScrollEl.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch {
+      detailBookScrollEl.scrollTop = 0;
+    }
   }
-  if (historyBookModalEl) {
-    historyBookModalEl.classList.remove('active');
-    historyBookModalEl.classList.add('hidden');
+  requestAnimationFrame(() => {
+    if (detailBookScrollEl) detailBookScrollEl.scrollTop = 0;
+  });
+}
+
+function ensureDetailBookVisible() {
+  if (!detailBookModalEl) return;
+  if (detailBookCloseTimer) {
+    clearTimeout(detailBookCloseTimer);
+    detailBookCloseTimer = null;
+  }
+  const wasHidden = detailBookModalEl.classList.contains('hidden');
+  detailBookModalEl.classList.remove('hidden');
+  // 先觸發同步排版，確保脫離 display:none 後立即歸零 scrollTop 100% 生效
+  void detailBookModalEl.offsetHeight;
+  resetDetailBookScrollToTop();
+  if (wasHidden) {
+    requestAnimationFrame(() => {
+      detailBookModalEl.classList.add('active');
+      resetDetailBookScrollToTop();
+    });
+  } else {
+    detailBookModalEl.classList.add('active');
   }
 }
 
 function renderHistoryBookList() {
-  if (!historyBookBodyEl) return;
+  if (!detailBookBodyEl) return;
   const entries = loadReadingHistory();
 
   let listHtml = '';
@@ -1753,7 +1775,7 @@ function renderHistoryBookList() {
     `;
   }
 
-  historyBookBodyEl.innerHTML = `
+  detailBookBodyEl.innerHTML = `
     <header class="book-header">
       <div class="book-eyebrow">✦ 星光占卜日記</div>
       <h2 class="book-title">過往占卜紀錄</h2>
@@ -1762,7 +1784,7 @@ function renderHistoryBookList() {
     <div class="book-end-ornament">— ✦ —</div>
   `;
 
-  historyBookBodyEl.querySelectorAll('[data-delete-history-id]').forEach((delBtn) => {
+  detailBookBodyEl.querySelectorAll('[data-delete-history-id]').forEach((delBtn) => {
     delBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const targetId = delBtn.getAttribute('data-delete-history-id');
@@ -1772,50 +1794,39 @@ function renderHistoryBookList() {
     });
   });
 
-  historyBookBodyEl.querySelectorAll('[data-history-id]').forEach((cardEl) => {
+  detailBookBodyEl.querySelectorAll('[data-history-id]').forEach((cardEl) => {
     cardEl.addEventListener('click', () => {
       const targetId = cardEl.getAttribute('data-history-id');
       const found = loadReadingHistory().find((item) => item.id === targetId);
       if (!found) return;
-      forceCloseHistoryBookModal();
       openDetailBookModal(found);
     });
   });
 }
 
 function openHistoryBookModal() {
-  if (!historyBookModalEl || !historyBookBodyEl) return;
-  if (historyBookCloseTimer) {
-    clearTimeout(historyBookCloseTimer);
-    historyBookCloseTimer = null;
-  }
+  if (!detailBookModalEl || !detailBookBodyEl) return;
+  viewingHistoryRecord = null;
+  detailBookViewMode = 'history-list';
   renderHistoryBookList();
-  if (historyBookScrollEl) historyBookScrollEl.scrollTop = 0;
-  historyBookModalEl.classList.remove('hidden');
-  requestAnimationFrame(() => {
-    historyBookModalEl.classList.add('active');
-  });
-}
 
-function closeHistoryBookModal() {
-  if (!historyBookModalEl) return;
-  historyBookModalEl.classList.remove('active');
-  if (historyBookCloseTimer) clearTimeout(historyBookCloseTimer);
-  historyBookCloseTimer = setTimeout(() => {
-    historyBookModalEl.classList.add('hidden');
-    historyBookCloseTimer = null;
-  }, 320);
+  if (btnCopyDetailBook) {
+    btnCopyDetailBook.classList.add('hidden');
+    btnCopyDetailBook.classList.remove('copied');
+  }
+  if (detailBookFooterEl) {
+    detailBookFooterEl.classList.add('single-footer');
+  }
+  if (btnCloseDetailBook) {
+    btnCloseDetailBook.textContent = '關閉';
+  }
+
+  ensureDetailBookVisible();
 }
 
 if (btnOpenHistory) {
   btnOpenHistory.addEventListener('click', () => {
     openHistoryBookModal();
-  });
-}
-
-if (btnCloseHistoryBook) {
-  btnCloseHistoryBook.addEventListener('click', () => {
-    closeHistoryBookModal();
   });
 }
 
@@ -1825,12 +1836,9 @@ if (btnCloseHistoryBook) {
  */
 function openDetailBookModal(historyRecord = null) {
   if (!detailBookModalEl || !detailBookBodyEl) return;
-  if (detailBookCloseTimer) {
-    clearTimeout(detailBookCloseTimer);
-    detailBookCloseTimer = null;
-  }
 
   viewingHistoryRecord = historyRecord || null;
+  detailBookViewMode = historyRecord ? 'history-detail' : 'live-detail';
 
   const spreadTitle = historyRecord
     ? historyRecord.spreadName || '牌陣解讀'
@@ -2024,21 +2032,18 @@ function openDetailBookModal(historyRecord = null) {
     <div class="book-end-ornament">— ✦ —</div>
   `;
 
-  if (detailBookScrollEl) {
-    detailBookScrollEl.scrollTop = 0;
-  }
   if (btnCopyDetailBook) {
+    btnCopyDetailBook.classList.remove('hidden', 'copied');
     btnCopyDetailBook.textContent = '複製文字';
-    btnCopyDetailBook.classList.remove('copied');
+  }
+  if (detailBookFooterEl) {
+    detailBookFooterEl.classList.remove('single-footer');
   }
   if (btnCloseDetailBook) {
     btnCloseDetailBook.textContent = historyRecord ? '← 返回紀錄' : '關閉';
   }
 
-  detailBookModalEl.classList.remove('hidden');
-  requestAnimationFrame(() => {
-    detailBookModalEl.classList.add('active');
-  });
+  ensureDetailBookVisible();
 }
 
 /**
@@ -2202,16 +2207,13 @@ let copyFeedbackTimer = null;
 
 function closeDetailBookModal() {
   if (!detailBookModalEl) return;
-  const shouldReturnToHistory = Boolean(viewingHistoryRecord);
   viewingHistoryRecord = null;
+  detailBookViewMode = 'live-detail';
   detailBookModalEl.classList.remove('active');
   if (detailBookCloseTimer) clearTimeout(detailBookCloseTimer);
   detailBookCloseTimer = setTimeout(() => {
     detailBookModalEl.classList.add('hidden');
     detailBookCloseTimer = null;
-    if (shouldReturnToHistory) {
-      openHistoryBookModal();
-    }
   }, 320);
 }
 
@@ -2243,6 +2245,11 @@ if (btnCopyDetailBook) {
 
 if (btnCloseDetailBook) {
   btnCloseDetailBook.addEventListener('click', () => {
+    // 若正在檢視單筆過往紀錄，點擊「← 返回紀錄」直接在同一個書框內切換回紀錄列表（不關閉視窗、絕不閃回桌面）
+    if (detailBookViewMode === 'history-detail') {
+      openHistoryBookModal();
+      return;
+    }
     closeDetailBookModal();
   });
 }
@@ -2497,7 +2504,6 @@ function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
 async function enterStage7FullReading() {
   const runId = flow.runId;
   forceCloseDetailBookModal();
-  forceCloseHistoryBookModal();
   userTouchedReadingBox = false;
   latestReadingSections = [];
   latestReadingResult = null;
