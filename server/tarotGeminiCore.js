@@ -358,9 +358,10 @@ export async function handleTarotConsult({ messages = [], env = {} }) {
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: consultModel, thinking: supportsMinimal ? 'minimal' : 'low', timeoutMs: 12000 },
-      { model: 'gemini-3.6-flash', thinking: 'minimal', timeoutMs: 12000 },
-      { model: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 15000 }
+      { model: consultModel, thinking: supportsMinimal ? 'minimal' : 'low', timeoutMs: 10000 },
+      { model: 'gemini-3.1-flash-lite', thinking: 'minimal', timeoutMs: 10000 },
+      { model: 'gemini-3.6-flash', thinking: 'minimal', timeoutMs: 10000 },
+      { model: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 12000 }
     ],
     systemInstruction: STAGE1_SYSTEM_PROMPT,
     inputText: inputPrompt,
@@ -488,15 +489,15 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     2
   );
 
-  // 注意：使用 thinking: 'medium' 讓模型先在內部推敲跨牌因果與直覺細節，下判斷會更犀利精準而不流於表面套話
+  // 優先使用 Gemini 4 Hydrogen，遇晚間尖峰 503 時 0.15s 秒切高速穩定的 3.5-flash-lite / 3.1-flash-lite / 3.6-flash
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: configuredPrimary, thinking: 'medium', timeoutMs: 22000 },
-      { model: 'gemini-4-hydrogen', thinking: 'medium', timeoutMs: 22000 },
-      { model: 'gemini-3.8-flash', thinking: 'medium', timeoutMs: 18000 },
-      { model: 'gemini-3.6-flash', thinking: 'low', timeoutMs: 15000 },
-      { model: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 12000 }
+      { model: configuredPrimary, thinking: 'low', timeoutMs: 16000 },
+      { model: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 16000 },
+      { model: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 14000 },
+      { model: 'gemini-3.1-flash-lite', thinking: 'low', timeoutMs: 14000 },
+      { model: 'gemini-3.6-flash', thinking: 'low', timeoutMs: 12000 }
     ],
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,
