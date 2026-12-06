@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>索拉雅條漫解牌 Demo｜Soraya Webtoon Reading Prototype</title>
+  <style>
+    :root {
+      --bg-black: #030306;
+      --bg-strip: #07080f;
+      --gold: #e3be78;
+      --gold-soft: rgba(227, 190, 120, 0.34);
+      --gold-dim: rgba(227, 190, 120, 0.16);
+      --ink-light: #f5ecd9;
+      --ink-muted: #b9ad96;
+      --bubble-bg: rgba(14, 15, 25, 0.90);
+      --bubble-warm: rgba(26, 20, 18, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-black);
+      color: var(--ink-light);
+      font-family: "Noto Serif TC", "PingFang TC", "Hiragino Mincho ProN", "Songti TC", serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body.scroll-locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    /* 頂部懸浮 Demo 控制列 */
+    .demo-toolbar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: min(96vw, 560px);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(8, 9, 16, 0.82);
+      border: 1px solid rgba(227, 190, 120, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.5s ease;
+    }
+
+    .demo-btn {
+      appearance: none;
+      border: 1px solid rgba(227, 190, 120, 0.28);
+      background: rgba(24, 22, 32, 0.85);
+      color: #ebd7b2;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .demo-btn:hover {
+      border-color: var(--gold);
+      background: rgba(227, 190, 120, 0.16);
+    }
+
+    .demo-btn.active {
+      background: linear-gradient(135deg, #d7b16a, #9e7432);
+      color: #151008;
+      border-color: #f0cf8e;
+      font-weight: 700;
+    }
+
+    /* 全黑過場遮罩 */
+    .blackout-curtain {
+      position: fixed;
+      inset: 0;
+      background: #020205;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .blackout-curtain.visible {
+      opacity: 1;
+    }
+
+    /* 條漫主畫布容器（手機滿版直條、桌機居中條漫寬度） */
+    .webtoon-column {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--bg-strip);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
+      min-height: 100dvh;
+    }
+
+    /* =========================================================
+       序幕英雄區（100dvh）：全黑 ➔ 底部閉眼思考 ➔ 變亮睜眼 ➔ 首格淡入
+       ========================================================= */
+    .awakening-stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 600px;
+      max-height: 920px;
+      overflow: hidden;
+      background: #020205;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 背景星光帳篷：思考階段全暗 (0)，睜眼時柔和亮起 */
+    .stage-bg-alcove {
+      position: absolute;
+      inset: 0;
+      background: url("./assets/character/bg_alcove.webp") center top / cover no-repeat;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1), transform 2.4s ease-out;
+      pointer-events: none;
+    }
+
+    .awakening-stage.phase-thinking .stage-bg-alcove {
+      opacity: 0.06;
+    }
+
+    .awakening-stage.phase-awake .stage-bg-alcove,
+    .awakening-stage.phase-ready .stage-bg-alcove {
+      opacity: 0.56;
+      transform: scale(1.0);
+    }
+
+    /* 底部暖金燭火光暈 */
+    .stage-candle-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      width: 92%;
+      height: 58%;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 62%, rgba(246, 178, 78, 0.30) 0%, rgba(188, 112, 34, 0.11) 42%, rgba(2, 2, 5, 0) 74%);
+      opacity: 0;
+      transition: opacity 1.2s ease, transform 1.6s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .awakening-stage.phase-thinking .stage-candle-glow {
+      opacity: 0.48;
+      animation: candlePulse 3s ease-in-out infinite;
+    }
+
+    .awakening-stage.phase-awake .stage-candle-glow,
+    .awakening-stage.phase-ready .stage-candle-glow {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.12);
+    }
+
+    @keyframes candlePulse {
+      0%, 100% { opacity: 0.38; transform: translateX(-50%) scale(0.97); }
+      50% { opacity: 0.58; transform: translateX(-50%) scale(1.03); }
+    }
+
+    /* 索拉雅底部思考／睜眼圖層組 */
+    .soraya-bottom-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: -2%;
+      width: min(104%, 490px);
+      aspect-ratio: 1 / 1;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      transition: opacity 1.1s ease, filter 1.3s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: brightness(0.32) saturate(0.75);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .awakening-stage.phase-thinking .soraya-bottom-anchor {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+      filter: brightness(0.48) saturate(0.88) drop-shadow(0 0 24px rgba(235, 165, 68, 0.16));
+      animation: thinkBreath 3.8s ease-in-out infinite;
+    }
+
+    .awakening-stage.phase-awake .soraya-bottom-anchor,
+    .awakening-stage.phase-ready .soraya-bottom-anchor {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      filter: brightness(1.03) saturate(1.04) drop-shadow(0 8px 34px rgba(242, 180, 84, 0.28));
+    }
+
+    @keyframes thinkBreath {
+      0%, 100% { transform: translateX(-50%) translateY(4px) scale(1); }
+      50% { transform: translateX(-50%) translateY(1px) scale(1.008); }
+    }
+
+    .soraya-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: opacity 0.65s ease;
+    }
+
+    .soraya-eyes-open {
+      opacity: 0;
+    }
+
+    .awakening-stage.phase-awake .soraya-eyes-open,
+    .awakening-stage.phase-ready .soraya-eyes-open {
+      opacity: 1;
+    }
+
+    .awakening-stage.phase-awake .soraya-eyes-closed,
+    .awakening-stage.phase-ready .soraya-eyes-closed {
+      opacity: 0;
+    }
+
+    /* 底部漸層銜接下方條漫背景 */
+    .stage-bottom-vignette {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28%;
+      background: linear-gradient(to bottom, rgba(7, 8, 15, 0) 0%, rgba(7, 8, 15, 0.85) 72%, var(--bg-strip) 100%);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 思考中微光狀態提示 */
+    .thinking-whisper {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      transform: translate(-50%, 6px);
+      z-index: 8;
+      text-align: center;
+      color: rgba(236, 206, 152, 0.85);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .awakening-stage.phase-thinking .thinking-whisper {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* 睜眼後淡入的題目卡與第一句開場白 */
+    .opening-overlay-top {
+      position: relative;
+      z-index: 10;
+      padding: calc(max(58px, env(safe-area-inset-top) + 52px)) 20px 0;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s ease 0.15s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .awakening-stage.phase-ready .opening-overlay-top {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .question-plaque {
+      background: linear-gradient(180deg, rgba(16, 18, 30, 0.88), rgba(10, 11, 19, 0.92));
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .question-plaque-tag {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .question-plaque-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #faefd9;
+    }
+
+    .opening-first-bubble {
+      margin-top: 14px;
+      margin-left: 4px;
+      margin-right: 18px;
+      padding: 13px 16px;
+      background: var(--bubble-bg);
+      border: 1px solid rgba(227, 190, 120, 0.45);
+      border-radius: 18px 18px 18px 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--ink-light);
+      position: relative;
+    }
+
+    .opening-first-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 34px;
+      width: 16px;
+      height: 16px;
+      background: var(--bubble-bg);
+      border-right: 1px solid rgba(227, 190, 120, 0.45);
+      border-bottom: 1px solid rgba(227, 190, 120, 0.45);
+      transform: rotate(45deg);
+    }
+
+    /* 底部往上滑引導提示 */
+    .swipe-up-cue {
+      position: relative;
+      z-index: 12;
+      padding-bottom: max(18px, env(safe-area-inset-bottom) + 12px);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease 0.45s, transform 0.8s ease 0.45s;
+      pointer-events: none;
+    }
+
+    .awakening-stage.phase-ready .swipe-up-cue {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .swipe-up-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(10, 10, 18, 0.82);
+      border: 1px solid rgba(227, 190, 120, 0.42);
+      color: #f0d399;
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+      animation: floatUpCue 2s ease-in-out infinite;
+    }
+
+    @keyframes floatUpCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* =========================================================
+       條漫縱向分鏡流（往上滑逐格 Fade-in）
+       ========================================================= */
+    .webtoon-strip {
+      position: relative;
+      padding: 18px 0 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 54px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .webtoon-strip.strip-ready {
+      opacity: 1;
+    }
+
+    /* 單格分鏡容器：預設隱藏，滑動進入畫面時逐格浮現 */
+    .toon-panel {
+      position: relative;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(42px) scale(0.985);
+      transition:
+        opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toon-panel.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 導演配對邏輯 Debug 標籤 */
+    .debug-spec-badge {
+      display: none;
+      margin: 0 14px 8px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(227, 190, 120, 0.11);
+      border: 1px dashed rgba(227, 190, 120, 0.48);
+      color: #ebd098;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    body.show-debug .debug-spec-badge {
+      display: block;
+    }
+
+    /* 漫畫分鏡畫框 */
+    .panel-art-frame {
+      position: relative;
+      width: calc(100% - 24px);
+      margin: 0 auto;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(227, 190, 120, 0.32);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82);
+      background: #080912;
+    }
+
+    /* 特寫窄橫幅（眼神堅定一錘定音） */
+    .panel-art-frame.frame-cinematic {
+      aspect-ratio: 16 / 10;
+    }
+
+    /* 標準 4:3 分鏡 */
+    .panel-art-frame.frame-standard {
+      aspect-ratio: 4 / 3;
+    }
+
+    /* 沉默留白窄景格 */
+    .panel-art-frame.frame-whisper-strip {
+      aspect-ratio: 21 / 9;
+      border-color: rgba(227, 190, 120, 0.2);
+    }
+
+    .panel-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.03);
+      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toon-panel.revealed .panel-art-img {
+      transform: scale(1.0);
+    }
+
+    /* 畫面上下漫畫暗角與漸層過渡 */
+    .panel-art-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 6, 12, 0.25) 0%,
+        rgba(5, 6, 12, 0) 32%,
+        rgba(5, 6, 12, 0.52) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* 章節小標（如：核心解答、現況脈絡） */
+    .panel-section-tag {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 4;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: rgba(8, 9, 16, 0.82);
+      border-left: 2px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      backdrop-filter: blur(4px);
+    }
+
+    /* 對話氣泡：比畫框晚 180ms 浮現，營造條漫說話感 */
+    .speech-group {
+      position: relative;
+      z-index: 8;
+      padding: 0 18px;
+      margin-top: -26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      max-width: 90%;
+      padding: 14px 17px;
+      background: var(--bubble-bg);
+      border: 1px solid rgba(227, 190, 120, 0.44);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink-light);
+      opacity: 0;
+      transform: translateY(16px);
+      transition:
+        opacity 0.65s ease 0.18s,
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .speech-bubble.second-beat {
+      transition-delay: 0.36s;
+    }
+
+    .toon-panel.revealed .speech-bubble {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .speech-bubble.align-left {
+      align-self: flex-start;
+      border-top-left-radius: 4px;
+    }
+
+    .speech-bubble.align-right {
+      align-self: flex-end;
+      border-top-right-radius: 4px;
+    }
+
+    .speech-bubble.style-firm {
+      border-color: rgba(240, 200, 122, 0.68);
+      background: linear-gradient(155deg, rgba(25, 20, 16, 0.95), rgba(14, 14, 22, 0.95));
+    }
+
+    .speech-bubble.style-whisper {
+      align-self: center;
+      max-width: 84%;
+      text-align: center;
+      background: rgba(12, 13, 22, 0.78);
+      border-style: solid;
+      border-color: rgba(227, 190, 120, 0.25);
+      color: #d8ccb8;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .speech-bubble strong {
+      color: #f4d390;
+      font-weight: 600;
+    }
+
+    /* 穿插在條漫格旁的「抽出牌卡鑲嵌小卡」 */
+    .embedded-cards-row {
+      display: flex;
+      gap: 10px;
+      padding: 2px 18px 0;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s ease 0.28s, transform 0.65s ease 0.28s;
+    }
+
+    .toon-panel.revealed .embedded-cards-row {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mini-card-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 8px;
+      border-radius: 10px;
+      background: rgba(17, 19, 31, 0.92);
+      border: 1px solid rgba(227, 190, 120, 0.3);
+      flex: 1 1 200px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .mini-card-thumb {
+      width: 38px;
+      height: 64px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid rgba(227, 190, 120, 0.55);
+      flex-shrink: 0;
+    }
+
+    .mini-card-thumb.reversed {
+      transform: rotate(180deg);
+    }
+
+    .mini-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-card-slot {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .mini-card-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8eedb;
+    }
+
+    .mini-card-key {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* 溫和具體建議羊皮黑金框 */
+    .action-scroll-box {
+      margin: 4px 18px 0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(24, 21, 18, 0.94), rgba(13, 14, 22, 0.96));
+      border: 1px solid rgba(227, 190, 120, 0.45);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.34s, transform 0.7s ease 0.34s;
+    }
+
+    .toon-panel.revealed .action-scroll-box {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .action-scroll-title {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .action-item {
+      padding: 9px 0;
+      border-top: 1px solid rgba(227, 190, 120, 0.14);
+      font-size: 14px;
+      line-height: 1.62;
+    }
+
+    .action-item:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .action-item-head {
+      color: #f3d493;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    /* 條漫底部收束操作列 */
+    .strip-ending-footer {
+      margin: 12px 18px 0;
+      padding: 22px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(12, 13, 22, 0.78);
+      text-align: center;
+    }
+
+    .ending-note {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .ending-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .ending-btn {
+      appearance: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 190, 120, 0.48);
+      background: rgba(28, 24, 20, 0.9);
+      color: #f3dcb0;
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ending-btn.primary {
+      background: linear-gradient(135deg, #dab46d, #9b702f);
+      color: #171107;
+      font-weight: 700;
+    }
+
+    /* 14 格預繪分鏡總覽彈窗 */
+    .catalog-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(2, 3, 8, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .catalog-modal.open {
+      display: flex;
+    }
+
+    .catalog-sheet {
+      width: min(100%, 640px);
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: #0d0f1a;
+      border: 1px solid rgba(227, 190, 120, 0.42);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .catalog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(227, 190, 120, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .catalog-header h2 {
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .catalog-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(20, 22, 36, 0.82);
+      border: 1px solid rgba(227, 190, 120, 0.16);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .catalog-row-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f3d596;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .catalog-shot {
+      font-size: 11.5px;
+      color: #b7ab94;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body class="scroll-locked show-debug">
+
+  <!-- 頂部 Demo 控制列 -->
+  <nav class="demo-toolbar" aria-label="Demo 控制列">
+    <button class="demo-btn" id="btn-replay" type="button">↻ 重播全黑轉場</button>
+    <button class="demo-btn active" id="btn-case-rel" type="button">範例 A：4牌感情（7格）</button>
+    <button class="demo-btn" id="btn-case-short" type="button">範例 B：1牌短篇（4格）</button>
+    <button class="demo-btn active" id="btn-toggle-debug" type="button">🏷️ 配對邏輯：開</button>
+    <button class="demo-btn" id="btn-open-catalog" type="button">🎨 預繪14格清單</button>
+  </nav>
+
+  <!-- 全黑過場簾幕 -->
+  <div class="blackout-curtain visible" id="blackout-curtain"></div>
+
+  <!-- 條漫主欄 -->
+  <main class="webtoon-column">
+    <!-- 序幕：全黑 ➔ 底部閉眼思考 ➔ 變亮睜眼 ➔ 第一格開場淡入 -->
+    <section class="awakening-stage" id="awakening-stage">
+      <div class="stage-bg-alcove"></div>
+      <div class="stage-candle-glow"></div>
+
+      <!-- 睜眼後淡入的題目與首句對話 -->
+      <div class="opening-overlay-top">
+        <div class="question-plaque">
+          <div class="question-plaque-tag">
+            <span id="plaque-spread">✦ 關係對鏡四牌陣</span>
+            <span>GEMINI-4-NEON 條漫解讀</span>
+          </div>
+          <div class="question-plaque-text" id="plaque-question">
+            曖昧兩個月的對象這週突然變冷淡，我們目前的真實狀態與接下來走向為何？
+          </div>
+        </div>
+        <div class="opening-first-bubble" id="opening-bubble">
+          牌陣已經把脈絡攤開了。先別急著自責，順著牌面往上滑，我一格一格講給你聽。
+        </div>
+      </div>
+
+      <!-- 思考期間顯示的微光提示 -->
+      <div class="thinking-whisper" id="thinking-whisper">
+        ✦ 索拉雅正低眉感應牌陣訊息……
+      </div>
+
+      <!-- 底部索拉雅（閉眼思考 ➔ 變亮睜眼） -->
+      <div class="soraya-bottom-anchor">
+        <img class="soraya-layer soraya-eyes-closed" src="./assets/character/soraya_body_close.webp" alt="索拉雅閉眼思考" />
+        <img class="soraya-layer soraya-eyes-open" src="./assets/character/soraya_body_open.webp" alt="索拉雅睜開雙眼" />
+        <img class="soraya-layer" src="./assets/character/table_foreground.webp" alt="" />
+        <img class="soraya-layer" src="./assets/character/soraya_arms_front.webp" alt="" />
+      </div>
+
+      <div class="stage-bottom-vignette"></div>
+
+      <!-- 往上滑引導 -->
+      <div class="swipe-up-cue">
+        <span class="swipe-up-pill">↑ 往上滑動・一格一格展開解說</span>
+      </div>
+    </section>
+
+    <!-- 條漫分鏡主體（動態依語意與字數注入） -->
+    <section class="webtoon-strip" id="webtoon-strip"></section>
+  </main>
+
+  <!-- 14 格預繪分鏡規劃總覽彈窗 -->
+  <div class="catalog-modal" id="catalog-modal">
+    <div class="catalog-sheet">
+      <div class="catalog-header">
+        <h2>✦ 建議預繪 14 格分鏡庫（神情 × 鏡位 × 對應語意）</h2>
+        <button class="demo-btn" id="btn-close-catalog" type="button">關閉</button>
+      </div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const PANEL_CATALOG_14 = [
+      { id: 'P01', name: '閉眼低眉・凝神思索', shot: '底部正面微仰（暗燭光）', usage: '開場固定幀：全黑轉場後在底部靜思感應（亦可自然銜接後台解牌最後幾秒等待）' },
+      { id: 'P02', name: '緩緩睜眼・金眸亮起', shot: '底部正面中近景（光線轉暖）', usage: '開場固定幀：解牌完成瞬間變亮睜眼，接出第一句開場白' },
+      { id: 'P03', name: '眼神堅定地說 ★Demo已繪', shot: '臉部偏左大特寫（Extreme Close-up）', usage: '對應【核心解答 directAnswer】短～中句，直白給出明確結論方向' },
+      { id: 'P04', name: '低頭看著手裡的牌・神情嚴肅 ★Demo已繪', shot: '側面 45° 俯視斜角（High-angle 3/4）', usage: '對應【逐牌要素剖析 cardReadings】中～長句（長句自動拆上下雙氣泡）' },
+      { id: 'P05', name: '沉默不語・指尖輕觸桌面', shot: '側面剪影窄橫幅（21:9 留白鏡位）', usage: '對應【語氣轉折／停頓留白】極短句或「……」，製造條漫呼吸節奏' },
+      { id: 'P06', name: '遲疑地說・欲言又止 ★Demo已繪', shot: '前景油燈虛化・3/4 側臉近景', usage: '對應【逆位受阻／時機未熟】中句，表達勉強推進會有反效果' },
+      { id: 'P07', name: '略帶保留的表情', shot: '過肩牌桌中近景（眼神微斂）', usage: '對應【他人態度未明／外在變數】中～長句，傳遞審慎觀察不武斷猜測' },
+      { id: 'P08', name: '神情嚴肅・正色提醒', shot: '正面端坐半身平視（Medium Shot）', usage: '對應【關鍵盲點與風險提醒】短～中句，溫和但清楚點出不能逃避的問題' },
+      { id: 'P09', name: '心疼理解・輕嘆垂眸（新增建議）', shot: '微俯角柔和近景（微歪頭）', usage: '對應【問卜者長期內耗／壓力委屈】中句，給予被接住的安定感' },
+      { id: 'P10', name: '拈牌特寫・指尖點向關鍵牌（新增建議）', shot: '手部金飾與發光牌面局部特寫（Insert Shot）', usage: '穿插在多張牌之間轉換視覺焦點，避免每一格都是臉部鏡頭' },
+      { id: 'P11', name: '靈光微亮・點出轉機（新增建議）', shot: '斜側回眸近景（眼尾落金光）', usage: '對應【接下來的轉機 futureDirection】短～中句，氣氛由沉轉明' },
+      { id: 'P12', name: '溫柔地說・淺笑輕觸牌面 ★Demo已繪', shot: '平視傾身溫暖近景（柔焦星點）', usage: '對應【未來正向發展／溫和安撫】中～長句' },
+      { id: 'P13', name: '身體微傾靠近・真誠叮嚀（新增建議）', shot: '桌面低角度親近特寫', usage: '對應【具體行動建議 actionSteps】搭配黑金條列建議框' },
+      { id: 'P14', name: '雙手輕覆牌陣・溫和收束（新增建議）', shot: '拉遠星光帳篷中全景（Wide Shot）', usage: '條漫最後一格收尾，自然銜接「繼續追問／複製文字／查看明細」按鈕' }
+    ];
+
+    const DEMO_SCENARIOS = {
+      relationship: {
+        spread: '✦ 關係對鏡四牌陣（4 張）',
+        question: '曖昧兩個月的對象這週突然變冷淡，我們目前的真實狀態與接下來走向為何？',
+        openingLine: '牌陣已經把脈絡攤開了。先別急著自責，順著牌面往上滑，我一格一格講給你聽。',
+        panels: [
+          {
+            debug: '語意：核心直答 (firm) ｜ 字數：42字 (短中句) ➔ 偏左眼神大特寫 ＋ 單氣泡置右留白',
+            sectionTag: '核心解答',
+            frameClass: 'frame-cinematic',
+            img: './assets/webtoon-demo/panel_firm_closeup.jpg',
+            imgPos: 'center 28%',
+            bubbles: [
+              {
+                align: 'align-right',
+                style: 'style-firm',
+                html: '先直接回答你的問題：<strong>這段關係並沒有破局，但你們現在需要先放慢腳步，暫時不要急著追問答案。</strong>'
+              }
+            ]
+          },
+          {
+            debug: '語意：讀牌剖析 (look_cards_solemn) ｜ 字數：96字 (長段落) ➔ 45°俯視看牌鏡位 ＋ 自動拆上下雙氣泡 ＋ 嵌入牌卡',
+            sectionTag: '牌陣揭露的現況',
+            frameClass: 'frame-standard',
+            img: './assets/webtoon-demo/panel_look_cards_solemn.jpg',
+            imgPos: 'center center',
+            cards: [
+              { slot: '你的狀態', name: '聖杯二（正位）', img: './assets/cards/cups_02.jpg', reversed: false, key: '雙人舉杯對望：重視雙向交流與情感連結' },
+              { slot: '關係課題', name: '寶劍四（逆位）', img: './assets/cards/swords_04.jpg', reversed: true, key: '石榻起身未歇：疲憊尚未恢復卻勉強應對' }
+            ],
+            bubbles: [
+              {
+                align: 'align-left',
+                style: '',
+                html: '低頭看你這側的<strong>聖杯二正位</strong>，畫面裡兩個人平等舉杯對望，代表你很珍惜這兩個月建立起來的默契，也很希望能好好溝通。'
+              },
+              {
+                align: 'align-right',
+                style: 'second-beat',
+                html: '但落在「關係課題」的是<strong>寶劍四逆位</strong>——原本該安靜休養的人勉強撐起身子，顯示最近的互動節奏讓雙方都有點緊繃疲累，需要先喘口氣。'
+              }
+            ]
+          },
+          {
+            debug: '語意：沉默停頓轉折 (silent_pause) ｜ 字數：19字 (極短句) ➔ 21:9 窄橫幅局部留白鏡位 ＋ 置中輕聲氣泡',
+            sectionTag: '牌面轉折',
+            frameClass: 'frame-whisper-strip',
+            img: './assets/character/bg_alcove.webp',
+            imgPos: 'center 62%',
+            bubbles: [
+              {
+                align: '',
+                style: 'style-whisper',
+                html: '……至於他這禮拜為什麼突然慢下來，牌面其實有給出很清楚的訊號。'
+              }
+            ]
+          },
+          {
+            debug: '語意：遲疑與保留 (hesitant_reserved) ｜ 字數：64字 (中句) ➔ 前景油燈側臉近景 ＋ 逆位牌卡提示',
+            sectionTag: '對方狀態與保留點',
+            frameClass: 'frame-standard',
+            img: './assets/webtoon-demo/panel_hesitant_reserved.jpg',
+            imgPos: 'center 24%',
+            cards: [
+              { slot: '對方狀態', name: '權杖騎士（逆位）', img: './assets/cards/wands_knight.jpg', reversed: true, key: '奔馬半途勒韁：行動力受阻、步伐暫緩重整' }
+            ],
+            bubbles: [
+              {
+                align: 'align-left',
+                style: '',
+                html: '「對方狀態」抽到的是<strong>權杖騎士逆位</strong>。奔馳的馬在半路停了下來，代表他手邊正處於步調被打亂、精力分散的階段，短時間內確實沒辦法像前陣子那樣熱絡推進。'
+              }
+            ]
+          },
+          {
+            debug: '語意：嚴肅提醒盲點 (solemn_remind) ｜ 字數：39字 (短中句) ➔ 偏近特寫裁切 ＋ 重點提醒單氣泡',
+            sectionTag: '關鍵提醒',
+            frameClass: 'frame-cinematic',
+            img: './assets/webtoon-demo/panel_firm_closeup.jpg',
+            imgPos: 'left 35%',
+            bubbles: [
+              {
+                align: 'align-right',
+                style: '',
+                html: '這時候如果因為不安而連續試探或要求表態，反而會讓原本只是暫時停頓的節奏變成真正的壓力。'
+              }
+            ]
+          },
+          {
+            debug: '語意：溫柔指引與具體行動 (gentle_warm) ｜ 字數：58字＋2點建議 ➔ 溫暖傾身微笑鏡位 ＋ 氣泡搭配下方黑金行動卡',
+            sectionTag: '接下來走向與建議',
+            frameClass: 'frame-standard',
+            img: './assets/webtoon-demo/panel_gentle_warm.jpg',
+            imgPos: 'center 22%',
+            cards: [
+              { slot: '未來走向', name: '星星（正位）', img: './assets/cards/major_17_star.jpg', reversed: false, key: '夜空傾水入池：卸下緊繃後重拾坦誠與平靜交流' }
+            ],
+            bubbles: [
+              {
+                align: 'align-left',
+                style: '',
+                html: '別太擔心，「未來走向」落在很溫和的<strong>星星正位</strong>。畫面裡在星光下靜靜倒水的少女，代表只要給彼此一點呼吸空間，這份關係會慢慢回到自然坦誠的互動。'
+              }
+            ],
+            actions: [
+              { title: '① 這一兩週先維持輕量日常分享', detail: '不用刻意冷戰消失，但也先不談關係定義，用輕鬆無壓力的訊息保持連結即可。' },
+              { title: '② 把重心拉回自己的生活節奏', detail: '順著寶劍四的提醒先照顧好自己的作息與心情，當你穩下來，對方的步伐也會跟著放鬆。' }
+            ]
+          }
+        ]
+      },
+      shortDaily: {
+        spread: '✦ 單張指引牌陣（1 張・短篇自動縮減分鏡示範）',
+        question: '今日整體運勢與當下最需要注意的事為何？',
+        openingLine: '今天只需要一張牌的提醒就夠了。往上滑，我們用最單純的方式看清今天的重心。',
+        panels: [
+          {
+            debug: '語意：核心直答 (firm) ｜ 字數：33字 (短句) ➔ 短篇自動精簡為 3 格主分鏡，首格大特寫直答',
+            sectionTag: '今日核心解答',
+            frameClass: 'frame-cinematic',
+            img: './assets/webtoon-demo/panel_firm_closeup.jpg',
+            imgPos: 'center 28%',
+            bubbles: [
+              {
+                align: 'align-right',
+                style: 'style-firm',
+                html: '今天整體的運勢很平穩，關鍵在於<strong>「先把手邊最重要的一件事做完，不要同時開太多戰場」</strong>。'
+              }
+            ]
+          },
+          {
+            debug: '語意：低頭看牌解說要素 (look_cards_solemn) ｜ 字數：52字 (中句) ➔ 45°俯視看牌鏡位 ＋ 單氣泡',
+            sectionTag: '牌面要素訊息',
+            frameClass: 'frame-standard',
+            img: './assets/webtoon-demo/panel_look_cards_solemn.jpg',
+            imgPos: 'center center',
+            cards: [
+              { slot: '核心指引', name: '星星（正位）', img: './assets/cards/major_17_star.jpg', reversed: false, key: '專注傾注水源：步調平緩清澈、適合梳理與修復' }
+            ],
+            bubbles: [
+              {
+                align: 'align-left',
+                style: '',
+                html: '這張<strong>星星正位</strong>裡，少女不疾不徐地把水倒回池塘與土地，代表今天很適合整理思緒、推進需要耐心的事，不適合趕時間硬衝。'
+              }
+            ]
+          },
+          {
+            debug: '語意：溫柔叮嚀收尾 (gentle_warm) ｜ 字數：35字＋具體做法 ➔ 溫柔微笑近景 ＋ 單條行動卡',
+            sectionTag: '今日溫和提醒',
+            frameClass: 'frame-standard',
+            img: './assets/webtoon-demo/panel_gentle_warm.jpg',
+            imgPos: 'center 22%',
+            bubbles: [
+              {
+                align: 'align-left',
+                style: '',
+                html: '今晚留一點安靜的時間給自己，把腦中雜亂的待辦事項清掉一半，你會輕鬆很多。'
+              }
+            ],
+            actions: [
+              { title: '✦ 今日小行動：只挑一件核心任務完成', detail: '遇到臨時插隊的瑣事時先記下來緩一緩，守住自己原本平穩的步調。' }
+            ]
+          }
+        ]
+      }
+    };
+
+    let currentScenarioKey = 'relationship';
+    let timers = [];
+    let panelObserver = null;
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function renderStrip(scenarioKey) {
+      const data = DEMO_SCENARIOS[scenarioKey];
+      document.getElementById('plaque-spread').textContent = data.spread;
+      document.getElementById('plaque-question').textContent = data.question;
+      document.getElementById('opening-bubble').textContent = data.openingLine;
+
+      const strip = document.getElementById('webtoon-strip');
+      strip.innerHTML = '';
+
+      data.panels.forEach((p, idx) => {
+        const article = document.createElement('article');
+        article.className = 'toon-panel';
+        article.dataset.index = String(idx);
+
+        const cardsHtml = (p.cards && p.cards.length)
+          ? `<div class="embedded-cards-row">
+              ${p.cards.map((c) => `
+                <div class="mini-card-chip">
+                  <img class="mini-card-thumb ${c.reversed ? 'reversed' : ''}" src="${c.img}" alt="${c.name}" />
+                  <div class="mini-card-meta">
+                    <span class="mini-card-slot">【${c.slot}】</span>
+                    <span class="mini-card-name">${c.name}</span>
+                    <span class="mini-card-key">${c.key}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        const bubblesHtml = (p.bubbles || []).map((b) => `
+          <div class="speech-bubble ${b.align || ''} ${b.style || ''}">${b.html}</div>
+        `).join('');
+
+        const actionsHtml = (p.actions && p.actions.length)
+          ? `<div class="action-scroll-box">
+              <div class="action-scroll-title">✦ 給你的具體建議</div>
+              ${p.actions.map((a) => `
+                <div class="action-item">
+                  <div class="action-item-head">${a.title}</div>
+                  <div>${a.detail}</div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        article.innerHTML = `
+          <div class="debug-spec-badge">🎬 第 ${idx + 1} 格｜${p.debug}</div>
+          <div class="panel-art-frame ${p.frameClass}">
+            <span class="panel-section-tag">${p.sectionTag}</span>
+            <img class="panel-art-img" src="${p.img}" style="object-position: ${p.imgPos || 'center'};" alt="${p.sectionTag}" />
+          </div>
+          <div class="speech-group">
+            ${bubblesHtml}
+          </div>
+          ${cardsHtml}
+          ${actionsHtml}
+        `;
+        strip.appendChild(article);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'toon-panel strip-ending-footer';
+      footer.innerHTML = `
+        <div class="ending-note">✦ 以上為條漫式解牌互動 Demo 結尾（正式版可在此直接展開追問對話、複製文字或回顧完整牌陣）</div>
+        <div class="ending-actions">
+          <button class="ending-btn primary" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'}); setTimeout(playAwakeningSequence, 450);">↻ 回到頂部重播全黑甦醒</button>
+          <button class="ending-btn" type="button" onclick="document.getElementById('catalog-modal').classList.add('open')">🎨 查看完整 14 格分鏡規劃</button>
+        </div>
+      `;
+      strip.appendChild(footer);
+
+      setupScrollObserver();
+    }
+
+    function setupScrollObserver() {
+      if (panelObserver) {
+        panelObserver.disconnect();
+      }
+      panelObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+            }
+          });
+        },
+        {
+          root: null,
+          threshold: 0.16,
+          rootMargin: '0px 0px -6% 0px'
+        }
+      );
+
+      document.querySelectorAll('.toon-panel').forEach((el) => {
+        panelObserver.observe(el);
+      });
+    }
+
+    /* 完整演繹：轉為全黑 ➔ 底部閉眼思考 ➔ 變亮索拉雅睜開眼睛 ➔ 條漫開始 fade-in 並解鎖上滑 */
+    function playAwakeningSequence() {
+      clearTimers();
+      window.scrollTo(0, 0);
+      document.body.classList.add('scroll-locked');
+
+      const curtain = document.getElementById('blackout-curtain');
+      const stage = document.getElementById('awakening-stage');
+      const strip = document.getElementById('webtoon-strip');
+
+      // Reset classes
+      curtain.classList.add('visible');
+      stage.classList.remove('phase-thinking', 'phase-awake', 'phase-ready');
+      strip.classList.remove('strip-ready');
+      document.querySelectorAll('.toon-panel').forEach((el) => el.classList.remove('revealed'));
+
+      // Step 1 (0.45s): 簾幕退去，進入純黑背景＋索拉雅在底部閉眼思考
+      timers.push(setTimeout(() => {
+        curtain.classList.remove('visible');
+        stage.classList.add('phase-thinking');
+      }, 450));
+
+      // Step 2 (2.45s): 光線變亮，索拉雅緩緩睜開琥珀金雙眼
+      timers.push(setTimeout(() => {
+        stage.classList.remove('phase-thinking');
+        stage.classList.add('phase-awake');
+      }, 2450));
+
+      // Step 3 (3.25s): 條漫開場對話與上滑提示開始 Fade-in，解鎖滑動！
+      timers.push(setTimeout(() => {
+        stage.classList.add('phase-ready');
+        strip.classList.add('strip-ready');
+        document.body.classList.remove('scroll-locked');
+      }, 3250));
+    }
+
+    // 初始化 14 格清單
+    function renderCatalogModal() {
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = PANEL_CATALOG_14.map((item) => `
+        <div class="catalog-row">
+          <div class="catalog-row-top">
+            <span>${item.id}｜${item.name}</span>
+            <span class="catalog-shot">${item.shot}</span>
+          </div>
+          <div style="color:#d6cbb8;">${item.usage}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-replay').addEventListener('click', playAwakeningSequence);
+
+    document.getElementById('btn-case-rel').addEventListener('click', (e) => {
+      currentScenarioKey = 'relationship';
+      e.currentTarget.classList.add('active');
+      document.getElementById('btn-case-short').classList.remove('active');
+      renderStrip('relationship');
+      playAwakeningSequence();
+    });
+
+    document.getElementById('btn-case-short').addEventListener('click', (e) => {
+      currentScenarioKey = 'shortDaily';
+      e.currentTarget.classList.add('active');
+      document.getElementById('btn-case-rel').classList.remove('active');
+      renderStrip('shortDaily');
+      playAwakeningSequence();
+    });
+
+    document.getElementById('btn-toggle-debug').addEventListener('click', (e) => {
+      const showing = document.body.classList.toggle('show-debug');
+      e.currentTarget.classList.toggle('active', showing);
+      e.currentTarget.textContent = showing ? '🏷️ 配對邏輯：開' : '🏷️ 配對邏輯：關';
+    });
+
+    document.getElementById('btn-open-catalog').addEventListener('click', () => {
+      document.getElementById('catalog-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-close-catalog').addEventListener('click', () => {
+      document.getElementById('catalog-modal').classList.remove('open');
+    });
+
+    document.getElementById('catalog-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'catalog-modal') {
+        e.currentTarget.classList.remove('open');
+      }
+    });
+
+    renderCatalogModal();
+    renderStrip(currentScenarioKey);
+    window.addEventListener('load', playAwakeningSequence);
+  </script>
+</body>
+</html>
