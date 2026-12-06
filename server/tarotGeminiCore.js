@@ -504,6 +504,23 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     schema: READING_RESPONSE_JSON_SCHEMA
   });
 
+  // 確保每張牌的中文牌名與牌位名稱嚴格對齊輸入的繁體中文，不因輕量模型誤填英文牌名
+  if (Array.isArray(parsed.cardReadings)) {
+    parsed.cardReadings = parsed.cardReadings.map((cr, idx) => {
+      const src = drawnCards[idx];
+      if (!src) return cr;
+      return {
+        ...cr,
+        slotIndex: idx,
+        slotLabel: src.slotLabel || cr.slotLabel,
+        cardId: src.cardId || cr.cardId,
+        cardEnName: src.cardEnName || cr.cardEnName,
+        cardZhName: src.cardZhName || cr.cardZhName,
+        orientation: src.orientation || cr.orientation
+      };
+    });
+  }
+
   return {
     readingResult: parsed,
     meta: { modelUsed, interactionId }
