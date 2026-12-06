@@ -1040,7 +1040,7 @@ export async function sorayaConsultOffline(messages) {
 }
 
 /**
- * 白話實用五步解牌離線保底產生器（供 `?debug=1` 離線流程測試模式與網路中斷時使用，完全不出現塔羅術語）
+ * 直球判斷＋靈光直覺點破離線保底產生器（供 `?debug=1` 離線測試與斷網備援使用）
  */
 export function buildReadingResponsePayload({
   drawBrief,
@@ -1064,126 +1064,109 @@ export function buildReadingResponsePayload({
 
   const isDailyDraw = effectiveBrief.questionCategory === 'daily' && drawnItems.length === 1;
 
-  // 1) coreIssue：一針見血點破問題核心
-  let coreIssue = '';
+  // 1) verdict：直球總論
+  let verdict = '';
   if (isDailyDraw) {
-    coreIssue = `今天你的整體狀態圍繞著一個很清楚的重點：${meaningOf(firstItem)}把步調穩住，別讓旁人的節奏打亂你原本想做的事。`;
+    verdict = `先講結論：今天你的主軸非常明確——${meaningOf(firstItem)}不用管旁邊的人怎麼急，今天照著你自己的節奏推進最有利。`;
   } else if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [, , issueCard] = drawnItems;
-    coreIssue = `${cleanQ ? `針對「${cleanQ}」，` : ''}目前兩個人最核心的卡點其實不在表面爭執的小事，而在於「${issueCard.slot.label}」浮現的狀況——${meaningOf(issueCard)}雙方都在用自己的方式保護感受，卻少了把心裡話好好說開的緩衝空間。`;
+    verdict = `先講結論：${cleanQ ? `關於「${cleanQ}」，` : ''}這組牌顯示你們現在真正的問題根本不是表面吵的小事，而是卡在「${cleanSentence(meaningOf(issueCard))}」。短期內硬講道理只會更僵，誰先停下爭輸贏，局面才會鬆動。`;
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
     const [coreCard] = drawnItems;
-    coreIssue = `${cleanQ ? `面對「${cleanQ}」，` : ''}你之所以一直猶豫不決，真正的關鍵在於你心底最在乎的是：${meaningOf(coreCard)}只要先確認哪一條路比較符合你現階段最看重的生活重心，選擇就不會那麼煎熬。`;
+    verdict = `先講結論：你之所以卡在兩條路中間下不了決定，是因為你心裡真正最在乎的是「${cleanSentence(meaningOf(coreCard))}」——哪一邊能給你這份踏實感，哪一邊就是現階段對的路。`;
   } else {
     const midItem = drawnItems[Math.min(1, drawnItems.length - 1)];
-    coreIssue = `${cleanQ ? `關於「${cleanQ}」，` : ''}目前真正讓你覺得卡住的地方，在於「${midItem.slot.label}」反映出來的處境——${meaningOf(midItem)}很多壓力其實是因為想一次顧好太多事，反而讓自己綁手綁腳。`;
+    verdict = `先講結論：這件事目前卡住的核心非常清楚——${meaningOf(midItem)}現在不適合蒙著頭硬衝，先把眼前這道卡點拆開，後面才會順。`;
   }
 
-  // 2) currentSituation：你與目前的真實狀態（白話兩段）
+  // 2) situationAnalysis：現況深度白話剖析
   const paragraphs = [];
   if (drawnItems.length === 1) {
-    const visual0 = RWS_VISUAL_DETAILS_ZH[firstItem.deckCard.enName];
     paragraphs.push(
-      `先說說你現在的狀態：《${firstItem.deckCard.zhName}》反映出你目前${cleanSentence(meaningOf(firstItem))}。${visual0 ? `就像畫面裡「${visual0.scene}」，` : ''}你心裡其實已經知道接下來該把重心放在哪裡。`
+      `你目前的真實狀態很直接：《${firstItem.deckCard.zhName}》反映出${cleanSentence(meaningOf(firstItem))}。你心裡其實已經有底，只是偶爾會被瑣事分心。`
     );
     paragraphs.push(
-      isDailyDraw
-        ? '今天在日常工作與人際互動上，整體氣氛算是明朗好掌握的；遇到臨時插進來的小事時，先把手邊最重要的一件事做完，心情就會安定許多。'
-        : '這件事目前並沒有想像中那麼複雜，與其反覆猜測還沒發生的變數，不如先把自己眼前的步調踩穩。'
+      '今天在工作與日常互動上，只要先把最重要的一件事敲定，剩下的順勢收尾即可，不必替別人的情緒買單。'
     );
   } else if (spread.id === 'relationship_mirror_4' && drawnItems.length >= 4) {
     const [selfCard, otherCard, issueCard] = drawnItems;
     paragraphs.push(
-      `先看你這邊的真實感受：你在這段互動裡其實承受了不少壓力——${meaningOf(selfCard)}很多時候你是因為在乎這段關係，才會對對方的態度特別敏感。`
+      `先看你這邊：你目前的狀態是「${cleanSentence(meaningOf(selfCard))}」，很多話你平常忍著沒發作，但心裡其實已經緊繃到臨界點了。`
     );
     paragraphs.push(
-      `再看對方目前的立場與兩人互動：對方現在的狀態則是「${cleanSentence(meaningOf(otherCard))}」，並不是故意要跟你作對，而是他心裡也有還沒消化完的情緒；結果兩個人一碰上「${issueCard.slot.label}」（${cleanSentence(meaningOf(issueCard))}），話趕話就容易擦槍走火。`
+      `再看對方那邊：對方現在則是「${cleanSentence(meaningOf(otherCard))}」，心裡卡著沒消化完的失落感；結果兩個人一碰到「${issueCard.slot.label}」（${cleanSentence(meaningOf(issueCard))}），很容易一言不合就擦槍走火。`
     );
   } else if (spread.id === 'two_paths_5' && drawnItems.length >= 5) {
-    const [core, pA1, pB1, pA2, pB2] = drawnItems;
+    const [, pA1, pB1, pA2, pB2] = drawnItems;
     paragraphs.push(
-      `你目前的內心狀態很清楚：${meaningOf(core)}你並不是沒有能力做決定，而是希望看清楚兩邊實際要付出的代價再踏出去。`
+      `直接攤開選項 A 的真實代價與結果：前期你會先遇到「${cleanSentence(meaningOf(pA1))}」，後面則會走向「${cleanSentence(meaningOf(pA2))}」。`
     );
     paragraphs.push(
-      `對比兩條路的真實狀況：如果走選項 A，前期會先遇到「${cleanSentence(meaningOf(pA1))}」，後面則會走向「${cleanSentence(meaningOf(pA2))}」；如果走選項 B，過程會偏向「${cleanSentence(meaningOf(pB1))}」，最後帶來「${cleanSentence(meaningOf(pB2))}」。兩邊各有好壞，重點在於哪一種生活節奏你比較甘願承擔。`
+      `而選項 B 的真實路線則是：過程偏向「${cleanSentence(meaningOf(pB1))}」，最後帶來「${cleanSentence(meaningOf(pB2))}」。兩邊好壞很分明，看你現階段要的是突破還是安穩。`
     );
   } else {
-    paragraphs.push(
-      `先看你目前的真實狀態：從「${firstItem.slot.label}」走到現在，${meaningOf(firstItem)}你已經比自己以為的還要努力在撐住局面了，只是心裡難免會覺得有點累、有點不確定這樣做對不對。`
-    );
     const secondItem = drawnItems[Math.min(1, drawnItems.length - 1)];
     paragraphs.push(
-      `而就目前的實際局勢來看，「${secondItem.slot.label}」顯示出：${meaningOf(secondItem)}順著這股脈絡往後看，事情正準備進入下一個調整階段（${cleanSentence(meaningOf(lastItem))}），現在正是重新整理做法的好時機。`
+      `你從「${firstItem.slot.label}」（${cleanSentence(meaningOf(firstItem))}）一路撐到現在，已經耗掉不少心力了。`
+    );
+    paragraphs.push(
+      `而眼前的實際局面（「${secondItem.slot.label}」）很直白地指出：${meaningOf(secondItem)}這正是你接下來必須優先處理的關鍵點。`
     );
   }
-  const currentSituation = paragraphs.join('\n\n');
+  const situationAnalysis = paragraphs.join('\n\n');
 
-  // 3) upcomingGood & upcomingChallenges：接下來的好事與要注意的挑戰
-  const upcomingGood = [
-    `原本卡住或說不清楚的地方，接下來有機會慢慢攤開講明白（${cleanSentence(meaningOf(lastItem))}），不用再一直悶在心裡猜來猜去。`,
-    drawnItems.length > 1
-      ? `你在「${firstItem.slot.label}」累積的經驗其實已經幫你打好底子，只要稍微換個溝通或處理方式，很快就能看見對方的態度跟著軟化或事情開始推進。`
-      : '今天只要把注意力放回自己能掌握的小事上，順著直覺處理，很容易獲得踏實的小成果與好心情。'
-  ];
+  // 3) intuitiveHit：索拉雅看著牌面突然看穿的那個點
+  const focusItem = drawnItems[Math.min(1, drawnItems.length - 1)];
+  const focusVisual = RWS_VISUAL_DETAILS_ZH[focusItem.deckCard.enName];
+  const intuitiveHit = focusVisual
+    ? `看著這組牌擺在一起，我有一個很強烈的直覺——特別是「${focusItem.slot.label}」那張《${focusItem.deckCard.zhName}》，畫面裡「${focusVisual.scene}」，這讓我感覺其實你心裡真正過不去的不是表面那件事，而是有一種「明明已經盡力配合了，卻還是不被理解」的悶氣一直憋在胸口，對不對？`
+    : `看著這幾張牌擺在一起，我有一個很強烈的直覺——你表面上在問下一步怎麼做，但其實你心底早就知道問題出在哪裡，只是一直在等對方先退一步，或等一個讓自己不後悔的理由。`;
 
-  const challengeRef =
-    drawnItems.find((it) => it.isReversed || it.isCrossed) ||
-    drawnItems[Math.min(2, drawnItems.length - 1)];
-  const upcomingChallenges = [
-    `接下來最需要留意的地雷，是在情緒上來或時間緊迫時「話說得太快、太衝」，或是只站在自己的角度急著要對方馬上給出答案（${cleanSentence(meaningOf(challengeRef))}）。`,
-    isDailyDraw
-      ? '今天如果同時答應太多人的請求，下午過後容易覺得分身乏術、心浮氣躁，記得替自己留一點喘口氣的空檔。'
-      : '如果還是習慣把不舒服悶在心裡不說、等累積到受不了才一次爆發，很容易讓原本好解決的小摩擦變成更大的誤會。'
-  ];
+  // 4) realOutlook：誠實預判接下來的真實走向
+  const realOutlook = isDailyDraw
+    ? `順著《${lastItem.deckCard.zhName}》看今天接下來的走向：${meaningOf(lastItem)}只要別在臨時小事上心急口快，今天整體會過得相當順手。`
+    : `老實說，順著「${lastItem.slot.label}」的《${lastItem.deckCard.zhName}》來看，接下來幾週的走向很明確：${meaningOf(lastItem)}如果繼續用原本硬碰硬或悶著不說的老方法，很容易再卡一次；但只要你先在關鍵時機踩住煞車、換個切入點，局面馬上就會鬆開。`;
 
-  // 4) actionSteps & keyReminder：具體該怎麼面對（動詞開頭）
+  // 5) actionSteps：一針見血的破局做法
   const actionSteps = isDailyDraw
     ? [
         {
-          title: '先挑出今天最重要的一件事優先做完',
-          detail: '早上或剛開始忙的時候，先把最花心力的那件事處理掉，剩下的瑣事再順著時間慢慢收尾。'
+          title: '先把今天最關鍵的一件事做完再管瑣事',
+          detail: '別一開始就把時間切碎給別人，先搞定你自己最在乎的那件事，整天心情都會很穩。'
         },
         {
-          title: '感覺急躁時先緩三秒再開口回覆',
-          detail: '不管是回訊息還是跟身邊的人說話，先停一下確認自己真正的意思，就能避開九成以上的不必要摩擦。'
+          title: '想急著回話時先停三秒鐘',
+          detail: '遇到讓你皺眉的訊息或對話，慢三秒再開口，就能直接避開今天唯一容易踩雷的地方。'
         }
       ]
     : [
         {
-          title: '先停下爭對錯，把真實感受平靜說出來',
-          detail: '下次遇到卡點時，先別急著檢討是誰的問題，試著用「我剛剛心裡其實有點難過／擔心……」開頭，對方會更容易聽進去。'
+          title: '發現又在爭對錯時，立刻閉嘴踩煞車',
+          detail: '現在爭贏道理對你一點好處都沒有，感覺火氣或焦慮上來時，先喊暫停十分鐘離開現場降溫。'
         },
         {
-          title: '一次只處理眼前這件事，不翻舊帳也不預支焦慮',
-          detail: `把焦點鎖定在「${lastItem.slot.label}」給你的提醒（${cleanSentence(meaningOf(lastItem))}），針對當下能改善的一個小細節先做調整就好。`
-        },
-        {
-          title: '給彼此與自己留出冷靜消化的緩衝時間',
-          detail: '當氣氛緊繃或腦袋很亂的時候，先暫停十分鐘去倒杯水、走動一下，等情緒降溫後再做決定會準確得多。'
+          title: '別管枝微末節，直接處理真正卡住的那個結',
+          detail: `針對「${lastItem.slot.label}」點出的重點（${cleanSentence(meaningOf(lastItem))}），挑一個沒壓力的時間把真正的心裡話平靜講開，比在日常小事上拉扯有效十倍。`
         }
       ];
 
-  const keyReminder = isDailyDraw
-    ? '今天的主導權完全在你手上，放輕鬆照著自己的步調走，就會是順心踏實的一天。'
-    : '牌面呈現的是照著目前習慣走下去的趨勢，只要你願意從上面挑一個小動作開始改變，接下來的發展就會跟著往好的方向轉彎。';
-
-  // 5) concernAnswers：回應心裡的顧慮
+  // 6) concernAnswers：直白回答疑問
   const concernAnswers = concerns.map((cText, idx) => {
     const refItem = drawnItems[Math.min(idx, drawnItems.length - 1)];
     return {
       concern: cText,
-      answer: `從「${refItem.slot.label}」抽到的《${refItem.deckCard.zhName}》來看：${meaningOf(refItem)}只要看懂這個關鍵，就不用再自己嚇自己了。`
+      answer: `直接看「${refItem.slot.label}」的《${refItem.deckCard.zhName}》：${meaningOf(refItem)}這就是目前最真實的答案，不用再來回猜測。`
     };
   });
 
-  // 6) cardReadings：逐張牌白話故事解讀
+  // 7) cardReadings：逐張牌直白解讀
   const cardReadings = drawnItems.map((item, idx) => {
     const enName = item.deckCard.enName;
     const zhName = item.deckCard.zhName;
     const shortMeaning = meaningOf(item);
     const visual = RWS_VISUAL_DETAILS_ZH[enName] || {
       element: `${zhName}的畫面情境`,
-      scene: `牌面中呈現出《${zhName}》鮮明的日常處境`
+      scene: `牌面中呈現出《${zhName}》鮮明的處境`
     };
 
     return {
@@ -1193,65 +1176,48 @@ export function buildReadingResponsePayload({
       cardEnName: enName,
       cardZhName: zhName,
       orientation: orientCodeOf(item),
-      plainHeadline: cleanSentence(shortMeaning),
-      visualMetaphor: `你看這張《${zhName}》的畫面裡，${visual.scene}。這就像你在「${item.slot.label}」面對的真實處境——${shortMeaning}`,
-      positionAdvice: `在「${item.slot.label}」這個環節，提醒你先放慢一步看清楚現況，不用急著硬碰硬。`
+      sharpTake: cleanSentence(shortMeaning),
+      candidReading: `落在「${item.slot.label}」抽到《${zhName}》，直接點出這裡的真實狀況就是：${shortMeaning}就像牌面上「${visual.scene}」，完全映照出這個環節最真實的模樣。`
     };
   });
 
   return {
-    coreIssue,
-    currentSituation,
-    upcomingGood,
-    upcomingChallenges,
+    verdict,
+    situationAnalysis,
+    intuitiveHit,
+    realOutlook,
     actionSteps,
-    keyReminder,
     concernAnswers,
     cardReadings
   };
 }
 
 /**
- * 將標準白話 `ReadingResponsePayload` 轉為階段七對話框逐段口語顯示區塊（全白話、好讀易懂）
+ * 將直球判斷＋靈光直覺 `ReadingResponsePayload` 轉為階段七對話框逐段口語顯示區塊
  */
 export function readingResponseToSpokenSections(readingResult, isDailyDraw = false) {
-  const goodList = (readingResult.upcomingGood || [])
-    .filter(Boolean)
-    .map((txt) => `・${txt}`)
-    .join('\n');
-  const challengeList = (readingResult.upcomingChallenges || [])
-    .filter(Boolean)
-    .map((txt) => `・${txt}`)
-    .join('\n');
-
-  const outlookParts = [];
-  if (goodList) {
-    outlookParts.push(`【值得期待的好事與轉機】\n${goodList}`);
-  }
-  if (challengeList) {
-    outlookParts.push(`【要留意的挑戰與地雷】\n${challengeList}`);
-  }
-
   const stepsText = (readingResult.actionSteps || [])
     .map((step, idx) => `${idx + 1}. ${step.title}：${step.detail}`)
     .join('\n\n');
 
-  const adviceBody = [stepsText, readingResult.keyReminder].filter(Boolean).join('\n\n');
+  const outlookAndActionBody = [readingResult.realOutlook, stepsText]
+    .filter(Boolean)
+    .join('\n\n');
 
   return [
     {
-      title: isDailyDraw ? '✦ 你今天的整體狀態' : '✦ 問題核心與你目前的狀態',
-      body: [readingResult.coreIssue, readingResult.currentSituation].filter(Boolean).join('\n\n')
+      title: isDailyDraw ? '✦ 今日直球結論與狀態' : '✦ 直球結論與你們的真實狀態',
+      body: [readingResult.verdict, readingResult.situationAnalysis].filter(Boolean).join('\n\n')
     },
     {
-      title: isDailyDraw ? '✦ 今天的好事與要留意的狀況' : '✦ 接下來可能遇到的好事與挑戰',
-      body: outlookParts.join('\n\n')
+      title: '✦ 我從牌面上突然看出來的一個點',
+      body: readingResult.intuitiveHit || ''
     },
     {
-      title: isDailyDraw ? '✦ 今天可以怎麼做' : '✦ 接下來該怎麼面對',
-      body: adviceBody
+      title: isDailyDraw ? '✦ 接下來走向與今天怎麼做' : '✦ 接下來會發生什麼 ＆ 你該怎麼做',
+      body: outlookAndActionBody
     }
-  ];
+  ].filter((sec) => sec.body);
 }
 
 /**
@@ -1318,7 +1284,7 @@ export async function sorayaReadSpread({
         const data = await res.json();
         if (
           data?.readingResult &&
-          typeof data.readingResult.coreIssue === 'string' &&
+          typeof data.readingResult.verdict === 'string' &&
           Array.isArray(data.readingResult.cardReadings)
         ) {
           const sections = readingResponseToSpokenSections(data.readingResult, isDailyDraw);

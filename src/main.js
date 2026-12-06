@@ -1531,11 +1531,11 @@ function forceCloseDetailBookModal() {
 }
 
 /**
- * 開啟全畫面書頁形式「詳細結果」（對接白話實用五步解牌框架 `ReadingResponsePayload`）：
- * 1) 問題核心點破與你／對方的目前狀態
- * 2) 接下來可能遇到的好事轉機 vs 要留意的挑戰地雷
- * 3) 具體可執行的下一步行動清單與顧慮解答
- * 4) 逐張牌白話故事解讀（結合牌面畫面比喻，零塔羅專有名詞）
+ * 開啟全畫面書頁形式「詳細結果」（對接直球判斷＋靈光直覺點破 `ReadingResponsePayload`）：
+ * 1) 直球總論與雙方真實狀態深度剖析
+ * 2) 索拉雅從牌面微妙細節突然看穿的那個點（intuitiveHit）
+ * 3) 接下來會發生的真實走向預判 ＆ 最關鍵的破局行動
+ * 4) 逐張牌透露的直白真相
  */
 function openDetailBookModal() {
   if (!detailBookModalEl || !detailBookBodyEl) return;
@@ -1551,16 +1551,7 @@ function openDetailBookModal() {
     : '';
 
   let mainSectionsHtml = '';
-  if (rr && typeof rr.coreIssue === 'string') {
-    const goodItemsHtml = (rr.upcomingGood || [])
-      .filter(Boolean)
-      .map((txt) => `<li>${escapeHtml(txt)}</li>`)
-      .join('');
-    const challengeItemsHtml = (rr.upcomingChallenges || [])
-      .filter(Boolean)
-      .map((txt) => `<li>${escapeHtml(txt)}</li>`)
-      .join('');
-
+  if (rr && typeof rr.verdict === 'string') {
     const actionStepsHtml = (rr.actionSteps || [])
       .map(
         (step, idx) => `
@@ -1576,7 +1567,7 @@ function openDetailBookModal() {
       rr.concernAnswers && rr.concernAnswers.length > 0
         ? `
           <section class="book-reading-block">
-            <h3>✦ 回應你心裡的顧慮</h3>
+            <h3>✦ 直接回答你心裡的疑問</h3>
             ${rr.concernAnswers
               .map(
                 (crItem) => `
@@ -1593,34 +1584,31 @@ function openDetailBookModal() {
 
     mainSectionsHtml = `
       <section class="book-reading-block">
-        <h3>✦ 問題到底出在哪裡</h3>
-        <div class="book-core-issue">${escapeHtml(rr.coreIssue)}</div>
-        <div class="book-subhead">目前的真實狀態</div>
-        <p>${escapeHtml(rr.currentSituation)}</p>
+        <h3>✦ 直球結論與真實狀態</h3>
+        <div class="book-core-issue">${escapeHtml(rr.verdict)}</div>
+        <p>${escapeHtml(rr.situationAnalysis)}</p>
       </section>
 
-      <div class="book-chapter-heading">接下來的好事與挑戰</div>
-      <div class="book-outlook-grid">
-        <section class="book-outlook-card good">
-          <h3>✦ 可能迎來的好事與轉機</h3>
-          <ul class="book-bullet-list">${goodItemsHtml}</ul>
-        </section>
-        <section class="book-outlook-card challenge">
-          <h3>✦ 要留意的挑戰與地雷</h3>
-          <ul class="book-bullet-list">${challengeItemsHtml}</ul>
-        </section>
-      </div>
+      ${
+        rr.intuitiveHit
+          ? `
+            <section class="book-intuitive-card">
+              <h3>✦ 我從牌面上突然看出來的一個點</h3>
+              <p>${escapeHtml(rr.intuitiveHit)}</p>
+            </section>
+          `
+          : ''
+      }
 
-      <div class="book-chapter-heading">具體該怎麼面對</div>
+      <div class="book-chapter-heading">接下來的真實走向與做法</div>
       <div class="book-reading-list">
         <section class="book-reading-block">
-          <h3>✦ 馬上能做的具體行動</h3>
+          <h3>✦ 接下來會發生什麼事</h3>
+          <p>${escapeHtml(rr.realOutlook)}</p>
+        </section>
+        <section class="book-reading-block">
+          <h3>✦ 你現在最該做的事</h3>
           <div class="book-action-steps">${actionStepsHtml}</div>
-          ${
-            rr.keyReminder
-              ? `<div class="book-sub-note">✦ 給你的定心話：${escapeHtml(rr.keyReminder)}</div>`
-              : ''
-          }
         </section>
         ${concernBlocks}
       </div>
@@ -1648,7 +1636,7 @@ function openDetailBookModal() {
       const info = getCardInSpreadMeaningZh(item, idx);
       const revCls = item.isReversed ? 'rev' : '';
 
-      if (cr && cr.visualMetaphor) {
+      if (cr && cr.candidReading) {
         const orientLabel =
           cr.orientation === 'crossed'
             ? '橫置交錯'
@@ -1669,16 +1657,11 @@ function openDetailBookModal() {
               </div>
             </div>
             ${
-              cr.plainHeadline
-                ? `<div class="book-card-headline">「${escapeHtml(cr.plainHeadline)}」</div>`
+              cr.sharpTake
+                ? `<div class="book-card-headline">「${escapeHtml(cr.sharpTake)}」</div>`
                 : ''
             }
-            <p class="book-card-meaning">${escapeHtml(cr.visualMetaphor)}</p>
-            ${
-              cr.positionAdvice
-                ? `<div class="book-slot-synthesis">✦ 提醒：${escapeHtml(cr.positionAdvice)}</div>`
-                : ''
-            }
+            <p class="book-card-meaning">${escapeHtml(cr.candidReading)}</p>
           </article>
         `;
       }

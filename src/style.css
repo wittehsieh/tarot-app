@@ -1239,6 +1239,37 @@ body.stage7-black-seed .sanctuary-top-crest {
   margin-bottom: 5px;
 }
 
+.book-intuitive-card {
+  padding: 13px 15px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(135deg, rgba(38, 22, 42, 0.92), rgba(24, 16, 36, 0.9)),
+    url('./assets/ui/oil_canvas_patch.webp');
+  background-size: 100% 100%, 320px auto;
+  border: 1px solid rgba(240, 198, 112, 0.52);
+  border-left: 3.5px solid #f4cc76;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.book-intuitive-card h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffe59e;
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+
+.book-intuitive-card p {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #fff4df;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 .book-outlook-grid {
   display: flex;
   flex-direction: column;

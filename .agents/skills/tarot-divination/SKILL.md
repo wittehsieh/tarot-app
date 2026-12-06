@@ -118,44 +118,36 @@ description: >-
 ```
 （註：`orientation` 值為 `"upright"` | `"reversed"` | `"crossed"`，其中 `"crossed"` 專用於塞爾特十字第 2 張橫置交錯牌。）
 
-### 3. AI 白話實用解牌 ➔ 回傳前端對話框與詳細結果書頁：`ReadingResponsePayload`
-嚴格採用**「白話實用五步解牌框架（診斷問題核心 ➔ 說明目前狀態 ➔ 預見好事與挑戰 ➔ 具體動詞行動步驟 ➔ 牌面生活比喻）」**，完全禁用大／小阿爾克那、四元素缺失、能量外顯／內縮等塔羅專有名詞（完整 JSON Schema 詳見 [stage3-visual-reading-prompt.md](./references/stage3-visual-reading-prompt.md)）：
+### 3. AI 直球判斷＋靈光直覺解牌 ➔ 回傳前端對話框與詳細結果書頁：`ReadingResponsePayload`
+捨棄溫吞包牌與死板填空，採用**「直球總論斷言 (`verdict`) ➔ 現況深度白話剖析 (`situationAnalysis`) ➔ 牌面微妙細節觸發的靈光直覺看穿 (`intuitiveHit`) ➔ 誠實走向預判 (`realOutlook`) ➔ 關鍵破局動作 (`actionSteps`)」**，完全禁止塔羅專有名詞與兩面討好話術：
 ```json
 {
-  "coreIssue": "一針見血用 2～3 句白話點破問題到底出在哪個核心盲點",
-  "currentSituation": "用 2 段白話（\\n\\n 分段）說明你目前的真實感受，以及對方立場或當前局勢",
-  "upcomingGood": [
-    "接下來可能遇到的好事、轉機或有利條件 1",
-    "接下來可能遇到的好事、轉機或有利條件 2"
-  ],
-  "upcomingChallenges": [
-    "接下來要留意的挑戰、摩擦地雷或壞狀況 1",
-    "接下來要留意的挑戰、摩擦地雷或壞狀況 2"
-  ],
+  "verdict": "開門見山直球總論，直接斷言吉凶輕重與核心死結，絕不兩邊包牌",
+  "situationAnalysis": "現況深度白話剖析（2 段，\\n\\n 分段），直指雙方真實心態與卡點",
+  "intuitiveHit": "看著牌面微妙細節（視線錯開、背對、手勢反差）突然靈光一閃看穿的私密心結或真實相處場景",
+  "realOutlook": "誠實預判接下來實際會發生的走向（好壞據實直說，不硬湊假好話）",
   "actionSteps": [
     {
-      "title": "動詞開頭的具體做法標題（4～12 字）",
-      "detail": "今天或這週就能照著做的生活化具體做法"
+      "title": "動詞開頭、一針見血的具體做法標題",
+      "detail": "馬上能做的具體處方，禁止空泛心靈雞湯"
     }
   ],
-  "keyReminder": "溫暖踏實的一句收尾定心話",
   "concernAnswers": [
     {
-      "concern": "擔心新創風險過高缺乏穩定保障",
-      "answer": "用白話直接給出清楚回應"
+      "concern": "使用者最想弄清楚的疑問",
+      "answer": "直白不閃躲的答案"
     }
   ],
   "cardReadings": [
     {
       "slotIndex": 0,
-      "slotLabel": "抉擇核心",
-      "cardId": "major_06_lovers",
-      "cardEnName": "The Lovers",
-      "cardZhName": "戀人",
+      "slotLabel": "你的狀態",
+      "cardId": "major_16_tower",
+      "cardEnName": "The Tower",
+      "cardZhName": "高塔",
       "orientation": "upright",
-      "plainHeadline": "這張牌在此位置的一句白話重點",
-      "visualMetaphor": "結合真實牌面畫面打一個好懂的生活比喻（零幻覺、零術語）",
-      "positionAdvice": "這張牌在此位置給使用者的一句具體提醒"
+      "sharpTake": "一句話犀利點破這張牌在此位置揭露的真相",
+      "candidReading": "真人占卜師口吻的直白牌面解讀（自然融入真實畫面細節佐證，不套八股句型）"
     }
   ]
 }
