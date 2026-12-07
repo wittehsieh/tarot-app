@@ -3256,12 +3256,3 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-
-.webtoon-footer-actions .webtoon-restart-btn {
-  grid-column: 1 / -1;
-}
-
-#btn-copy-webtoon-reading.copied {
-  border-color: rgba(255, 226, 154, 0.85);
-  color: #ffe8ad;
-}

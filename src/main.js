@@ -575,7 +575,6 @@ const readingFollowupInputEl = document.getElementById('reading-followup-input')
 const readingFollowupSendBtn = document.getElementById('reading-followup-send');
 const readingFollowupDoneEl = document.getElementById('reading-followup-done');
 const readingFooterEl = document.getElementById('reading-footer');
-const btnCopyWebtoonReading = document.getElementById('btn-copy-webtoon-reading');
 const btnDetailResult = document.getElementById('btn-detail-result');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
@@ -2274,30 +2273,6 @@ if (btnCloseDetailBook) {
   });
 }
 
-let webtoonCopyFeedbackTimer = null;
-if (btnCopyWebtoonReading) {
-  btnCopyWebtoonReading.addEventListener('click', async () => {
-    const prevRecord = viewingHistoryRecord;
-    viewingHistoryRecord = null;
-    const plainText = buildDetailBookPlainText();
-    viewingHistoryRecord = prevRecord;
-    if (!plainText) return;
-    const copied = await copyTextToClipboard(plainText);
-    if (copied) {
-      btnCopyWebtoonReading.textContent = '✓ 已複製';
-      btnCopyWebtoonReading.classList.add('copied');
-      if (webtoonCopyFeedbackTimer) clearTimeout(webtoonCopyFeedbackTimer);
-      webtoonCopyFeedbackTimer = setTimeout(() => {
-        if (btnCopyWebtoonReading) {
-          btnCopyWebtoonReading.textContent = '複製文字';
-          btnCopyWebtoonReading.classList.remove('copied');
-        }
-        webtoonCopyFeedbackTimer = null;
-      }, 1800);
-    }
-  });
-}
-
 let webtoonPanelObserver = null;
 let lastWebtoonMood = 'closing_peace';
 
@@ -2357,10 +2332,6 @@ function resetWebtoonTheater() {
   if (webtoonBottomDockEl) {
     webtoonBottomDockEl.classList.add('hidden');
   }
-  if (btnCopyWebtoonReading) {
-    btnCopyWebtoonReading.textContent = '複製文字';
-    btnCopyWebtoonReading.classList.remove('copied');
-  }
 }
 
 function createWebtoonPanelArticle(panel) {
@@ -2393,7 +2364,7 @@ function createWebtoonPanelArticle(panel) {
             .map((c) => {
               const orientCls = c.isCrossed ? 'crossed' : c.isReversed ? 'reversed' : '';
               return `
-                <div class="mini-card-chip" title="點擊查看完整牌陣明細">
+                <div class="mini-card-chip" title="點擊查看詳細結果">
                   <img class="mini-card-thumb ${orientCls}" src="${c.imageUrl}" alt="${escapeHtml(c.cardName)}" />
                   <div class="mini-card-meta">
                     <span class="mini-card-slot">【${escapeHtml(c.slotLabel)}】</span>
@@ -2482,7 +2453,7 @@ function syncFollowUpUi() {
   if (remaining > 0) {
     readingFollowupFormEl.classList.remove('hidden');
     readingFollowupDoneEl.classList.add('hidden');
-    readingFollowupInputEl.placeholder = `針對這組牌追問細節（還可問 ${remaining} 次）…`;
+    readingFollowupInputEl.placeholder = `追問細節（剩 ${remaining} 次）…`;
     readingFollowupInputEl.disabled = isFollowUpBusy;
     if (readingFollowupSendBtn) readingFollowupSendBtn.disabled = isFollowUpBusy;
   } else {
@@ -2542,7 +2513,7 @@ if (readingFollowupFormEl) {
       replyMood = res?.mood || null;
     } catch (err) {
       console.error('Follow-up API failed:', err);
-      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「牌陣明細」對照牌義喔。';
+      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「詳細結果」對照牌義喔。';
       replyMood = 'empathetic_sigh';
     }
 
@@ -2671,7 +2642,7 @@ async function enterStage7FullReading() {
       sections: [
         {
           title: '✦ 連線稍有中斷',
-          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看下方「牌陣明細」裡的單張牌義，或再占一次。'
+          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看下方「詳細結果」裡的單張牌義，或再占一次。'
         }
       ]
     };
