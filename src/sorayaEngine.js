@@ -1288,55 +1288,63 @@ export async function sorayaReadSpread({
 
   const endpoint = resolveTarotApiEndpoint('/api/read');
   if (endpoint && typeof fetch === 'function') {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestPayload)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (
-          data?.readingResult &&
-          typeof data.readingResult.directAnswer === 'string' &&
-          Array.isArray(data.readingResult.cardReadings)
-        ) {
-          const sections = readingResponseToSpokenSections(data.readingResult, isDailyDraw);
-          const modelUsed = data.meta?.modelUsed || 'gemini-4-neon';
-          console.info('[Soraya] 解牌完成，使用模型：', modelUsed);
-          return {
-            readingResult: data.readingResult,
-            sections,
-            requestPayload,
-            source: 'gemini',
-            modelUsed
-          };
-        }
-      } else {
-        const errBody = await res.json().catch(() => ({}));
-        const errMsg = String(errBody.error || '');
-        if (/Free Tier|upgrade your tier|limit:\s*0/i.test(errMsg)) {
-          return {
-            readingResult: null,
-            sections: [
-              {
-                title: '✦ 尚未開通 Gemini 4 Neon 付費層級',
-                body: '目前已依你的設定嚴格鎖定只使用旗艦模型 gemini-4-neon 解牌（不再降級至其他模型）。\n\n系統偵測到目前這把 API 金鑰所屬的 Google AI Studio 專案仍處於免費方案（Free Tier），請前往 Google AI Studio（aistudio.google.com/apikey）為該專案綁定帳單升級至 Paid Tier 1；開通後無須重貼金鑰，直接重新占卜即可立即啟用 Gemini 4 Neon！'
-              }
-            ],
-            requestPayload,
-            source: 'tier-upgrade-required',
-            modelUsed: 'none'
-          };
-        }
-        console.info(
-          '[Soraya] /api/read 未啟用或回傳非 200，自動切換離線解牌保底：',
-          errMsg || res.status
-        );
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        await delay(1500);
       }
-    } catch (err) {
-      console.info('[Soraya] /api/read 連線失敗，自動切換離線解牌保底：', err?.message || err);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestPayload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (
+            data?.readingResult &&
+            typeof data.readingResult.directAnswer === 'string' &&
+            Array.isArray(data.readingResult.cardReadings)
+          ) {
+            const sections = readingResponseToSpokenSections(data.readingResult, isDailyDraw);
+            const modelUsed = data.meta?.modelUsed || 'gemini-4-neon';
+            console.info('[Soraya] 解牌完成，使用模型：', modelUsed);
+            return {
+              readingResult: data.readingResult,
+              sections,
+              requestPayload,
+              source: 'gemini',
+              modelUsed
+            };
+          }
+        } else {
+          const errBody = await res.json().catch(() => ({}));
+          const errMsg = String(errBody.error || '');
+          if (/Free Tier|upgrade your tier|limit:\s*0/i.test(errMsg)) {
+            return {
+              readingResult: null,
+              sections: [
+                {
+                  title: '✦ 尚未開通 Gemini 4 Neon 付費層級',
+                  body: '目前已依你的設定嚴格鎖定只使用旗艦模型 gemini-4-neon 解牌（不再降級至其他模型）。\n\n系統偵測到目前這把 API 金鑰所屬的 Google AI Studio 專案仍處於免費方案（Free Tier），請前往 Google AI Studio（aistudio.google.com/apikey）為該專案綁定帳單升級至 Paid Tier 1；開通後無須重貼金鑰，直接重新占卜即可立即啟用 Gemini 4 Neon！'
+                }
+              ],
+              requestPayload,
+              source: 'tier-upgrade-required',
+              modelUsed: 'none'
+            };
+          }
+          lastErr = new Error(errMsg || `HTTP ${res.status}`);
+          console.warn(`[Soraya] /api/read 第 ${attempt + 1} 次回傳非 200：`, lastErr.message);
+          if (res.status === 400 || res.status === 401) break;
+        }
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[Soraya] /api/read 第 ${attempt + 1} 次連線異常：`, err?.message || err);
+      }
     }
+
+    throw lastErr || new Error('NEON_READ_UNAVAILABLE');
   }
 
   await delay(350);
@@ -1358,7 +1366,8 @@ export async function sorayaReadSpread({
 
 /**
  * 階段七延伸追問 API 介面：
- * 不重新抽牌，帶著「同一組已抽牌陣＋問診對話脈絡＋主解牌結論」送交 `gemini-4-neon` 直接回答延伸追問
+ * 正式環境嚴格鎖定由 `gemini-4-neon` 回答（含自動重試），絕不靜默混入答非所問的離線罐頭套話；
+ * 僅在明確開啟 `?debug=1` 離線流程測試模式時才使用本地模擬回覆。
  */
 export async function sorayaFollowUpReading({
   question,
@@ -1385,44 +1394,60 @@ export async function sorayaFollowUpReading({
 
   const endpoint = resolveTarotApiEndpoint('/api/followup');
   if (endpoint && typeof fetch === 'function') {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.reply && typeof data.reply === 'string') {
-          return {
-            reply: data.reply.trim(),
-            mood: data.mood || null,
-            source: 'gemini',
-            modelUsed: data.meta?.modelUsed || 'gemini-4-neon'
-          };
-        }
-      } else {
-        const errBody = await res.json().catch(() => ({}));
-        console.info('[Soraya] /api/followup 回傳非 200，切換離線保底：', errBody.error || res.status);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        await delay(1400);
       }
-    } catch (err) {
-      console.info('[Soraya] /api/followup 連線失敗，切換離線保底：', err?.message || err);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.reply && typeof data.reply === 'string') {
+            const modelUsed = data.meta?.modelUsed || 'gemini-4-neon';
+            console.info('[Soraya] 延伸追問完成，使用模型：', modelUsed);
+            return {
+              reply: data.reply.trim(),
+              mood: data.mood || null,
+              source: 'gemini',
+              modelUsed
+            };
+          }
+        } else {
+          const errBody = await res.json().catch(() => ({}));
+          lastErr = new Error(errBody.error || `HTTP ${res.status}`);
+          console.warn(`[Soraya] /api/followup 第 ${attempt + 1} 次嘗試回傳非 200：`, lastErr.message);
+          if (res.status === 400 || res.status === 401) break;
+        }
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[Soraya] /api/followup 第 ${attempt + 1} 次連線異常：`, err?.message || err);
+      }
     }
+
+    // 正式模式下絕不靜默塞入離線罐頭模板，直接拋出錯誤由前端提示重送且不扣除追問次數
+    throw lastErr || new Error('NEON_FOLLOWUP_UNAVAILABLE');
   }
 
+  // 僅 ?debug=1 離線流程測試模式使用本地模擬回覆
   await delay(600);
   const anchorItem = drawnItems[drawnItems.length - 1] || drawnItems[0];
   const shortMeaning = anchorItem
     ? getCardShortMeaningZh(anchorItem.deckCard.enName, anchorItem.isReversed)
     : '';
   const fallbackReply = anchorItem
-    ? `對照桌上「${anchorItem.slot.label}」位置的《${anchorItem.deckCard.zhName}》，牌面給出的直接答案是：${shortMeaning}順著剛剛給你的主方向踏實回應，不用急著過度試探，保持平穩清楚的態度對你最有利。`
-    : '順著剛剛牌陣指出的主方向平穩應對即可，先守住自己的步調與界線最合適。';
+    ? `【DEBUG 離線測試回覆】針對「${question}」，對照「${anchorItem.slot.label}」的《${anchorItem.deckCard.zhName}》：${shortMeaning}`
+    : `【DEBUG 離線測試回覆】針對「${question}」的模擬追問回應。`;
 
   return {
     reply: fallbackReply,
-    source: 'offline-fallback',
-    modelUsed: 'offline-rws-engine'
+    mood: 'look_cards_solemn',
+    source: 'debug-offline',
+    modelUsed: 'debug-offline'
   };
 }
 

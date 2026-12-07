@@ -528,13 +528,21 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
   };
 }
 
-const STAGE4_FOLLOWUP_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你剛剛已經為問卜者完成了牌陣解讀，現在問卜者看著桌上同一組牌，向你提出延伸追問。
+const STAGE4_FOLLOWUP_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你剛剛已經為問卜者完成了牌陣解讀，現在問卜者看著桌上同一組牌，向你提出延伸追問（followUpQuestion）。
 
-【延伸追問守則】
-1. 不重新抽牌、緊扣原牌陣回答：請嚴格根據「桌上已抽出的這組牌（各牌位角色＋cardMaterial 真實畫面要素含義）」、問卜者的「已知對話背景」以及剛剛的「主解牌結論」，直接回答問卜者的追問。
-2. 單純、直白、有明確結論：第一句話就直接回答他問的重點（例如該怎麼回訊息、該做還是不該做、某張牌在這裡的確切意思），再補 2～4 句短白話說明牌面依據與具體做法。
-3. 口徑一致、不打太極、不腦補：立場必須與主解牌結論一致，不使用「或許你…、可能對方…」猜測未提過的事件，也不寫模稜兩可的抽象官腔詞。控制在 1～2 個簡短好讀的段落（總長約 80～180 字），溫和平實。
-4. mood（條漫神情鏡位）：依本次回答的語氣挑選最貼切的一個鏡位代號（例如明確給結論選 firm_closeup、拆解某張牌選 look_cards_solemn 或 hand_touch_card、提醒風險選 hesitant_side 或 solemn_medium、點出對方保留態度選 reserved_over_shoulder、溫和安撫選 empathetic_sigh 或 gentle_warm、具體做法叮嚀選 lean_whisper、點出轉機選 insight_spark）。`;
+【延伸追問五大守則】
+1. 嚴格鎖定原始背景情境（Context Lock）：
+   - 回答前請先確認 consultation 中的 coreQuestion、knownContext 與 userDialogueTranscript，牢牢記住問卜者原本的真實處境（例如：是「單身想遇見新對象」、還是「已有特定互動對象」、或是「職涯／生活抉擇」）。
+   - 整段回答必須 100% 緊扣這個原始情境，絕不可脫離上下文或套用錯位情境的話術（例如原本問能不能遇到新男友，就必須圍繞「如何遇見這位新對象與雙方初識互動」來回答，不可寫成跟既有對象冷戰拉扯的套話）。
+2. 追問有幾個子問題，就逐一正面回答、絕不偏題：
+   - 請仔細拆解 followUpQuestion 裡問到的每一個重點，每一個點都要直接給出明確具體的白話答案（例如問卜者問「那地點和場合呢？誰主動？」，就必須根據牌面場景要素具體回答「① 容易在哪類地點、場合或透過什麼方式認識」以及「② 初期互動會是由誰先主動靠近或開口」，不可漏答或答非所問）。
+3. 緊扣桌上這組牌的真實畫面要素推導：
+   - 不重新抽牌，請從已抽出各牌的畫面場景（室內／戶外／城牆遠眺／聚會庭園／工作學習場合等）、人物動靜姿態（主動出擊 vs. 沉穩等待）與牌位角色直接推導答案，讓問卜者聽得懂為什麼牌面這樣顯示。
+4. 遇到塔羅極限問題時誠實轉化：
+   - 若問卜者追問精確姓名文字、精準日期幾點幾分或彩券號碼等超出塔羅範疇的問題，第一句先溫和直白說明塔羅無法直接顯示特定文字或數字，接著立刻從牌面給出最實用的辨識線索（如對方的性格氣質、相處感覺、出現管道）。
+5. 單純、直白、溫和、口徑一致：
+   - 立場與剛剛的主解牌結論（initialReadingSummary）保持一致，不使用「或許你…、可能對方…」憑空腦補過去劇本，也不寫空泛官腔詞。控制在 1～2 個清晰好讀的短段落（約 90～200 字）。
+6. mood（條漫神情鏡位）：依本次回答語氣挑選最貼切的一個鏡位代號（明確給結論選 firm_closeup、低頭拆解牌面場景選 look_cards_solemn 或 hand_touch_card、提醒風險選 hesitant_side 或 solemn_medium、點出保留態度選 reserved_over_shoulder、溫和安撫選 empathetic_sigh 或 gentle_warm、具體做法叮嚀選 lean_whisper、點出機會與場合轉機選 insight_spark）。`;
 
 const FOLLOWUP_RESPONSE_JSON_SCHEMA = {
   type: 'object',
@@ -587,8 +595,10 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
     {
       consultation: {
         coreQuestion: drawBrief.coreQuestion,
+        questionCategory: drawBrief.questionCategory,
         ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
         ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
+        ...(Array.isArray(drawBrief.userConcerns) ? { userConcerns: drawBrief.userConcerns } : {}),
         spreadName: drawBrief.spreadName
       },
       drawnCards: drawnCardsWithMaterial,
@@ -596,7 +606,16 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
         directAnswer: readingResult.directAnswer || '',
         spreadMessage: readingResult.spreadMessage || '',
         futureDirection: readingResult.futureDirection || '',
-        actionSteps: readingResult.actionSteps || []
+        actionSteps: readingResult.actionSteps || [],
+        cardReadings: Array.isArray(readingResult.cardReadings)
+          ? readingResult.cardReadings.map((cr) => ({
+              slotLabel: cr.slotLabel,
+              cardZhName: cr.cardZhName,
+              orientation: cr.orientation,
+              keyPoint: cr.keyPoint,
+              plainExplanation: cr.plainExplanation
+            }))
+          : []
       },
       previousFollowUps: followUpHistory,
       followUpQuestion: question
@@ -608,8 +627,8 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: strictReadModel, thinking: 'low', timeoutMs: 60000 },
-      { model: strictReadModel, thinking: 'low', timeoutMs: 60000, retryDelayMs: 1200 }
+      { model: strictReadModel, thinking: 'low', timeoutMs: 65000 },
+      { model: strictReadModel, thinking: 'low', timeoutMs: 65000, retryDelayMs: 1200 }
     ],
     systemInstruction: STAGE4_FOLLOWUP_SYSTEM_PROMPT,
     inputText: inputContext,

@@ -2484,6 +2484,13 @@ if (readingFollowupFormEl) {
     readingFollowupInputEl.blur();
     syncFollowUpUi();
 
+    // 若有前一次暫時連線中斷提示，重送時先清除
+    if (webtoonFollowupStreamEl) {
+      webtoonFollowupStreamEl
+        .querySelectorAll('.webtoon-followup-retry-notice')
+        .forEach((el) => el.remove());
+    }
+
     const pendingEl = document.createElement('div');
     pendingEl.className = 'webtoon-followup-pending';
     pendingEl.textContent = `✦ 索拉雅正對照牌陣思索你的追問……`;
@@ -2513,8 +2520,24 @@ if (readingFollowupFormEl) {
       replyMood = res?.mood || null;
     } catch (err) {
       console.error('Follow-up API failed:', err);
-      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「詳細結果」對照牌義喔。';
-      replyMood = 'empathetic_sigh';
+      if (pendingEl.parentNode) {
+        pendingEl.parentNode.removeChild(pendingEl);
+      }
+      if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+        return;
+      }
+      // 嚴格只採用 gemini-4-neon 回覆：若網路中斷，不塞罐頭假回答、不扣除追問次數，並把問題填回輸入框方便一鍵重送
+      isFollowUpBusy = false;
+      readingFollowupInputEl.value = qText;
+      syncFollowUpUi();
+      if (webtoonFollowupStreamEl) {
+        const retryNote = document.createElement('div');
+        retryNote.className = 'webtoon-followup-pending webtoon-followup-retry-notice';
+        retryNote.textContent =
+          '✦ 剛才網路連線稍微中斷（未扣除追問次數），問題已為你保留在下方輸入框，請再按一次「追問」即可。';
+        webtoonFollowupStreamEl.appendChild(retryNote);
+      }
+      return;
     }
 
     if (pendingEl.parentNode) {
