@@ -1466,8 +1466,15 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
   consultMessagesEl.innerHTML = '';
   syncHistoryButtonBadge();
 
-  setSorayaUiState('IDLE', false);
-  sorayaStage.setStageLighting({ charLit: 1.0, bgLit: 1.0, immediate: true });
+  if (keepLoadingStage) {
+    consultPanel.classList.add('intro-hidden');
+    setSorayaUiState('THINKING', false);
+    sorayaStage.prepareDarkClosedEyes();
+  } else {
+    consultPanel.classList.remove('intro-hidden');
+    setSorayaUiState('IDLE', false);
+    sorayaStage.setStageLighting({ charLit: 1.0, bgLit: 1.0, immediate: true });
+  }
   sorayaStage.setActive(true);
 
   if (keepLoadingStage) {
@@ -3186,20 +3193,45 @@ enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
     await new Promise((r) => setTimeout(r, 2300 - elapsed));
   }
 
-  // 階段 1 (Loading) 完成 -> 正式切換進入階段 2 (釐清問題)
-  flow.transitionTo(FLOW_STAGES.CLARIFY);
+  const openingRunId = flow.runId;
+
+  // 1. Loading 畫面先平滑淡出至 100% 純黑
   if (loadingCurtainEl) {
-    loadingCurtainEl.classList.add('fade-out');
-    setTimeout(() => {
-      if (loadingCurtainEl.parentNode) {
-        loadingCurtainEl.parentNode.removeChild(loadingCurtainEl);
-      }
-    }, 1050);
+    loadingCurtainEl.classList.add('fade-to-black');
+    await new Promise((r) => setTimeout(r, 880));
+  }
+  if (!flow.isActiveRun(openingRunId)) return;
+
+  // 2. 在全黑狀態下確保索拉雅舞台為純黑＋閉眼＋對話框隱藏，無縫切換並移除 Loading 遮罩（零閃屏）
+  consultPanel.classList.add('intro-hidden');
+  sorayaStage.prepareDarkClosedEyes();
+  sorayaStage.resize();
+  sorayaStage.update(0.016, performance.now());
+  flow.transitionTo(FLOW_STAGES.CLARIFY);
+  if (loadingCurtainEl && loadingCurtainEl.parentNode) {
+    loadingCurtainEl.parentNode.removeChild(loadingCurtainEl);
   }
 
-  flow.setTimeout(() => {
-    startSorayaOpeningGreeting();
-  }, 380);
+  // 3. 在純黑的索拉雅畫面稍作停頓後，畫面緩慢亮起（此時索拉雅仍輕闔雙眼）
+  await new Promise((r) => setTimeout(r, 260));
+  if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  sorayaStage.beginSlowOpeningBrighten({ charRate: 0.56, bgRate: 0.46, bgDelay: 0.14 });
+
+  // 4. 畫面漸亮至柔和可見後，索拉雅緩緩睜開雙眼
+  await new Promise((r) => setTimeout(r, 1350));
+  if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  setSorayaUiState('IDLE', false);
+  sorayaStage.awakenToFullBrightness('IDLE');
+
+  // 5. 雙眼張開凝視後，對話框才平滑 fade in
+  await new Promise((r) => setTimeout(r, 680));
+  if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  consultPanel.classList.remove('intro-hidden');
+
+  // 6. 對話框浮現定位後，開場對話文字才開始逐字浮現
+  await new Promise((r) => setTimeout(r, 780));
+  if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
+  startSorayaOpeningGreeting();
 })();
 
 // ==================== 8. 觸控／滑鼠與按鈕事件綁定 ====================

@@ -590,10 +590,44 @@ export class SorayaStage2D {
     this.targetCharLit = charLit;
     this.targetBgLit = bgLit;
     this.bgRevealDelay = 0;
+    this.openingCharRate = null;
+    this.openingBgRate = null;
     if (immediate) {
       this.charLit = charLit;
       this.bgLit = bgLit;
     }
+  }
+
+  /**
+   * 階段 1 Loading 淡出至全黑後，讓索拉雅舞台維持 100% 純黑且雙眼輕闔就緒（零閃屏）
+   */
+  prepareDarkClosedEyes() {
+    this.state = 'THINKING';
+    this.thinkCloseBlend = 1.0;
+    this.blinkValue = 1.0;
+    this.blinkQueue = [];
+    this.charLit = 0.0;
+    this.bgLit = 0.0;
+    this.targetCharLit = 0.0;
+    this.targetBgLit = 0.0;
+    this.bgRevealDelay = 0;
+    this.openingCharRate = null;
+    this.openingBgRate = null;
+  }
+
+  /**
+   * 開場由純黑緩慢亮起：維持索拉雅閉眼，讓人物與帳篷在柔和燭光中徐徐浮現
+   */
+  beginSlowOpeningBrighten({ charRate = 0.56, bgRate = 0.46, bgDelay = 0.14 } = {}) {
+    this.state = 'THINKING';
+    this.thinkCloseBlend = 1.0;
+    this.blinkValue = 1.0;
+    this.blinkQueue = [];
+    this.targetCharLit = 1.0;
+    this.targetBgLit = 1.0;
+    this.bgRevealDelay = bgDelay;
+    this.openingCharRate = charRate;
+    this.openingBgRate = bgRate;
   }
 
   /**
@@ -611,6 +645,8 @@ export class SorayaStage2D {
     this.targetCharLit = 0.94;
     this.targetBgLit = 0.30;
     this.bgRevealDelay = 0.36;
+    this.openingCharRate = null;
+    this.openingBgRate = null;
   }
 
   /**
@@ -684,10 +720,14 @@ export class SorayaStage2D {
     const tc = this.thinkCloseBlend;
     const smoothThinkClose = tc * tc * (3 - 2 * tc);
 
-    // 人物燭光與背景微暗／全亮獨立平滑推進（支援由全黑先點亮索拉雅、背景微暗，解牌後恢復全亮）
-    const charStep = (this.targetCharLit > this.charLit ? 0.86 : 1.5) * clampedDt;
+    // 人物燭光與背景微暗／全亮獨立平滑推進（支援開場由全黑緩慢亮起，以及階段 7 先亮人再亮背景）
+    const charUpRate = this.openingCharRate || 0.86;
+    const charStep = (this.targetCharLit > this.charLit ? charUpRate : 1.5) * clampedDt;
     if (this.charLit < this.targetCharLit) {
       this.charLit = Math.min(this.targetCharLit, this.charLit + charStep);
+      if (this.charLit >= this.targetCharLit - 0.001) {
+        this.openingCharRate = null;
+      }
     } else if (this.charLit > this.targetCharLit) {
       this.charLit = Math.max(this.targetCharLit, this.charLit - charStep);
     }
@@ -695,10 +735,15 @@ export class SorayaStage2D {
     if (this.bgRevealDelay > 0) {
       this.bgRevealDelay = Math.max(0, this.bgRevealDelay - clampedDt);
     } else {
-      const bgRate = this.bgLit < 0.32 && this.targetBgLit <= 0.35 ? 0.34 : 1.25;
+      const bgRate =
+        this.openingBgRate ||
+        (this.bgLit < 0.32 && this.targetBgLit <= 0.35 ? 0.34 : 1.25);
       const bgStep = bgRate * clampedDt;
       if (this.bgLit < this.targetBgLit) {
         this.bgLit = Math.min(this.targetBgLit, this.bgLit + bgStep);
+        if (this.bgLit >= this.targetBgLit - 0.001) {
+          this.openingBgRate = null;
+        }
       } else if (this.bgLit > this.targetBgLit) {
         this.bgLit = Math.max(this.targetBgLit, this.bgLit - bgStep);
       }
