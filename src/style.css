@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --font-serif: "Noto Serif TC", "Songti TC", "STSong", "PMingLiU", Georgia, serif;
   --font-sans: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
   --gold-bright: #ffe6a8;
@@ -1961,27 +1962,25 @@ body.closeup-active #spotlight-vignette.active {
   opacity: 0.45;
 }
 
-/* 拿近到眼前時的牌名與牌義展示鑲金油畫牌匾（永遠置於最上層） */
+/* 拿近到眼前時的牌名與牌義展示鑲金油畫牌匾（獨立底層畫框＋上層實體文字層，防止 iOS 深色模式反色與 border-image 遮字） */
 .closeup-banner {
   position: fixed;
   bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
   left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
+  transform: translate3d(-50%, 0, 0);
+  -webkit-transform: translate3d(-50%, 0, 0);
+  width: min(376px, calc(100vw - 24px));
   max-width: min(376px, calc(100vw - 24px));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 17px 24px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0;
-  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
-  border-image-slice: 180 196 180 196 fill;
-  border-image-width: 30px 34px;
-  border-image-repeat: stretch;
-  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.92));
+  padding: 18px 24px;
+  background-color: #0e0918;
+  border-radius: 6px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.92);
+  isolation: isolate;
+  color-scheme: dark;
   pointer-events: none;
   z-index: 50;
   text-align: center;
@@ -1989,15 +1988,38 @@ body.closeup-active #spotlight-vignette.active {
   transition: opacity 0.24s ease, transform 0.24s ease;
 }
 
+.closeup-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid transparent;
+  border-image-source: url('./assets/ui/dialogue_oil_frame.webp');
+  border-image-slice: 180 196 180 196 fill;
+  border-image-width: 30px 34px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+
 .closeup-banner.hidden {
   opacity: 0;
-  transform: translateX(-50%) translateY(8px);
+  transform: translate3d(-50%, 8px, 0);
+  -webkit-transform: translate3d(-50%, 8px, 0);
+}
+
+.closeup-banner .cb-slot,
+.closeup-banner .cb-name,
+.closeup-banner .cb-orient,
+.closeup-banner .cb-desc {
+  position: relative;
+  z-index: 2;
 }
 
 .closeup-banner .cb-slot {
   font-size: 12px;
   font-weight: 600;
   color: #ebd6a3;
+  -webkit-text-fill-color: #ebd6a3;
   letter-spacing: 0.08em;
 }
 
@@ -2005,6 +2027,7 @@ body.closeup-active #spotlight-vignette.active {
   font-size: 18px;
   font-weight: 700;
   color: #fff7e2;
+  -webkit-text-fill-color: #fff7e2;
   line-height: 1.28;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
@@ -2013,6 +2036,7 @@ body.closeup-active #spotlight-vignette.active {
   font-size: 13px;
   font-weight: 500;
   color: rgba(244, 230, 196, 0.78);
+  -webkit-text-fill-color: rgba(244, 230, 196, 0.78);
   margin-left: 4px;
 }
 
@@ -2027,19 +2051,22 @@ body.closeup-active #spotlight-vignette.active {
 .closeup-banner .cb-orient.up-tag {
   background: rgba(212, 166, 78, 0.28);
   color: #ffe6a6;
+  -webkit-text-fill-color: #ffe6a6;
   border: 1px solid rgba(240, 198, 114, 0.62);
 }
 
 .closeup-banner .cb-orient.rev-tag {
   background: rgba(124, 150, 228, 0.24);
   color: #ccdafe;
+  -webkit-text-fill-color: #ccdafe;
   border: 1px solid rgba(156, 182, 246, 0.52);
 }
 
 .closeup-banner .cb-desc {
   font-size: 12.5px;
   line-height: 1.52;
-  color: rgba(249, 237, 210, 0.92);
+  color: #f6ead0;
+  -webkit-text-fill-color: #f6ead0;
   margin-top: 2px;
 }
 

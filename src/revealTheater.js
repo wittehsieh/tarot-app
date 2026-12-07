@@ -172,6 +172,7 @@ export class RevealTheater {
     this.inspectingIdx = -1;
     this.inspectBlend = 0;
     this.lastCrossCenterToggle = 0;
+    this._lastBannerKey = '';
     this.setCloseupFocusUI(false);
     this.applyLighting(0, 0);
     this.updateCloseupBackdrop(0);
@@ -541,22 +542,30 @@ export class RevealTheater {
   }
 
   showCloseupBanner(item) {
-    if (!this.closeupBannerEl) return;
-    const orientText = item.isCrossed ? '橫置交錯' : item.isReversed ? '逆位' : '正位';
-    const orientClass = item.isCrossed ? 'up-tag' : item.isReversed ? 'rev-tag' : 'up-tag';
-    const meaningZh = getCardShortMeaningZh(item.deckCard.enName, item.isReversed) || item.slot.hint;
-    this.closeupBannerEl.innerHTML = `
-      <div class="cb-slot">第 ${item.slotIdx + 1} 張 · ${item.slot.label}</div>
-      <div class="cb-name">${item.deckCard.zhName}</div>
-      <div class="cb-orient ${orientClass}">${orientText}</div>
-      <div class="cb-desc">${meaningZh}</div>
-    `;
-    this.closeupBannerEl.classList.remove('hidden');
+    if (!this.closeupBannerEl || !item) return;
+    const key = `${item.slotIdx}:${item.deckCard?.id || ''}:${item.isReversed ? 1 : 0}:${item.isCrossed ? 1 : 0}`;
+    if (this._lastBannerKey !== key) {
+      this._lastBannerKey = key;
+      const orientText = item.isCrossed ? '橫置交錯' : item.isReversed ? '逆位' : '正位';
+      const orientClass = item.isCrossed ? 'up-tag' : item.isReversed ? 'rev-tag' : 'up-tag';
+      const meaningZh = getCardShortMeaningZh(item.deckCard.enName, item.isReversed) || item.slot.hint;
+      this.closeupBannerEl.innerHTML = `
+        <div class="cb-slot">第 ${item.slotIdx + 1} 張 · ${item.slot.label}</div>
+        <div class="cb-name">${item.deckCard.zhName}</div>
+        <div class="cb-orient ${orientClass}">${orientText}</div>
+        <div class="cb-desc">${meaningZh}</div>
+      `;
+    }
+    if (this.closeupBannerEl.classList.contains('hidden')) {
+      this.closeupBannerEl.classList.remove('hidden');
+    }
   }
 
   hideCloseupBanner() {
     if (!this.closeupBannerEl) return;
-    this.closeupBannerEl.classList.add('hidden');
+    if (!this.closeupBannerEl.classList.contains('hidden')) {
+      this.closeupBannerEl.classList.add('hidden');
+    }
   }
 
   applyLighting(dimT, closeupGlowT) {
