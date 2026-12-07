@@ -594,7 +594,8 @@ export class TarotShufflePhysics {
       const baseSpeed = 4.3 * frictionScale;
       c.pendingVx = (dirX * spreadX + swirlX * spreadX) * radialFactor * baseSpeed * 0.52;
       c.pendingVz = (dirZ * spreadZ + swirlZ * spreadZ) * radialFactor * baseSpeed * 0.52;
-      c.pendingOmega = (Math.random() - 0.5) * 9.5;
+      // 賦予足夠覆蓋 0°～±190° 的自然打散旋轉角速度，讓牌面真實呈現約半數正位、半數逆位
+      c.pendingOmega = (Math.random() - 0.5) * 34.0 * (this.params.friction / 6.5);
     }
   }
 
