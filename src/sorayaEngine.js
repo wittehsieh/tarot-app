@@ -915,30 +915,35 @@ export async function sorayaConsult(messages, options = {}) {
   const forceReady = Boolean(options.forceReady);
   const endpoint = resolveTarotApiEndpoint('/api/consult');
   if (endpoint && typeof fetch === 'function') {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, forceReady })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && (data.status === 'clarifying' || data.status === 'ready') && data.reply) {
-          return {
-            ...data,
-            source: 'gemini',
-            modelUsed: data.meta?.modelUsed || 'gemini-4-hydrogen'
-          };
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages, forceReady })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && (data.status === 'clarifying' || data.status === 'ready') && data.reply) {
+            return {
+              ...data,
+              source: 'gemini',
+              modelUsed: data.meta?.modelUsed || 'gemini-3.5-flash-lite'
+            };
+          }
+        } else {
+          const errBody = await res.json().catch(() => ({}));
+          console.info(
+            `[Soraya] /api/consult 第 ${attempt} 次回傳非 200：`,
+            errBody.error || res.status
+          );
         }
-      } else {
-        const errBody = await res.json().catch(() => ({}));
-        console.info(
-          '[Soraya] /api/consult 未啟用或回傳非 200，自動切換離線問診保底：',
-          errBody.error || res.status
-        );
+      } catch (err) {
+        console.info(`[Soraya] /api/consult 第 ${attempt} 次連線異常：`, err?.message || err);
       }
-    } catch (err) {
-      console.info('[Soraya] /api/consult 連線失敗，自動切換離線問診保底：', err?.message || err);
+      if (attempt < 2) {
+        await delay(900);
+      }
     }
   }
 
