@@ -451,6 +451,45 @@ function extractCardSymbolismMaterial(cardKnowledge) {
   };
 }
 
+function normalizeEscapedNewlines(text) {
+  return String(text || '')
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/\r\n?/g, '\n')
+    .trim();
+}
+
+function sanitizeReadingPayload(parsed) {
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  for (const key of ['openingLine', 'directAnswer', 'spreadMessage', 'transitionWhisper', 'futureDirection']) {
+    if (typeof parsed[key] === 'string') {
+      parsed[key] = normalizeEscapedNewlines(parsed[key]);
+    }
+  }
+  if (Array.isArray(parsed.actionSteps)) {
+    parsed.actionSteps = parsed.actionSteps.map((step) =>
+      step && typeof step === 'object'
+        ? {
+            ...step,
+            title: typeof step.title === 'string' ? normalizeEscapedNewlines(step.title) : step.title,
+            detail: typeof step.detail === 'string' ? normalizeEscapedNewlines(step.detail) : step.detail
+          }
+        : step
+    );
+  }
+  if (Array.isArray(parsed.concernAnswers)) {
+    parsed.concernAnswers = parsed.concernAnswers.map((c) =>
+      c && typeof c === 'object'
+        ? {
+            ...c,
+            concern: typeof c.concern === 'string' ? normalizeEscapedNewlines(c.concern) : c.concern,
+            answer: typeof c.answer === 'string' ? normalizeEscapedNewlines(c.answer) : c.answer
+          }
+        : c
+    );
+  }
+  return parsed;
+}
+
 /**
  * 處理階段七：嚴格鎖定使用 `gemini-4-neon` 進行單純直白、結構清晰的牌義對應解牌
  */
@@ -532,7 +571,7 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
   }
 
   return {
-    readingResult: parsed,
+    readingResult: sanitizeReadingPayload(parsed),
     meta: { modelUsed, interactionId }
   };
 }
@@ -645,7 +684,7 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
   });
 
   return {
-    reply: String(parsed?.reply || '').trim(),
+    reply: normalizeEscapedNewlines(parsed?.reply || ''),
     mood: parsed?.mood || 'gentle_warm',
     meta: { modelUsed, interactionId }
   };

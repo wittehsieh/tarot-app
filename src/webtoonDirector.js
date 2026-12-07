@@ -112,6 +112,12 @@ function oppositeAlign(align) {
   return align === 'align-right' ? 'align-left' : 'align-right';
 }
 
+function normalizeEscapedNewlines(text) {
+  return String(text || '')
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/\r\n?/g, '\n');
+}
+
 /**
  * 依據文字語意關鍵字自動推斷最貼切的分鏡神情（供離線模式或舊版歷史紀錄保底使用）
  */
@@ -178,7 +184,7 @@ function pickUniqueMood(desiredMood, usedSet, lastMood, fallbackPool = []) {
  * 依字數長度將單段文字拆分為 1～2 顆錯位對話氣泡，避免單顆氣泡字數過長壓迫畫面
  */
 export function splitTextIntoBubbles(rawText, primaryAlign = 'align-left', firstStyle = '') {
-  const cleaned = String(rawText || '').replace(/\s*\n+\s*/g, ' ').trim();
+  const cleaned = normalizeEscapedNewlines(rawText).replace(/\s*\n+\s*/g, ' ').trim();
   if (!cleaned) return [];
 
   const chars = Array.from(cleaned);
@@ -340,7 +346,7 @@ export function composeWebtoonStripData({
 
   // 開場睜眼第一句話
   const openingLine =
-    (readingResult.openingLine || '').trim() ||
+    normalizeEscapedNewlines(readingResult.openingLine || '').trim() ||
     (isDailyDraw
       ? '今天這張牌的提醒很清楚，往上滑，我們用最單純的方式看清今天的重心。'
       : '牌陣已經把脈絡攤開了。先深呼吸，順著畫面往上滑，我一格一格講給你聽。');
@@ -373,7 +379,7 @@ export function composeWebtoonStripData({
   });
 
   // 2) 拆解 spreadMessage 段落（現況脈絡 vs 核心卡點）
-  const spreadParas = String(readingResult.spreadMessage || '')
+  const spreadParas = normalizeEscapedNewlines(readingResult.spreadMessage || '')
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -426,7 +432,7 @@ export function composeWebtoonStripData({
   // 3) 若有第二段現況矛盾（非單張短篇），先插入一格「沉默留白／拈牌過場」營造條漫呼吸停頓，再接核心卡點格
   if (spreadParas.length > 1) {
     const whisperLine =
-      (readingResult.transitionWhisper || '').trim() ||
+      normalizeEscapedNewlines(readingResult.transitionWhisper || '').trim() ||
       ( !isDailyDraw && allMiniCards.length >= 3
         ? '……接著往下看，牌陣在這裡點出了整件事最關鍵的卡點。'
         : '' );
@@ -617,14 +623,15 @@ export function composeFollowUpWebtoonPanels({
   drawnItems = []
 } = {}) {
   const used = new Set([lastUsedMood]);
-  const paras = String(answer || '')
+  const normalizedAnswer = normalizeEscapedNewlines(answer);
+  const paras = normalizedAnswer
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean);
 
   // 若回答中點名了某張抽出的牌，自動附帶該張小牌卡晶片方便對照
   const matchedCards = [];
-  const fullAns = String(answer || '');
+  const fullAns = normalizedAnswer;
   drawnItems.forEach((item, idx) => {
     const zh = item?.deckCard?.zhName;
     if (zh && fullAns.includes(zh) && matchedCards.length < 2) {

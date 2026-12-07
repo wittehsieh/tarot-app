@@ -1177,6 +1177,8 @@ async function fadeOutAndRemoveThinkingHint(el, runId) {
  */
 function measureParagraphVisualLines(containerEl, fullText, { lockBubbleWidth = false } = {}) {
   const rawParagraphs = String(fullText || '')
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/\r\n?/g, '\n')
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean);
