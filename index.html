@@ -119,23 +119,60 @@
           </div>
         </div>
 
-        <!-- 下半部 B：階段 7 (完整結果解析) 索拉雅沉思過場＋逐段自動捲動解析＋延伸追問＋底部雙按鈕 -->
-        <div id="reading-panel" class="sanctuary-card reading-card hidden">
-          <div class="sanctuary-card-header">
-            <div class="persona-badge">
-              <span class="persona-dot" id="reading-status-dot"></span>
-              <span class="persona-name">索拉雅</span>
+      </div>
+    </section>
+
+    <!-- 階段 7 (完整結果解析)：索拉雅沉浸式條漫劇場（全黑下移思考 ➔ 變亮睜眼 ➔ 上滑逐格淡入 ＋ 底部延伸追問長出新格） -->
+    <section id="webtoon-reading-theater" class="webtoon-reading-theater scroll-locked hidden" aria-label="索拉雅條漫解牌">
+      <div class="webtoon-column">
+        <!-- 序幕英雄區（100dvh）：整個 848:1264 四層舞台一起下移在底部閉眼思考 ➔ 變亮睜眼 ➔ 首句開場淡入 -->
+        <div id="webtoon-awakening-stage" class="webtoon-awakening-stage">
+          <div class="webtoon-opening-top">
+            <div class="webtoon-question-plaque">
+              <div class="webtoon-plaque-eyebrow">
+                <span id="reading-spread-name">✦ 牌陣解讀</span>
+                <span class="webtoon-soraya-tag">索拉雅解牌</span>
+              </div>
+              <div id="webtoon-question-text" class="webtoon-question-text"></div>
             </div>
-            <span id="reading-spread-name" class="reading-spread-pill"></span>
+            <div id="webtoon-opening-bubble" class="webtoon-opening-bubble"></div>
           </div>
 
-          <!-- 解牌捲動區：先顯示思考台詞，結果回傳後逐段往下出現並自動捲動（觸碰即停止自動捲動） -->
-          <div id="reading-scroll" class="reading-scroll">
-            <div id="reading-content"></div>
+          <div id="webtoon-thinking-whisper" class="webtoon-thinking-whisper">
+            ✦ 索拉雅正低眉感應牌陣訊息……
           </div>
 
-          <!-- 解牌結束後開放針對同一組牌陣追問最多 2 次 -->
-          <div id="reading-followup-wrap" class="reading-followup-wrap hidden">
+          <!-- 四層景深鎖定同一 848:1264 舞台整體下移（背景＋身體＋前景桌面＋前景雙手零穿模） -->
+          <div class="unified-soraya-scene">
+            <img class="scene-full-layer scene-bg-alcove" src="./assets/character/bg_alcove.webp" alt="" />
+            <div class="scene-candle-glow"></div>
+            <div class="scene-char-slot">
+              <img class="scene-char-img soraya-eyes-closed" src="./assets/character/soraya_body_close.webp" alt="索拉雅閉眼思考" />
+              <img class="scene-char-img soraya-eyes-open" src="./assets/character/soraya_body_open.webp" alt="索拉雅睜開雙眼" />
+            </div>
+            <img class="scene-full-layer scene-table-fg" src="./assets/character/table_foreground.webp" alt="" />
+            <div class="scene-char-slot scene-arms-front">
+              <img class="scene-char-img" src="./assets/character/soraya_arms_front.webp" alt="" />
+            </div>
+          </div>
+
+          <div class="webtoon-stage-bottom-fade"></div>
+
+          <div id="webtoon-swipe-cue" class="webtoon-swipe-cue">
+            <span class="webtoon-swipe-pill">↑ 往上滑動・一格一格聽索拉雅解說</span>
+          </div>
+        </div>
+
+        <!-- 主解說條漫分鏡串（隨往上滑逐格顯現） -->
+        <div id="webtoon-strip" class="webtoon-strip"></div>
+
+        <!-- 延伸追問動態長出的新條漫分鏡串 -->
+        <div id="webtoon-followup-stream" class="webtoon-followup-stream"></div>
+
+        <!-- 條漫底部互動區：繼續追問（長出新條漫格）＋ 複製文字 ／ 詳細結果 ／ 再占一次 -->
+        <footer id="webtoon-bottom-dock" class="webtoon-bottom-dock hidden">
+          <div id="reading-followup-wrap" class="webtoon-followup-box">
+            <div class="webtoon-followup-label">✦ 針對這組牌繼續追問索拉雅</div>
             <form id="reading-followup-form" class="chat-input-bar reading-followup-form" autocomplete="off">
               <input
                 id="reading-followup-input"
@@ -151,16 +188,18 @@
             </div>
           </div>
 
-          <!-- 講完後於對話框下方浮現兩個按鈕：詳細結果 / 再占一次 -->
-          <div id="reading-footer" class="reading-footer hidden">
-            <button id="btn-detail-result" type="button" class="glass-btn secondary-btn reading-action-btn">
-              詳細結果
+          <div id="reading-footer" class="webtoon-footer-actions">
+            <button id="btn-copy-webtoon-reading" type="button" class="glass-btn secondary-btn reading-action-btn">
+              複製文字
             </button>
-            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn reading-action-btn">
+            <button id="btn-detail-result" type="button" class="glass-btn secondary-btn reading-action-btn">
+              牌陣明細
+            </button>
+            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn reading-action-btn webtoon-restart-btn">
               ✦ 再占一次
             </button>
           </div>
-        </div>
+        </footer>
       </div>
     </section>
 

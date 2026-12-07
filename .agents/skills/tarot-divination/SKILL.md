@@ -38,15 +38,17 @@ description: >-
 - 問題明確後回傳 `status: "ready"`，同時保留 `knownContext`（問卜者親口提到的真實背景摘要）與完整的具體疑問句 `userConcerns`，並從 10 大牌陣選出最契合牌陣產出 `drawBrief`。
 - 定題後若問卜者點擊「補充背景」（`forceReady: true`），系統會將新補充的資訊完整併入 `knownContext`、`coreQuestion` 與 `userConcerns` 後維持 `status: "ready"`，讓問卜者確認無誤再進入洗牌。
 
-### 2. 階段六 ➔ 七：牌面要素與牌陣結構解牌（`/api/read` ➔ `ReadingResponsePayload`）與延伸追問（`/api/followup`）
-- 固定由付費旗艦模型 **`gemini-4-neon`** 執行主解牌，完成後自動存入本機占卜紀錄簿（`localStorage`，最多保留最近 20 筆）。
-- 解牌結束後開放針對桌上同一組已抽牌陣追問最多 **2 次**（`/api/followup`，同樣鎖定 `gemini-4-neon`），緊扣原牌陣要素含義、已知對話背景與主解牌結論直白作答，並同步更新本機紀錄與「複製文字」內容。
-- 主解牌回傳以下清晰結構與逐張牌解說：
+### 2. 階段六 ➔ 七：牌面要素與 14 格條漫動態分鏡解牌（`/api/read` ➔ `ReadingResponsePayload`）與延伸追問（`/api/followup`）
+- 固定由付費旗艦模型 **`gemini-4-neon`** 執行主解牌，進入解牌時畫面轉全黑、四層場景整體下移由索拉雅在底部閉眼思考，解牌就緒後變亮睜眼，隨問卜者往上滑逐格浮現 14 格分鏡圖庫對應的條漫畫面；完成後自動存入本機占卜紀錄簿（`localStorage`，最多保留最近 20 筆）。
+- 滑至條漫底部開放針對桌上同一組已抽牌陣追問最多 **2 次**（`/api/followup`，同樣鎖定 `gemini-4-neon` 並回傳 `{ reply, mood }`），索拉雅的新回答會在下方直接長出新的條漫格，並同步更新本機紀錄與「複製文字」內容。
+- 主解牌回傳以下清晰結構、條漫情緒鏡位（`panelMoods`）與逐張牌解說：
 
 ```json
 {
+  "openingLine": "【睜眼開場短句】索拉雅在底部睜開雙眼時說的第一句溫和開場白（14～30 字）。",
   "directAnswer": "【核心解答】開門見山用 2～3 句白話直接回答核心問題，並一句話點出現在該進、該緩還是該守住界線。",
   "spreadMessage": "【牌陣揭露的現況脈絡】分為 2 段短白話（以 \\n\\n 分段），不逐張報牌名流水帳，第一段直白對比雙方／當下真實心態，第二段直接點破核心矛盾與現實紅線。",
+  "transitionWhisper": "【條漫過場輕語】現況與關鍵卡點之間的簡短停頓轉折話（10～22 字）。",
   "futureDirection": "【接下來的發展走向】1～2 段短白話，直白說明若維持現狀會出現什麼具體結果，以及順著指引該往哪個明確方向走。",
   "actionSteps": [
     {
@@ -60,6 +62,13 @@ description: >-
       "answer": "1～2 句白話直接給出明確答案，不寫空泛官腔詞。"
     }
   ],
+  "panelMoods": {
+    "directAnswerMood": "firm_closeup",
+    "situationMood": "look_cards_solemn",
+    "tensionMood": "hesitant_side",
+    "futureMood": "insight_spark",
+    "adviceMood": "lean_whisper"
+  },
   "cardReadings": [
     {
       "slotIndex": 0,

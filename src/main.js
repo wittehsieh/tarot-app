@@ -22,12 +22,16 @@ import {
   sorayaConsult,
   sorayaReadSpread,
   sorayaFollowUpReading,
-  getSorayaContemplationLine,
   getCardInSpreadMeaningZh,
   buildDailyGuidanceDrawBrief,
   buildQuickSpreadDrawBrief,
   isTarotDebugMode
 } from './sorayaEngine.js';
+import {
+  ALL_WEBTOON_IMAGE_URLS,
+  composeWebtoonStripData,
+  composeFollowUpWebtoonPanels
+} from './webtoonDirector.js';
 import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
 import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
@@ -555,17 +559,23 @@ function syncMeditationCanvasSize() {
 syncMeditationCanvasSize();
 window.addEventListener('resize', syncMeditationCanvasSize);
 
-const readingPanel = document.getElementById('reading-panel');
-const readingStatusDot = document.getElementById('reading-status-dot');
+const webtoonTheaterEl = document.getElementById('webtoon-reading-theater');
+const webtoonAwakeningStageEl = document.getElementById('webtoon-awakening-stage');
 const readingSpreadNameEl = document.getElementById('reading-spread-name');
-const readingScrollEl = document.getElementById('reading-scroll');
-const readingContentEl = document.getElementById('reading-content');
+const webtoonQuestionTextEl = document.getElementById('webtoon-question-text');
+const webtoonOpeningBubbleEl = document.getElementById('webtoon-opening-bubble');
+const webtoonThinkingWhisperEl = document.getElementById('webtoon-thinking-whisper');
+const webtoonSwipeCueEl = document.getElementById('webtoon-swipe-cue');
+const webtoonStripEl = document.getElementById('webtoon-strip');
+const webtoonFollowupStreamEl = document.getElementById('webtoon-followup-stream');
+const webtoonBottomDockEl = document.getElementById('webtoon-bottom-dock');
 const readingFollowupWrapEl = document.getElementById('reading-followup-wrap');
 const readingFollowupFormEl = document.getElementById('reading-followup-form');
 const readingFollowupInputEl = document.getElementById('reading-followup-input');
 const readingFollowupSendBtn = document.getElementById('reading-followup-send');
 const readingFollowupDoneEl = document.getElementById('reading-followup-done');
 const readingFooterEl = document.getElementById('reading-footer');
+const btnCopyWebtoonReading = document.getElementById('btn-copy-webtoon-reading');
 const btnDetailResult = document.getElementById('btn-detail-result');
 const btnNewConsultation = document.getElementById('btn-new-consultation');
 
@@ -716,10 +726,22 @@ function clearPrefetchedReading() {
   prefetchedReadingRunId = -1;
 }
 
+let webtoonImagesPreloaded = false;
+function preloadWebtoonImagesOnce() {
+  if (webtoonImagesPreloaded) return;
+  webtoonImagesPreloaded = true;
+  for (const url of ALL_WEBTOON_IMAGE_URLS) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  }
+}
+
 /**
- * 抽齊最後一張並進入翻牌展示時即在背景預先呼叫解牌 API，大幅縮短階段 7 等待時間
+ * 抽齊最後一張並進入翻牌展示時即在背景預先呼叫解牌 API 與預載條漫分鏡圖，大幅縮短階段 7 等待時間
  */
 function startPrefetchReadingForCurrentRun() {
+  preloadWebtoonImagesOnce();
   if (!currentSpread || !theater.drawnItems || theater.drawnItems.length === 0) {
     return null;
   }
@@ -741,14 +763,16 @@ function startPrefetchReadingForCurrentRun() {
   return promise;
 }
 
-// 若玩家在解牌串流過程中主動碰觸或滾動對話框，立即停止自動捲動，尊重玩家閱讀節奏
-function markUserTouchedReadingBox() {
-  userTouchedReadingBox = true;
-}
-if (readingPanel) {
-  readingPanel.addEventListener('pointerdown', markUserTouchedReadingBox, { passive: true });
-  readingPanel.addEventListener('touchstart', markUserTouchedReadingBox, { passive: true });
-  readingPanel.addEventListener('wheel', markUserTouchedReadingBox, { passive: true });
+if (webtoonTheaterEl) {
+  webtoonTheaterEl.addEventListener(
+    'scroll',
+    () => {
+      if (webtoonSwipeCueEl) {
+        webtoonSwipeCueEl.classList.toggle('scrolled-away', webtoonTheaterEl.scrollTop > 36);
+      }
+    },
+    { passive: true }
+  );
 }
 
 function waitActiveRun(runId, ms) {
@@ -763,9 +787,6 @@ function resetBlackCurtain() {
   document.body.classList.remove('stage7-black-seed');
   if (stageBlackCurtainEl) {
     stageBlackCurtainEl.classList.remove('active', 'instant-release');
-  }
-  if (readingPanel) {
-    readingPanel.classList.remove('from-black-hidden');
   }
 }
 
@@ -1431,9 +1452,8 @@ function enterStage2Clarify({ playGreeting = true, keepLoadingStage = false } = 
 
   vignetteEl.classList.remove('active');
   consultPanel.classList.remove('hidden');
-  readingPanel.classList.add('hidden');
+  resetWebtoonTheater();
   if (readingFollowupWrapEl) readingFollowupWrapEl.classList.add('hidden');
-  if (readingFooterEl) readingFooterEl.classList.add('hidden');
   consultForm.classList.remove('hidden');
   consultReadyBar.classList.add('hidden');
   consultInput.value = '';
@@ -2254,95 +2274,198 @@ if (btnCloseDetailBook) {
   });
 }
 
-/**
- * 一段一段、逐行由左而右柔和 Fade In 輸出 AI 解牌結果：
- * - 每段（含區塊內子段落與各大段落之間）結束後皆停頓 0.5 秒再繼續下一段
- * - 過程中自動往下捲動視窗（若玩家主動碰觸對話框則立即停止自動捲動）
- * - 全部講完後顯示下方「詳細結果 / 再占一次」雙按鈕
- */
-let readingStreamSeq = 0;
+let webtoonCopyFeedbackTimer = null;
+if (btnCopyWebtoonReading) {
+  btnCopyWebtoonReading.addEventListener('click', async () => {
+    const prevRecord = viewingHistoryRecord;
+    viewingHistoryRecord = null;
+    const plainText = buildDetailBookPlainText();
+    viewingHistoryRecord = prevRecord;
+    if (!plainText) return;
+    const copied = await copyTextToClipboard(plainText);
+    if (copied) {
+      btnCopyWebtoonReading.textContent = '✓ 已複製';
+      btnCopyWebtoonReading.classList.add('copied');
+      if (webtoonCopyFeedbackTimer) clearTimeout(webtoonCopyFeedbackTimer);
+      webtoonCopyFeedbackTimer = setTimeout(() => {
+        if (btnCopyWebtoonReading) {
+          btnCopyWebtoonReading.textContent = '複製文字';
+          btnCopyWebtoonReading.classList.remove('copied');
+        }
+        webtoonCopyFeedbackTimer = null;
+      }, 1800);
+    }
+  });
+}
 
-async function startReadingStreamInto(containerEl, sections, runId) {
-  const myStreamSeq = ++readingStreamSeq;
+let webtoonPanelObserver = null;
+let lastWebtoonMood = 'closing_peace';
 
-  if (!sections || sections.length === 0) {
-    isReadingStreamComplete = true;
-    if (readingFooterEl) readingFooterEl.classList.remove('hidden');
+function disconnectWebtoonObserver() {
+  if (webtoonPanelObserver) {
+    webtoonPanelObserver.disconnect();
+    webtoonPanelObserver = null;
+  }
+}
+
+function ensureWebtoonObserver() {
+  disconnectWebtoonObserver();
+  if (typeof IntersectionObserver === 'undefined' || !webtoonTheaterEl) {
+    document.querySelectorAll('.toon-panel').forEach((el) => el.classList.add('revealed'));
     return;
   }
-
-  function autoScrollReadingIfUntouched() {
-    if (!userTouchedReadingBox && readingScrollEl) {
-      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
+  webtoonPanelObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          webtoonPanelObserver?.unobserve(entry.target);
+        }
+      }
+    },
+    {
+      root: webtoonTheaterEl,
+      threshold: 0.14,
+      rootMargin: '0px 0px -6% 0px'
     }
-  }
-
-  const isStillActive = () =>
-    myStreamSeq === readingStreamSeq &&
-    flow.isActiveRun(runId) &&
-    flow.stage === FLOW_STAGES.FULL_READING;
-
-  for (let secIdx = 0; secIdx < sections.length; secIdx++) {
-    if (!isStillActive()) return;
-
-    const sec = sections[secIdx];
-    const secEl = document.createElement('div');
-    secEl.className = 'reading-section';
-
-    const h3 = document.createElement('h3');
-    const p = document.createElement('p');
-    secEl.appendChild(h3);
-    secEl.appendChild(p);
-    containerEl.appendChild(secEl);
-    autoScrollReadingIfUntouched();
-
-    // 1) 段落小標題由左而右柔和顯影
-    const titleOk = await revealParagraphsLineByLine(h3, sec.title, {
-      lockBubbleWidth: false,
-      baseLineMs: 300,
-      msPerChar: 16,
-      minLineMs: 380,
-      maxLineMs: 560,
-      overlapRatio: 1.0,
-      paraPauseMs: 0,
-      shouldContinue: isStillActive,
-      onLineReveal: autoScrollReadingIfUntouched
-    });
-    if (!titleOk || !isStillActive()) return;
-
-    // 2) 段落內文逐行由左而右柔和 Fade In（內部若有雙換行子段落，每段結束亦停頓 0.5 秒）
-    const bodyOk = await revealParagraphsLineByLine(p, sec.body, {
-      lockBubbleWidth: false,
-      baseLineMs: 210,
-      msPerChar: 17,
-      minLineMs: 400,
-      maxLineMs: 720,
-      overlapRatio: 0.84,
-      paraPauseMs: 500,
-      shouldContinue: isStillActive,
-      onLineReveal: autoScrollReadingIfUntouched
-    });
-    if (!bodyOk || !isStillActive()) return;
-
-    // 3) 每段結束後，停頓 0.5 秒 (500ms) 再繼續下一段
-    if (secIdx < sections.length - 1) {
-      const pauseOk = await waitActiveRun(runId, 500);
-      if (!pauseOk || !isStillActive()) return;
-    }
-  }
-
-  isReadingStreamComplete = true;
-  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-  setSorayaUiState('IDLE', false);
-
-  // 最後講完後，於對話框下方浮現「針對這組牌追問」輸入列與「詳細結果 / 再占一次」雙按鈕
-  syncFollowUpUi();
-  if (readingFooterEl) {
-    readingFooterEl.classList.remove('hidden');
-  }
-  requestAnimationFrame(() => {
-    autoScrollReadingIfUntouched();
+  );
+  webtoonTheaterEl.querySelectorAll('.toon-panel:not(.revealed)').forEach((el) => {
+    webtoonPanelObserver.observe(el);
   });
+}
+
+function resetWebtoonTheater() {
+  disconnectWebtoonObserver();
+  lastWebtoonMood = 'closing_peace';
+  if (webtoonTheaterEl) {
+    webtoonTheaterEl.classList.add('hidden', 'scroll-locked');
+    webtoonTheaterEl.scrollTop = 0;
+  }
+  if (webtoonAwakeningStageEl) {
+    webtoonAwakeningStageEl.classList.remove('phase-thinking', 'phase-awake', 'phase-ready');
+  }
+  if (webtoonSwipeCueEl) {
+    webtoonSwipeCueEl.classList.remove('scrolled-away');
+  }
+  if (webtoonStripEl) {
+    webtoonStripEl.classList.remove('strip-ready');
+    webtoonStripEl.innerHTML = '';
+  }
+  if (webtoonFollowupStreamEl) {
+    webtoonFollowupStreamEl.innerHTML = '';
+  }
+  if (webtoonBottomDockEl) {
+    webtoonBottomDockEl.classList.add('hidden');
+  }
+  if (btnCopyWebtoonReading) {
+    btnCopyWebtoonReading.textContent = '複製文字';
+    btnCopyWebtoonReading.classList.remove('copied');
+  }
+}
+
+function createWebtoonPanelArticle(panel) {
+  const article = document.createElement('article');
+  article.className = 'toon-panel';
+
+  const userQuestionHeader = panel.followUpQuestion
+    ? `<div class="followup-user-plaque">
+        <div class="followup-user-eyebrow">✦ 你的延伸追問 ${panel.followUpIndex || ''}</div>
+        <div>「${escapeHtml(panel.followUpQuestion)}」</div>
+      </div>`
+    : '';
+
+  const bubblesHtml =
+    Array.isArray(panel.bubbles) && panel.bubbles.length > 0
+      ? `<div class="speech-group">
+          ${panel.bubbles
+            .map(
+              (b) =>
+                `<div class="speech-bubble ${b.align || ''} ${b.style || ''}">${escapeHtml(b.text)}</div>`
+            )
+            .join('')}
+        </div>`
+      : '';
+
+  const cardsHtml =
+    Array.isArray(panel.cards) && panel.cards.length > 0
+      ? `<div class="embedded-cards-row">
+          ${panel.cards
+            .map((c) => {
+              const orientCls = c.isCrossed ? 'crossed' : c.isReversed ? 'reversed' : '';
+              return `
+                <div class="mini-card-chip" title="點擊查看完整牌陣明細">
+                  <img class="mini-card-thumb ${orientCls}" src="${c.imageUrl}" alt="${escapeHtml(c.cardName)}" />
+                  <div class="mini-card-meta">
+                    <span class="mini-card-slot">【${escapeHtml(c.slotLabel)}】</span>
+                    <span class="mini-card-name">${escapeHtml(c.cardName)}</span>
+                    ${c.keyPoint ? `<span class="mini-card-key">${escapeHtml(c.keyPoint)}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>`
+      : '';
+
+  const concernsHtml =
+    Array.isArray(panel.concerns) && panel.concerns.length > 0
+      ? `<div class="webtoon-concern-box">
+          <div class="action-scroll-title">✦ 重點疑問解答</div>
+          ${panel.concerns
+            .map(
+              (cr) => `
+                <div class="concern-qa-item">
+                  <div class="concern-qa-q">・${escapeHtml(cr.concern)}</div>
+                  <div>${escapeHtml(cr.answer)}</div>
+                </div>
+              `
+            )
+            .join('')}
+        </div>`
+      : '';
+
+  const actionsHtml =
+    Array.isArray(panel.actions) && panel.actions.length > 0
+      ? `<div class="action-scroll-box">
+          <div class="action-scroll-title">✦ 給你的具體建議</div>
+          ${panel.actions
+            .map(
+              (a, idx) => `
+                <div class="action-item">
+                  <div class="action-item-head">${idx + 1}. ${escapeHtml(a.title)}</div>
+                  <div>${escapeHtml(a.detail)}</div>
+                </div>
+              `
+            )
+            .join('')}
+        </div>`
+      : '';
+
+  article.innerHTML = `
+    ${userQuestionHeader}
+    <div class="panel-art-frame ${panel.frameClass || 'frame-standard'}">
+      <span class="panel-section-tag">${escapeHtml(panel.sectionTag || '索拉雅解牌')}</span>
+      <img
+        class="panel-art-img"
+        src="${panel.img}"
+        style="object-position: ${panel.imgPos || 'center'};"
+        alt="${escapeHtml(panel.sectionTag || '索拉雅')}"
+        loading="eager"
+      />
+    </div>
+    ${bubblesHtml}
+    ${concernsHtml}
+    ${cardsHtml}
+    ${actionsHtml}
+  `;
+
+  article.querySelectorAll('.mini-card-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      openDetailBookModal();
+    });
+  });
+
+  return article;
 }
 
 function syncFollowUpUi() {
@@ -2384,36 +2507,24 @@ if (readingFollowupFormEl) {
     if (!qText) return;
 
     const runId = flow.runId;
+    const nextIdx = currentFollowUps.length + 1;
     isFollowUpBusy = true;
     readingFollowupInputEl.value = '';
     readingFollowupInputEl.blur();
     syncFollowUpUi();
 
-    let threadEl = readingContentEl.querySelector('.reading-followup-thread');
-    if (!threadEl) {
-      threadEl = document.createElement('div');
-      threadEl.className = 'reading-followup-thread';
-      readingContentEl.appendChild(threadEl);
+    const pendingEl = document.createElement('div');
+    pendingEl.className = 'webtoon-followup-pending';
+    pendingEl.textContent = `✦ 索拉雅正對照牌陣思索你的追問……`;
+    if (webtoonFollowupStreamEl) {
+      webtoonFollowupStreamEl.appendChild(pendingEl);
     }
-
-    const userBubble = document.createElement('div');
-    userBubble.className = 'chat-bubble user';
-    userBubble.textContent = qText;
-    threadEl.appendChild(userBubble);
-
-    userTouchedReadingBox = false;
-    const scrollReadingToBottom = () => {
-      if (!userTouchedReadingBox && readingScrollEl) {
-        readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
-      }
-    };
-    scrollReadingToBottom();
-
-    if (readingStatusDot) readingStatusDot.classList.add('thinking');
-    setSorayaUiState('THINKING', true);
-    const hintEl = showThinkingHint(threadEl, scrollReadingToBottom);
+    requestAnimationFrame(() => {
+      pendingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 
     let replyText = '';
+    let replyMood = null;
     try {
       const res = await sorayaFollowUpReading({
         question: qText,
@@ -2428,111 +2539,104 @@ if (readingFollowupFormEl) {
         }))
       });
       replyText = res?.reply || '';
+      replyMood = res?.mood || null;
     } catch (err) {
       console.error('Follow-up API failed:', err);
-      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「詳細結果」對照牌義喔。';
+      replyText = '剛才星光帳篷外的風聲稍微干擾了思緒，你可以再問我一次，或先點開「牌陣明細」對照牌義喔。';
+      replyMood = 'empathetic_sigh';
     }
 
+    if (pendingEl.parentNode) {
+      pendingEl.parentNode.removeChild(pendingEl);
+    }
     if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-      if (hintEl?.parentNode) hintEl.parentNode.removeChild(hintEl);
       return;
     }
 
-    const fadeOk = await fadeOutAndRemoveThinkingHint(hintEl, runId);
-    if (!fadeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
-
-    if (readingStatusDot) readingStatusDot.classList.remove('thinking');
-    setSorayaUiState('SPEAKING', false);
-
-    const ansBubble = document.createElement('div');
-    ansBubble.className = 'chat-bubble assistant';
-    threadEl.appendChild(ansBubble);
-    scrollReadingToBottom();
-
-    const revealed = await revealParagraphsLineByLine(ansBubble, replyText, {
-      lockBubbleWidth: false,
-      baseLineMs: 220,
-      msPerChar: 18,
-      minLineMs: 410,
-      maxLineMs: 760,
-      overlapRatio: 0.84,
-      paraPauseMs: 460,
-      shouldContinue: () => flow.isActiveRun(runId) && flow.stage === FLOW_STAGES.FULL_READING,
-      onLineReveal: scrollReadingToBottom
+    const newPanels = composeFollowUpWebtoonPanels({
+      question: qText,
+      answer: replyText,
+      mood: replyMood,
+      followUpIndex: nextIdx,
+      lastUsedMood: lastWebtoonMood,
+      drawnItems: theater.drawnItems
     });
 
-    if (!revealed || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+    let firstAddedArticle = null;
+    for (const p of newPanels) {
+      lastWebtoonMood = p.mood || lastWebtoonMood;
+      const art = createWebtoonPanelArticle(p);
+      if (!firstAddedArticle) firstAddedArticle = art;
+      if (webtoonFollowupStreamEl) {
+        webtoonFollowupStreamEl.appendChild(art);
+      }
+      if (webtoonPanelObserver) {
+        webtoonPanelObserver.observe(art);
+      } else {
+        art.classList.add('revealed');
+      }
+    }
 
-    currentFollowUps.push({ question: qText, answer: replyText });
+    currentFollowUps.push({ question: qText, answer: replyText, mood: replyMood });
     updateHistoryEntryFollowUps(activeHistoryEntryId, currentFollowUps);
 
     isFollowUpBusy = false;
-    setSorayaUiState('IDLE', false);
     syncFollowUpUi();
-    requestAnimationFrame(scrollReadingToBottom);
-  });
-}
 
-/**
- * 在索拉雅保持「閉眼沉思＋背景微暗」的狀態下，逐行由左而右柔和浮現她的思考過場話語
- */
-function typewriteReadingContemplationBubble(prefaceEl, fullText, runId) {
-  return revealParagraphsLineByLine(prefaceEl, fullText, {
-    lockBubbleWidth: false,
-    baseLineMs: 230,
-    msPerChar: 20,
-    minLineMs: 430,
-    maxLineMs: 800,
-    overlapRatio: 0.84,
-    paraPauseMs: 500,
-    shouldContinue: () => flow.isActiveRun(runId) && flow.stage === FLOW_STAGES.FULL_READING,
-    onLineReveal: () => {
-      if (!userTouchedReadingBox && readingScrollEl) {
-        readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
-      }
+    if (firstAddedArticle) {
+      requestAnimationFrame(() => {
+        firstAddedArticle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          firstAddedArticle.classList.add('revealed');
+        }, 140);
+      });
     }
   });
 }
 
 /**
- * 階段 7：完整結果解析（對話框嚴格位於畫面下半部，不顯示牌陣區塊，不遮擋上半部索拉雅）
- * 1) 從全黑揭開時：燭光先將閉著眼的索拉雅慢慢點亮，隨後背景僅浮現至微暗
- * 2) 下半部對話框先顯示索拉雅的思考台詞，維持閉眼微暗等待 2 秒（與 API 回應）
- * 3) 結果回來後：索拉雅睜開雙眼、背景恢復全亮，解析結果一段一段往下出現並自動捲動（觸碰即停捲）
- * 4) 講完後下方出現「詳細結果 / 再占一次」，點擊詳細結果開啟全畫面書頁詳解
+ * 階段 7：索拉雅沉浸式條漫解牌劇場
+ * 1) 轉為全黑後，整個四層 848:1264 舞台一起下移在底部閉眼思考（若背景 gemini-4-neon 仍在收尾即自然銜接等待）
+ * 2) 解牌完成後光線變亮、索拉雅睜開金眸，首句開場與題目匾額淡入
+ * 3) 解鎖往上滑動，使用者往上滑的過程中條漫分鏡依語意與字數長度一格一格淡入呈現
+ * 4) 底部可直接追問（往下長出新的條漫格）、一鍵複製文字、查看牌陣明細或再占一次
  */
 async function enterStage7FullReading() {
   const runId = flow.runId;
   forceCloseDetailBookModal();
-  userTouchedReadingBox = false;
+  preloadWebtoonImagesOnce();
   latestReadingSections = [];
   latestReadingResult = null;
   currentFollowUps = [];
   isFollowUpBusy = false;
   activeHistoryEntryId = null;
+  isReadingStreamComplete = false;
 
+  resetWebtoonTheater();
   flow.transitionTo(FLOW_STAGES.FULL_READING);
   document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
   consultPanel.classList.add('hidden');
-  if (readingFollowupWrapEl) readingFollowupWrapEl.classList.add('hidden');
-  if (readingFooterEl) readingFooterEl.classList.add('hidden');
-  readingPanel.classList.add('from-black-hidden');
-  readingPanel.classList.remove('hidden');
+  sorayaStage.setActive(false);
 
-  if (readingStatusDot) readingStatusDot.classList.add('thinking');
+  if (readingSpreadNameEl) {
+    readingSpreadNameEl.textContent = currentSpread ? `✦ ${currentSpread.name}` : '✦ 牌陣解讀';
+  }
+  if (webtoonQuestionTextEl) {
+    webtoonQuestionTextEl.textContent = activeQuestionText || '靜心聆聽牌陣此刻想告訴你的訊息';
+  }
+  if (webtoonThinkingWhisperEl) {
+    webtoonThinkingWhisperEl.textContent =
+      theater.drawnItems.length === 1
+        ? '✦ 索拉雅正低眉感應這張牌的訊息……'
+        : '✦ 索拉雅正低眉感應整組牌陣訊息……';
+  }
 
-  // 設定 WebGL 舞台從純黑 (charLit=0, bgLit=0) 起步，索拉雅雙眼輕閉，先點亮人再微亮背景至 0.30
-  sorayaStage.setActive(true);
-  sorayaStage.resize();
-  sorayaStage.beginSpotlightFromBlackContemplation();
-  sorayaStage.update(0.0001, performance.now());
+  if (webtoonTheaterEl) {
+    webtoonTheaterEl.classList.remove('hidden');
+    webtoonTheaterEl.scrollTop = 0;
+  }
 
-  readingSpreadNameEl.textContent = currentSpread ? currentSpread.name : '';
-  isReadingStreamComplete = false;
-  readingContentEl.innerHTML = '';
-  if (readingScrollEl) readingScrollEl.scrollTop = 0;
-
-  // 優先承接翻牌階段已在背景預先啟動的解牌請求，避免重複呼叫並大幅縮短等待時間
+  // 優先承接翻牌階段已在背景預先啟動的 gemini-4-neon 解牌請求
   const apiPromise =
     prefetchedReadingPromise && prefetchedReadingRunId === runId
       ? prefetchedReadingPromise
@@ -2545,60 +2649,29 @@ async function enterStage7FullReading() {
           chatHistory: chatHistory.slice()
         });
 
-  // 讓頂端門楣與下半部對話框隨人物燭光緩緩浮現
-  const seedOk = await waitActiveRun(runId, 340);
+  const seedOk = await waitActiveRun(runId, 160);
   if (!seedOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
   document.body.classList.remove('stage7-black-seed');
-  void readingPanel.offsetWidth;
-  readingPanel.classList.remove('from-black-hidden');
 
-  const revealOk = await waitActiveRun(runId, 520);
-  if (!revealOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
+  // Step 1：整個四層場景一起下移，索拉雅在畫面底部閉眼思考
+  if (webtoonAwakeningStageEl) {
+    webtoonAwakeningStageEl.classList.add('phase-thinking');
+  }
 
-  // 1) 對話框先顯示索拉雅「讓我思考一下」風格台詞（全程保持閉眼＋背景微暗）
-  const prefaceBubble = document.createElement('div');
-  prefaceBubble.className = 'chat-bubble assistant reading-preface-bubble';
-  readingContentEl.appendChild(prefaceBubble);
-
-  const contemplationLine = getSorayaContemplationLine(theater.drawnItems.length);
-  const typedOk = await typewriteReadingContemplationBubble(
-    prefaceBubble,
-    contemplationLine,
-    runId
-  );
-  if (!typedOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
-
-  // 在索拉雅沉思等待解牌結果時，於對話框下方浮現淡淡緩慢閃爍的「思考中…」
-  const readingThinkingHintEl = showThinkingHint(readingContentEl, () => {
-    if (!userTouchedReadingBox && readingScrollEl) {
-      readingScrollEl.scrollTop = readingScrollEl.scrollHeight;
-    }
-  });
-
-  // 維持閉眼微暗沉思至少滿 0.7 秒（若背景預取已完成即迅速銜接，尚未完成則持續顯示淡淡「思考中…」直到結果抵達）
   let readingRes = null;
   try {
-    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 700)]);
-    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-      if (readingThinkingHintEl?.parentNode) {
-        readingThinkingHintEl.parentNode.removeChild(readingThinkingHintEl);
-      }
-      return;
-    }
+    // 至少保留 1.75 秒沉靜閉眼感應儀式感；若 API 尚在運算則自然維持底部思考畫面直到完成
+    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 1750)]);
+    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
     readingRes = res;
   } catch (err) {
-    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-      if (readingThinkingHintEl?.parentNode) {
-        readingThinkingHintEl.parentNode.removeChild(readingThinkingHintEl);
-      }
-      return;
-    }
+    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
     console.error('Reading API failed:', err);
     readingRes = {
       sections: [
         {
           title: '✦ 連線稍有中斷',
-          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看「詳細結果」裡的單張牌義，或再占一次。'
+          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看下方「牌陣明細」裡的單張牌義，或再占一次。'
         }
       ]
     };
@@ -2610,19 +2683,53 @@ async function enterStage7FullReading() {
     activeHistoryEntryId = recordCompletedReadingToHistory();
   }
 
-  // 2) 結果回來後先柔和淡出「思考中…」，索拉雅睜開雙眼、背景恢復全亮，再逐段印出解析結果
-  const hintFadeOk = await fadeOutAndRemoveThinkingHint(readingThinkingHintEl, runId);
-  if (!hintFadeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
+  const isDailyDraw =
+    activeDrawBrief?.questionCategory === 'daily' && theater.drawnItems.length === 1;
+  const stripData = composeWebtoonStripData({
+    readingResult: latestReadingResult,
+    sections: latestReadingSections,
+    drawnItems: theater.drawnItems,
+    isDailyDraw
+  });
 
+  if (webtoonOpeningBubbleEl) {
+    webtoonOpeningBubbleEl.textContent = stripData.openingLine;
+  }
+
+  if (webtoonStripEl) {
+    webtoonStripEl.innerHTML = '';
+    for (const panel of stripData.panels) {
+      lastWebtoonMood = panel.mood || lastWebtoonMood;
+      webtoonStripEl.appendChild(createWebtoonPanelArticle(panel));
+    }
+  }
+
+  // Step 2：變亮，索拉雅緩緩睜開琥珀金雙眼
   document.body.classList.remove('soraya-contemplating');
-  sorayaStage.awakenToFullBrightness('SPEAKING');
-  if (readingStatusDot) readingStatusDot.classList.remove('thinking');
+  if (webtoonAwakeningStageEl) {
+    webtoonAwakeningStageEl.classList.remove('phase-thinking');
+    webtoonAwakeningStageEl.classList.add('phase-awake');
+  }
 
-  const sectionsFlowEl = document.createElement('div');
-  sectionsFlowEl.className = 'reading-sections-flow';
-  readingContentEl.appendChild(sectionsFlowEl);
+  const awakeOk = await waitActiveRun(runId, 720);
+  if (!awakeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
 
-  startReadingStreamInto(sectionsFlowEl, latestReadingSections, runId);
+  // Step 3：條漫開場與往上滑提示 Fade-in，解鎖原生滑動，使用者往上滑逐格浮現！
+  isReadingStreamComplete = true;
+  syncFollowUpUi();
+  if (webtoonBottomDockEl) {
+    webtoonBottomDockEl.classList.remove('hidden');
+  }
+  if (webtoonAwakeningStageEl) {
+    webtoonAwakeningStageEl.classList.add('phase-ready');
+  }
+  if (webtoonStripEl) {
+    webtoonStripEl.classList.add('strip-ready');
+  }
+  if (webtoonTheaterEl) {
+    webtoonTheaterEl.classList.remove('scroll-locked');
+  }
+  ensureWebtoonObserver();
 }
 
 /**
@@ -2795,8 +2902,7 @@ function enterStage3Meditate(spread, briefOrQuestion = '') {
   forceCloseDetailBookModal();
 
   consultPanel.classList.add('hidden');
-  readingPanel.classList.add('hidden');
-  if (readingFooterEl) readingFooterEl.classList.add('hidden');
+  resetWebtoonTheater();
   sorayaStage.setActive(false);
 
   currentSpread = spread || pickRandomSpread();

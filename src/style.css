@@ -2458,3 +2458,810 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
     padding: 12px 20px;
   }
 }
+
+
+/* ==================== 階段 7：索拉雅沉浸式條漫解牌劇場 ==================== */
+.webtoon-reading-theater {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 95;
+  background-color: #020205;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+
+.webtoon-reading-theater.scroll-locked {
+  overflow-y: hidden !important;
+  touch-action: none !important;
+}
+
+.webtoon-reading-theater.hidden {
+  display: none !important;
+}
+
+.webtoon-column {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  min-height: 100%;
+  margin: 0 auto;
+  background-color: #06070e;
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.96);
+}
+
+/* 序幕英雄區（100dvh）：全黑 ➔ 四層場景整體下移於底部閉眼思考 ➔ 變亮睜眼 ➔ 首句開場淡入 */
+.webtoon-awakening-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 580px;
+  max-height: 960px;
+  overflow: hidden;
+  background-color: #020205;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 四層 2.5D 舞台（848:1264）綁定為單一整體一起往下移，確保背景、身體、桌面、雙手 100% 鎖定零穿模 */
+.unified-soraya-scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 848 / 1264;
+  transform: translate(-50%, 41%);
+  opacity: 0;
+  transition:
+    opacity 1.15s ease,
+    transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.webtoon-awakening-stage.phase-thinking .unified-soraya-scene {
+  opacity: 1;
+  transform: translate(-50%, 39%);
+}
+
+.webtoon-awakening-stage.phase-awake .unified-soraya-scene,
+.webtoon-awakening-stage.phase-ready .unified-soraya-scene {
+  opacity: 1;
+  transform: translate(-50%, 36%);
+}
+
+.scene-full-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+}
+
+.scene-bg-alcove {
+  z-index: 1;
+  opacity: 0;
+  filter: brightness(0.42) saturate(0.85);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.55) 11%,
+    #000 24%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.55) 11%,
+    #000 24%,
+    #000 100%
+  );
+  transition: opacity 1.4s ease, filter 1.4s ease;
+}
+
+.webtoon-awakening-stage.phase-thinking .scene-bg-alcove {
+  opacity: 0.32;
+  filter: brightness(0.48) saturate(0.88);
+}
+
+.webtoon-awakening-stage.phase-awake .scene-bg-alcove,
+.webtoon-awakening-stage.phase-ready .scene-bg-alcove {
+  opacity: 0.94;
+  filter: brightness(0.98) saturate(1.02);
+}
+
+.scene-candle-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 86%;
+  height: 42%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(246, 178, 78, 0.34) 0%,
+    rgba(188, 112, 34, 0.12) 46%,
+    rgba(2, 2, 5, 0) 75%
+  );
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.webtoon-awakening-stage.phase-thinking .scene-candle-glow {
+  opacity: 0.55;
+  animation: webtoonGlowPulse 3.2s ease-in-out infinite;
+}
+
+.webtoon-awakening-stage.phase-awake .scene-candle-glow,
+.webtoon-awakening-stage.phase-ready .scene-candle-glow {
+  opacity: 1;
+}
+
+@keyframes webtoonGlowPulse {
+  0%,
+  100% {
+    opacity: 0.44;
+    transform: translate(-50%, -50%) scale(0.97);
+  }
+  50% {
+    opacity: 0.66;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+
+.scene-char-slot {
+  position: absolute;
+  left: 14.8585%;
+  top: 11.7089%;
+  width: 70.283%;
+  height: 47.1519%;
+  z-index: 3;
+  transform-origin: 50% 88%;
+  filter: brightness(0.52) saturate(0.88);
+  transition: filter 1.25s ease;
+  pointer-events: none;
+}
+
+.webtoon-awakening-stage.phase-thinking .scene-char-slot {
+  filter: brightness(0.58) saturate(0.9);
+  animation: webtoonCharBreath 3.8s ease-in-out infinite;
+}
+
+.webtoon-awakening-stage.phase-awake .scene-char-slot,
+.webtoon-awakening-stage.phase-ready .scene-char-slot {
+  filter: brightness(1.02) saturate(1.02);
+}
+
+@keyframes webtoonCharBreath {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.008);
+  }
+}
+
+.scene-char-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  transition: opacity 0.65s ease;
+}
+
+.scene-table-fg {
+  z-index: 4;
+  filter: brightness(0.46) saturate(0.88);
+  transition: filter 1.25s ease;
+}
+
+.webtoon-awakening-stage.phase-thinking .scene-table-fg {
+  filter: brightness(0.54) saturate(0.92);
+}
+
+.webtoon-awakening-stage.phase-awake .scene-table-fg,
+.webtoon-awakening-stage.phase-ready .scene-table-fg {
+  filter: brightness(1) saturate(1.02);
+}
+
+.scene-arms-front {
+  z-index: 5;
+}
+
+.soraya-eyes-open {
+  opacity: 0;
+}
+
+.webtoon-awakening-stage.phase-awake .soraya-eyes-open,
+.webtoon-awakening-stage.phase-ready .soraya-eyes-open {
+  opacity: 1;
+}
+
+.webtoon-awakening-stage.phase-awake .soraya-eyes-closed,
+.webtoon-awakening-stage.phase-ready .soraya-eyes-closed {
+  opacity: 0;
+}
+
+.webtoon-stage-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 7, 14, 0) 0%,
+    rgba(6, 7, 14, 0.84) 74%,
+    #06070e 100%
+  );
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* 閉眼思考期間微光提示 */
+.webtoon-thinking-whisper {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  transform: translate(-50%, 6px);
+  z-index: 8;
+  text-align: center;
+  color: rgba(236, 206, 152, 0.86);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.webtoon-awakening-stage.phase-thinking .webtoon-thinking-whisper {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  animation: whisperPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes whisperPulse {
+  0%,
+  100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+/* 睜眼後淡入的題目匾額與第一句開場對話 */
+.webtoon-opening-top {
+  position: relative;
+  z-index: 10;
+  padding: max(22px, calc(env(safe-area-inset-top) + 16px)) 18px 0;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.85s ease 0.12s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.webtoon-awakening-stage.phase-ready .webtoon-opening-top {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.webtoon-question-plaque {
+  background: linear-gradient(180deg, rgba(16, 18, 30, 0.9), rgba(10, 11, 19, 0.94));
+  border: 1px solid rgba(227, 190, 120, 0.36);
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+.webtoon-plaque-eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: #e3be78;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.webtoon-soraya-tag {
+  font-size: 11px;
+  color: rgba(238, 216, 174, 0.72);
+  letter-spacing: 0.1em;
+}
+
+.webtoon-question-text {
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #faefd9;
+}
+
+.webtoon-opening-bubble {
+  margin-top: 13px;
+  margin-left: 4px;
+  margin-right: 16px;
+  padding: 13px 16px;
+  background: rgba(14, 15, 25, 0.92);
+  border: 1px solid rgba(227, 190, 120, 0.48);
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.76);
+  font-size: 15px;
+  line-height: 1.68;
+  color: #f6ecd9;
+  position: relative;
+}
+
+.webtoon-opening-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 34px;
+  width: 15px;
+  height: 15px;
+  background: rgba(14, 15, 25, 0.92);
+  border-right: 1px solid rgba(227, 190, 120, 0.48);
+  border-bottom: 1px solid rgba(227, 190, 120, 0.48);
+  transform: rotate(45deg);
+}
+
+/* 往上滑動引導膠囊 */
+.webtoon-swipe-cue {
+  position: relative;
+  z-index: 12;
+  padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+  pointer-events: none;
+}
+
+.webtoon-awakening-stage.phase-ready .webtoon-swipe-cue {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.webtoon-swipe-cue.scrolled-away {
+  opacity: 0 !important;
+  transition: opacity 0.35s ease !important;
+}
+
+.webtoon-swipe-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 17px;
+  border-radius: 999px;
+  background: rgba(9, 10, 18, 0.86);
+  border: 1px solid rgba(227, 190, 120, 0.46);
+  color: #f0d399;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.75);
+  animation: webtoonSwipeFloat 2.1s ease-in-out infinite;
+}
+
+@keyframes webtoonSwipeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 條漫縱向分鏡流（隨往上滑逐格浮現） */
+.webtoon-strip,
+.webtoon-followup-stream {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.webtoon-strip {
+  padding: 18px 0 36px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.webtoon-strip.strip-ready {
+  opacity: 1;
+}
+
+.webtoon-followup-stream {
+  padding: 0 0 28px;
+}
+
+.webtoon-followup-stream:empty {
+  display: none;
+}
+
+.toon-panel {
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(40px) scale(0.985);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toon-panel.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.panel-art-frame {
+  position: relative;
+  width: calc(100% - 24px);
+  margin: 0 auto;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(227, 190, 120, 0.34);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.84);
+  background: #080912;
+}
+
+.panel-art-frame.frame-cinematic {
+  aspect-ratio: 16 / 10;
+}
+
+.panel-art-frame.frame-standard {
+  aspect-ratio: 4 / 3;
+}
+
+.panel-art-frame.frame-whisper-strip {
+  aspect-ratio: 21 / 9;
+  border-color: rgba(227, 190, 120, 0.22);
+}
+
+.panel-art-frame.frame-wide-closing {
+  aspect-ratio: 16 / 9;
+}
+
+.panel-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.03);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toon-panel.revealed .panel-art-img {
+  transform: scale(1);
+}
+
+.panel-art-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 6, 12, 0.24) 0%,
+    rgba(5, 6, 12, 0) 34%,
+    rgba(5, 6, 12, 0.52) 100%
+  );
+  pointer-events: none;
+}
+
+.panel-section-tag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 4;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(8, 9, 16, 0.84);
+  border-left: 2px solid #e3be78;
+  color: #e3be78;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* 對話氣泡群 */
+.speech-group {
+  position: relative;
+  z-index: 8;
+  padding: 0 18px;
+  margin-top: -24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.speech-bubble {
+  position: relative;
+  max-width: 90%;
+  padding: 14px 17px;
+  background: rgba(14, 15, 25, 0.92);
+  border: 1px solid rgba(227, 190, 120, 0.44);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
+  font-size: 15px;
+  line-height: 1.72;
+  color: #f6ecd9;
+  user-select: text;
+  -webkit-user-select: text;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s ease 0.18s,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.speech-bubble.second-beat {
+  transition-delay: 0.36s;
+}
+
+.toon-panel.revealed .speech-bubble {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.speech-bubble.align-left {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
+}
+
+.speech-bubble.align-right {
+  align-self: flex-end;
+  border-top-right-radius: 4px;
+}
+
+.speech-bubble.style-firm {
+  border-color: rgba(240, 200, 122, 0.68);
+  background: linear-gradient(155deg, rgba(26, 20, 16, 0.95), rgba(14, 14, 22, 0.95));
+}
+
+.speech-bubble.style-whisper {
+  align-self: center;
+  max-width: 86%;
+  text-align: center;
+  background: rgba(12, 13, 22, 0.82);
+  border-color: rgba(227, 190, 120, 0.26);
+  color: #d9cdb8;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+/* 條漫內嵌抽出牌卡小晶片（點擊可開啟牌陣明細） */
+.embedded-cards-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 18px 0;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.65s ease 0.28s, transform 0.65s ease 0.28s;
+}
+
+.toon-panel.revealed .embedded-cards-row {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mini-card-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 10px;
+  background: rgba(17, 19, 31, 0.94);
+  border: 1px solid rgba(227, 190, 120, 0.32);
+  flex: 1 1 200px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.58);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mini-card-chip:hover {
+  border-color: rgba(227, 190, 120, 0.68);
+  transform: translateY(-1px);
+}
+
+.mini-card-thumb {
+  width: 38px;
+  height: 64px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(227, 190, 120, 0.55);
+  flex-shrink: 0;
+}
+
+.mini-card-thumb.reversed {
+  transform: rotate(180deg);
+}
+
+.mini-card-thumb.crossed {
+  transform: rotate(90deg) scale(0.82);
+}
+
+.mini-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mini-card-slot {
+  font-size: 11px;
+  color: #e3be78;
+  letter-spacing: 0.08em;
+}
+
+.mini-card-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f8eedb;
+}
+
+.mini-card-key {
+  font-size: 12px;
+  color: rgba(238, 216, 174, 0.74);
+  line-height: 1.42;
+}
+
+/* 重點疑問直答與具體行動建議框 */
+.webtoon-concern-box,
+.action-scroll-box {
+  position: relative;
+  z-index: 8;
+  margin: -18px 18px 0;
+  padding: 15px 17px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 20, 26, 0.95), rgba(13, 14, 22, 0.97));
+  border: 1px solid rgba(227, 190, 120, 0.44);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+  user-select: text;
+  -webkit-user-select: text;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.68s ease 0.24s, transform 0.68s ease 0.24s;
+}
+
+.speech-group + .action-scroll-box,
+.embedded-cards-row + .action-scroll-box {
+  margin-top: 12px;
+}
+
+.toon-panel.revealed .webtoon-concern-box,
+.toon-panel.revealed .action-scroll-box {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.action-scroll-title {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: #e3be78;
+  margin-bottom: 8px;
+}
+
+.action-item,
+.concern-qa-item {
+  padding: 9px 0;
+  border-top: 1px solid rgba(227, 190, 120, 0.15);
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: #f5ecd9;
+}
+
+.action-item:first-of-type,
+.concern-qa-item:first-of-type {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.action-item-head,
+.concern-qa-q {
+  color: #f3d493;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+/* 延伸追問提問箋與思考提示 */
+.followup-user-plaque {
+  margin: 0 18px 14px;
+  padding: 11px 15px;
+  border-radius: 14px 14px 4px 14px;
+  background: linear-gradient(135deg, rgba(46, 34, 18, 0.88), rgba(28, 22, 16, 0.92));
+  border: 1px solid rgba(227, 190, 120, 0.52);
+  color: #faefd9;
+  font-size: 14.5px;
+  line-height: 1.58;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.followup-user-eyebrow {
+  font-size: 11px;
+  color: #e3be78;
+  letter-spacing: 0.12em;
+  margin-bottom: 3px;
+}
+
+.webtoon-followup-pending {
+  margin: 8px 18px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: rgba(12, 13, 22, 0.82);
+  border: 1px dashed rgba(227, 190, 120, 0.34);
+  text-align: center;
+  color: #ebd098;
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  animation: whisperPulse 2.2s ease-in-out infinite;
+}
+
+/* 條漫底部追問與操作停駐區 */
+.webtoon-bottom-dock {
+  margin: 8px 16px max(34px, calc(env(safe-area-inset-bottom) + 24px));
+  padding: 18px 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(16, 17, 28, 0.94), rgba(10, 10, 18, 0.98));
+  border: 1px solid rgba(227, 190, 120, 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.webtoon-bottom-dock.hidden {
+  display: none !important;
+}
+
+.webtoon-followup-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.webtoon-followup-box.hidden {
+  display: none !important;
+}
+
+.webtoon-followup-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #e3be78;
+}
+
+#reading-followup-input {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  touch-action: manipulation;
+}
+
+.webtoon-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.webtoon-footer-actions .webtoon-restart-btn {
+  grid-column: 1 / -1;
+}
+
+#btn-copy-webtoon-reading.copied {
+  border-color: rgba(255, 226, 154, 0.85);
+  color: #ffe8ad;
+}

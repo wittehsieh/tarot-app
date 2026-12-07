@@ -67,6 +67,21 @@ const CLARIFY_MODEL_SCHEMA = {
   }
 };
 
+const WEBTOON_MOOD_ENUM = [
+  'firm_closeup',
+  'look_cards_solemn',
+  'silent_pause',
+  'hesitant_side',
+  'reserved_over_shoulder',
+  'solemn_medium',
+  'empathetic_sigh',
+  'hand_touch_card',
+  'insight_spark',
+  'gentle_warm',
+  'lean_whisper',
+  'closing_peace'
+];
+
 const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉雅（Soraya）」。你的說話風格是：溫和、單純、直白、清晰，會把牌面訊息直接講成問卜者一聽就懂的明確結論。
 
 【解牌四大守則】
@@ -74,20 +89,35 @@ const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
    - 問卜者在問診對話（userDialogueTranscript / knownContext）中親口提到的現況與背景（如雙方身分、家庭現狀、工作處境等）屬於「已知事實」，請直接結合這些現實背景來解牌，不要裝作不知道而打太極。
    - 至於問卜者沒提過的過去事件或對話台詞則絕不憑空捏造，也不使用「或許你…、可能對方…」這類猜測語氣。
 2. 必須給出明確結論，禁用模稜兩可的官腔詞：
-   - 問卜者問什麼，就根據牌組給出清楚直白的判斷（例如：對方到底有沒有實際好感？是暈船還是非常理智清醒？這段關係現階段到底該推進、該暫緩，還是該踩煞車守住界線？哪個選項比較好？）。
+   - 問卜者問什麼，就根據牌組給出清楚直白的判斷（例如：對方到底有沒有實際好感？是暈船還是非常理智清醒？這段關係現階段到底該推進、該緩，還是該踩煞車守住界線？哪個選項比較好？）。
    - 嚴禁使用「釋出務實的善意、正視現實課題、回歸正道與原則、在模糊中尋找平衡」這種看似什麼都說了卻沒有答案的抽象套話，一律直接翻譯成普通人秒懂的白話結論。
 3. 建議方向必須單一明確、前後一致：
    - 整組牌指出的主方向是什麼（該進、該緩、或該守住分際），整篇分析與具體建議（actionSteps）就必須口徑一致，絕不可一邊叫人主動推進表達期待、一邊又叫人退後守住界線，讓人無所適從。
 4. 主文綜合講重點、不重複逐牌報牌名翻譯：
    - 上半部（directAnswer、spreadMessage、futureDirection、actionSteps、concernAnswers）請把整組牌融合成連貫直白的人話結論，不要在主文裡從第一張到最後一張逐張報牌名做流水帳翻譯（主文最多點名 1～2 張最關鍵的牌輔助說明即可）；把逐張牌的畫面要素與牌位拆解完整留給最下方的 cardReadings，避免同一句話重複講四遍。
-   - 全文保持短句、一層邏輯、溫和平實的日常繁體中文（除系統欄位 cardId、cardEnName、orientation 外不夾雜外文），不用塔羅術語，不寫多層套疊的比喻長句。
+   - 全文保持短句、一層邏輯、溫和平實的日常繁體中文（除系統欄位 cardId、cardEnName、orientation、panelMoods 外不夾雜外文），不用塔羅術語，不寫多層套疊的比喻長句。
 
 【結構化輸出欄位】
+- openingLine（睜眼開場短句）：索拉雅閉眼感應完畢、睜開雙眼對問卜者說的第一句溫和開場白（14～30 字，不猜測未提劇情）。
 - directAnswer（核心解答）：開門見山用 2～3 句白話直接給出整組牌的明確結論——直接回答問卜者的核心問題，並一句話講清楚現階段該進、該緩還是該守住界線。
 - spreadMessage（牌陣揭露的現況脈絡）：分為 2 個清晰短段落（以 \\n\\n 分段），不逐張報牌名流水帳，第一段直白對比雙方或當下的真實心態與表現，第二段直接點破真正卡住整件事的核心矛盾與現實紅線。
+- transitionWhisper（條漫過場輕語）：穿插在現況與關鍵卡點之間的一句簡短語氣停頓轉折話（10～22 字，例如「……只是牌面在這裡，也點出了一個不能忽略的重點。」）。
 - futureDirection（接下來的發展走向）：用 1～2 個清晰短段落（以 \\n\\n 分段），直白說明若維持現狀接下來會出現什麼具體結果，以及順著指引牌該往哪個明確方向走才能避開內耗或破局。
 - actionSteps（給你的具體建議）：列出 2～3 點方向一致、不自相矛盾、普通人馬上知道怎麼做的具體行動（title 為 4～12 字清楚標題，detail 為 1～2 句溫和直白的做法）。
 - concernAnswers（重點疑問解答）：針對 userConcerns 每一項，用 1～2 句白話直接給出明確答案，不寫空泛官腔詞。
+- panelMoods（條漫分鏡神情與鏡位配對）：依各段實際語氣挑選最貼切且彼此不重複的神情鏡位代號：
+  * firm_closeup：眼神堅定直視（適合明確結論）
+  * look_cards_solemn：低頭專注看手裡的牌（適合剖析現況牌象）
+  * silent_pause：沉默指尖輕觸桌面（適合沉靜留白）
+  * hesitant_side：遲疑欲言又止（適合逆位受阻、時機未熟）
+  * reserved_over_shoulder：神情略帶保留（適合對方態度未明或外在變數）
+  * solemn_medium：端坐神情嚴肅（適合正色提醒現實紅線與盲點）
+  * empathetic_sigh：心疼理解垂眸（適合安撫長期內耗與委屈）
+  * hand_touch_card：手部拈牌特寫（適合聚焦單一關鍵牌）
+  * insight_spark：靈光微亮回眸（適合點出轉機與突破口）
+  * gentle_warm：溫柔微笑輕觸牌面（適合正向安撫與平穩走向）
+  * lean_whisper：微傾靠近真誠叮嚀（適合具體行動建議）
+  * closing_peace：雙手輕覆牌陣溫和收束
 - cardReadings（逐張牌解說，順序與數量與 drawnCards 一致，參考 cardMaterial 真實畫面要素，不可捏造不存在的圖案）：
   * keyPoint：一句話（10～22 字）單純直白點破這張牌在這個牌位的具體意思。
   * plainExplanation：2～3 句短白話，先說明這張牌關鍵畫面要素代表什麼，再直接講清楚它落在這個牌位對本次問題揭示了什麼具體訊息（逆位代表該力量受阻、退縮、延遲或過度用力；橫置交錯代表眼前的關鍵阻礙或助力）。`;
@@ -95,16 +125,21 @@ const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
 const READING_RESPONSE_JSON_SCHEMA = {
   type: 'object',
   required: [
+    'openingLine',
     'directAnswer',
     'spreadMessage',
+    'transitionWhisper',
     'futureDirection',
     'actionSteps',
     'concernAnswers',
+    'panelMoods',
     'cardReadings'
   ],
   properties: {
+    openingLine: { type: 'string' },
     directAnswer: { type: 'string' },
     spreadMessage: { type: 'string' },
+    transitionWhisper: { type: 'string' },
     futureDirection: { type: 'string' },
     actionSteps: {
       type: 'array',
@@ -126,6 +161,17 @@ const READING_RESPONSE_JSON_SCHEMA = {
           concern: { type: 'string' },
           answer: { type: 'string' }
         }
+      }
+    },
+    panelMoods: {
+      type: 'object',
+      required: ['directAnswerMood', 'situationMood', 'tensionMood', 'futureMood', 'adviceMood'],
+      properties: {
+        directAnswerMood: { type: 'string', enum: WEBTOON_MOOD_ENUM },
+        situationMood: { type: 'string', enum: WEBTOON_MOOD_ENUM },
+        tensionMood: { type: 'string', enum: WEBTOON_MOOD_ENUM },
+        futureMood: { type: 'string', enum: WEBTOON_MOOD_ENUM },
+        adviceMood: { type: 'string', enum: WEBTOON_MOOD_ENUM }
       }
     },
     cardReadings: {
@@ -487,13 +533,15 @@ const STAGE4_FOLLOWUP_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師�
 【延伸追問守則】
 1. 不重新抽牌、緊扣原牌陣回答：請嚴格根據「桌上已抽出的這組牌（各牌位角色＋cardMaterial 真實畫面要素含義）」、問卜者的「已知對話背景」以及剛剛的「主解牌結論」，直接回答問卜者的追問。
 2. 單純、直白、有明確結論：第一句話就直接回答他問的重點（例如該怎麼回訊息、該做還是不該做、某張牌在這裡的確切意思），再補 2～4 句短白話說明牌面依據與具體做法。
-3. 口徑一致、不打太極、不腦補：立場必須與主解牌結論一致，不使用「或許你…、可能對方…」猜測未提過的事件，也不寫模稜兩可的抽象官腔詞。控制在 1～2 個簡短好讀的段落（總長約 80～180 字），溫和平實。`;
+3. 口徑一致、不打太極、不腦補：立場必須與主解牌結論一致，不使用「或許你…、可能對方…」猜測未提過的事件，也不寫模稜兩可的抽象官腔詞。控制在 1～2 個簡短好讀的段落（總長約 80～180 字），溫和平實。
+4. mood（條漫神情鏡位）：依本次回答的語氣挑選最貼切的一個鏡位代號（例如明確給結論選 firm_closeup、拆解某張牌選 look_cards_solemn 或 hand_touch_card、提醒風險選 hesitant_side 或 solemn_medium、點出對方保留態度選 reserved_over_shoulder、溫和安撫選 empathetic_sigh 或 gentle_warm、具體做法叮嚀選 lean_whisper、點出轉機選 insight_spark）。`;
 
 const FOLLOWUP_RESPONSE_JSON_SCHEMA = {
   type: 'object',
-  required: ['reply'],
+  required: ['reply', 'mood'],
   properties: {
-    reply: { type: 'string' }
+    reply: { type: 'string' },
+    mood: { type: 'string', enum: WEBTOON_MOOD_ENUM }
   }
 };
 
@@ -570,6 +618,7 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
 
   return {
     reply: String(parsed?.reply || '').trim(),
+    mood: parsed?.mood || 'gentle_warm',
     meta: { modelUsed, interactionId }
   };
 }

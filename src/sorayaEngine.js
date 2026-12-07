@@ -1396,6 +1396,7 @@ export async function sorayaFollowUpReading({
         if (data?.reply && typeof data.reply === 'string') {
           return {
             reply: data.reply.trim(),
+            mood: data.mood || null,
             source: 'gemini',
             modelUsed: data.meta?.modelUsed || 'gemini-4-neon'
           };
