@@ -351,6 +351,8 @@ export class SorayaStage2D {
     this.gesturePhase = 0;
     this.gestureDir = 1;
     this.leanCurrent = 1.0;
+    this.breathPhase = 0;
+    this.speakBlend = 0;
     this.thinkCloseBlend = 0;
     this.charLit = 1.0;
     this.targetCharLit = 1.0;
@@ -803,9 +805,10 @@ export class SorayaStage2D {
     const sHalf = this.gesturePhase > 0 ? Math.sin(this.gesturePhase * Math.PI) : 0;
     const gestureCurve = sHalf * sHalf;
 
-    // 4. 計算骨架運動參數與桌面聚光呼吸
+    // 4. 計算骨架運動參數與桌面聚光呼吸（使用連續相位積分，狀態切換時絕不跳幀）
     const breathSpeed = this.state === 'THINKING' ? 1.1 : 1.42;
-    const breath = Math.sin(t * breathSpeed) * 0.5 + 0.5;
+    this.breathPhase += clampedDt * breathSpeed;
+    const breath = Math.sin(this.breathPhase) * 0.5 + 0.5;
 
     const sway =
       Math.sin(t * 0.58) * 0.0088 +
@@ -820,16 +823,18 @@ export class SorayaStage2D {
 
     const nod = gestureCurve * 0.0026 + Math.sin(t * 0.82) * 0.0013;
 
+    const targetSpeakBlend = this.state === 'SPEAKING' ? 1.0 : 0.0;
+    this.speakBlend += (targetSpeakBlend - this.speakBlend) * Math.min(1, clampedDt * 5.0);
     const speakBob =
-      this.state === 'SPEAKING'
-        ? (Math.sin(t * 5.6) * 0.5 + 0.5) * 0.0021 + Math.sin(t * 2.4) * 0.0011
+      this.speakBlend > 0.001
+        ? ((Math.sin(t * 5.6) * 0.5 + 0.5) * 0.0021 + Math.sin(t * 2.4) * 0.0011) * this.speakBlend
         : 0;
 
     const targetLean = this.state === 'SPEAKING' ? 1.012 : this.state === 'THINKING' ? 0.997 : 1.0;
     this.leanCurrent += (targetLean - this.leanCurrent) * Math.min(1, clampedDt * 3.0);
 
     const spotPulse =
-      0.55 + Math.sin(t * 2.6) * 0.22 + Math.sin(t * 6.1) * 0.10 + (this.state === 'SPEAKING' ? 0.15 : 0);
+      0.55 + Math.sin(t * 2.6) * 0.22 + Math.sin(t * 6.1) * 0.10 + 0.15 * this.speakBlend;
 
     this.renderFourLayerStage({
       t,

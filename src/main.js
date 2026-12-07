@@ -3217,10 +3217,11 @@ enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
   if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
   sorayaStage.beginSlowOpeningBrighten({ charRate: 0.56, bgRate: 0.46, bgDelay: 0.14 });
 
-  // 4. 畫面漸亮至柔和可見後，索拉雅緩緩睜開雙眼
+  // 4. 畫面漸亮至柔和可見後，索拉雅緩緩睜開雙眼（保留原本柔和的漸亮速率，避免亮度突然加速）
   await new Promise((r) => setTimeout(r, 1350));
   if (!flow.isActiveRun(openingRunId) || flow.stage !== FLOW_STAGES.CLARIFY) return;
-  setSorayaUiState('IDLE', false);
+  document.body.classList.remove('soraya-contemplating');
+  sorayaStatusDot.classList.remove('thinking');
   sorayaStage.awakenToFullBrightness('IDLE');
 
   // 5. 雙眼張開凝視後，對話框才平滑 fade in
