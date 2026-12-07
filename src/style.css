@@ -727,47 +727,6 @@ body.stage7-black-seed .sanctuary-top-crest {
   color: rgba(238, 216, 178, 0.82);
 }
 
-.consult-chosen-spread .ccs-switcher {
-  margin-top: 4px;
-  padding-top: 5px;
-  border-top: 1px dashed rgba(218, 176, 96, 0.24);
-}
-
-.consult-chosen-spread .ccs-switcher-summary {
-  font-size: 11.5px;
-  color: rgba(242, 208, 138, 0.86);
-  cursor: pointer;
-  user-select: none;
-  letter-spacing: 0.04em;
-}
-
-.consult-chosen-spread .ccs-switcher-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 7px;
-}
-
-.consult-chosen-spread .ccs-switch-chip {
-  appearance: none;
-  padding: 4px 9px;
-  font-family: var(--font-serif);
-  font-size: 11.5px;
-  color: #f3e4c3;
-  background: rgba(20, 15, 30, 0.88);
-  border: 1px solid rgba(218, 176, 96, 0.38);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.consult-chosen-spread .ccs-switch-chip.active {
-  background: rgba(208, 158, 68, 0.34);
-  border-color: rgba(244, 206, 124, 0.88);
-  color: #fff8e6;
-  font-weight: 700;
-}
-
 /* DEBUG 離線測試模式 (?debug=1) 專用：10 大牌陣快速流程選單 */
 .spread-quick-picker {
   width: 100%;

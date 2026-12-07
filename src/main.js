@@ -1498,11 +1498,6 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
   const coreQ = (drawBrief?.coreQuestion || activeQuestionText || '').trim();
   const reason = (drawBrief?.spreadReason || spread.desc || '').trim();
 
-  const spreadOptionsHtml = TAROT_SPREADS.map((sp) => {
-    const isCurrent = sp.id === spread.id;
-    return `<button type="button" class="ccs-switch-chip${isCurrent ? ' active' : ''}" data-spread-id="${escapeHtml(sp.id)}">${escapeHtml(sp.name)}（${sp.slots.length}張）</button>`;
-  }).join('');
-
   card.innerHTML = `
     <div class="ccs-eyebrow">✦ 本次占卜定題與選用牌陣</div>
     <div class="ccs-top">
@@ -1511,34 +1506,7 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
     </div>
     ${coreQ ? `<div class="ccs-question">「${escapeHtml(coreQ)}」</div>` : ''}
     ${reason ? `<div class="ccs-reason">${escapeHtml(reason)}</div>` : ''}
-    <details class="ccs-switcher">
-      <summary class="ccs-switcher-summary">想改用其他牌陣？點此切換</summary>
-      <div class="ccs-switcher-grid">${spreadOptionsHtml}</div>
-    </details>
   `;
-
-  card.querySelectorAll('.ccs-switch-chip').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-spread-id');
-      const nextSpread = TAROT_SPREADS.find((s) => s.id === targetId);
-      if (!nextSpread || nextSpread.id === currentSpread?.id) return;
-      currentSpread = nextSpread;
-      const baseBrief =
-        activeDrawBrief || buildQuickSpreadDrawBrief(nextSpread.id, activeQuestionText || '');
-      activeDrawBrief = {
-        ...baseBrief,
-        spreadId: nextSpread.id,
-        spreadName: nextSpread.name,
-        spreadReason: nextSpread.desc,
-        slotFocusMap: nextSpread.slots.map((slot, idx) => ({
-          slotIndex: idx,
-          slotLabel: slot.label,
-          readingFocus: `${slot.hint}（回應核心提問：${(baseBrief.coreQuestion || activeQuestionText || '').replace(/[？?]+$/, '')}）`
-        }))
-      };
-      appendChosenSpreadSummaryCard(currentSpread, activeDrawBrief);
-    });
-  });
 
   consultMessagesEl.appendChild(card);
   scrollChatToBottom();
