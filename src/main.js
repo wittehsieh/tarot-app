@@ -756,8 +756,12 @@ function startPrefetchReadingForCurrentRun() {
     drawnItems: theater.drawnItems.slice(),
     chatHistory: chatHistory.slice()
   });
-  // 防止背景預取尚未進入階段 7 前因網路失敗出現未捕捉 rejection
-  promise.catch(() => {});
+  // 防止背景預取尚未進入階段 7 前因網路閃斷出現未捕捉 rejection；若預取失敗則自動清空快取，讓進入階段 7 時自動重試
+  promise.catch(() => {
+    if (prefetchedReadingPromise === promise) {
+      prefetchedReadingPromise = null;
+    }
+  });
   prefetchedReadingPromise = promise;
   return promise;
 }
@@ -1494,6 +1498,11 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
   const coreQ = (drawBrief?.coreQuestion || activeQuestionText || '').trim();
   const reason = (drawBrief?.spreadReason || spread.desc || '').trim();
 
+  const spreadOptionsHtml = TAROT_SPREADS.map((sp) => {
+    const isCurrent = sp.id === spread.id;
+    return `<button type="button" class="ccs-switch-chip${isCurrent ? ' active' : ''}" data-spread-id="${escapeHtml(sp.id)}">${escapeHtml(sp.name)}（${sp.slots.length}張）</button>`;
+  }).join('');
+
   card.innerHTML = `
     <div class="ccs-eyebrow">✦ 本次占卜定題與選用牌陣</div>
     <div class="ccs-top">
@@ -1502,7 +1511,34 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
     </div>
     ${coreQ ? `<div class="ccs-question">「${escapeHtml(coreQ)}」</div>` : ''}
     ${reason ? `<div class="ccs-reason">${escapeHtml(reason)}</div>` : ''}
+    <details class="ccs-switcher">
+      <summary class="ccs-switcher-summary">想改用其他牌陣？點此切換</summary>
+      <div class="ccs-switcher-grid">${spreadOptionsHtml}</div>
+    </details>
   `;
+
+  card.querySelectorAll('.ccs-switch-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-spread-id');
+      const nextSpread = TAROT_SPREADS.find((s) => s.id === targetId);
+      if (!nextSpread || nextSpread.id === currentSpread?.id) return;
+      currentSpread = nextSpread;
+      const baseBrief =
+        activeDrawBrief || buildQuickSpreadDrawBrief(nextSpread.id, activeQuestionText || '');
+      activeDrawBrief = {
+        ...baseBrief,
+        spreadId: nextSpread.id,
+        spreadName: nextSpread.name,
+        spreadReason: nextSpread.desc,
+        slotFocusMap: nextSpread.slots.map((slot, idx) => ({
+          slotIndex: idx,
+          slotLabel: slot.label,
+          readingFocus: `${slot.hint}（回應核心提問：${(baseBrief.coreQuestion || activeQuestionText || '').replace(/[？?]+$/, '')}）`
+        }))
+      };
+      appendChosenSpreadSummaryCard(currentSpread, activeDrawBrief);
+    });
+  });
 
   consultMessagesEl.appendChild(card);
   scrollChatToBottom();
@@ -2319,8 +2355,11 @@ function resetWebtoonTheater() {
   if (webtoonAwakeningStageEl) {
     webtoonAwakeningStageEl.classList.remove('phase-thinking', 'phase-awake', 'phase-ready');
   }
+  if (webtoonOpeningBubbleEl) {
+    webtoonOpeningBubbleEl.innerHTML = '';
+  }
   if (webtoonSwipeCueEl) {
-    webtoonSwipeCueEl.classList.remove('scrolled-away');
+    webtoonSwipeCueEl.classList.remove('scrolled-away', 'hidden');
   }
   if (webtoonStripEl) {
     webtoonStripEl.classList.remove('strip-ready');
@@ -2462,130 +2501,152 @@ function syncFollowUpUi() {
   }
 }
 
-if (readingFollowupFormEl) {
-  readingFollowupFormEl.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (
-      flow.stage !== FLOW_STAGES.FULL_READING ||
-      !isReadingStreamComplete ||
-      isFollowUpBusy ||
-      currentFollowUps.length >= MAX_FOLLOWUP_TURNS
-    ) {
-      return;
-    }
+async function submitFollowUpQuestion(forcedQuestionText = '') {
+  if (
+    flow.stage !== FLOW_STAGES.FULL_READING ||
+    !isReadingStreamComplete ||
+    isFollowUpBusy ||
+    currentFollowUps.length >= MAX_FOLLOWUP_TURNS ||
+    !readingFollowupInputEl
+  ) {
+    return;
+  }
 
-    const qText = readingFollowupInputEl.value.trim();
-    if (!qText) return;
+  const qText = (forcedQuestionText || readingFollowupInputEl.value || '').trim();
+  if (!qText) return;
 
-    const runId = flow.runId;
-    const nextIdx = currentFollowUps.length + 1;
-    isFollowUpBusy = true;
-    readingFollowupInputEl.value = '';
-    readingFollowupInputEl.blur();
-    syncFollowUpUi();
+  const runId = flow.runId;
+  const nextIdx = currentFollowUps.length + 1;
+  isFollowUpBusy = true;
+  readingFollowupInputEl.value = '';
+  readingFollowupInputEl.blur();
+  syncFollowUpUi();
 
-    // 若有前一次暫時連線中斷提示，重送時先清除
-    if (webtoonFollowupStreamEl) {
-      webtoonFollowupStreamEl
-        .querySelectorAll('.webtoon-followup-retry-notice')
-        .forEach((el) => el.remove());
-    }
+  // 若有前一次暫時連線中斷提示，重送時先清除
+  if (webtoonFollowupStreamEl) {
+    webtoonFollowupStreamEl
+      .querySelectorAll('.webtoon-followup-retry-notice')
+      .forEach((el) => el.remove());
+  }
 
-    const pendingEl = document.createElement('div');
-    pendingEl.className = 'webtoon-followup-pending';
-    pendingEl.textContent = `✦ 索拉雅正對照牌陣思索你的追問……`;
-    if (webtoonFollowupStreamEl) {
-      webtoonFollowupStreamEl.appendChild(pendingEl);
-    }
-    requestAnimationFrame(() => {
-      pendingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const pendingEl = document.createElement('div');
+  pendingEl.className = 'webtoon-followup-pending';
+  pendingEl.textContent = `✦ 索拉雅正對照牌陣思索你的追問……`;
+  if (webtoonFollowupStreamEl) {
+    webtoonFollowupStreamEl.appendChild(pendingEl);
+  }
+  requestAnimationFrame(() => {
+    pendingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  let replyText = '';
+  let replyMood = null;
+  try {
+    const res = await sorayaFollowUpReading({
+      question: qText,
+      drawBrief: activeDrawBrief,
+      spread: currentSpread,
+      drawnItems: theater.drawnItems,
+      chatHistory: chatHistory.slice(),
+      readingResult: latestReadingResult,
+      followUpHistory: currentFollowUps.map((f) => ({
+        question: f.question,
+        answer: f.answer
+      }))
     });
-
-    let replyText = '';
-    let replyMood = null;
-    try {
-      const res = await sorayaFollowUpReading({
-        question: qText,
-        drawBrief: activeDrawBrief,
-        spread: currentSpread,
-        drawnItems: theater.drawnItems,
-        chatHistory: chatHistory.slice(),
-        readingResult: latestReadingResult,
-        followUpHistory: currentFollowUps.map((f) => ({
-          question: f.question,
-          answer: f.answer
-        }))
-      });
-      replyText = res?.reply || '';
-      replyMood = res?.mood || null;
-    } catch (err) {
-      console.error('Follow-up API failed:', err);
-      if (pendingEl.parentNode) {
-        pendingEl.parentNode.removeChild(pendingEl);
-      }
-      if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
-        return;
-      }
-      // 嚴格只採用 gemini-4-neon 回覆：若網路中斷，不塞罐頭假回答、不扣除追問次數，並把問題填回輸入框方便一鍵重送
-      isFollowUpBusy = false;
-      readingFollowupInputEl.value = qText;
-      syncFollowUpUi();
-      if (webtoonFollowupStreamEl) {
-        const retryNote = document.createElement('div');
-        retryNote.className = 'webtoon-followup-pending webtoon-followup-retry-notice';
-        retryNote.textContent =
-          '✦ 剛才網路連線稍微中斷（未扣除追問次數），問題已為你保留在下方輸入框，請再按一次「追問」即可。';
-        webtoonFollowupStreamEl.appendChild(retryNote);
-      }
-      return;
-    }
-
+    replyText = res?.reply || '';
+    replyMood = res?.mood || null;
+  } catch (err) {
+    console.error('Follow-up API failed:', err);
     if (pendingEl.parentNode) {
       pendingEl.parentNode.removeChild(pendingEl);
     }
     if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
       return;
     }
-
-    const newPanels = composeFollowUpWebtoonPanels({
-      question: qText,
-      answer: replyText,
-      mood: replyMood,
-      followUpIndex: nextIdx,
-      lastUsedMood: lastWebtoonMood,
-      drawnItems: theater.drawnItems
-    });
-
-    let firstAddedArticle = null;
-    for (const p of newPanels) {
-      lastWebtoonMood = p.mood || lastWebtoonMood;
-      const art = createWebtoonPanelArticle(p);
-      if (!firstAddedArticle) firstAddedArticle = art;
-      if (webtoonFollowupStreamEl) {
-        webtoonFollowupStreamEl.appendChild(art);
-      }
-      if (webtoonPanelObserver) {
-        webtoonPanelObserver.observe(art);
-      } else {
-        art.classList.add('revealed');
-      }
-    }
-
-    currentFollowUps.push({ question: qText, answer: replyText, mood: replyMood });
-    updateHistoryEntryFollowUps(activeHistoryEntryId, currentFollowUps);
-
+    // 嚴格只採用 gemini-4-neon 回覆：若網路中斷，不塞罐頭假回答、不扣除追問次數，並提供一鍵「再試一次」按鈕
     isFollowUpBusy = false;
+    readingFollowupInputEl.value = qText;
     syncFollowUpUi();
-
-    if (firstAddedArticle) {
+    if (webtoonFollowupStreamEl) {
+      const retryNote = document.createElement('div');
+      retryNote.className = 'webtoon-followup-pending webtoon-followup-retry-notice';
+      retryNote.innerHTML = `
+        <div class="webtoon-retry-note-msg">✦ 剛才網路連線稍微中斷（未扣除追問次數，問題已保留）</div>
+        <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">↻ 再試一次</button>
+      `;
+      const retryBtn = retryNote.querySelector('.webtoon-inline-retry-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          submitFollowUpQuestion(qText);
+        });
+      }
+      webtoonFollowupStreamEl.appendChild(retryNote);
       requestAnimationFrame(() => {
-        firstAddedArticle.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => {
-          firstAddedArticle.classList.add('revealed');
-        }, 140);
+        retryNote.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     }
+    return;
+  }
+
+  if (pendingEl.parentNode) {
+    pendingEl.parentNode.removeChild(pendingEl);
+  }
+  if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) {
+    return;
+  }
+
+  const newPanels = composeFollowUpWebtoonPanels({
+    question: qText,
+    answer: replyText,
+    mood: replyMood,
+    followUpIndex: nextIdx,
+    lastUsedMood: lastWebtoonMood,
+    drawnItems: theater.drawnItems
   });
+
+  let firstAddedArticle = null;
+  for (const p of newPanels) {
+    lastWebtoonMood = p.mood || lastWebtoonMood;
+    const art = createWebtoonPanelArticle(p);
+    if (!firstAddedArticle) firstAddedArticle = art;
+    if (webtoonFollowupStreamEl) {
+      webtoonFollowupStreamEl.appendChild(art);
+    }
+    if (webtoonPanelObserver) {
+      webtoonPanelObserver.observe(art);
+    } else {
+      art.classList.add('revealed');
+    }
+  }
+
+  currentFollowUps.push({ question: qText, answer: replyText, mood: replyMood });
+  updateHistoryEntryFollowUps(activeHistoryEntryId, currentFollowUps);
+
+  isFollowUpBusy = false;
+  syncFollowUpUi();
+
+  if (firstAddedArticle) {
+    requestAnimationFrame(() => {
+      firstAddedArticle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        firstAddedArticle.classList.add('revealed');
+      }, 140);
+    });
+  }
+}
+
+if (readingFollowupFormEl) {
+  readingFollowupFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitFollowUpQuestion();
+  });
+}
+
+function retryStage7MainReading() {
+  if (flow.stage !== FLOW_STAGES.FULL_READING) return;
+  clearPrefetchedReading();
+  enterStage7FullReading({ isRetry: true });
 }
 
 /**
@@ -2595,7 +2656,8 @@ if (readingFollowupFormEl) {
  * 3) 解鎖往上滑動，使用者往上滑的過程中條漫分鏡依語意與字數長度一格一格淡入呈現
  * 4) 底部可直接追問（往下長出新的條漫格）、一鍵複製文字、查看牌陣明細或再占一次
  */
-async function enterStage7FullReading() {
+async function enterStage7FullReading(options = {}) {
+  const isRetry = Boolean(options.isRetry);
   const runId = flow.runId;
   forceCloseDetailBookModal();
   preloadWebtoonImagesOnce();
@@ -2619,8 +2681,9 @@ async function enterStage7FullReading() {
     webtoonQuestionTextEl.textContent = activeQuestionText || '靜心聆聽牌陣此刻想告訴你的訊息';
   }
   if (webtoonThinkingWhisperEl) {
-    webtoonThinkingWhisperEl.textContent =
-      theater.drawnItems.length === 1
+    webtoonThinkingWhisperEl.textContent = isRetry
+      ? '✦ 索拉雅正重新連線感應這組牌陣訊息……'
+      : theater.drawnItems.length === 1
         ? '✦ 索拉雅正低眉感應這張牌的訊息……'
         : '✦ 索拉雅正低眉感應整組牌陣訊息……';
   }
@@ -2653,19 +2716,25 @@ async function enterStage7FullReading() {
   }
 
   let readingRes = null;
+  let didMainReadingFail = false;
   try {
-    // 至少保留 1.75 秒沉靜閉眼感應儀式感；若 API 尚在運算則自然維持底部思考畫面直到完成
-    const [res, waitOk] = await Promise.all([apiPromise, waitActiveRun(runId, 1750)]);
+    // 至少保留沉靜閉眼感應儀式感；若 API 尚在運算則自然維持底部思考畫面直到完成
+    const [res, waitOk] = await Promise.all([
+      apiPromise,
+      waitActiveRun(runId, isRetry ? 900 : 1750)
+    ]);
     if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
     readingRes = res;
   } catch (err) {
     if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
     console.error('Reading API failed:', err);
+    didMainReadingFail = true;
+    clearPrefetchedReading();
     readingRes = {
       sections: [
         {
           title: '✦ 連線稍有中斷',
-          body: '剛才帳篷外的風聲稍微干擾了思緒，你仍可先查看下方「詳細結果」裡的單張牌義，或再占一次。'
+          body: '剛才網路連線稍微不穩，桌上抽出的牌已經為你完整保留，點擊「再試一次」即可重新請索拉雅解讀這組牌。'
         }
       ]
     };
@@ -2677,24 +2746,58 @@ async function enterStage7FullReading() {
     activeHistoryEntryId = recordCompletedReadingToHistory();
   }
 
-  const isDailyDraw =
-    activeDrawBrief?.questionCategory === 'daily' && theater.drawnItems.length === 1;
-  const stripData = composeWebtoonStripData({
-    readingResult: latestReadingResult,
-    sections: latestReadingSections,
-    drawnItems: theater.drawnItems,
-    isDailyDraw
-  });
+  if (didMainReadingFail) {
+    if (webtoonOpeningBubbleEl) {
+      webtoonOpeningBubbleEl.innerHTML = `
+        <div class="webtoon-retry-hero">
+          <div class="webtoon-retry-text">✦ 剛才網路連線稍微中斷，桌上抽出的牌已為你完整保留，無須重新抽牌。</div>
+          <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
+            ↻ 再試一次（重新解讀這組牌）
+          </button>
+        </div>
+      `;
+      const heroRetryBtn = webtoonOpeningBubbleEl.querySelector('.webtoon-inline-retry-btn');
+      if (heroRetryBtn) {
+        heroRetryBtn.addEventListener('click', retryStage7MainReading);
+      }
+    }
+    if (webtoonSwipeCueEl) {
+      webtoonSwipeCueEl.classList.add('hidden');
+    }
+    if (webtoonStripEl) {
+      webtoonStripEl.innerHTML = `
+        <div class="webtoon-followup-pending webtoon-followup-retry-notice">
+          <div class="webtoon-retry-note-msg">✦ 尚未取得解牌結果，你可點擊下方按鈕重新連線解牌，或先點「詳細結果」查看抽出的牌面：</div>
+          <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
+            ↻ 再試一次（重新解讀這組牌）
+          </button>
+        </div>
+      `;
+      const stripRetryBtn = webtoonStripEl.querySelector('.webtoon-inline-retry-btn');
+      if (stripRetryBtn) {
+        stripRetryBtn.addEventListener('click', retryStage7MainReading);
+      }
+    }
+  } else {
+    const isDailyDraw =
+      activeDrawBrief?.questionCategory === 'daily' && theater.drawnItems.length === 1;
+    const stripData = composeWebtoonStripData({
+      readingResult: latestReadingResult,
+      sections: latestReadingSections,
+      drawnItems: theater.drawnItems,
+      isDailyDraw
+    });
 
-  if (webtoonOpeningBubbleEl) {
-    webtoonOpeningBubbleEl.textContent = stripData.openingLine;
-  }
+    if (webtoonOpeningBubbleEl) {
+      webtoonOpeningBubbleEl.textContent = stripData.openingLine;
+    }
 
-  if (webtoonStripEl) {
-    webtoonStripEl.innerHTML = '';
-    for (const panel of stripData.panels) {
-      lastWebtoonMood = panel.mood || lastWebtoonMood;
-      webtoonStripEl.appendChild(createWebtoonPanelArticle(panel));
+    if (webtoonStripEl) {
+      webtoonStripEl.innerHTML = '';
+      for (const panel of stripData.panels) {
+        lastWebtoonMood = panel.mood || lastWebtoonMood;
+        webtoonStripEl.appendChild(createWebtoonPanelArticle(panel));
+      }
     }
   }
 

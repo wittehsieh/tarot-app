@@ -22,17 +22,18 @@ const STAGE1_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
   * coreQuestion：用單純直白的一句話寫出核心占卜問題。
   * knownContext：將問卜者在對話中親口提到的所有真實背景事實與情緒立場（例如雙方互動現況、是留戀不捨還是反目厭惡／正面衝突、家庭或感情身分狀態、工作處境、時間點等）完整保留整理成一段直白摘要，不可遺漏關鍵現實背景。
   * userConcerns：列出 2～3 個問卜者最想知道的「完整具體疑問句」（例如「對方對我到底有沒有實際好感」、「在目前的家庭與現實狀況下該推進還是保持距離」），嚴禁只寫兩四個字的抽象名詞標籤。
-  * spreadId：從下列 10 大牌陣中選出最合適的一個：
-    - single_guidance_1（單張指引牌陣，1 張）：今日運勢或單一當下提醒
-    - time_flow_3（時間之流三牌陣，3 張）：單一事件過去、現在、未來的發展脈絡
-    - mind_body_spirit_3（身心靈三角牌陣，3 張）：想法、感受與內在方向的整理
-    - four_elements_4（四元素平衡牌陣，4 張）：行動、情感、思考、現實條件四面向盤點
-    - relationship_mirror_4（關係對鏡四牌陣，4 張）：雙人關係中彼此狀態、關係課題與未來走向
-    - two_paths_5（二擇一抉擇牌陣，5 張）：兩個明確選項各自的過程與結果比較
-    - shadow_work_5（陰影探索五牌陣，5 張）：外在表現、內在卡點與突破方向探索
-    - horseshoe_7（馬蹄鐵七牌陣，7 張）：卡關問題的隱藏因素、主要阻礙與建議行動
-    - venus_love_8（維納斯之愛牌陣，8 張）：深層感情中雙方真心、互動影響、阻礙與未來趨勢
-    - celtic_cross_10（塞爾特十字牌陣，10 張）：重要人生課題的完整全局剖析
+  * spreadId：請根據問題結構與深度，嚴格依下列【10 大牌陣選配決策樹】挑選最契合的一個（嚴禁只要提到人際或感情就一律選 relationship_mirror_4）：
+    0. 問卜者主動指定牌陣：若對話中明確點名想抽某牌陣（如維納斯、塞爾特十字、馬蹄鐵、單張等），優先選用對應 ID。
+    1. two_paths_5（二擇一抉擇牌陣，5 張）：凡涉及「兩個明確選項比較、去或留、該繼續還是放手、離職或留任、選 A 還是選 B」必選此牌陣。
+    2. single_guidance_1（單張指引牌陣，1 張）：今日運勢，或針對當下單一場合（如今天面試／開會）求一句心態提醒。
+    3. 單身求桃花／何時遇到新對象（尚無特定對象）：嚴禁選 relationship_mirror_4 或 venus_love_8！想看近期桃花發展脈絡選 time_flow_3（3 張）；想找出為何一直脫不了單的阻礙與突破建議選 horseshoe_7（7 張）。
+    4. celtic_cross_10（塞爾特十字牌陣，10 張）：重大人生轉折、家庭與事業多方交織的複雜全局、長遠人生方向剖析。
+    5. venus_love_8（維納斯之愛牌陣，8 張）：深層複雜感情糾葛（分手復合、斷聯冷戰、曖昧反覆拉扯、婚姻危機、外遇疑慮、猜不透對方真心與潛意識課題），必選 8 張深度剖析，不可降級選 4 張。
+    6. horseshoe_7（馬蹄鐵七牌陣，7 張）：困局破局與脫困策略——包含「想斬斷孽緣／走出困境、職場或合作卡關已久、事情停滯不前想抓出隱藏阻礙與具體行動方案」。
+    7. shadow_work_5（陰影探索五牌陣，5 張）：個人重複迴圈（如「為什麼我總遇到同類人／重複同樣結局」）、討好逞強面具、深層自我懷疑與突破；若僅為當下理智與情緒拉扯內耗則選 mind_body_spirit_3（身心靈三角牌陣，3 張）。
+    8. four_elements_4（四元素平衡牌陣，4 張）：新計畫、創業、轉職評估或生活狀態，需從「火行動、水情感人際、風策略思維、土現實財務」四面向全面體檢。
+    9. time_flow_3（時間之流三牌陣，3 張）：單一事件（求職進度、考試、專案、單純事件）過去、現在、未來的自然發展脈絡。
+    10. relationship_mirror_4（關係對鏡四牌陣，4 張）：【嚴格限縮】僅限「已有明確特定對象，且屬於初期認識、日常相處溝通、同事／主管／合夥人／朋友家人等一般單純雙人立場對照」才選用。
 
 所有輸出給問卜者的文字一律使用純粹好懂的繁體中文，不夾雜外文或條列問卷。`;
 
@@ -352,10 +353,9 @@ export async function handleTarotConsult({ messages = [], forceReady = false, en
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     modelChain: [
-      { model: consultModel, thinking: supportsMinimal ? 'minimal' : 'low', timeoutMs: 10000 },
-      { model: 'gemini-3.1-flash-lite', thinking: 'minimal', timeoutMs: 10000 },
-      { model: 'gemini-3.6-flash', thinking: 'minimal', timeoutMs: 10000 },
-      { model: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 12000 }
+      { model: consultModel, thinking: 'low', timeoutMs: 14000 },
+      { model: 'gemini-3.6-flash', thinking: 'low', timeoutMs: 14000 },
+      { model: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 15000 }
     ],
     systemInstruction: STAGE1_SYSTEM_PROMPT,
     inputText: inputPrompt,

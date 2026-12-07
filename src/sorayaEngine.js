@@ -394,31 +394,39 @@ function analyzeDialogueContext(userTexts) {
     ) ||
       /(抽一張|單張|一句提醒|一個提醒|快速指引)/.test(joined));
 
+  const isSingleSeekingNew =
+    /(單身|脫單|新對象|新桃花|新男友|新女友|新戀情|正緣|何時遇到|能不能遇到|會不會遇到)/.test(joined);
+
   // 2) 深層愛情糾葛（維納斯之愛 8 張 vs 一般雙人對鏡 4 張）
   const isDeepRomance =
     hasLove &&
-    !/(單身|脫單|新對象|新桃花)/.test(joined) &&
-    (/(復合|複合|分手|斷聯|冷戰|僵局|忽冷忽熱|反覆|拉扯|口是心非|真心|潛意識|婚姻危機|第三者|放不下|糾纏|深層|徹底)/.test(
+    !isSingleSeekingNew &&
+    (/(復合|複合|分手|斷聯|冷戰|僵局|忽冷忽熱|反覆|拉扯|口是心非|真心|潛意識|婚姻|外遇|劈腿|第三者|小三|出軌|暈船|已讀不回|不讀不回|愛不愛|有沒有喜歡|放不下|糾纏|深層|徹底)/.test(
       joined
     ) ||
-      (joined.length >= 36 && /(曖昧|前任|伴侶|男友|女友|老公|老婆)/.test(joined)));
+      (joined.length >= 28 && /(曖昧|前任|伴侶|男友|女友|老公|老婆)/.test(joined)));
 
-  // 3) 一般雙人互動（職場上下屬、合夥、朋友家人、初期曖昧或日常交往溝通）
-  const isTwoPersonInteraction =
-    (hasLove && !/(單身|脫單|新對象|新桃花)/.test(joined)) ||
-    (hasInterpersonal && /(對方|他|她|合夥|主管|老闆|同事|朋友|家人|伴侶)/.test(joined));
-
-  // 4) 陰影探索與重複人生／關係迴圈（5 張陰影五芒星 vs 3 張當下身心靈）
+  // 3) 陰影探索與重複人生／關係迴圈（5 張陰影五芒星 vs 3 張當下身心靈）
   const isShadowLoop =
     /(重複|總是|每次都|一樣的模式|迴圈|輪迴|陰影|面具|討好|逞強|自我懷疑|自我價值|原生家庭|恐懼|逃避|不敢面對|內在小孩|突破自我)/.test(
       joined
     );
 
-  // 5) 卡關許久的複雜難題／過渡期破局（7 張馬蹄鐵 vs 3 張時間之流）
+  // 4) 卡關許久的複雜難題／斬斷惡緣脫困／過渡期破局（7 張馬蹄鐵 vs 3 張時間之流）
   const isStuckComplexProblem =
-    /(卡關|卡住很久|停滯|僵局|瓶頸|過渡期|一直沒進展|找不到原因|不知道問題出在哪|怎麼突破|破局|轉機|隱藏|外在環境|阻礙)/.test(
+    /(孽緣|斬斷|走出困境|脫困|擺脫|怎麼斷|卡關|卡住|停滯|僵局|瓶頸|過渡期|一直沒進展|找不到原因|不知道問題出在哪|怎麼突破|破局|轉機|隱藏|外在環境|阻礙)/.test(
       joined
-    );
+    ) ||
+    (isSingleSeekingNew && /(為什麼|一直|總是|阻礙|建議|怎麼做)/.test(joined));
+
+  // 5) 一般單純雙人互動（初期認識、日常相處、職場上下屬、合夥、朋友家人立場對照）
+  const isTwoPersonInteraction =
+    !isSingleSeekingNew &&
+    !isStuckComplexProblem &&
+    !isShadowLoop &&
+    !hasCareer &&
+    ((hasLove && !isDeepRomance) ||
+      (hasInterpersonal && /(合夥|主管|老闆|同事|朋友|家人)/.test(joined)));
 
   // 6) 重大人生轉折／多方交織困局／長遠全局深度剖析（10 張塞爾特十字）
   const isMajorCrossroads =
@@ -527,37 +535,37 @@ function selectBestSpread(ctx) {
     return { spreadId: 'celtic_cross_10', reason: SPREAD_REASONS.celtic_cross_10 };
   }
 
-  // 4. 深層感情糾葛（復合、冷戰、反覆曖昧拉扯、深層依附）➔ 維納斯之愛牌陣 (8 張)
+  // 4. 深層感情糾葛（復合、冷戰、反覆曖昧拉扯、婚姻危機、深層依附）➔ 維納斯之愛牌陣 (8 張)
   if (ctx.isDeepRomance) {
     return { spreadId: 'venus_love_8', reason: SPREAD_REASONS.venus_love_8 };
   }
 
-  // 5. 一般雙人互動（日常感情溝通、初期曖昧、合夥、職場人際）➔ 關係對鏡四牌陣 (4 張)
-  if (ctx.isTwoPersonInteraction) {
-    return { spreadId: 'relationship_mirror_4', reason: SPREAD_REASONS.relationship_mirror_4 };
-  }
-
-  // 6. 重複生命迴圈／外在面具與內在陰影恐懼 ➔ 陰影探索五牌陣 (5 張)
+  // 5. 重複生命迴圈／外在面具與內在陰影恐懼 ➔ 陰影探索五牌陣 (5 張)
   if (ctx.isShadowLoop) {
     return { spreadId: 'shadow_work_5', reason: SPREAD_REASONS.shadow_work_5 };
   }
 
-  // 7. 卡關一段時間的複雜瓶頸／過渡期尋求具體破局行動 ➔ 馬蹄鐵七牌陣 (7 張)
+  // 6. 卡關一段時間的複雜瓶頸／斬斷惡緣脫困／尋求具體破局行動 ➔ 馬蹄鐵七牌陣 (7 張)
   if (ctx.isStuckComplexProblem) {
     return { spreadId: 'horseshoe_7', reason: SPREAD_REASONS.horseshoe_7 };
   }
 
-  // 8. 當下情緒內耗、理智與情感拉扯 ➔ 身心靈三角牌陣 (3 張)
-  if (ctx.hasInner && !ctx.hasCareer && !ctx.hasHolistic) {
-    return { spreadId: 'mind_body_spirit_3', reason: SPREAD_REASONS.mind_body_spirit_3 };
-  }
-
-  // 9. 新計畫／創業／職涯資源四面向全面盤點 ➔ 四元素平衡牌陣 (4 張)
+  // 7. 新計畫／創業／職涯資源四面向全面盤點 ➔ 四元素平衡牌陣 (4 張)
   if (ctx.hasHolistic || (ctx.hasCareer && /(創業|開店|專案|規劃|資源|全面|財務)/.test(ctx.joined))) {
     return { spreadId: 'four_elements_4', reason: SPREAD_REASONS.four_elements_4 };
   }
 
-  // 10. 單一事件過去現在未來的因果推演 ➔ 時間之流三牌陣 (3 張)
+  // 8. 當下情緒內耗、理智與情感拉扯 ➔ 身心靈三角牌陣 (3 張)
+  if (ctx.hasInner && !ctx.hasCareer && !ctx.hasHolistic && !ctx.isTwoPersonInteraction) {
+    return { spreadId: 'mind_body_spirit_3', reason: SPREAD_REASONS.mind_body_spirit_3 };
+  }
+
+  // 9. 一般單純雙人互動（日常感情溝通、初期曖昧、合夥、職場人際）➔ 關係對鏡四牌陣 (4 張)
+  if (ctx.isTwoPersonInteraction) {
+    return { spreadId: 'relationship_mirror_4', reason: SPREAD_REASONS.relationship_mirror_4 };
+  }
+
+  // 10. 單一事件（或單身近期桃花）過去現在未來的因果推演 ➔ 時間之流三牌陣 (3 張)
   return { spreadId: 'time_flow_3', reason: SPREAD_REASONS.time_flow_3 };
 }
 
