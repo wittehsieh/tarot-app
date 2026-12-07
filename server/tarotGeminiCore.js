@@ -242,7 +242,8 @@ async function callGeminiInteractionJson({
   modelChain,
   systemInstruction,
   inputText,
-  schema
+  schema,
+  geminiFetch
 }) {
   if (!apiKey || apiKey.includes('在此貼上')) {
     const err = new Error('GEMINI_API_KEY_NOT_CONFIGURED');
@@ -250,6 +251,7 @@ async function callGeminiInteractionJson({
     throw err;
   }
 
+  const doFetch = typeof geminiFetch === 'function' ? geminiFetch : fetch;
   let lastError = null;
 
   for (let idx = 0; idx < modelChain.length; idx++) {
@@ -267,7 +269,7 @@ async function callGeminiInteractionJson({
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       let res;
       try {
-        res = await fetch(GEMINI_INTERACTIONS_URL, {
+        res = await doFetch(GEMINI_INTERACTIONS_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -352,6 +354,7 @@ export async function handleTarotConsult({ messages = [], forceReady = false, en
 
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
+    geminiFetch: env.__geminiFetch,
     modelChain: [
       { model: consultModel, thinking: 'low', timeoutMs: 14000 },
       { model: 'gemini-3.6-flash', thinking: 'low', timeoutMs: 14000 },
@@ -545,6 +548,7 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
 
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
+    geminiFetch: env.__geminiFetch,
     modelChain: [
       { model: strictReadModel, thinking: 'low', timeoutMs: 75000 },
       { model: strictReadModel, thinking: 'low', timeoutMs: 75000, retryDelayMs: 1200 }
@@ -674,6 +678,7 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
 
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
+    geminiFetch: env.__geminiFetch,
     modelChain: [
       { model: strictReadModel, thinking: 'low', timeoutMs: 65000 },
       { model: strictReadModel, thinking: 'low', timeoutMs: 65000, retryDelayMs: 1200 }

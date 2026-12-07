@@ -2,6 +2,18 @@ name = "tarot-soraya-api"
 main = "src/index.js"
 compatibility_date = "2026-12-05"
 
+[placement]
+region = "gcp:us-west1"
+
+[durable_objects]
+bindings = [
+  { name = "GEMINI_RELAY", class_name = "GeminiUsRelay" }
+]
+
+[[migrations]]
+tag = "v1-gemini-us-relay"
+new_sqlite_classes = ["GeminiUsRelay"]
+
 [observability]
 enabled = true
 
