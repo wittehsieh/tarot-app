@@ -2040,6 +2040,19 @@ function openDetailBookModal(historyRecord = null) {
     })
     .join('');
 
+  const liveRetryBannerHtml =
+    !historyRecord &&
+    !rr &&
+    flow.stage === FLOW_STAGES.FULL_READING &&
+    cardItems.length > 0
+      ? `<div class="webtoon-followup-pending webtoon-followup-retry-notice" style="margin: 0 0 18px;">
+          <div class="webtoon-retry-note-msg">✦ 剛才網路連線稍微中斷，點此直接跳回條漫頁重新為這組牌解說：</div>
+          <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn" data-action="detail-retry-main">
+            ↻ 再試一次（進入條漫解牌）
+          </button>
+        </div>`
+      : '';
+
   detailBookBodyEl.innerHTML = `
     <header class="book-header">
       ${dateEyebrowHtml}
@@ -2047,6 +2060,7 @@ function openDetailBookModal(historyRecord = null) {
       ${questionHtml}
     </header>
 
+    ${liveRetryBannerHtml}
     ${mainSectionsHtml}
 
     <div class="book-chapter-heading">逐張牌要素與牌位解說</div>
@@ -2054,6 +2068,13 @@ function openDetailBookModal(historyRecord = null) {
 
     <div class="book-end-ornament">— ✦ —</div>
   `;
+
+  const detailRetryBtn = detailBookBodyEl.querySelector('[data-action="detail-retry-main"]');
+  if (detailRetryBtn) {
+    detailRetryBtn.addEventListener('click', () => {
+      retryStage7MainReading();
+    });
+  }
 
   if (btnCopyDetailBook) {
     btnCopyDetailBook.classList.remove('hidden', 'copied');
@@ -2611,8 +2632,13 @@ if (readingFollowupFormEl) {
   });
 }
 
+let mainReadingAttemptSeq = 0;
+let isMainReadingRetrying = false;
+
 function retryStage7MainReading() {
-  if (flow.stage !== FLOW_STAGES.FULL_READING) return;
+  if (flow.stage !== FLOW_STAGES.FULL_READING || isMainReadingRetrying) return;
+  isMainReadingRetrying = true;
+  forceCloseDetailBookModal();
   clearPrefetchedReading();
   enterStage7FullReading({ isRetry: true });
 }
@@ -2627,174 +2653,198 @@ function retryStage7MainReading() {
 async function enterStage7FullReading(options = {}) {
   const isRetry = Boolean(options.isRetry);
   const runId = flow.runId;
-  forceCloseDetailBookModal();
-  preloadWebtoonImagesOnce();
-  latestReadingSections = [];
-  latestReadingResult = null;
-  currentFollowUps = [];
-  isFollowUpBusy = false;
-  activeHistoryEntryId = null;
-  isReadingStreamComplete = false;
+  const attemptSeq = ++mainReadingAttemptSeq;
+  const isCurrentAttempt = () =>
+    attemptSeq === mainReadingAttemptSeq &&
+    flow.isActiveRun(runId) &&
+    flow.stage === FLOW_STAGES.FULL_READING;
 
-  resetWebtoonTheater();
-  flow.transitionTo(FLOW_STAGES.FULL_READING);
-  document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
-  consultPanel.classList.add('hidden');
-  sorayaStage.setActive(false);
-
-  if (readingSpreadNameEl) {
-    readingSpreadNameEl.textContent = currentSpread ? `✦ ${currentSpread.name}` : '✦ 牌陣解讀';
-  }
-  if (webtoonQuestionTextEl) {
-    webtoonQuestionTextEl.textContent = activeQuestionText || '靜心聆聽牌陣此刻想告訴你的訊息';
-  }
-  if (webtoonThinkingWhisperEl) {
-    webtoonThinkingWhisperEl.textContent = isRetry
-      ? '✦ 索拉雅正重新連線感應這組牌陣訊息……'
-      : theater.drawnItems.length === 1
-        ? '✦ 索拉雅正低眉感應這張牌的訊息……'
-        : '✦ 索拉雅正低眉感應整組牌陣訊息……';
-  }
-
-  if (webtoonTheaterEl) {
-    webtoonTheaterEl.classList.remove('hidden');
-    webtoonTheaterEl.scrollTop = 0;
-  }
-
-  // 優先承接翻牌階段已在背景預先啟動的 gemini-4-neon 解牌請求
-  const apiPromise =
-    prefetchedReadingPromise && prefetchedReadingRunId === runId
-      ? prefetchedReadingPromise
-      : startPrefetchReadingForCurrentRun() ||
-        sorayaReadSpread({
-          drawBrief: activeDrawBrief,
-          crystallizedQuestion: activeQuestionText,
-          spread: currentSpread,
-          drawnItems: theater.drawnItems,
-          chatHistory: chatHistory.slice()
-        });
-
-  const seedOk = await waitActiveRun(runId, 160);
-  if (!seedOk || flow.stage !== FLOW_STAGES.FULL_READING) return;
-  document.body.classList.remove('stage7-black-seed');
-
-  // Step 1：整個四層場景一起下移，索拉雅在畫面底部閉眼思考
-  if (webtoonAwakeningStageEl) {
-    webtoonAwakeningStageEl.classList.add('phase-thinking');
-  }
-
-  let readingRes = null;
-  let didMainReadingFail = false;
   try {
-    // 至少保留沉靜閉眼感應儀式感；若 API 尚在運算則自然維持底部思考畫面直到完成
-    const [res, waitOk] = await Promise.all([
-      apiPromise,
-      waitActiveRun(runId, isRetry ? 900 : 1750)
-    ]);
-    if (!waitOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
-    readingRes = res;
-  } catch (err) {
-    if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
-    console.error('Reading API failed:', err);
-    didMainReadingFail = true;
-    clearPrefetchedReading();
-    readingRes = {
-      sections: [
-        {
-          title: '✦ 連線稍有中斷',
-          body: '剛才網路連線稍微不穩，桌上抽出的牌已經為你完整保留，點擊「再試一次」即可重新請索拉雅解讀這組牌。'
+    forceCloseDetailBookModal();
+    preloadWebtoonImagesOnce();
+    latestReadingSections = [];
+    latestReadingResult = null;
+    currentFollowUps = [];
+    isFollowUpBusy = false;
+    activeHistoryEntryId = null;
+    isReadingStreamComplete = false;
+
+    resetWebtoonTheater();
+    flow.transitionTo(FLOW_STAGES.FULL_READING);
+    document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
+    consultPanel.classList.add('hidden');
+    sorayaStage.setActive(false);
+
+    if (readingSpreadNameEl) {
+      readingSpreadNameEl.textContent = currentSpread ? `✦ ${currentSpread.name}` : '✦ 牌陣解讀';
+    }
+    if (webtoonQuestionTextEl) {
+      webtoonQuestionTextEl.textContent = activeQuestionText || '靜心聆聽牌陣此刻想告訴你的訊息';
+    }
+    if (webtoonThinkingWhisperEl) {
+      webtoonThinkingWhisperEl.textContent = isRetry
+        ? '✦ 索拉雅正重新連線感應這組牌陣訊息……'
+        : theater.drawnItems.length === 1
+          ? '✦ 索拉雅正低眉感應這張牌的訊息……'
+          : '✦ 索拉雅正低眉感應整組牌陣訊息……';
+    }
+
+    if (webtoonTheaterEl) {
+      webtoonTheaterEl.classList.remove('hidden');
+      webtoonTheaterEl.scrollTop = 0;
+      requestAnimationFrame(() => {
+        if (webtoonTheaterEl) webtoonTheaterEl.scrollTop = 0;
+      });
+    }
+
+    // 優先承接翻牌階段已在背景預先啟動的 gemini-4-neon 解牌請求
+    const apiPromise =
+      prefetchedReadingPromise && prefetchedReadingRunId === runId
+        ? prefetchedReadingPromise
+        : startPrefetchReadingForCurrentRun() ||
+          sorayaReadSpread({
+            drawBrief: activeDrawBrief,
+            crystallizedQuestion: activeQuestionText,
+            spread: currentSpread,
+            drawnItems: theater.drawnItems,
+            chatHistory: chatHistory.slice()
+          });
+
+    const seedOk = await waitActiveRun(runId, 160);
+    if (!seedOk || !isCurrentAttempt()) return;
+    document.body.classList.remove('stage7-black-seed');
+
+    // Step 1：整個四層場景一起下移，索拉雅在畫面底部閉眼思考
+    if (webtoonAwakeningStageEl) {
+      webtoonAwakeningStageEl.classList.add('phase-thinking');
+    }
+
+    let readingRes = null;
+    let didMainReadingFail = false;
+    try {
+      // 至少保留沉靜閉眼感應儀式感；若 API 尚在運算則自然維持底部思考畫面直到完成
+      const [res, waitOk] = await Promise.all([
+        apiPromise,
+        waitActiveRun(runId, isRetry ? 900 : 1750)
+      ]);
+      if (!waitOk || !isCurrentAttempt()) return;
+      readingRes = res;
+    } catch (err) {
+      if (!isCurrentAttempt()) return;
+      console.error('Reading API failed:', err);
+      didMainReadingFail = true;
+      clearPrefetchedReading();
+      readingRes = {
+        sections: [
+          {
+            title: '✦ 連線稍有中斷',
+            body: '剛才網路連線稍微不穩，桌上抽出的牌已經為你完整保留，點擊「再試一次」即可重新請索拉雅解讀這組牌。'
+          }
+        ]
+      };
+    }
+
+    latestReadingResult = readingRes.readingResult || null;
+    latestReadingSections = readingRes.sections || [];
+    if (readingRes.source !== 'tier-upgrade-required' && latestReadingResult) {
+      activeHistoryEntryId = recordCompletedReadingToHistory();
+    }
+
+    if (didMainReadingFail) {
+      if (webtoonOpeningBubbleEl) {
+        webtoonOpeningBubbleEl.innerHTML = `
+          <div class="webtoon-retry-hero">
+            <div class="webtoon-retry-text">✦ 剛才網路連線稍微中斷，桌上抽出的牌已為你完整保留，無須重新抽牌。</div>
+            <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
+              ↻ 再試一次（重新解讀這組牌）
+            </button>
+          </div>
+        `;
+        const heroRetryBtn = webtoonOpeningBubbleEl.querySelector('.webtoon-inline-retry-btn');
+        if (heroRetryBtn) {
+          heroRetryBtn.addEventListener('click', retryStage7MainReading);
         }
-      ]
-    };
-  }
+      }
+      if (webtoonSwipeCueEl) {
+        webtoonSwipeCueEl.classList.add('hidden');
+      }
+      if (webtoonStripEl) {
+        webtoonStripEl.innerHTML = `
+          <div class="webtoon-followup-pending webtoon-followup-retry-notice">
+            <div class="webtoon-retry-note-msg">✦ 尚未取得解牌結果，你可點擊下方按鈕重新連線解牌，或先點「詳細結果」查看抽出的牌面：</div>
+            <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
+              ↻ 再試一次（重新解讀這組牌）
+            </button>
+          </div>
+        `;
+        const stripRetryBtn = webtoonStripEl.querySelector('.webtoon-inline-retry-btn');
+        if (stripRetryBtn) {
+          stripRetryBtn.addEventListener('click', retryStage7MainReading);
+        }
+      }
+    } else {
+      const isDailyDraw =
+        activeDrawBrief?.questionCategory === 'daily' && theater.drawnItems.length === 1;
+      const stripData = composeWebtoonStripData({
+        readingResult: latestReadingResult,
+        sections: latestReadingSections,
+        drawnItems: theater.drawnItems,
+        isDailyDraw
+      });
 
-  latestReadingResult = readingRes.readingResult || null;
-  latestReadingSections = readingRes.sections || [];
-  if (readingRes.source !== 'tier-upgrade-required' && latestReadingResult) {
-    activeHistoryEntryId = recordCompletedReadingToHistory();
-  }
+      if (webtoonOpeningBubbleEl) {
+        webtoonOpeningBubbleEl.textContent = stripData.openingLine;
+      }
+      if (webtoonSwipeCueEl) {
+        webtoonSwipeCueEl.classList.remove('hidden', 'scrolled-away');
+      }
 
-  if (didMainReadingFail) {
-    if (webtoonOpeningBubbleEl) {
-      webtoonOpeningBubbleEl.innerHTML = `
-        <div class="webtoon-retry-hero">
-          <div class="webtoon-retry-text">✦ 剛才網路連線稍微中斷，桌上抽出的牌已為你完整保留，無須重新抽牌。</div>
-          <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
-            ↻ 再試一次（重新解讀這組牌）
-          </button>
-        </div>
-      `;
-      const heroRetryBtn = webtoonOpeningBubbleEl.querySelector('.webtoon-inline-retry-btn');
-      if (heroRetryBtn) {
-        heroRetryBtn.addEventListener('click', retryStage7MainReading);
+      if (webtoonStripEl) {
+        webtoonStripEl.innerHTML = '';
+        for (const panel of stripData.panels) {
+          lastWebtoonMood = panel.mood || lastWebtoonMood;
+          webtoonStripEl.appendChild(createWebtoonPanelArticle(panel));
+        }
       }
     }
-    if (webtoonSwipeCueEl) {
-      webtoonSwipeCueEl.classList.add('hidden');
+
+    // Step 2：變亮，索拉雅緩緩睜開琥珀金雙眼
+    document.body.classList.remove('soraya-contemplating');
+    if (webtoonAwakeningStageEl) {
+      webtoonAwakeningStageEl.classList.remove('phase-thinking');
+      webtoonAwakeningStageEl.classList.add('phase-awake');
+    }
+
+    const awakeOk = await waitActiveRun(runId, 720);
+    if (!awakeOk || !isCurrentAttempt()) return;
+
+    // Step 3：條漫開場與往上滑提示 Fade-in，解鎖原生滑動，使用者往上滑逐格浮現並開放底部 2 次追問！
+    isReadingStreamComplete = true;
+    syncFollowUpUi();
+    if (webtoonBottomDockEl) {
+      webtoonBottomDockEl.classList.remove('hidden');
+    }
+    if (webtoonAwakeningStageEl) {
+      webtoonAwakeningStageEl.classList.add('phase-ready');
     }
     if (webtoonStripEl) {
-      webtoonStripEl.innerHTML = `
-        <div class="webtoon-followup-pending webtoon-followup-retry-notice">
-          <div class="webtoon-retry-note-msg">✦ 尚未取得解牌結果，你可點擊下方按鈕重新連線解牌，或先點「詳細結果」查看抽出的牌面：</div>
-          <button type="button" class="glass-btn primary-btn webtoon-inline-retry-btn">
-            ↻ 再試一次（重新解讀這組牌）
-          </button>
-        </div>
-      `;
-      const stripRetryBtn = webtoonStripEl.querySelector('.webtoon-inline-retry-btn');
-      if (stripRetryBtn) {
-        stripRetryBtn.addEventListener('click', retryStage7MainReading);
+      webtoonStripEl.classList.add('strip-ready');
+    }
+    if (webtoonTheaterEl) {
+      webtoonTheaterEl.classList.remove('scroll-locked');
+      if (!didMainReadingFail) {
+        webtoonTheaterEl.scrollTop = 0;
+        requestAnimationFrame(() => {
+          if (webtoonTheaterEl) webtoonTheaterEl.scrollTop = 0;
+        });
       }
     }
-  } else {
-    const isDailyDraw =
-      activeDrawBrief?.questionCategory === 'daily' && theater.drawnItems.length === 1;
-    const stripData = composeWebtoonStripData({
-      readingResult: latestReadingResult,
-      sections: latestReadingSections,
-      drawnItems: theater.drawnItems,
-      isDailyDraw
-    });
-
-    if (webtoonOpeningBubbleEl) {
-      webtoonOpeningBubbleEl.textContent = stripData.openingLine;
-    }
-
-    if (webtoonStripEl) {
-      webtoonStripEl.innerHTML = '';
-      for (const panel of stripData.panels) {
-        lastWebtoonMood = panel.mood || lastWebtoonMood;
-        webtoonStripEl.appendChild(createWebtoonPanelArticle(panel));
-      }
+    ensureWebtoonObserver();
+  } finally {
+    if (attemptSeq === mainReadingAttemptSeq) {
+      isMainReadingRetrying = false;
     }
   }
-
-  // Step 2：變亮，索拉雅緩緩睜開琥珀金雙眼
-  document.body.classList.remove('soraya-contemplating');
-  if (webtoonAwakeningStageEl) {
-    webtoonAwakeningStageEl.classList.remove('phase-thinking');
-    webtoonAwakeningStageEl.classList.add('phase-awake');
-  }
-
-  const awakeOk = await waitActiveRun(runId, 720);
-  if (!awakeOk || !flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.FULL_READING) return;
-
-  // Step 3：條漫開場與往上滑提示 Fade-in，解鎖原生滑動，使用者往上滑逐格浮現！
-  isReadingStreamComplete = true;
-  syncFollowUpUi();
-  if (webtoonBottomDockEl) {
-    webtoonBottomDockEl.classList.remove('hidden');
-  }
-  if (webtoonAwakeningStageEl) {
-    webtoonAwakeningStageEl.classList.add('phase-ready');
-  }
-  if (webtoonStripEl) {
-    webtoonStripEl.classList.add('strip-ready');
-  }
-  if (webtoonTheaterEl) {
-    webtoonTheaterEl.classList.remove('scroll-locked');
-  }
-  ensureWebtoonObserver();
 }
 
 /**
