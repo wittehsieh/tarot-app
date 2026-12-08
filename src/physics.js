@@ -194,10 +194,11 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 立即排成自然整齊的一疊（背面朝上）
-   * @param {{ preShuffle?: boolean }} options 若 preShuffle=true（如「每日運勢」跳過洗牌直接展開抽牌），自動亂數打亂全牌組順序與約 50/50 正逆位
+   * 立即排成自然整齊的一疊（背面朝上）：
+   * 預設一開始即亂數洗勻牌序並賦予每張牌約 50/50 隨機初始正逆位角度（0° 或 ±180°），
+   * 後續玩家搓洗時在此物理角度基礎上真實旋轉，收牌時再依玩家洗牌結束當下的真實角度決定最終正逆位。
    */
-  initNeatStack({ preShuffle = false } = {}) {
+  initNeatStack({ preShuffle = true } = {}) {
     this.setMode('STACKED');
     this.scatterFlatten = 0;
     this.afterGatherFan = false;
@@ -610,8 +611,8 @@ export class TarotShufflePhysics {
       const baseSpeed = 4.3 * frictionScale;
       c.pendingVx = (dirX * spreadX + swirlX * spreadX) * radialFactor * baseSpeed * 0.52;
       c.pendingVz = (dirZ * spreadZ + swirlZ * spreadZ) * radialFactor * baseSpeed * 0.52;
-      // 賦予足夠覆蓋 0°～±190° 的自然打散旋轉角速度，讓牌面真實呈現約半數正位、半數逆位
-      c.pendingOmega = (Math.random() - 0.5) * 34.0 * (this.params.friction / 6.5);
+      // 牌堆初始即具備隨機 0° / ±180° 正逆位，打散時僅賦予自然柔和攤開微旋，讓正逆位變化真實取決於初始牌態與玩家雙手搓洗旋轉
+      c.pendingOmega = (Math.random() - 0.5) * 10.5 * (this.params.friction / 6.5);
     }
   }
 
