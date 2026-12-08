@@ -153,8 +153,9 @@ export default {
           ok: true,
           hasGeminiKey: Boolean(env.GEMINI_API_KEY),
           consultModel: env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite',
+          fastReadModel: env.GEMINI_FAST_READ_MODEL || 'gemini-4-hydrogen',
           readModel: env.GEMINI_READ_MODEL || 'gemini-4-neon',
-          strictNeonOnly: true,
+          smartModelRouting: true,
           ingressColo: request.cf?.colo || null,
           placementRegion: 'gcp:us-west1',
           hasUsRelayFallback: Boolean(env.GEMINI_RELAY)

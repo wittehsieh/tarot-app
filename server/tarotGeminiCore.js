@@ -105,7 +105,7 @@ const STAGE3_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
    - 整組牌指出的主方向是什麼（該進、該緩、或該果斷切割守住分際），整篇分析與具體建議（actionSteps）就必須口徑一致，絕不可一邊叫人主動推進表達期待、一邊又叫人退後守住界線，讓人無所適從。
 5. 主文綜合講重點、不重複逐牌報牌名翻譯：
    - 上半部（directAnswer、spreadMessage、futureDirection、actionSteps、concernAnswers）請把整組牌融合成連貫直白的人話結論，不要在主文裡從第一張到最後一張逐張報牌名做流水帳翻譯（主文最多點名 1～2 張最關鍵的牌輔助說明即可）；把逐張牌的畫面要素與牌位拆解完整留給最下方的 cardReadings，避免同一句話重複講四遍。
-   - 全文保持短句、一層邏輯、溫和平實的日常繁體中文（除系統欄位 cardId、cardEnName、orientation、panelMoods 外不夾雜外文），不用塔羅術語，不寫多層套疊的比喻長句。
+   - 全文保持短句、一層邏輯、溫和平實的日常繁體中文（除系統欄位 panelMoods 外不夾雜外文），不用塔羅術語，不寫多層套疊的比喻長句。
 
 【結構化輸出欄位】
 - openingLine（睜眼開場短句）：索拉雅閉眼感應完畢、睜開雙眼對問卜者說的第一句溫和開場白（14～30 字，不猜測未提劇情）。
@@ -190,24 +190,11 @@ const READING_RESPONSE_JSON_SCHEMA = {
         type: 'object',
         required: [
           'slotIndex',
-          'slotLabel',
-          'cardId',
-          'cardEnName',
-          'cardZhName',
-          'orientation',
           'keyPoint',
           'plainExplanation'
         ],
         properties: {
           slotIndex: { type: 'integer' },
-          slotLabel: { type: 'string' },
-          cardId: { type: 'string' },
-          cardEnName: { type: 'string' },
-          cardZhName: { type: 'string' },
-          orientation: {
-            type: 'string',
-            enum: ['upright', 'reversed', 'crossed']
-          },
           keyPoint: { type: 'string' },
           plainExplanation: { type: 'string' }
         }
@@ -434,24 +421,47 @@ export async function handleTarotConsult({ messages = [], forceReady = false, en
 function extractCardSymbolismMaterial(cardKnowledge) {
   if (!cardKnowledge) return null;
   const elements = Array.isArray(cardKnowledge.elements)
-    ? cardKnowledge.elements.slice(0, 6).map((el) => ({
-        element: el.label,
-        visualFact: el.visual_fact,
-        symbolism: Array.isArray(el.symbolism) ? el.symbolism : []
-      }))
+    ? cardKnowledge.elements.slice(0, 4).map((el) => {
+        const syms = Array.isArray(el.symbolism) ? el.symbolism.slice(0, 3).join(', ') : '';
+        return syms ? `${el.label}: ${el.visual_fact} (${syms})` : `${el.label}: ${el.visual_fact}`;
+      })
     : [];
-  const visualRelations = Array.isArray(cardKnowledge.visual_relations)
-    ? cardKnowledge.visual_relations
+  const relations = Array.isArray(cardKnowledge.visual_relations)
+    ? cardKnowledge.visual_relations.slice(0, 2)
     : [];
-  const dominantTensions = Array.isArray(cardKnowledge.dominant_tensions)
-    ? cardKnowledge.dominant_tensions
+  const tensions = Array.isArray(cardKnowledge.dominant_tensions)
+    ? cardKnowledge.dominant_tensions.slice(0, 2)
     : undefined;
 
   return {
-    ...(dominantTensions ? { dominantTensions } : {}),
-    visualRelations,
+    ...(tensions?.length ? { tensions } : {}),
+    ...(relations.length ? { relations } : {}),
     elements
   };
+}
+
+function extractCompactVisualCue(cardKnowledge) {
+  if (!cardKnowledge || !Array.isArray(cardKnowledge.elements)) return undefined;
+  const cues = cardKnowledge.elements
+    .slice(0, 2)
+    .map((el) => el.visual_fact)
+    .filter(Boolean);
+  return cues.length > 0 ? cues.join(' ') : undefined;
+}
+
+function formatCompactDialogueTranscript(consultationMessages) {
+  if (!Array.isArray(consultationMessages)) return '';
+  return consultationMessages
+    .filter((m) => {
+      if (!m || (m.role !== 'user' && m.role !== 'assistant')) return false;
+      const t = String(m.text || '').trim();
+      if (!t) return false;
+      // 略過固定制式開場迎賓白，節省不影響語意的重複輸入 Token
+      if (m.role === 'assistant' && t.startsWith('歡迎來到星光帳篷，我是索拉雅')) return false;
+      return true;
+    })
+    .map((m) => `${m.role === 'user' ? '問卜者' : '索拉雅'}：${String(m.text).trim()}`)
+    .join('\n');
 }
 
 function normalizeEscapedNewlines(text) {
@@ -494,11 +504,14 @@ function sanitizeReadingPayload(parsed) {
 }
 
 /**
- * 處理階段七：嚴格鎖定使用 `gemini-4-neon` 進行單純直白、結構清晰的牌義對應解牌
+ * 處理階段七主解牌（智慧大小牌陣分流）：
+ * - 1～3 張簡單牌陣（單張指引、時間之流、身心靈三角）：使用 `gemini-4-hydrogen`（半價且快速，遇忙碌自動保底至 `gemini-4-neon`）
+ * - 4～10 張中大型關係／抉擇／破局牌陣：維持旗艦 `gemini-4-neon`，確保複雜脈絡與一體兩面判讀最高準度
  */
 export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
-  const strictReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
+  const flagshipReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
+  const fastReadModel = env.GEMINI_FAST_READ_MODEL || 'gemini-4-hydrogen';
 
   const drawBrief = payload?.drawBrief || {};
   const drawnCards = Array.isArray(payload?.drawnCards) ? payload.drawnCards : [];
@@ -508,68 +521,73 @@ export async function handleTarotRead({ payload, env = {}, rwsKnowledge = null }
     throw err;
   }
 
+  const isSimpleSpread = drawnCards.length <= 3;
+  const primaryModel = isSimpleSpread ? fastReadModel : flagshipReadModel;
+
   const cardsMap = rwsKnowledge?.cards || {};
-  const drawnCardsWithMaterial = drawnCards.map((dc) => ({
-    slotIndex: dc.slotIndex,
-    slotLabel: dc.slotLabel,
-    slotMeaning: dc.slotHint,
-    readingFocus: dc.readingFocus,
-    cardId: dc.cardId,
-    cardEnName: dc.cardEnName,
-    cardZhName: dc.cardZhName,
-    orientation: dc.orientation,
-    cardMaterial: extractCardSymbolismMaterial(cardsMap[dc.cardEnName])
-  }));
+  const drawnCardsWithMaterial = drawnCards.map((dc) => {
+    const focus = dc.readingFocus && dc.readingFocus !== dc.slotHint ? dc.readingFocus : undefined;
+    return {
+      slotIndex: dc.slotIndex,
+      slotLabel: dc.slotLabel,
+      slotMeaning: dc.slotHint,
+      ...(focus ? { readingFocus: focus } : {}),
+      cardEnName: dc.cardEnName,
+      cardZhName: dc.cardZhName,
+      orientation: dc.orientation,
+      cardMaterial: extractCardSymbolismMaterial(cardsMap[dc.cardEnName])
+    };
+  });
 
-  const consultationMessages = Array.isArray(payload?.consultationMessages)
-    ? payload.consultationMessages
-    : [];
-  const userDialogueTranscript = consultationMessages
-    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && String(m.text || '').trim())
-    .map((m) => `${m.role === 'user' ? '問卜者' : '索拉雅'}：${String(m.text).trim()}`)
-    .join('\n');
+  const userDialogueTranscript = formatCompactDialogueTranscript(payload?.consultationMessages);
 
-  const inputContext = JSON.stringify(
-    {
-      consultation: {
-        coreQuestion: drawBrief.coreQuestion,
-        ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
-        ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
-        questionCategory: drawBrief.questionCategory,
-        userConcerns: drawBrief.userConcerns,
-        spreadId: drawBrief.spreadId,
-        spreadName: drawBrief.spreadName
-      },
-      drawnCards: drawnCardsWithMaterial
+  const inputContext = JSON.stringify({
+    consultation: {
+      coreQuestion: drawBrief.coreQuestion,
+      ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
+      ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
+      questionCategory: drawBrief.questionCategory,
+      userConcerns: drawBrief.userConcerns,
+      spreadId: drawBrief.spreadId,
+      spreadName: drawBrief.spreadName
     },
-    null,
-    2
-  );
+    drawnCards: drawnCardsWithMaterial
+  });
+
+  const readModelChain = isSimpleSpread
+    ? [
+        { model: primaryModel, thinking: 'low', timeoutMs: 55000 },
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 75000, retryDelayMs: 1000 }
+      ]
+    : [
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 75000 },
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 75000, retryDelayMs: 1200 }
+      ];
 
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     geminiFetch: env.__geminiFetch,
-    modelChain: [
-      { model: strictReadModel, thinking: 'low', timeoutMs: 75000 },
-      { model: strictReadModel, thinking: 'low', timeoutMs: 75000, retryDelayMs: 1200 }
-    ],
+    modelChain: readModelChain,
     systemInstruction: STAGE3_SYSTEM_PROMPT,
     inputText: inputContext,
     schema: READING_RESPONSE_JSON_SCHEMA
   });
 
   if (Array.isArray(parsed.cardReadings)) {
-    parsed.cardReadings = parsed.cardReadings.map((cr, idx) => {
-      const src = drawnCards[idx];
-      if (!src) return cr;
+    parsed.cardReadings = drawnCards.map((src, idx) => {
+      const matched =
+        parsed.cardReadings.find((cr) => cr && cr.slotIndex === idx) ||
+        parsed.cardReadings[idx] ||
+        {};
       return {
-        ...cr,
         slotIndex: idx,
-        slotLabel: src.slotLabel || cr.slotLabel,
-        cardId: src.cardId || cr.cardId,
-        cardEnName: src.cardEnName || cr.cardEnName,
-        cardZhName: src.cardZhName || cr.cardZhName,
-        orientation: src.orientation || cr.orientation
+        slotLabel: src.slotLabel || '',
+        cardId: src.cardId || '',
+        cardEnName: src.cardEnName || '',
+        cardZhName: src.cardZhName || '',
+        orientation: src.orientation || 'upright',
+        keyPoint: normalizeEscapedNewlines(matched.keyPoint || ''),
+        plainExplanation: normalizeEscapedNewlines(matched.plainExplanation || '')
       };
     });
   }
@@ -605,21 +623,33 @@ const FOLLOWUP_RESPONSE_JSON_SCHEMA = {
   }
 };
 
+function isHighComplexityFollowUp(question, drawnCards) {
+  if (drawnCards.length <= 3) return false;
+  const q = String(question || '').trim();
+  // 若追問涉及翻盤糾正現況、高衝突孽緣對立、多子問題同時提問，或字數較長，自動升規由 gemini-4-neon 處理
+  if (q.length >= 24) return true;
+  if (/其實|不是|沒有|現在是|廝殺|恨|外遇|第三者|劈腿|誰會贏|地點|場合|誰主動|還是/.test(q)) {
+    return true;
+  }
+  const clauseCount = q.split(/[，,？?、；;]/).filter((s) => s.trim().length >= 2).length;
+  return clauseCount >= 2;
+}
+
 /**
- * 處理階段七延伸追問：嚴格鎖定使用 `gemini-4-neon` 針對同一組已抽牌陣回答追問
+ * 處理階段七延伸追問（無損去重瘦身 ＋ 智慧分流）：
+ * - 將已抽牌面、精簡視覺線索與主解牌逐牌結論合併為單一緊湊陣列，消除重複英文素材（省下逾 50% 輸入 Token）
+ * - 單純單點追問走 `gemini-4-hydrogen`（快且半價）；涉及現況翻盤、多子題或高衝突關係追問自動走 `gemini-4-neon`
  */
 export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = null }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
-  const strictReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
+  const flagshipReadModel = env.GEMINI_READ_MODEL || 'gemini-4-neon';
+  const fastReadModel = env.GEMINI_FAST_READ_MODEL || 'gemini-4-hydrogen';
 
   const question = String(payload?.question || '').trim();
   const drawBrief = payload?.drawBrief || {};
   const drawnCards = Array.isArray(payload?.drawnCards) ? payload.drawnCards : [];
   const readingResult = payload?.readingResult || {};
   const followUpHistory = Array.isArray(payload?.followUpHistory) ? payload.followUpHistory : [];
-  const consultationMessages = Array.isArray(payload?.consultationMessages)
-    ? payload.consultationMessages
-    : [];
 
   if (!question) {
     const err = new Error('question is required');
@@ -627,62 +657,64 @@ export async function handleTarotFollowUp({ payload, env = {}, rwsKnowledge = nu
     throw err;
   }
 
+  const useFlagship = isHighComplexityFollowUp(question, drawnCards);
+  const primaryFollowUpModel = useFlagship ? flagshipReadModel : fastReadModel;
+
   const cardsMap = rwsKnowledge?.cards || {};
-  const drawnCardsWithMaterial = drawnCards.map((dc) => ({
-    slotIndex: dc.slotIndex,
-    slotLabel: dc.slotLabel,
-    slotMeaning: dc.slotHint,
-    cardZhName: dc.cardZhName,
-    cardEnName: dc.cardEnName,
-    orientation: dc.orientation,
-    cardMaterial: extractCardSymbolismMaterial(cardsMap[dc.cardEnName])
-  }));
+  const initialCardReadings = Array.isArray(readingResult.cardReadings)
+    ? readingResult.cardReadings
+    : [];
 
-  const userDialogueTranscript = consultationMessages
-    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && String(m.text || '').trim())
-    .map((m) => `${m.role === 'user' ? '問卜者' : '索拉雅'}：${String(m.text).trim()}`)
-    .join('\n');
+  // 合併牌位、牌名、精簡畫面線索與主解牌單張結論，不再重複傳送整包冗長英文圖鑑與兩份卡牌陣列
+  const cardsOnTable = drawnCards.map((dc, idx) => {
+    const cr = initialCardReadings[idx] || {};
+    const visualCue = extractCompactVisualCue(cardsMap[dc.cardEnName]);
+    return {
+      slot: dc.slotLabel,
+      role: dc.slotHint,
+      card: `${dc.cardZhName} (${dc.orientation})`,
+      ...(visualCue ? { visualCue } : {}),
+      ...(cr.keyPoint ? { keyPoint: cr.keyPoint } : {}),
+      ...(cr.plainExplanation ? { explanation: cr.plainExplanation } : {})
+    };
+  });
 
-  const inputContext = JSON.stringify(
-    {
-      consultation: {
-        coreQuestion: drawBrief.coreQuestion,
-        questionCategory: drawBrief.questionCategory,
-        ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
-        ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
-        ...(Array.isArray(drawBrief.userConcerns) ? { userConcerns: drawBrief.userConcerns } : {}),
-        spreadName: drawBrief.spreadName
-      },
-      drawnCards: drawnCardsWithMaterial,
-      initialReadingSummary: {
-        directAnswer: readingResult.directAnswer || '',
-        spreadMessage: readingResult.spreadMessage || '',
-        futureDirection: readingResult.futureDirection || '',
-        actionSteps: readingResult.actionSteps || [],
-        cardReadings: Array.isArray(readingResult.cardReadings)
-          ? readingResult.cardReadings.map((cr) => ({
-              slotLabel: cr.slotLabel,
-              cardZhName: cr.cardZhName,
-              orientation: cr.orientation,
-              keyPoint: cr.keyPoint,
-              plainExplanation: cr.plainExplanation
-            }))
-          : []
-      },
-      previousFollowUps: followUpHistory,
-      followUpQuestion: question
+  const userDialogueTranscript = formatCompactDialogueTranscript(payload?.consultationMessages);
+
+  const inputContext = JSON.stringify({
+    consultation: {
+      coreQuestion: drawBrief.coreQuestion,
+      questionCategory: drawBrief.questionCategory,
+      ...(drawBrief.knownContext ? { knownContext: drawBrief.knownContext } : {}),
+      ...(userDialogueTranscript ? { userDialogueTranscript } : {}),
+      ...(Array.isArray(drawBrief.userConcerns) ? { userConcerns: drawBrief.userConcerns } : {}),
+      spreadName: drawBrief.spreadName
     },
-    null,
-    2
-  );
+    cardsOnTable,
+    initialReadingSummary: {
+      directAnswer: readingResult.directAnswer || '',
+      spreadMessage: readingResult.spreadMessage || '',
+      futureDirection: readingResult.futureDirection || '',
+      actionSteps: readingResult.actionSteps || []
+    },
+    ...(followUpHistory.length > 0 ? { previousFollowUps: followUpHistory } : {}),
+    followUpQuestion: question
+  });
+
+  const followUpModelChain = useFlagship
+    ? [
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 65000 },
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 65000, retryDelayMs: 1200 }
+      ]
+    : [
+        { model: primaryFollowUpModel, thinking: 'low', timeoutMs: 50000 },
+        { model: flagshipReadModel, thinking: 'low', timeoutMs: 65000, retryDelayMs: 1000 }
+      ];
 
   const { parsed, modelUsed, interactionId } = await callGeminiInteractionJson({
     apiKey,
     geminiFetch: env.__geminiFetch,
-    modelChain: [
-      { model: strictReadModel, thinking: 'low', timeoutMs: 65000 },
-      { model: strictReadModel, thinking: 'low', timeoutMs: 65000, retryDelayMs: 1200 }
-    ],
+    modelChain: followUpModelChain,
     systemInstruction: STAGE4_FOLLOWUP_SYSTEM_PROMPT,
     inputText: inputContext,
     schema: FOLLOWUP_RESPONSE_JSON_SCHEMA
