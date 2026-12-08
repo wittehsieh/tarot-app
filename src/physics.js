@@ -195,14 +195,29 @@ export class TarotShufflePhysics {
 
   /**
    * 立即排成自然整齊的一疊（背面朝上）
+   * @param {{ preShuffle?: boolean }} options 若 preShuffle=true（如「每日運勢」跳過洗牌直接展開抽牌），自動亂數打亂全牌組順序與約 50/50 正逆位
    */
-  initNeatStack() {
+  initNeatStack({ preShuffle = false } = {}) {
     this.setMode('STACKED');
     this.scatterFlatten = 0;
     this.afterGatherFan = false;
     this.pointers.clear();
+
+    let shuffledRanks = null;
+    if (preShuffle) {
+      shuffledRanks = Array.from({ length: this.activeCount }, (_, idx) => idx);
+      for (let i = shuffledRanks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = shuffledRanks[i];
+        shuffledRanks[i] = shuffledRanks[j];
+        shuffledRanks[j] = tmp;
+      }
+    }
+
     for (let i = 0; i < this.activeCount; i++) {
       const c = this.cards[i];
+      const rank = shuffledRanks ? shuffledRanks[i] : i;
+      const reversed = preShuffle ? Math.random() < 0.5 : false;
       c.isDrawn = false;
       c.pinnedBy = null;
       c.vx = 0;
@@ -219,14 +234,15 @@ export class TarotShufflePhysics {
       c.isDrawArmed = false;
       c.borderGlow = 0;
       c.returningToSlot = false;
-      c.isReversed = false;
-      c.rank = i;
+      c.isReversed = reversed;
+      c.rank = rank;
       c.scatterImpulseDone = true;
       // 極細微的手工疊牌自然誤差
       c.x = (Math.random() - 0.5) * 0.022;
       c.z = (Math.random() - 0.5) * 0.022;
-      c.y = (i + 0.5) * CARD_THICKNESS;
-      c.angle = (Math.random() - 0.5) * 0.032;
+      c.y = (rank + 0.5) * CARD_THICKNESS;
+      const baseAngle = reversed ? (Math.random() < 0.5 ? Math.PI : -Math.PI) : 0;
+      c.angle = baseAngle + (Math.random() - 0.5) * 0.032;
     }
     this.topRankCounter = this.activeCount;
   }

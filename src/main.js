@@ -1688,11 +1688,11 @@ btnEnterTable.addEventListener('click', () => {
 btnSkipConsult.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
   consultInput.blur();
-  // 直接抽牌：固定採用「單張指引牌陣 (single_guidance_1)」抽取今日整體運勢與當下最需要注意的事
+  // 每日運勢：固定採用「單張指引牌陣 (single_guidance_1)」，跳過冥想儀式直接預洗牌並展開進入抽牌
   const dailyBrief = buildDailyGuidanceDrawBrief();
   const singleSpread =
     TAROT_SPREADS.find((s) => s.id === 'single_guidance_1') || TAROT_SPREADS[0];
-  enterStage3Meditate(singleSpread, dailyBrief);
+  enterStage3Meditate(singleSpread, dailyBrief, { skipToDraw: true });
 });
 
 function forceCloseDetailBookModal() {
@@ -3016,13 +3016,14 @@ function syncHudByMode() {
 }
 
 /**
- * 階段 3：注入意念（接收選定牌陣與標準 DrawSessionBrief 交接資料進入牌桌，按住默念三次、放開滿 1 秒後進入階段 4 洗牌）
+ * 階段 3：注入意念（接收選定牌陣與標準 DrawSessionBrief 交接資料進入牌桌；若 skipToDraw=true 則跳過冥想儀式直接預洗並展開進入抽牌）
  */
-function enterStage3Meditate(spread, briefOrQuestion = '') {
+function enterStage3Meditate(spread, briefOrQuestion = '', { skipToDraw = false } = {}) {
   flow.nextRun();
   typewriterTimer = null;
   readingStreamTimer = null;
   resetBlackCurtain();
+  stopMeditationRitual();
   forceCloseDetailBookModal();
 
   consultPanel.classList.add('hidden');
@@ -3055,6 +3056,17 @@ function enterStage3Meditate(spread, briefOrQuestion = '') {
   physics.canDrawCards = true;
   theater.resetWithSpread(currentSpread);
   updateCameraAndBounds();
+
+  if (skipToDraw) {
+    physics.initNeatStack({ preShuffle: true });
+    flow.transitionTo(FLOW_STAGES.DRAW);
+    syncHudByMode();
+    updateCameraAndBounds();
+    updateFannedHudClearance();
+    physics.gatherAndFan();
+    syncHudByMode();
+    return;
+  }
 
   physics.initNeatStack();
   flow.transitionTo(FLOW_STAGES.MEDITATE);
