@@ -348,8 +348,8 @@ export function composeWebtoonStripData({
   const openingLine =
     normalizeEscapedNewlines(readingResult.openingLine || '').trim() ||
     (isDailyDraw
-      ? '今天這張牌的提醒很清楚，往上滑，我們用最單純的方式看清今天的重心。'
-      : '牌陣已經把脈絡攤開了。先深呼吸，順著畫面往上滑，我一格一格講給你聽。');
+      ? '今天這張牌的提醒很清楚，先放輕鬆，讓我來慢慢說給你聽。'
+      : '牌陣已經把脈絡攤開了。先深呼吸，讓我來慢慢說給你聽。');
 
   // 1) 第 1 格：核心解答（眼神堅定直視 / 單日溫暖定調）
   const directMoodDesired =
