@@ -91,6 +91,7 @@ function createTarotApiMiddleware(mode) {
         const result = await handleTarotConsult({
           messages: body.messages || [],
           forceReady: Boolean(body.forceReady),
+          isRevising: Boolean(body.isRevising),
           env
         });
         return sendJson(res, 200, result);

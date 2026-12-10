@@ -921,6 +921,7 @@ function resolveTarotApiEndpoint(endpointPath) {
  */
 export async function sorayaConsult(messages, options = {}) {
   const forceReady = Boolean(options.forceReady);
+  const isRevising = Boolean(options.isRevising);
   const endpoint = resolveTarotApiEndpoint('/api/consult');
   if (endpoint && typeof fetch === 'function') {
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -928,7 +929,7 @@ export async function sorayaConsult(messages, options = {}) {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages, forceReady })
+          body: JSON.stringify({ messages, forceReady, isRevising })
         });
         if (res.ok) {
           const data = await res.json();
@@ -955,7 +956,7 @@ export async function sorayaConsult(messages, options = {}) {
     }
   }
 
-  return sorayaConsultOffline(messages, { forceReady });
+  return sorayaConsultOffline(messages, { forceReady, isRevising });
 }
 
 /**
@@ -967,20 +968,43 @@ export async function sorayaConsultOffline(messages, options = {}) {
   await delay(850);
 
   const forceReady = Boolean(options.forceReady);
+  const isRevising = Boolean(options.isRevising);
   const userTexts = messages.filter((m) => m.role === 'user').map((m) => m.text.trim()).filter(Boolean);
+  const lastUserText = userTexts[userTexts.length - 1] || '';
+
+  // 若使用者點選「調整／繼續討論」且僅先表達不同意、尚未說清楚新的問題焦點，先回到討論狀態繼續釐清
+  if (
+    isRevising &&
+    !forceReady &&
+    (lastUserText.length <= 12 || /不對|不太對|不是這樣|不同意|重來|換個/.test(lastUserText)) &&
+    lastUserText.length < 20
+  ) {
+    return {
+      status: 'clarifying',
+      reply:
+        '沒問題，我們重新對焦一下！剛剛歸納的方向哪裡跟你想的不太一樣，或是你心裡真正最想問的核心是什麼呢？',
+      missingAspects: ['revised_focus'],
+      drawBrief: null,
+      crystallizedQuestion: null,
+      recommendedSpreadId: null,
+      spreadReason: null
+    };
+  }
+
   const ctx = analyzeDialogueContext(userTexts);
 
-  // 判斷是否已足夠明確（同時具備具體情境＋核心焦點，或已追問滿 3 輪觸發保底收斂）
+  // 判斷是否已足夠明確（同時具備具體情境＋核心焦點，或初次釐清滿 3 輪觸發保底收斂）
   const isClearEnough =
     forceReady ||
-    ctx.turnCount >= 4 ||
+    (!isRevising && ctx.turnCount >= 4) ||
+    (isRevising && lastUserText.length >= 13) ||
     (!ctx.hasVagueFortune &&
       !ctx.isPureYesNoShort &&
       ctx.hasSpecificContext &&
       ctx.hasFocusAngle &&
       ctx.totalLen >= 15) ||
-    (ctx.turnCount >= 2 && ctx.totalLen >= 18 && (ctx.hasSpecificContext || ctx.hasFocusAngle)) ||
-    (ctx.turnCount >= 3 && ctx.totalLen >= 10);
+    (!isRevising && ctx.turnCount >= 2 && ctx.totalLen >= 18 && (ctx.hasSpecificContext || ctx.hasFocusAngle)) ||
+    (!isRevising && ctx.turnCount >= 3 && ctx.totalLen >= 10);
 
   if (!isClearEnough) {
     let reply = '';
@@ -1054,10 +1078,11 @@ export async function sorayaConsultOffline(messages, options = {}) {
     spreadReason: reason
   });
 
-  const reply =
-    ctx.turnCount === 1
-      ? `你的問題很清楚，我已經感受到這件事對你的份量了。${reason}準備好的話，我們就開始洗牌吧。`
-      : `謝謝你把心裡的話慢慢說開，現在方向已經很明確了。${reason}接下來就交給你的直覺，我們開始洗牌吧。`;
+  const reply = isRevising
+    ? `我照著你剛剛補充的方向重新調整好了。${reason}你看看下方重新歸納出的問題是不是更貼近你心裡想問的？如果同意我們就開始洗牌，想再微調也可以繼續跟我說喔。`
+    : ctx.turnCount === 1
+      ? `我聽懂你在意的核心了。${reason}我先把問題歸納在下方，你看看同不同意這樣的提問方向？沒問題的話就點同意開始洗牌，覺得哪裡不太對也可以繼續跟我討論喔。`
+      : `謝謝你把心裡的脈絡慢慢說開。${reason}我把歸納好的問題整理在下方，你看看同不同意這個提問方向？同意的話我們就開始洗牌，還想調整也隨時跟我說。`;
 
   return {
     status: 'ready',

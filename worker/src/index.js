@@ -171,6 +171,7 @@ export default {
         const result = await handleTarotConsult({
           messages: body.messages || [],
           forceReady: Boolean(body.forceReady),
+          isRevising: Boolean(body.isRevising),
           env: runtimeEnv
         });
         return jsonResponse(result, 200, corsHeaders);

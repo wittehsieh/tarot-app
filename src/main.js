@@ -1508,12 +1508,12 @@ function appendChosenSpreadSummaryCard(spread, drawBrief) {
   const reason = (drawBrief?.spreadReason || spread.desc || '').trim();
 
   card.innerHTML = `
-    <div class="ccs-eyebrow">✦ 本次占卜定題與選用牌陣</div>
+    <div class="ccs-eyebrow">✦ 索拉雅歸納的占卜問題（請確認）</div>
+    ${coreQ ? `<div class="ccs-question">「${escapeHtml(coreQ)}」</div>` : ''}
     <div class="ccs-top">
-      <span class="ccs-name">${escapeHtml(spread.name)}</span>
+      <span class="ccs-name">選用牌陣：${escapeHtml(spread.name)}</span>
       <span class="ccs-count">共 ${spread.slots.length} 張</span>
     </div>
-    ${coreQ ? `<div class="ccs-question">「${escapeHtml(coreQ)}」</div>` : ''}
     ${reason ? `<div class="ccs-reason">${escapeHtml(reason)}</div>` : ''}
   `;
 
@@ -1624,7 +1624,7 @@ consultForm.addEventListener('submit', async (e) => {
   setSorayaUiState('THINKING', true);
   const thinkingHintEl = showThinkingHint(consultMessagesEl, scrollChatToBottom);
 
-  const res = await sorayaConsult(chatHistory, { forceReady: wasSupplementing });
+  const res = await sorayaConsult(chatHistory, { isRevising: wasSupplementing });
   if (!flow.isActiveRun(runId) || flow.stage !== FLOW_STAGES.CLARIFY) {
     if (thinkingHintEl?.parentNode) thinkingHintEl.parentNode.removeChild(thinkingHintEl);
     return;
@@ -1671,7 +1671,7 @@ if (btnSupplementConsult) {
     consultForm.classList.remove('hidden');
     consultInput.disabled = false;
     consultSendBtn.disabled = false;
-    consultInput.placeholder = '補充剛才沒提到的背景或細節…';
+    consultInput.placeholder = '哪裡不太對，或想怎麼調整問題方向？跟我說說…';
     consultInput.focus();
     scrollChatToBottom();
   });

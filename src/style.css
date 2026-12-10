@@ -746,11 +746,12 @@ body.stage7-black-seed .sanctuary-top-crest {
 }
 
 .consult-chosen-spread .ccs-question {
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1.52;
-  color: #faeed5;
-  padding-top: 3px;
-  border-top: 1px dashed rgba(218, 176, 96, 0.28);
+  color: #fff6e0;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(218, 176, 96, 0.28);
 }
 
 .consult-chosen-spread .ccs-reason {
@@ -959,9 +960,9 @@ body.stage7-black-seed .sanctuary-top-crest {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 15px;
-  font-size: 13.5px;
-  letter-spacing: 0.08em;
+  padding: 10px 12px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
   white-space: nowrap;
 }
 
@@ -971,9 +972,10 @@ body.stage7-black-seed .sanctuary-top-crest {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  letter-spacing: 0.14em;
-  padding: 10px 22px;
+  font-size: 14.5px;
+  letter-spacing: 0.08em;
+  padding: 10px 14px;
+  white-space: nowrap;
 }
 
 /* ==================== 階段 7：下半部解牌捲動對話框＋雙按鈕＋全畫面書頁詳細結果 ==================== */

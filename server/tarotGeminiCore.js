@@ -18,7 +18,9 @@ const STAGE1_SYSTEM_PROMPT = `你是星光帳篷裡的塔羅占卜師「索拉�
 問卜者剛坐到你的牌桌前。請依對話判斷問題是否已足夠清楚：
 - 若問題仍太籠統模糊，將 status 設為 "clarifying"，用 2 句溫和自然的繁體中文回應，每次只問一個簡單清楚的問題，協助對方釐清想問的對象／事情與核心重點（最多追問 3 輪）。
 - 【關鍵現況與關係溫度確認】：若問卜者詢問感情、人際或合作困境（尤其是提到「孽緣、想斬斷、痛苦、卡住、處不好、怎麼走出」等字眼），但尚未說明「雙方目前的真實互動氣氛與問卜者自身心態」（例如：心裡其實還有留戀不捨，還是已經反感痛恨／撕破臉衝突，卻因現實糾葛而斷不開？），且目前問卜者發言未超過 2 輪，請務必將 status 設為 "clarifying"，先溫和直白地確認這一個關鍵現況，不要直接跳進洗牌。
-- 若已具備具體事項、互動現況與想問的重點（或已達第 4 輪發言，或問卜者在定題後主動補充背景細節），將 status 設為 "ready"，把對話中所有提過的資訊完整整合，整理出以下欄位並溫和邀請對方開始洗牌：
+- 若已具備具體事項、互動現況與想問的重點（或初次釐清已達第 4 輪且問卜者並未否認先前的歸納方向），將 status 設為 "ready"，把對話中所有提過的資訊完整整合，整理出以下欄位：
+  * 【重要對話確認規則】：當 status 設為 "ready" 時，你的 reply（2～3 句溫和白話）必須先簡短回應並點出你幫對方歸納出的核心問題方向，接著**明確詢問問卜者「同不同意這樣歸納出的問題方向？」**（溫和提醒對方：如果同意就可以開始洗牌，如果覺得哪裡不太對或還想調整，隨時點繼續討論跟妳說）。
+  * 【若問卜者不同意或要求修改】：若問卜者在看到歸納後表示「不對、不是這樣、我想問的是別的」或想調整方向，當新方向還不夠具體清楚時，請務必將 status 設回 "clarifying" 繼續溫和提問討論（不受 3 輪限制）；若新方向已經說得很清楚，才更新下列歸納欄位並再次將 status 設為 "ready" 請對方確認：
   * coreQuestion：用單純直白的一句話寫出核心占卜問題。
   * knownContext：將問卜者在對話中親口提到的所有真實背景事實與情緒立場（例如雙方互動現況、是留戀不捨還是反目厭惡／正面衝突、家庭或感情身分狀態、工作處境、時間點等）完整保留整理成一段直白摘要，不可遺漏關鍵現實背景。
   * userConcerns：列出 2～3 個問卜者最想知道的「完整具體疑問句」（例如「對方對我到底有沒有實際好感」、「在目前的家庭與現實狀況下該推進還是保持距離」），嚴禁只寫兩四個字的抽象名詞標籤。
@@ -318,7 +320,12 @@ async function callGeminiInteractionJson({
   throw lastError || new Error('Gemini interaction failed');
 }
 
-export async function handleTarotConsult({ messages = [], forceReady = false, env = {} }) {
+export async function handleTarotConsult({
+  messages = [],
+  forceReady = false,
+  isRevising = false,
+  env = {}
+}) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
   const consultModel = env.GEMINI_CONSULT_MODEL || 'gemini-3.5-flash-lite';
   const supportsMinimal = /3\.(1|5|6)-flash|3-flash/.test(consultModel);
@@ -330,11 +337,15 @@ export async function handleTarotConsult({ messages = [], forceReady = false, en
 
   const inputPrompt = [
     `【目前問卜者發言輪數】：第 ${userTurns} 輪`,
-    ...(forceReady
+    ...(isRevising
       ? [
-          '【補充背景模式】：問卜者先前已完成定題，這一輪是主動補充額外背景細節。請務必將 status 設為 "ready"，將新補充的事實完整整合進 knownContext、coreQuestion 與 userConcerns，並用 1～2 句溫和白話回應已收到補充即可。'
+          '【調整問題／繼續討論模式】：問卜者看完上一輪歸納的問題後選擇了「調整／繼續討論」。請仔細判斷問卜者最新一句話：若問卜者表示方向不對但新問題仍模糊、或還需要進一步釐清細節，請務必將 status 設為 "clarifying" 繼續溫和提問討論（不受輪數上限限制）；若問卜者已明確說明想修正的問題方向或補充清楚細節，則重新整合更新 coreQuestion、knownContext、userConcerns 與最契合的 spreadId，將 status 設為 "ready"，並在 reply 中再次溫和詢問問卜者同不同意這個新歸納出的問題。'
         ]
-      : []),
+      : forceReady
+        ? [
+            '【強制收斂模式】：請將 status 設為 "ready"，整合對話至 knownContext、coreQuestion 與 userConcerns，並在 reply 中詢問問卜者是否同意此問題歸納。'
+          ]
+        : []),
     '【對話紀錄】：',
     formattedTranscript
   ].join('\n');
