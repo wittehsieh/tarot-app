@@ -21,7 +21,7 @@ enabled = true
 enabled = true
 
 [vars]
-ALLOWED_ORIGIN = "*"
+ALLOWED_ORIGIN = "https://wittehsieh.github.io"
 GEMINI_CONSULT_MODEL = "gemini-3.5-flash-lite"
 GEMINI_FAST_READ_MODEL = "gemini-4-hydrogen"
 GEMINI_READ_MODEL = "gemini-4-neon"

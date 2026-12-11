@@ -112,11 +112,69 @@ async function getWorkerRwsKnowledge(env) {
   return null;
 }
 
+const DEFAULT_ALLOWED_ORIGINS = ['https://wittehsieh.github.io'];
+
+// 單一邊緣節點輕量防刷頻保護（每 IP 每 10 分鐘最多 30 次 AI 請求，正常占卜綽綽有餘，阻擋腳本惡意盜刷額度）
+const IP_RATE_WINDOW_MS = 10 * 60 * 1000;
+const IP_RATE_MAX_REQUESTS = 30;
+const ipRateBuckets = new Map();
+
+function checkIpRateLimit(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const now = Date.now();
+  if (ipRateBuckets.size > 500) {
+    for (const [k, v] of ipRateBuckets) {
+      if (now - v.start > IP_RATE_WINDOW_MS) ipRateBuckets.delete(k);
+    }
+  }
+  const rec = ipRateBuckets.get(ip);
+  if (!rec || now - rec.start > IP_RATE_WINDOW_MS) {
+    ipRateBuckets.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= IP_RATE_MAX_REQUESTS;
+}
+
+function parseAllowedOrigins(env) {
+  const raw = String(env?.ALLOWED_ORIGIN || '').trim();
+  if (!raw) return DEFAULT_ALLOWED_ORIGINS;
+  if (raw === '*') return ['*'];
+  return raw
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+function isRequestOriginAllowed(request, env) {
+  const allowedList = parseAllowedOrigins(env);
+  if (allowedList.includes('*')) return { ok: true, matchedOrigin: request.headers.get('Origin') || '*' };
+
+  const origin = (request.headers.get('Origin') || '').trim().replace(/\/+$/, '');
+  if (origin && allowedList.includes(origin)) {
+    return { ok: true, matchedOrigin: origin };
+  }
+
+  // 若無 Origin 標頭則檢查 Referer 是否來自允許的正式網域
+  const referer = (request.headers.get('Referer') || '').trim();
+  if (!origin && referer) {
+    try {
+      const refOrigin = new URL(referer).origin.replace(/\/+$/, '');
+      if (allowedList.includes(refOrigin)) {
+        return { ok: true, matchedOrigin: refOrigin };
+      }
+    } catch {
+      // invalid referer
+    }
+  }
+
+  return { ok: false, matchedOrigin: allowedList[0] || 'https://wittehsieh.github.io' };
+}
+
 function buildCorsHeaders(request, env) {
-  const origin = request.headers.get('Origin') || '*';
-  const allowed = env.ALLOWED_ORIGIN || '*';
+  const check = isRequestOriginAllowed(request, env);
   return {
-    'Access-Control-Allow-Origin': allowed === '*' ? origin : allowed,
+    'Access-Control-Allow-Origin': check.matchedOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
@@ -163,6 +221,24 @@ export default {
         200,
         corsHeaders
       );
+    }
+
+    if (request.method === 'POST' && pathname.startsWith('/api/')) {
+      const originCheck = isRequestOriginAllowed(request, env);
+      if (!originCheck.ok) {
+        return jsonResponse(
+          { error: 'Forbidden: Unauthorized origin' },
+          403,
+          corsHeaders
+        );
+      }
+      if (!checkIpRateLimit(request)) {
+        return jsonResponse(
+          { error: '請求過於頻繁，請稍候幾分鐘再試。' },
+          429,
+          corsHeaders
+        );
+      }
     }
 
     if (request.method === 'POST' && pathname === '/api/consult') {
