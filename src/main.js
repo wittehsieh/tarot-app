@@ -34,7 +34,6 @@ import {
 } from './webtoonDirector.js';
 import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
 import { getActiveTheme, applyThemeToDom } from './themeSystem.js';
-import { SorayaSoundEngine } from './soundEngine.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
 import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
 import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
@@ -43,69 +42,6 @@ import uiOilPatchUrl from './assets/ui/oil_canvas_patch.webp';
 const MAX_CARDS = 78;
 const IS_DEBUG_MODE = isTarotDebugMode();
 const activeTheme = applyThemeToDom(getActiveTheme());
-const sound = new SorayaSoundEngine({ theme: activeTheme });
-
-const btnAudioToggle = document.getElementById('btn-audio-toggle');
-function syncAudioToggleUi(isMuted) {
-  if (!btnAudioToggle) return;
-  btnAudioToggle.classList.toggle('is-muted', Boolean(isMuted));
-  btnAudioToggle.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
-  const label = isMuted ? '開啟配樂與音效' : '關閉配樂與音效';
-  btnAudioToggle.setAttribute('aria-label', label);
-  btnAudioToggle.setAttribute('title', label);
-}
-syncAudioToggleUi(sound.isMuted());
-sound.onMuteChange = (muted) => syncAudioToggleUi(muted);
-if (btnAudioToggle) {
-  btnAudioToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const nowMuted = sound.toggleMute();
-    if (!nowMuted) {
-      sound.playUiClick('gold');
-    }
-  });
-}
-
-// 配樂試聽模式 (?audition=1 或 ?bgm=1..5)：於畫面左上角浮現 5 首候選配樂即時切換列，不影響一般訪客畫面
-(function setupBgmAuditionBar() {
-  const params = new URLSearchParams(window.location.search || '');
-  const initBgmNum = Number(params.get('bgm') || 0);
-  const isAudition = params.get('audition') === '1' || (initBgmNum >= 1 && initBgmNum <= 5);
-  if (!isAudition) return;
-
-  const AUDITION_TRACKS = [
-    { num: 1, short: '1 魔法星塔', url: './assets/audio/audition/style_1_magic.mp3' },
-    { num: 2, short: '2 吉普賽', url: './assets/audio/audition/style_2_gypsy.mp3' },
-    { num: 3, short: '3 中東秘境', url: './assets/audio/audition/style_3_middle_east.mp3' },
-    { num: 4, short: '4 歐陸哥德', url: './assets/audio/audition/style_4_european_gothic.mp3' },
-    { num: 5, short: '5 魔法×吉普賽', url: './assets/audio/audition/style_5_arcane_bohemian.mp3' }
-  ];
-
-  let activeNum = initBgmNum >= 1 && initBgmNum <= 5 ? initBgmNum : 1;
-  const chosenInit = AUDITION_TRACKS.find((t) => t.num === activeNum) || AUDITION_TRACKS[0];
-  sound.bgmUrl = chosenInit.url;
-  sound._prefetchBgmArrayBuffer(chosenInit.url).catch(() => {});
-
-  const bar = document.createElement('div');
-  bar.className = 'bgm-audition-bar';
-  AUDITION_TRACKS.forEach((tr) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'bgm-audition-pill' + (tr.num === activeNum ? ' active' : '');
-    btn.textContent = tr.short;
-    btn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      activeNum = tr.num;
-      if (sound.isMuted()) sound.setMuted(false);
-      sound.setBgmUrl(tr.url);
-      bar.querySelectorAll('.bgm-audition-pill').forEach((el, i) => {
-        el.classList.toggle('active', AUDITION_TRACKS[i].num === activeNum);
-      });
-    });
-    bar.appendChild(btn);
-  });
-  document.body.appendChild(bar);
-})();
 
 if (IS_DEBUG_MODE) {
   document.body.classList.add('debug-mode');
@@ -442,17 +378,6 @@ const theater = new RevealTheater({
       vignetteEl.classList.add('active');
     }
     syncHudByMode();
-  },
-  onSoundEvent: (type, payload) => {
-    if (type === 'spotlight_intro') {
-      sound.playSpotlightIntro();
-    } else if (type === 'card_pickup') {
-      sound.playCardPickup();
-    } else if (type === 'card_flip') {
-      sound.playCardFlip(Boolean(payload?.isReversed));
-    } else if (type === 'card_putdown') {
-      sound.playUiClick('soft');
-    }
   }
 });
 
@@ -774,11 +699,7 @@ if (window.visualViewport) {
 }
 
 // ==================== 七階段統一狀態機控制器 (1_LOADING .. 7_FULL_READING) ====================
-const flow = new TarotFlowController((nextStage) => {
-  sound.setStageMix(nextStage, {
-    thinking: document.body.classList.contains('soraya-contemplating')
-  });
-});
+const flow = new TarotFlowController();
 
 const MAX_FOLLOWUP_TURNS = 2;
 const READING_HISTORY_STORAGE_KEY = 'SORAYA_READING_HISTORY_V1';
@@ -987,7 +908,6 @@ let deckScatterOutSpecs = new Array(MAX_CARDS).fill(null);
  * - 零初速平滑起步，帶羽毛般的輕微水平飄移與微轉，從容滑出畫面下緣 (+Z)
  */
 function prepareDeckScatterDown() {
-  sound.playDeckDismiss();
   const n = physics.activeCount;
   const maxAbsX = Math.max(1.5, physics.visibleHalfX || physics.bounds.halfX || 3.0);
   const baseExitZ = currentFullBotZ + CARD_LENGTH * 2.15 + 1.35;
@@ -1107,7 +1027,6 @@ function startMeditationRitual(questionText) {
 }
 
 function stopMeditationRitual() {
-  sound.setMeditationHold(false);
   meditationState = 'INACTIVE';
   meditationHoldPointerId = null;
   meditationAuraAlpha = 0;
@@ -1288,7 +1207,6 @@ function setSorayaUiState(mode, dimBackground = false) {
   sorayaStage.setState(mode);
   const shouldDim = Boolean(mode === 'THINKING' && dimBackground);
   document.body.classList.toggle('soraya-contemplating', shouldDim);
-  sound.setStageMix(flow.stage, { thinking: shouldDim });
 
   if (flow.stage !== FLOW_STAGES.FULL_READING) {
     if (shouldDim) {
@@ -1492,7 +1410,6 @@ function revealParagraphsLineByLine(
       const elapsed = now - t0;
       let allDone = true;
       let spawnedNewLine = false;
-      let hasRevealingText = false;
 
       for (let k = 0; k < schedule.length; k++) {
         const item = schedule[k];
@@ -1522,9 +1439,6 @@ function revealParagraphsLineByLine(
         }
 
         const u = Math.min(1, (elapsed - item.startMs) / Math.max(1, item.durMs));
-        if (!item.isGap && u > 0.02 && u < 0.96) {
-          hasRevealingText = true;
-        }
         // 溫柔流暢的由左而右推進曲線
         const ease = 0.35 * Math.sin(u * Math.PI * 0.5) + 0.65 * (0.5 - 0.5 * Math.cos(u * Math.PI));
         const posStr = `${((1 - ease) * 100).toFixed(2)}% 0%`;
@@ -1546,10 +1460,6 @@ function revealParagraphsLineByLine(
         } else {
           allDone = false;
         }
-      }
-
-      if (hasRevealingText) {
-        sound.playTypewriterTick();
       }
 
       if (spawnedNewLine && typeof onLineReveal === 'function') {
@@ -1728,7 +1638,6 @@ function appendDebugSpreadSelectorList() {
 
     itemBtn.addEventListener('click', () => {
       if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
-      sound.playUiClick('gold');
       consultInput.blur();
       const userDraft =
         consultInput.value.trim() ||
@@ -1772,7 +1681,6 @@ consultForm.addEventListener('submit', async (e) => {
   if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
   const text = consultInput.value.trim();
   if (!text) return;
-  sound.playUiClick('gold');
 
   const runId = flow.runId;
   const wasSupplementing = isSupplementingConsult;
@@ -1837,7 +1745,6 @@ consultForm.addEventListener('submit', async (e) => {
 if (btnSupplementConsult) {
   btnSupplementConsult.addEventListener('click', () => {
     if (flow.stage !== FLOW_STAGES.CLARIFY || isConsultBusy) return;
-    sound.playUiClick('soft');
     isSupplementingConsult = true;
     consultReadyBar.classList.add('hidden');
     consultForm.classList.remove('hidden');
@@ -1851,7 +1758,6 @@ if (btnSupplementConsult) {
 
 btnEnterTable.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
-  sound.playUiClick('gold');
   consultInput.blur();
   const spread = currentSpread || TAROT_SPREADS[0];
   const brief = activeDrawBrief || buildQuickSpreadDrawBrief(spread.id, activeQuestionText);
@@ -1860,7 +1766,6 @@ btnEnterTable.addEventListener('click', () => {
 
 btnSkipConsult.addEventListener('click', () => {
   if (flow.stage !== FLOW_STAGES.CLARIFY) return;
-  sound.playUiClick('gold');
   consultInput.blur();
   // 每日運勢：固定採用「單張指引牌陣 (single_guidance_1)」，跳過冥想儀式直接預洗牌並展開進入抽牌
   const dailyBrief = buildDailyGuidanceDrawBrief();
@@ -1904,7 +1809,6 @@ function ensureDetailBookVisible() {
     detailBookCloseTimer = null;
   }
   const wasHidden = detailBookModalEl.classList.contains('hidden');
-  sound.playBookToggle(true);
   detailBookModalEl.classList.remove('hidden');
   // 先觸發同步排版，確保脫離 display:none 後立即歸零 scrollTop 100% 生效
   void detailBookModalEl.offsetHeight;
@@ -2435,7 +2339,6 @@ let copyFeedbackTimer = null;
 
 function closeDetailBookModal() {
   if (!detailBookModalEl) return;
-  sound.playBookToggle(false);
   viewingHistoryRecord = null;
   detailBookViewMode = 'live-detail';
   detailBookModalEl.classList.remove('active');
@@ -2456,7 +2359,6 @@ if (btnCopyDetailBook) {
   btnCopyDetailBook.addEventListener('click', async () => {
     const plainText = buildDetailBookPlainText();
     if (!plainText) return;
-    sound.playUiClick('soft');
     const copied = await copyTextToClipboard(plainText);
     if (copied) {
       btnCopyDetailBook.textContent = '✓ 已複製';
@@ -2506,9 +2408,6 @@ function ensureWebtoonObserver() {
         if (entry.isIntersecting) {
           entry.target.classList.add('revealed');
           webtoonPanelObserver?.unobserve(entry.target);
-          if (webtoonTheaterEl && webtoonTheaterEl.scrollTop > 18) {
-            sound.playWebtoonPanelReveal();
-          }
         }
       }
     },
@@ -2692,7 +2591,6 @@ async function submitFollowUpQuestion(forcedQuestionText = '') {
 
   const qText = (forcedQuestionText || readingFollowupInputEl.value || '').trim();
   if (!qText) return;
-  sound.playUiClick('gold');
 
   const runId = flow.runId;
   const nextIdx = currentFollowUps.length + 1;
@@ -2806,7 +2704,6 @@ async function submitFollowUpQuestion(forcedQuestionText = '') {
   syncFollowUpUi();
 
   if (firstAddedArticle) {
-    sound.playWebtoonPanelReveal();
     requestAnimationFrame(() => {
       firstAddedArticle.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setTimeout(() => {
@@ -2861,9 +2758,8 @@ async function enterStage7FullReading(options = {}) {
     isReadingStreamComplete = false;
 
     resetWebtoonTheater();
-    document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
     flow.transitionTo(FLOW_STAGES.FULL_READING);
-    sound.setStageMix(FLOW_STAGES.FULL_READING, { thinking: true });
+    document.body.classList.add('soraya-contemplating', 'stage7-black-seed');
     consultPanel.classList.add('hidden');
     sorayaStage.setActive(false);
 
@@ -3002,7 +2898,6 @@ async function enterStage7FullReading(options = {}) {
 
     // Step 2：變亮，索拉雅緩緩睜開琥珀金雙眼
     document.body.classList.remove('soraya-contemplating');
-    sound.setStageMix(FLOW_STAGES.FULL_READING, { thinking: false });
     if (webtoonAwakeningStageEl) {
       webtoonAwakeningStageEl.classList.remove('phase-thinking');
       webtoonAwakeningStageEl.classList.add('phase-awake');
@@ -3078,7 +2973,6 @@ function transitionStage6ToStage7WithBlackFade() {
 }
 
 btnNewConsultation.addEventListener('click', () => {
-  sound.playUiClick('gold');
   enterStage2Clarify({ playGreeting: true });
 });
 
@@ -3300,23 +3194,13 @@ function enterStage6SingleReveal() {
   theater.beginSpotlightIntro();
 }
 
-let lastCarouselFocusedSlot = null;
-
 physics.onModeChange = (nextMode) => {
-  if (nextMode === 'SHUFFLING') {
-    sound.playScatterDeck();
-    if (flow.stage === FLOW_STAGES.MEDITATE) {
-      flow.transitionTo(FLOW_STAGES.SHUFFLE);
-    }
-  } else if (nextMode === 'GATHERING') {
-    sound.playGatherDeck();
-  } else if (nextMode === 'FANNING') {
-    lastCarouselFocusedSlot = null;
-    sound.playRibbonFanSweep();
-    if (flow.stage === FLOW_STAGES.SHUFFLE) {
-      flow.transitionTo(FLOW_STAGES.DRAW);
-    }
-  } else if (nextMode === 'FANNED' && flow.stage === FLOW_STAGES.SHUFFLE) {
+  if (nextMode === 'SHUFFLING' && flow.stage === FLOW_STAGES.MEDITATE) {
+    flow.transitionTo(FLOW_STAGES.SHUFFLE);
+  } else if (
+    (nextMode === 'FANNING' || nextMode === 'FANNED') &&
+    flow.stage === FLOW_STAGES.SHUFFLE
+  ) {
     flow.transitionTo(FLOW_STAGES.DRAW);
   }
   syncHudByMode();
@@ -3329,13 +3213,6 @@ const carouselNextBtnEl = document.getElementById('carousel-next-btn');
 
 physics.onPreselectChange = null;
 physics.onCarouselChange = ({ continuousIndex, focusedSlot, totalUndrawn }) => {
-  if (physics.mode === 'FANNED' && postDrawStage === 'NONE') {
-    if (lastCarouselFocusedSlot !== null && focusedSlot !== lastCarouselFocusedSlot) {
-      const sp = 0.85 + Math.min(1.15, Math.abs(physics.carouselVel || 0) * 0.08);
-      sound.playCarouselTick(sp);
-    }
-    lastCarouselFocusedSlot = focusedSlot;
-  }
   if (carouselPosLabelEl) {
     carouselPosLabelEl.textContent = `第 ${focusedSlot + 1} / ${totalUndrawn} 張`;
   }
@@ -3410,7 +3287,6 @@ window.addEventListener('keydown', (e) => {
 });
 
 physics.onCardDraw = (card) => {
-  sound.playCardDraw();
   theater.addDrawnCard(card);
   if (theater.drawnItems.length >= currentSpread.slots.length) {
     // 選完牌陣最後一張決定的瞬間：鎖死卡牌互動，並立即在背景預先啟動 AI 解牌請求（讓整個收牌與翻牌期間同步運算）
@@ -3563,7 +3439,6 @@ canvasEl.addEventListener('pointerdown', (e) => {
       canvasEl.setPointerCapture(e.pointerId);
       meditationState = 'HOLDING';
       meditationReleaseTimer = 0;
-      sound.setMeditationHold(true);
       meditationFingerUv.x = e.clientX / Math.max(1, window.innerWidth);
       meditationFingerUv.y = e.clientY / Math.max(1, window.innerHeight);
       if (meditationLayerEl) {
@@ -3633,7 +3508,6 @@ function handlePointerEnd(e) {
       if (meditationState === 'HOLDING') {
         meditationState = 'RELEASE_COUNTDOWN';
         meditationReleaseTimer = 0;
-        sound.setMeditationHold(false);
       }
     }
     return;
@@ -3658,7 +3532,6 @@ window.addEventListener('blur', () => {
     meditationHoldPointerId = null;
     meditationState = 'RELEASE_COUNTDOWN';
     meditationReleaseTimer = 0;
-    sound.setMeditationHold(false);
   }
 });
 
@@ -3672,7 +3545,6 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 btnSecondary.addEventListener('click', () => {
   if (flow.stage === FLOW_STAGES.SHUFFLE) {
-    sound.playUiClick('soft');
     // 洗牌階段點擊「重新提問」-> 回到階段 2 (釐清問題)
     enterStage2Clarify({ playGreeting: true });
   } else if (flow.stage === FLOW_STAGES.DRAW && physics.mode === 'FANNED') {
@@ -3719,7 +3591,6 @@ btnPrimary.addEventListener('click', () => {
     !hasAutoOpenedReading
   ) {
     // 階段 6 全部翻完歸位後點擊「✦ 開始解讀」-> 淡出全黑進入階段 7 完整結果解析
-    sound.playUiClick('gold');
     hasAutoOpenedReading = true;
     theater.closeInspect();
     btnPrimary.style.display = 'none';
@@ -3802,23 +3673,6 @@ function animate(now) {
   const activeCount = physics.activeCount;
   const clampedFrameDt = Math.min(dt, 0.05);
 
-  if (physics.mode === 'SHUFFLING') {
-    let movingCount = 0;
-    let speedSum = 0;
-    for (let i = 0; i < activeCount; i++) {
-      const c = physics.cards[i];
-      if (c.isDrawn) continue;
-      const sp = Math.hypot(c.vx, c.vz);
-      if (sp > 0.08) {
-        movingCount++;
-        speedSum += sp;
-      }
-    }
-    sound.updateShuffleFriction(movingCount > 0 ? speedSum / movingCount : 0, movingCount);
-  } else if (sound.shuffleGain && sound.shuffleGain.gain.value > 0.0005) {
-    sound.updateShuffleFriction(0, 0);
-  }
-
   // 階段 3 (注入意念) 更新：按住綻放溫柔呼吸幻光 -> 放開滿 1 秒後光暈散去並無縫進入階段 4 (洗牌)
   if (meditationState !== 'INACTIVE') {
     if (meditationState === 'WAITING_HOLD') {
@@ -3844,7 +3698,6 @@ function animate(now) {
 
       if (!meditationScatterTriggered && meditationDissipateTimer >= 0.36) {
         meditationScatterTriggered = true;
-        sound.playMeditationBloom();
         enterStage4Shuffle();
       }
       if (meditationScatterTriggered && meditationAuraAlpha <= 0.005) {
