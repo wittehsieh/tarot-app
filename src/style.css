@@ -159,6 +159,47 @@ body.is-loading .audio-toggle-btn {
   display: block;
 }
 
+/* ==================== 配樂試聽模式 (?audition=1) 左上角即時切換列 ==================== */
+.bgm-audition-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: 54px;
+  z-index: 9990;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  pointer-events: auto;
+  transition: opacity 0.4s ease;
+}
+
+body.is-loading .bgm-audition-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bgm-audition-pill {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 177, 91, 0.42);
+  background: rgba(12, 9, 18, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(248, 236, 210, 0.82);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+.bgm-audition-pill.active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(168, 118, 42, 0.88), rgba(88, 58, 18, 0.92));
+  color: #fff6dc;
+  box-shadow: 0 0 12px rgba(223, 177, 91, 0.45);
+}
+
 /* ==================== 厚塗油畫星象鑲金扉頁 Loading 遮罩 ==================== */
 #loading-curtain {
   position: fixed;

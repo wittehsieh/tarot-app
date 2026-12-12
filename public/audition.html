@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08050f" />
+    <title>索拉雅占卜室 — 5 首神秘風格配樂試聽</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --font-serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+        --font-sans: "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+        --gold-bright: #ffe6a8;
+        --gold-leaf: #dfb15b;
+        --gold-antique: #b58334;
+        --ink-ivory: #f8ecd2;
+        --ink-muted: rgba(238, 216, 174, 0.76);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        min-height: 100dvh;
+        background: radial-gradient(ellipse at 50% 0%, #1a1226 0%, #090610 62%, #050308 100%);
+        color: var(--ink-ivory);
+        font-family: var(--font-serif);
+        padding: max(20px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 620px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .hero {
+        text-align: center;
+        padding: 18px 16px;
+        border: 1px solid rgba(223, 177, 91, 0.42);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(26, 18, 36, 0.88), rgba(12, 8, 18, 0.92));
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: var(--gold-leaf);
+        margin-bottom: 6px;
+      }
+      .hero h1 {
+        font-size: clamp(19px, 4.8vw, 24px);
+        color: var(--gold-bright);
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+      .hero p {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ink-muted);
+      }
+      .player-dock {
+        position: sticky;
+        top: max(10px, env(safe-area-inset-top));
+        z-index: 20;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(223, 177, 91, 0.62);
+        background: rgba(14, 10, 22, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .now-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .now-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--gold-bright);
+      }
+      .time-label {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+      .scrubber-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .play-master-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--gold-leaf);
+        background: linear-gradient(180deg, #3c2a12, #1f1508);
+        color: var(--gold-bright);
+        font-size: 14px;
+        cursor: pointer;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      input[type="range"] {
+        flex: 1;
+        accent-color: #dfb15b;
+        cursor: pointer;
+      }
+      .track-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .track-card {
+        border: 1px solid rgba(223, 177, 91, 0.28);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(22, 16, 30, 0.84), rgba(11, 8, 17, 0.9));
+        padding: 15px 16px;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+        cursor: pointer;
+      }
+      .track-card:hover {
+        border-color: rgba(255, 230, 168, 0.62);
+      }
+      .track-card.active {
+        border-color: var(--gold-bright);
+        background: linear-gradient(180deg, rgba(44, 30, 18, 0.88), rgba(18, 12, 24, 0.94));
+        box-shadow: 0 0 22px rgba(223, 177, 91, 0.22);
+      }
+      .tc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .tc-num-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tc-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(223, 177, 91, 0.18);
+        border: 1px solid rgba(223, 177, 91, 0.48);
+        color: var(--gold-bright);
+      }
+      .tc-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink-ivory);
+      }
+      .tc-status {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        color: var(--gold-leaf);
+        white-space: nowrap;
+      }
+      .tc-instruments {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        color: #e6c687;
+        margin-bottom: 6px;
+      }
+      .tc-desc {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 1.58;
+        color: var(--ink-muted);
+        margin-bottom: 11px;
+      }
+      .tc-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .btn-listen,
+      .btn-scene {
+        padding: 7px 13px;
+        border-radius: 7px;
+        font-family: var(--font-serif);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .btn-listen {
+        border: 1px solid rgba(223, 177, 91, 0.65);
+        background: linear-gradient(180deg, rgba(181, 131, 52, 0.34), rgba(96, 66, 20, 0.38));
+        color: var(--gold-bright);
+      }
+      .btn-scene {
+        border: 1px solid rgba(223, 177, 91, 0.35);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--ink-muted);
+      }
+      .btn-scene:hover {
+        color: var(--gold-bright);
+        border-color: rgba(223, 177, 91, 0.65);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="eyebrow">✦ SORAYA SOUNDTRACK AUDITION ✦</div>
+        <h1>索拉雅占卜室 — 5 首神秘配樂試聽</h1>
+        <p>
+          全數採用真實古典與民族原聲樂器（零水晶缽／零心靈冥想音色）。點選任一曲目即可立即播放比對，亦可點「帶入占卜室實景試聽」邊洗牌邊感受氛圍。
+        </p>
+      </header>
+
+      <div class="player-dock">
+        <div class="now-row">
+          <div id="now-title" class="now-title">請點選下方任一方案開始試聽</div>
+          <div id="time-label" class="time-label">0:00 / 0:00</div>
+        </div>
+        <div class="scrubber-row">
+          <button id="play-master-btn" class="play-master-btn" type="button" aria-label="播放或暫停">▶</button>
+          <input id="seek-bar" type="range" min="0" max="100" step="0.1" value="0" />
+        </div>
+      </div>
+
+      <div id="track-list" class="track-list"></div>
+    </div>
+
+    <audio id="audition-audio" playsinline webkit-playsinline loop preload="metadata"></audio>
+
+    <script>
+      const TRACKS = [
+        {
+          num: 1,
+          title: "魔法學院・冬夜星塔神秘風",
+          instruments: "配器：古董鋼片琴 Celesta × 英國管 × 低音管 × 音樂會豎琴 × 弱音室內弦樂",
+          desc: "靈感來自歐陸哥德魔法城堡與深夜星象塔樓。以鋼片琴奇幻神秘的半音階動機為主軸，交織低音木管與柔和弦樂，帶有哈利波特式的暗夜魔法懸疑與奇幻感。",
+          url: "./assets/audio/audition/style_1_magic.mp3"
+        },
+        {
+          num: 2,
+          title: "吉普賽星夜篷車・波希米亞神秘風",
+          instruments: "配器：東歐欽巴龍揚琴 Cimbalom × 尼龍弦古典吉他 × 吉普賽獨奏小提琴 × 低音提琴",
+          desc: "道地波希米亞占卜帳篷氣息！以烏克蘭多利安／和聲小調（升四度吉普賽神秘音階）鋪陳，欽巴龍揚琴微光震音與古典吉他襯托緩慢深情的獨奏小提琴，極貼合索拉雅角色。",
+          url: "./assets/audio/audition/style_2_gypsy.mp3"
+        },
+        {
+          num: 3,
+          title: "中東古占星秘境・絲路夜燈風",
+          instruments: "配器：烏德琴 Oud × 奈伊蘆笛 Ney × 卡農撥弦琴 Qanun × 低音擦弦提琴",
+          desc: "經典中東 Hijaz（希賈茲）神秘調式，無任何舞曲鼓點。低沉溫潤的烏德琴與空靈悠遠的奈伊蘆笛在靜夜中緩慢對話，宛如黃銅星盤與絲路焚香煙霧般深邃迷人。",
+          url: "./assets/audio/audition/style_3_middle_east.mp3"
+        },
+        {
+          num: 4,
+          title: "歐洲古董鍊金書房・哥德巴洛克神秘風",
+          instruments: "配器：巴洛克古董大鍵琴 Harpsichord × 音樂會豎琴 × 憂鬱獨奏大提琴 × 弱音中提琴",
+          desc: "十九世紀布拉格與維也納舊城暗巷裡的古董占星書房氛圍。古雅大鍵琴與豎琴泛音交錯，襯托獨奏大提琴深沉悠長的貴族神秘旋律，與厚塗古典油畫視覺極度契合。",
+          url: "./assets/audio/audition/style_4_european_gothic.mp3"
+        },
+        {
+          num: 5,
+          title: "波希米亞魔法夜曲（魔法奇幻 × 吉普賽融合風）",
+          instruments: "配器：魔法鋼片琴 Celesta × 英國管 × 東歐欽巴龍琴 × 古典豎琴 × 神秘獨奏小提琴",
+          desc: "專為索拉雅量身打造的跨界融合曲：前半由鋼片琴與木管帶出魔法秘境的奇幻迷霧，隨後浮現波希米亞小提琴與欽巴龍揚琴的溫暖占卜師靈魂，神秘又富辨識度。",
+          url: "./assets/audio/audition/style_5_arcane_bohemian.mp3"
+        }
+      ];
+
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (_) {}
+
+      const audioEl = document.getElementById("audition-audio");
+      const listEl = document.getElementById("track-list");
+      const nowTitleEl = document.getElementById("now-title");
+      const timeLabelEl = document.getElementById("time-label");
+      const playMasterBtn = document.getElementById("play-master-btn");
+      const seekBar = document.getElementById("seek-bar");
+
+      let currentIdx = -1;
+      let isSeeking = false;
+
+      function fmt(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ":" + String(s).padStart(2, "0");
+      }
+
+      function renderCards() {
+        listEl.innerHTML = "";
+        TRACKS.forEach((t, idx) => {
+          const active = idx === currentIdx;
+          const playing = active && !audioEl.paused;
+          const card = document.createElement("article");
+          card.className = "track-card" + (active ? " active" : "");
+          card.innerHTML = `
+            <div class="tc-head">
+              <div class="tc-num-title">
+                <span class="tc-badge">方案 ${t.num}</span>
+                <span class="tc-name">${t.title}</span>
+              </div>
+              <span class="tc-status">${playing ? "♫ 播放中" : active ? "已暫停" : ""}</span>
+            </div>
+            <div class="tc-instruments">${t.instruments}</div>
+            <div class="tc-desc">${t.desc}</div>
+            <div class="tc-actions">
+              <button type="button" class="btn-listen">${playing ? "❚❚ 暫停試聽" : "▶ 點此試聽方案 " + t.num}</button>
+              <a class="btn-scene" href="./?audition=1&bgm=${t.num}" onclick="event.stopPropagation()">✦ 帶入占卜室實景試聽 ➔</a>
+            </div>
+          `;
+          card.addEventListener("click", () => selectTrack(idx));
+          listEl.appendChild(card);
+        });
+      }
+
+      function selectTrack(idx) {
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (_) {}
+
+        if (currentIdx === idx) {
+          if (audioEl.paused) {
+            audioEl.play().catch(() => {});
+          } else {
+            audioEl.pause();
+          }
+          syncUi();
+          return;
+        }
+
+        currentIdx = idx;
+        const tr = TRACKS[idx];
+        audioEl.src = tr.url + "?v=" + Date.now();
+        audioEl.currentTime = 0;
+        nowTitleEl.textContent = `方案 ${tr.num}｜${tr.title}`;
+        audioEl.play().catch(() => {});
+        syncUi();
+      }
+
+      function syncUi() {
+        playMasterBtn.textContent = !audioEl.paused && currentIdx >= 0 ? "❚❚" : "▶";
+        renderCards();
+      }
+
+      playMasterBtn.addEventListener("click", () => {
+        if (currentIdx < 0) {
+          selectTrack(0);
+          return;
+        }
+        if (audioEl.paused) audioEl.play().catch(() => {});
+        else audioEl.pause();
+        syncUi();
+      });
+
+      audioEl.addEventListener("play", syncUi);
+      audioEl.addEventListener("pause", syncUi);
+      audioEl.addEventListener("timeupdate", () => {
+        const cur = audioEl.currentTime || 0;
+        const dur = audioEl.duration || 0;
+        timeLabelEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+        if (!isSeeking && dur > 0) {
+          seekBar.value = String((cur / dur) * 100);
+        }
+      });
+
+      seekBar.addEventListener("input", () => {
+        isSeeking = true;
+      });
+      seekBar.addEventListener("change", () => {
+        if (audioEl.duration > 0) {
+          audioEl.currentTime = (Number(seekBar.value) / 100) * audioEl.duration;
+        }
+        isSeeking = false;
+      });
+
+      renderCards();
+    </script>
+  </body>
+</html>

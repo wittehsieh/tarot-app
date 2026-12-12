@@ -451,6 +451,19 @@ export class SorayaSoundEngine {
 
   // ==================== 主題與七階段動態混音 ====================
 
+  setBgmUrl(nextUrl) {
+    if (!nextUrl) return;
+    const prevUrl = this.bgmUrl;
+    this.bgmUrl = nextUrl;
+    this._prefetchBgmArrayBuffer(this.bgmUrl).catch(() => {});
+    if (!this.muted) {
+      this.ensureUnlocked(true);
+      if (this.bgmUrl !== prevUrl || !this.isBgmPlaying) {
+        this._loadAndStartBgm(this.bgmUrl);
+      }
+    }
+  }
+
   setTheme(theme) {
     if (!theme) return;
     const prevUrl = this.bgmUrl;

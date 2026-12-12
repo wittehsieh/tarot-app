@@ -66,6 +66,47 @@ if (btnAudioToggle) {
   });
 }
 
+// 配樂試聽模式 (?audition=1 或 ?bgm=1..5)：於畫面左上角浮現 5 首候選配樂即時切換列，不影響一般訪客畫面
+(function setupBgmAuditionBar() {
+  const params = new URLSearchParams(window.location.search || '');
+  const initBgmNum = Number(params.get('bgm') || 0);
+  const isAudition = params.get('audition') === '1' || (initBgmNum >= 1 && initBgmNum <= 5);
+  if (!isAudition) return;
+
+  const AUDITION_TRACKS = [
+    { num: 1, short: '1 魔法星塔', url: './assets/audio/audition/style_1_magic.mp3' },
+    { num: 2, short: '2 吉普賽', url: './assets/audio/audition/style_2_gypsy.mp3' },
+    { num: 3, short: '3 中東秘境', url: './assets/audio/audition/style_3_middle_east.mp3' },
+    { num: 4, short: '4 歐陸哥德', url: './assets/audio/audition/style_4_european_gothic.mp3' },
+    { num: 5, short: '5 魔法×吉普賽', url: './assets/audio/audition/style_5_arcane_bohemian.mp3' }
+  ];
+
+  let activeNum = initBgmNum >= 1 && initBgmNum <= 5 ? initBgmNum : 1;
+  const chosenInit = AUDITION_TRACKS.find((t) => t.num === activeNum) || AUDITION_TRACKS[0];
+  sound.bgmUrl = chosenInit.url;
+  sound._prefetchBgmArrayBuffer(chosenInit.url).catch(() => {});
+
+  const bar = document.createElement('div');
+  bar.className = 'bgm-audition-bar';
+  AUDITION_TRACKS.forEach((tr) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bgm-audition-pill' + (tr.num === activeNum ? ' active' : '');
+    btn.textContent = tr.short;
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      activeNum = tr.num;
+      if (sound.isMuted()) sound.setMuted(false);
+      sound.setBgmUrl(tr.url);
+      bar.querySelectorAll('.bgm-audition-pill').forEach((el, i) => {
+        el.classList.toggle('active', AUDITION_TRACKS[i].num === activeNum);
+      });
+    });
+    bar.appendChild(btn);
+  });
+  document.body.appendChild(bar);
+})();
+
 if (IS_DEBUG_MODE) {
   document.body.classList.add('debug-mode');
   const debugBadgeEl = document.getElementById('debug-mode-badge');
