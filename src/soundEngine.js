@@ -132,11 +132,11 @@ export class SorayaSoundEngine {
     this.bgmLoopTimer = null;
     this.isBgmPlaying = false;
 
-    // 階段混音目標值
+    // 階段混音目標值（平緩柔和背景襯底比例）
     this.currentStage = '1_LOADING';
     this.isSorayaThinking = false;
-    this.targetBgmGain = 0.36;
-    this.targetBgmCutoff = 13500;
+    this.targetBgmGain = 0.27;
+    this.targetBgmCutoff = 13000;
 
     // 連續洗牌絨布摩擦音效節點
     this.shuffleNoiseNode = null;
@@ -300,15 +300,23 @@ export class SorayaSoundEngine {
     this.masterGain.gain.value = this.muted ? 0.00001 : 1.0;
     this.masterGain.connect(compressor);
 
-    // BGM 匯流排（含階段動態溫暖低通濾波器）
+    // BGM 匯流排（含階段動態溫暖低通濾波器 ＋ 平緩動態柔化壓限器，消除突兀起伏）
     this.bgmFilter = ctx.createBiquadFilter();
     this.bgmFilter.type = 'lowpass';
     this.bgmFilter.frequency.value = this.targetBgmCutoff;
-    this.bgmFilter.Q.value = 0.55;
+    this.bgmFilter.Q.value = 0.5;
+
+    const bgmSmoother = ctx.createDynamicsCompressor();
+    bgmSmoother.threshold.value = -21;
+    bgmSmoother.knee.value = 18;
+    bgmSmoother.ratio.value = 3.2;
+    bgmSmoother.attack.value = 0.025;
+    bgmSmoother.release.value = 0.45;
 
     this.bgmBusGain = ctx.createGain();
     this.bgmBusGain.gain.value = this.targetBgmGain;
-    this.bgmFilter.connect(this.bgmBusGain);
+    this.bgmFilter.connect(bgmSmoother);
+    bgmSmoother.connect(this.bgmBusGain);
     this.bgmBusGain.connect(this.masterGain);
 
     // SFX 匯流排（清晰飽滿的近場實體音效比例）
@@ -463,37 +471,37 @@ export class SorayaSoundEngine {
     if (stage) this.currentStage = stage;
     this.isSorayaThinking = Boolean(thinking);
 
-    let gain = 0.36;
-    let cutoff = 14000;
+    let gain = 0.27;
+    let cutoff = 13000;
 
     switch (this.currentStage) {
       case '1_LOADING':
-        gain = 0.32;
-        cutoff = 7200;
+        gain = 0.24;
+        cutoff = 6800;
         break;
       case '2_CLARIFY':
-        gain = this.isSorayaThinking ? 0.30 : 0.38;
-        cutoff = this.isSorayaThinking ? 3600 : 16000;
+        gain = this.isSorayaThinking ? 0.23 : 0.28;
+        cutoff = this.isSorayaThinking ? 3500 : 14500;
         break;
       case '3_MEDITATE':
-        gain = 0.25;
-        cutoff = 3400;
+        gain = 0.20;
+        cutoff = 3200;
         break;
       case '4_SHUFFLE':
-        gain = 0.32;
-        cutoff = 12500;
+        gain = 0.25;
+        cutoff = 11500;
         break;
       case '5_DRAW':
-        gain = 0.34;
-        cutoff = 14500;
+        gain = 0.26;
+        cutoff = 13500;
         break;
       case '6_SINGLE_REVEAL':
-        gain = 0.27;
-        cutoff = 5200;
+        gain = 0.22;
+        cutoff = 4800;
         break;
       case '7_FULL_READING':
-        gain = this.isSorayaThinking ? 0.29 : 0.40;
-        cutoff = this.isSorayaThinking ? 3800 : 17000;
+        gain = this.isSorayaThinking ? 0.23 : 0.29;
+        cutoff = this.isSorayaThinking ? 3600 : 15000;
         break;
       default:
         break;
