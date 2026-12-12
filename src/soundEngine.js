@@ -17,7 +17,7 @@
  */
 
 const MUTE_STORAGE_KEY = 'SORAYA_AUDIO_MUTED_V1';
-const LOOP_CROSSFADE_SEC = 3.4;
+const LOOP_CROSSFADE_SEC = 5.2;
 
 // 依據主題自動對齊和諧音階頻率（與 Lyria 3.5 生成調性一致）
 const THEME_SCALES = {
@@ -132,11 +132,11 @@ export class SorayaSoundEngine {
     this.bgmLoopTimer = null;
     this.isBgmPlaying = false;
 
-    // 階段混音目標值（平緩柔和背景襯底比例）
+    // 階段混音目標值（靜謐溫潤背景襯底比例）
     this.currentStage = '1_LOADING';
     this.isSorayaThinking = false;
-    this.targetBgmGain = 0.27;
-    this.targetBgmCutoff = 13000;
+    this.targetBgmGain = 0.22;
+    this.targetBgmCutoff = 10500;
 
     // 連續洗牌絨布摩擦音效節點
     this.shuffleNoiseNode = null;
@@ -471,37 +471,37 @@ export class SorayaSoundEngine {
     if (stage) this.currentStage = stage;
     this.isSorayaThinking = Boolean(thinking);
 
-    let gain = 0.27;
-    let cutoff = 13000;
+    let gain = 0.22;
+    let cutoff = 10500;
 
     switch (this.currentStage) {
       case '1_LOADING':
-        gain = 0.24;
-        cutoff = 6800;
+        gain = 0.20;
+        cutoff = 5800;
         break;
       case '2_CLARIFY':
-        gain = this.isSorayaThinking ? 0.23 : 0.28;
-        cutoff = this.isSorayaThinking ? 3500 : 14500;
+        gain = this.isSorayaThinking ? 0.19 : 0.23;
+        cutoff = this.isSorayaThinking ? 3100 : 11200;
         break;
       case '3_MEDITATE':
-        gain = 0.20;
-        cutoff = 3200;
+        gain = 0.17;
+        cutoff = 2900;
         break;
       case '4_SHUFFLE':
-        gain = 0.25;
-        cutoff = 11500;
+        gain = 0.21;
+        cutoff = 9600;
         break;
       case '5_DRAW':
-        gain = 0.26;
-        cutoff = 13500;
+        gain = 0.22;
+        cutoff = 10800;
         break;
       case '6_SINGLE_REVEAL':
-        gain = 0.22;
-        cutoff = 4800;
+        gain = 0.18;
+        cutoff = 4200;
         break;
       case '7_FULL_READING':
-        gain = this.isSorayaThinking ? 0.23 : 0.29;
-        cutoff = this.isSorayaThinking ? 3600 : 15000;
+        gain = this.isSorayaThinking ? 0.19 : 0.24;
+        cutoff = this.isSorayaThinking ? 3200 : 11800;
         break;
       default:
         break;
@@ -657,7 +657,7 @@ export class SorayaSoundEngine {
 
     if (isFirst) {
       segGain.gain.setValueAtTime(0.0001, t0);
-      segGain.gain.linearRampToValueAtTime(1.0, t0 + 1.4);
+      segGain.gain.linearRampToValueAtTime(1.0, t0 + 2.6);
     } else {
       scheduleEqualPowerRamp(segGain.gain, t0, xfade, true);
     }
