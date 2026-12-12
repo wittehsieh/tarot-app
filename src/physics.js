@@ -74,6 +74,7 @@ export class TarotShufflePhysics {
     this.carouselSnapCard = null;
     this.userMovedSinceDraw = false;
     this.isScrubberDragging = false;
+    this.scrubberTargetIndex = null;
     this.fanZoomProgress = 0;
     this.zoomScreenHalfX = null;
     this.zoomTopEdgeZ = null;
@@ -708,22 +709,33 @@ export class TarotShufflePhysics {
 
   /**
    * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算渾圓拱扇 3D 姿態與 Fade-out 透明度
+   * - 內建 Scroll 交會禮讓分開動畫（scrollParting = true）：當兩張牌捲動經過中央交會點（d ≈ ±0.5）時，
+   *   自動平滑微退開拉出空隙並收平內側傾角，待勝出牌進入中央才放大托起，從幾何上 100% 消除雙牌交疊 Z-fighting；
+   *   在所有整數靜止槽位（d = 0, ±1, ±2, ±3...）禮讓項皆嚴格為 0，靜止拱扇造型完全不變。
    */
-  getCarouselPoseForOffset(d, metrics = null) {
+  getCarouselPoseForOffset(d, metrics = null, { scrollParting = true } = {}) {
     const m = metrics || this.getCarouselMetrics();
     const absD = Math.abs(d);
-    const focusWeight = Math.exp(-d * d * 2.05);
 
-    const effD = d + Math.tanh(d * 1.75) * 0.28;
+    const crossBell =
+      scrollParting && absD < 1.0 ? Math.pow(Math.sin(Math.PI * absD), 2) : 0;
+    const partingOffset =
+      scrollParting && absD < 1.0
+        ? 0.43 * Math.sin(Math.PI * d) * Math.pow(1 - d * d, 2)
+        : 0;
+
+    const focusWeight = Math.exp(-d * d * 2.05) * (1 - 0.50 * crossBell);
+
+    const effD = d + partingOffset + Math.tanh(d * 1.75) * 0.28;
     const theta = clamp(effD * m.stepTheta, -1.52, 1.52);
     const sinT = Math.sin(theta);
     const cosT = Math.cos(theta);
 
-    // 1. 渾圓正圓拱軌跡（符合圖 1 紅線大幅往下包覆的圓弧感）
+    // 1. 渾圓正圓拱軌跡（符合圖 1 紅線大幅往下包覆的圓弧感；交會瞬間平滑微拉開禮讓）
     const x = m.arcRx * sinT;
     const arcDropZ = m.arcRz * (1 - cosT);
     const z = m.centerZ + arcDropZ - m.focusLiftZ * focusWeight;
-    const angle = -theta * 0.94;
+    const angle = -theta * 0.94 * (1 - 0.42 * crossBell);
 
     // 2. 往下自動 Fade-out 透明度：超過第 2 張往兩側下方延伸的牌平滑漸隱至 0，畫面乾淨俐落不雜亂
     let alpha = 1.0;
@@ -732,17 +744,18 @@ export class TarotShufflePhysics {
       alpha = 1 - u * u * (3 - 2 * u);
     }
 
-    // 3. 強烈 3D 遠近透視縮放（越旁邊的牌越退往後面縮小）
-    const depthScaleFactor = 0.94 / (1 + 0.095 * d * d) + 0.31 * focusWeight;
+    // 3. 強烈 3D 遠近透視縮放（交會經過 ±0.5 時微收縮禮讓，滑入正中央才放大聚焦）
+    const depthScaleFactor =
+      (0.94 / (1 + 0.095 * d * d) + 0.31 * focusWeight) * (1 - 0.13 * crossBell);
     const scale = m.baseScale * depthScaleFactor;
 
-    // 4. 嚴格對稱金字塔 3D 縱深高度 Y（僅由 |d| 唯一決定：中央最高，往兩側嚴格單調遞減，100% 根絕 Z-order 穿插）
+    // 4. 嚴格對稱金字塔 3D 縱深高度 Y（拉開側翼層距至 0.26，確保側傾狀態下全牌扇正負槽位皆有充裕 3D 淨空零穿插）
     const depthCurve = Math.exp(-absD * 0.58);
-    const linearDepth = Math.max(0, 4.2 - absD) * 0.21;
+    const linearDepth = Math.max(0, 4.2 - absD) * 0.26;
     const y = 0.025 + (linearDepth + 0.16 * focusWeight) * (m.baseScale / 0.95);
 
-    // 5. 3D 圓柱包覆傾角（越旁邊的牌越順著立體圓弧往深處側傾與微俯）
-    const worldBankZ = -sinT * 0.30;
+    // 5. 3D 圓柱包覆傾角（中央交會時收平內側翹邊，避免雙牌內緣斜面在同高度互相切入）
+    const worldBankZ = -sinT * 0.30 * (1 - 0.78 * crossBell);
     const worldPitchX = (1 - cosT) * 0.15;
 
     // 6. 3D 景深燭光衰減
@@ -863,10 +876,11 @@ export class TarotShufflePhysics {
       const i0 = Math.floor(clampedU);
       const i1 = Math.min(undrawn.length - 1, i0 + 1);
       const frac = clampedU - i0;
-      this.carouselIndex = lerp(undrawn[i0].carouselSlotPos, undrawn[i1].carouselSlotPos, frac);
+      this.scrubberTargetIndex = lerp(undrawn[i0].carouselSlotPos, undrawn[i1].carouselSlotPos, frac);
       this.carouselSnapTarget = null;
       this.carouselSnapCard = null;
     } else {
+      this.scrubberTargetIndex = null;
       const targetCard = undrawn[Math.round(clampedU)] || undrawn[0];
       this.carouselSnapCard = targetCard;
       this.carouselSnapTarget = null;
@@ -961,6 +975,7 @@ export class TarotShufflePhysics {
     this.carouselSnapCard = null;
     this.userMovedSinceDraw = false;
     this.isScrubberDragging = false;
+    this.scrubberTargetIndex = null;
 
     // 展開前將已抽牌（若有）空缺歸零、未抽牌佔寬設為 1.0
     for (let i = 0; i < this.activeCount; i++) {
@@ -1632,7 +1647,7 @@ export class TarotShufflePhysics {
       const sweepEase = 1 - Math.pow(1 - u, 3);
 
       const curD = lerp(leftStartD, finalD, sweepEase);
-      const arcP = this.getCarouselPoseForOffset(curD, metrics);
+      const arcP = this.getCarouselPoseForOffset(curD, metrics, { scrollParting: false });
 
       c.x = lerp(c.fanStartX, arcP.x, prepEase);
       c.z = lerp(c.fanStartZ, arcP.z, prepEase);
@@ -1779,7 +1794,10 @@ export class TarotShufflePhysics {
 
     const hasTouch = this.canDrawCards && this.pointers.size > 0;
 
-    if (!hasTouch && !this.isScrubberDragging) {
+    if (this.isScrubberDragging && this.scrubberTargetIndex !== null) {
+      this.carouselIndex +=
+        (this.scrubberTargetIndex - this.carouselIndex) * Math.min(1, dt * 28);
+    } else if (!hasTouch && !this.isScrubberDragging) {
       if (this.carouselSnapCard && !this.carouselSnapCard.isDrawn) {
         const target = clamp(this.carouselSnapCard.carouselSlotPos, 0, maxSpan);
         const diff = target - this.carouselIndex;
@@ -1838,20 +1856,16 @@ export class TarotShufflePhysics {
       const d = c.carouselSlotPos - this.carouselIndex;
       const pose = this.getCarouselPoseForOffset(d, metrics);
 
-      // 當卡牌在連續槽位座標軸上自然平滑移動時，直接貼合連續姿態（高速拖曳與 C2 空缺收合皆零跳變、零延遲殘影）
-      const easePos = Math.min(1, dt * 24);
-      c.x += (pose.x - c.x) * easePos;
-      c.y += (pose.y - c.y) * easePos;
-      c.z += (pose.z - c.z) * easePos;
-      c.renderScale += (pose.scale - (c.renderScale || 1.0)) * easePos;
-      c.cardAlpha = (c.cardAlpha ?? 1.0) + (pose.alpha - (c.cardAlpha ?? 1.0)) * easePos;
-      c.worldBankZ = (c.worldBankZ || 0) + (pose.worldBankZ - (c.worldBankZ || 0)) * easePos;
-      c.worldPitchX = (c.worldPitchX || 0) + (pose.worldPitchX - (c.worldPitchX || 0)) * easePos;
-      c.depthShade = (c.depthShade ?? 1.0) + (pose.depthShade - (c.depthShade ?? 1.0)) * easePos;
-
-      const targetAng = pose.angle + c.fanRevOffset;
-      const angDiff = normalizeAngle(targetAng - c.angle);
-      c.angle = normalizeAngle(c.angle + angDiff * easePos);
+      // 直接精確貼合 1D 圓弧禮讓流形姿態（避免 3D 直線指數追趕在高速捲動時切捷徑穿模產生 Z-fighting）
+      c.x = pose.x;
+      c.y = pose.y;
+      c.z = pose.z;
+      c.renderScale = pose.scale;
+      c.cardAlpha = pose.alpha;
+      c.worldBankZ = pose.worldBankZ;
+      c.worldPitchX = pose.worldPitchX;
+      c.depthShade = pose.depthShade;
+      c.angle = normalizeAngle(pose.angle + c.fanRevOffset);
       c.tiltX = 0;
       c.tiltZ = 0;
 
