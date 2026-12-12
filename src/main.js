@@ -59,7 +59,7 @@ const closeupBannerEl = document.getElementById('closeup-card-banner');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#070913');
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 2.2, 38);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1.2, 38);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -415,60 +415,108 @@ function clientEventToTable(clientX, clientY) {
 
 let currentFullTopZ = 6.0;
 let currentFullBotZ = 5.5;
+let baseCamDist = 13.5;
+let baseCamAspect = 1.0;
+let drawCameraBlend = 0; // 0 = 全桌面洗牌／開牌鳥瞰視角, 1 = 抽牌扇形推進特寫視角
 
 /**
- * 量測頂部置中說明牌匾下緣與底部控制鈕上緣的實際螢幕位置，換算為桌面世界 Z 座標，
- * 確保展開的多排抽牌列永遠位於頂部說明卡下方、絕不被遮擋
+ * 依據 0..1 推進權重更新真實 3D 鏡頭位置與俯仰視角：
+ * - blend = 0：標準全桌面視角（用於冥想、洗牌、收牌與第一段完整 78 張半圓扇展開、以及後續開牌劇場）
+ * - blend = 1：鏡頭柔和推進靠近牌扇中央並微調俯角，讓大牌扇充滿立體透視且左右兩翼自然延伸出畫面外
+ */
+function applyDrawCameraZoom(blend) {
+  const b = Math.max(0, Math.min(1, blend));
+  drawCameraBlend = b;
+  const zoomDistRatio = baseCamAspect < 0.85 ? 0.65 : baseCamAspect < 1.25 ? 0.59 : 0.54;
+  const dist = baseCamDist * (1 + (zoomDistRatio - 1) * b);
+  const tiltDeg = 7 + (13.5 - 7) * b;
+  const tiltRad = THREE.MathUtils.degToRad(tiltDeg);
+  const lookY = 0.20 * b;
+  const lookZ = -0.14 * b;
+  const camY = lookY + Math.cos(tiltRad) * dist;
+  const camZ = lookZ + Math.sin(tiltRad) * dist;
+
+  camera.position.set(0, camY, camZ);
+  camera.lookAt(0, lookY, lookZ);
+  camera.updateMatrixWorld();
+  physics.setCameraPose(camY, camZ);
+}
+
+/**
+ * 量測頂部置中說明牌匾下緣與底部控制鈕上緣的實際螢幕位置，
+ * 同時在全桌面視角 (blend=0) 與推進特寫視角 (blend=1) 下精準換算桌面世界座標，確保推進前後與視窗縮放皆零跳動
  */
 function updateFannedHudClearance() {
   const w = Math.max(1, container.clientWidth || window.innerWidth);
   const h = Math.max(1, container.clientHeight || window.innerHeight);
   const badgeEl = document.querySelector('#hud-top .title-badge');
+  const savedBlend = drawCameraBlend;
 
-  let topEdgeZ = null;
+  let clearanceBottomPx = null;
   if (badgeEl) {
     const badgeRect = badgeEl.getBoundingClientRect();
     const baseTopPx = Math.max(10, badgeRect.top);
     const pillsHidden = slotPillsEl ? slotPillsEl.classList.contains('hidden') : false;
     const reservePillsPx = pillsHidden ? 28 : 0;
-    // 預留頂部說明卡與進度銘牌緩衝，避免壓到第一排牌，同時保留充足垂直空間給列間距與往上拉牌動作
-    const clearanceBottomPx = Math.min(
+    clearanceBottomPx = Math.min(
       h * 0.38,
       baseTopPx + Math.max(74, badgeRect.height + reservePillsPx) + 18
     );
+  }
+  const clearanceBotPx = Math.max(h * 0.60, h - 138);
+
+  // 1. 量測全桌面視角 (blend = 0) 上下界
+  applyDrawCameraZoom(0);
+  let topEdgeZ = null;
+  if (clearanceBottomPx !== null) {
     const topHit = clientEventToTable(w * 0.5, clearanceBottomPx);
     if (topHit) topEdgeZ = topHit.z;
   }
-
-  // 底部預留「快速刻度滑軌＋抽取按鈕列」高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
-  const clearanceBotPx = Math.max(h * 0.60, h - 138);
   const botHit = clientEventToTable(w * 0.5, clearanceBotPx);
   const botEdgeZ = botHit ? botHit.z : null;
-
   physics.setFannedVerticalLimits(topEdgeZ, botEdgeZ);
+
+  // 2. 量測推進特寫視角 (blend = 1) 的精確螢幕左右邊界與上下安全界
+  applyDrawCameraZoom(1);
+  const zoomRight = screenNdcToTable(1.0, 0);
+  const zoomScreenHalfX = zoomRight ? Math.abs(zoomRight.x) : null;
+  let zoomTopEdgeZ = null;
+  if (clearanceBottomPx !== null) {
+    const zTopHit = clientEventToTable(w * 0.5, clearanceBottomPx);
+    if (zTopHit) zoomTopEdgeZ = zTopHit.z;
+  }
+  const zBotHit = clientEventToTable(w * 0.5, clearanceBotPx);
+  const zoomBotEdgeZ = zBotHit ? zBotHit.z : null;
+  physics.setZoomedDrawViewport({
+    screenHalfX: zoomScreenHalfX,
+    topEdgeZ: zoomTopEdgeZ,
+    botEdgeZ: zoomBotEdgeZ
+  });
+
+  // 3. 還原當前鏡頭推進狀態
+  applyDrawCameraZoom(savedBlend);
 }
 
 function updateCameraAndBounds() {
   const w = Math.max(1, container.clientWidth || window.innerWidth);
   const h = Math.max(1, container.clientHeight || window.innerHeight);
   const aspect = w / h;
+  const savedBlend = drawCameraBlend;
 
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
   const minWorldWidth = aspect < 0.82 ? 5.6 : aspect < 1.18 ? 6.8 : 8.4;
-  // 直向 4 排、方窗與寬螢幕 3 排皆保留充裕垂直視野，同時容納 8～10 張大型牌陣與 0.75 牌高上拉空間
   const minWorldHeight = aspect < 0.82 ? 10.3 : aspect < 1.18 ? 9.6 : 9.0;
 
   const distForHeight = minWorldHeight / (2 * Math.tan(vFovRad / 2));
   const distForWidth = minWorldWidth / (2 * Math.tan(vFovRad / 2) * aspect);
   const camDist = Math.max(9.2, distForHeight, distForWidth);
 
-  const tiltRad = THREE.MathUtils.degToRad(7);
-  camera.position.set(0, Math.cos(tiltRad) * camDist, Math.sin(tiltRad) * camDist);
-  camera.lookAt(0, 0, 0);
-  camera.updateMatrixWorld();
+  baseCamDist = camDist;
+  baseCamAspect = aspect;
+  applyDrawCameraZoom(0);
 
   // 量測全螢幕桌面範圍；寬螢幕電腦版限制桌布最大長寬比，避免 2:3 巴洛克四角金紋被橫向拉扁變形
   const fullRight = screenNdcToTable(1.0, 0);
@@ -503,6 +551,8 @@ function updateCameraAndBounds() {
   const frameX = physics.bounds.halfX + CARD_WIDTH * 0.52;
   const frameZ = physics.bounds.halfZ + CARD_LENGTH * 0.52;
   borderLine.scale.set(frameX, 1, frameZ);
+
+  applyDrawCameraZoom(savedBlend);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(w, h);
@@ -2961,10 +3011,10 @@ function syncHudByMode() {
     statusHint.textContent = '正在展開命運弧形牌扇…';
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
-    borderLineMat.opacity = 0.08;
+    borderLineMat.opacity = 0.12 * (1 - drawCameraBlend);
     updateFannedHudClearance();
   } else if (mode === 'FANNED') {
-    borderLineMat.opacity = drawnCount >= totalSlots ? 0.0 : 0.08;
+    borderLineMat.opacity = 0.0;
 
     if (drawnCount >= totalSlots) {
       btnSecondary.style.display = 'none';
@@ -3037,6 +3087,7 @@ function enterStage3Meditate(spread, briefOrQuestion = '', { skipToDraw = false 
 
   physics.restoreAllDrawnCards();
   physics.canDrawCards = true;
+  applyDrawCameraZoom(0);
   theater.resetWithSpread(currentSpread);
   updateCameraAndBounds();
 
@@ -3085,6 +3136,7 @@ function enterStage5Draw() {
  * 階段 6：抽牌單張展示（桌面清空後進入暗場聚光燈，逐張拿近翻開展示單張短牌義；同步確認背景解牌預取已啟動）
  */
 function enterStage6SingleReveal() {
+  applyDrawCameraZoom(0);
   flow.transitionTo(FLOW_STAGES.SINGLE_REVEAL);
   startPrefetchReadingForCurrentRun();
   theater.beginSpotlightIntro();
@@ -3520,6 +3572,28 @@ function animate(now) {
   }
 
   physics.step(dt);
+
+  // 同步驅動「扇形展開後鏡頭推進靠近牌扇／抽齊退場時鏡頭平滑拉回全桌面」真實 3D 運鏡
+  let targetCamBlend = 0;
+  if (physics.mode === 'FANNING' || physics.mode === 'GATHERING') {
+    targetCamBlend = physics.fanZoomProgress || 0;
+  } else if (physics.mode === 'FANNED') {
+    if (postDrawStage === 'NONE' || postDrawStage === 'WAIT_CARD_EXIT') {
+      targetCamBlend = 1;
+    } else if (postDrawStage === 'DISMISS_DECK') {
+      const pullOutU = Math.max(0, Math.min(1, (deckDismissProgress - 0.18) / 0.82));
+      targetCamBlend = 1 - pullOutU * pullOutU * (3 - 2 * pullOutU);
+    } else {
+      targetCamBlend = 0;
+    }
+  }
+  if (Math.abs(targetCamBlend - drawCameraBlend) > 0.0001) {
+    applyDrawCameraZoom(targetCamBlend);
+    if (physics.mode === 'FANNING') {
+      borderLineMat.opacity = 0.12 * (1 - drawCameraBlend);
+    }
+  }
+
   theater.update(dt, now);
 
   const activeCount = physics.activeCount;
