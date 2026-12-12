@@ -84,6 +84,81 @@ body {
   display: none;
 }
 
+/* ==================== 右上角古典鑲金配樂與音效開關 ==================== */
+.audio-toggle-btn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 9990;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 177, 91, 0.54);
+  background: radial-gradient(
+    circle at 36% 28%,
+    rgba(38, 28, 18, 0.82) 0%,
+    rgba(11, 8, 16, 0.86) 100%
+  );
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.62),
+    inset 0 0 8px rgba(223, 177, 91, 0.14);
+  transition:
+    opacity 0.45s ease,
+    transform 0.2s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background 0.25s ease;
+}
+
+body.debug-mode .audio-toggle-btn {
+  top: calc(max(10px, env(safe-area-inset-top)) + 26px);
+}
+
+body.is-loading .audio-toggle-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.audio-toggle-btn:hover {
+  border-color: rgba(255, 230, 168, 0.86);
+  transform: scale(1.04);
+}
+
+.audio-toggle-btn:active {
+  transform: scale(0.94);
+}
+
+.audio-toggle-btn .audio-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.audio-toggle-btn .icon-sound-off {
+  display: none;
+}
+
+.audio-toggle-btn.is-muted {
+  color: rgba(238, 216, 174, 0.46);
+  border-color: rgba(181, 131, 52, 0.34);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.audio-toggle-btn.is-muted .icon-sound-on {
+  display: none;
+}
+
+.audio-toggle-btn.is-muted .icon-sound-off {
+  display: block;
+}
+
 /* ==================== 厚塗油畫星象鑲金扉頁 Loading 遮罩 ==================== */
 #loading-curtain {
   position: fixed;

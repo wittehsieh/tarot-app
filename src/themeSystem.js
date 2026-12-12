@@ -21,6 +21,9 @@ export const THEME_MANIFESTS = Object.freeze({
   default: Object.freeze({
     id: 'default',
     label: '星夜秘境（原版）',
+    audio: Object.freeze({
+      bgmUrl: './assets/audio/bgm_default.mp3'
+    }),
     ui: Object.freeze({
       loadingBookplateUrl: defaultLoadingBookplateUrl
     }),
@@ -57,6 +60,9 @@ export const THEME_MANIFESTS = Object.freeze({
   christmas: Object.freeze({
     id: 'christmas',
     label: '冬至聖誕星光（Yuletide Mystique）',
+    audio: Object.freeze({
+      bgmUrl: './assets/themes/christmas/audio/bgm_christmas.mp3'
+    }),
     ui: Object.freeze({
       loadingBookplateUrl: christmasLoadingBookplateUrl
     }),

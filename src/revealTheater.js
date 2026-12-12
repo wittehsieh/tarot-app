@@ -60,7 +60,8 @@ export class RevealTheater {
     spotlightPoolTex,
     lights,
     closeupBannerEl,
-    onStateChange
+    onStateChange,
+    onSoundEvent
   }) {
     this.scene = scene;
     this.camera = camera;
@@ -71,6 +72,7 @@ export class RevealTheater {
     this.lights = lights; // { ambientLight, mainSpot, rimLight }
     this.closeupBannerEl = closeupBannerEl;
     this.onStateChange = onStateChange;
+    this.onSoundEvent = onSoundEvent;
 
     this.textureLoader = new THREE.TextureLoader();
     this.faceTextureCache = new Map();
@@ -421,11 +423,18 @@ export class RevealTheater {
     }
   }
 
+  emitSound(type, payload = {}) {
+    if (typeof this.onSoundEvent === 'function') {
+      this.onSoundEvent(type, payload);
+    }
+  }
+
   beginSpotlightIntro() {
     this.stage = 'INTRO_DIM';
     this.stageTimer = 0;
     this.setCloseupFocusUI(false);
     this.recomputeSpreadTargets();
+    this.emitSound('spotlight_intro');
 
     const offTopZ = -(this.fullTopZ + CARD_LENGTH + 0.65);
     for (const item of this.drawnItems) {
@@ -436,6 +445,7 @@ export class RevealTheater {
       item.introFromZ = offTopZ;
       item.introFromScale = item.spreadScale;
       item.introFromYaw = item.tableYaw;
+      item._flipSoundPlayed = false;
     }
 
     if (typeof this.onStateChange === 'function') {
@@ -533,6 +543,7 @@ export class RevealTheater {
         this.inspectingIdx = chosenIdx;
         this.setCloseupFocusUI(true);
         this.showCloseupBanner(this.drawnItems[chosenIdx]);
+        this.emitSound('card_pickup', { index: chosenIdx, inspect: true });
         return true;
       }
     }
@@ -540,9 +551,13 @@ export class RevealTheater {
   }
 
   closeInspect() {
+    const wasInspecting = this.inspectingIdx >= 0;
     this.inspectingIdx = -1;
     this.setCloseupFocusUI(false);
     this.hideCloseupBanner();
+    if (wasInspecting) {
+      this.emitSound('card_putdown');
+    }
   }
 
   showCloseupBanner(item) {
@@ -694,6 +709,11 @@ export class RevealTheater {
         this.currentRevealIdx = 0;
         this.cardPhaseTimer = 0;
         this.setCloseupFocusUI(true);
+        const firstItem = this.drawnItems[0];
+        if (firstItem) {
+          firstItem._flipSoundPlayed = false;
+          this.emitSound('card_pickup', { index: 0, isReversed: firstItem.isReversed });
+        }
         if (typeof this.onStateChange === 'function') {
           this.onStateChange({
             stage: 'SEQUENTIAL_FLIP',
@@ -723,6 +743,14 @@ export class RevealTheater {
       if (t <= 0.92) {
         liftBlend = easeInOutCubic(t / 0.92);
         flipBlend = easeInOutCubic(clamp((t - 0.10) / 0.78, 0, 1));
+        if (!activeItem._flipSoundPlayed && flipBlend >= 0.38) {
+          activeItem._flipSoundPlayed = true;
+          this.emitSound('card_flip', {
+            index: this.currentRevealIdx,
+            isReversed: activeItem.isReversed,
+            isCrossed: activeItem.isCrossed
+          });
+        }
         if (t > 0.65) bannerVisible = true;
       } else if (t <= 2.28) {
         liftBlend = 1.0;
@@ -809,12 +837,22 @@ export class RevealTheater {
               totalSlots: this.drawnItems.length
             });
           }
-        } else if (typeof this.onStateChange === 'function') {
-          this.onStateChange({
-            stage: 'SEQUENTIAL_FLIP',
-            revealIndex: this.currentRevealIdx,
-            totalSlots: this.drawnItems.length
-          });
+        } else {
+          const nextItem = this.drawnItems[this.currentRevealIdx];
+          if (nextItem) {
+            nextItem._flipSoundPlayed = false;
+            this.emitSound('card_pickup', {
+              index: this.currentRevealIdx,
+              isReversed: nextItem.isReversed
+            });
+          }
+          if (typeof this.onStateChange === 'function') {
+            this.onStateChange({
+              stage: 'SEQUENTIAL_FLIP',
+              revealIndex: this.currentRevealIdx,
+              totalSlots: this.drawnItems.length
+            });
+          }
         }
       }
       return;
