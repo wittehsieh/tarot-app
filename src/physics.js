@@ -1596,14 +1596,14 @@ export class TarotShufflePhysics {
     const { undrawn } = this.syncCarouselSlotPositions(0);
     const total = undrawn.length;
     const metrics = this.getCarouselMetrics();
-    const leftStartD = -2.75;
+    const leftStartD = -3.0;
 
-    // 階段 1（0 ~ 0.25s）：整疊明亮卡牌平滑移至最左側起點（完全不變暗、不半透明）
-    const prepU = clamp(elapsed / 0.25, 0, 1);
+    // 階段 1（0 ~ 0.24s）：整疊明亮卡牌平滑移至最左側圓弧起點（完全不變暗、不半透明）
+    const prepU = clamp(elapsed / 0.24, 0, 1);
     const prepEase = 1 - Math.pow(1 - prepU, 3);
 
-    // 階段 2（0.54s ~ 1.02s）：直到牌扇往左右兩側展開成形時，兩側卡牌才漸層變暗與往下 Fade-out
-    const wingShadeU = clamp((elapsed - 0.54) / 0.48, 0, 1);
+    // 階段 2（0.52s ~ 1.00s）：直到牌扇往左右兩側展開成形時，兩側卡牌才漸層變暗與往下 Fade-out
+    const wingShadeU = clamp((elapsed - 0.52) / 0.48, 0, 1);
     const wingShadeEase = wingShadeU * wingShadeU * (3 - 2 * wingShadeU);
 
     const globalLiftU = clamp((elapsed - 0.16) / 0.72, 0, 1);
@@ -1624,10 +1624,11 @@ export class TarotShufflePhysics {
         continue;
       }
 
-      // 單向由左 (-3) 至右 (+3) 沿著圓弧軌跡抹牌展開
-      const orderFromLeft = clamp((finalD + 3.0) / 6.0, 0, 1);
-      const delay = 0.20 + orderFromLeft * 0.30;
-      const u = clamp((elapsed - delay) / 0.50, 0, 1);
+      // 真實魔術絲帶抹牌：所有牌在 0.22s 同步由左端 (-3.0) 向右扇開（不讓右側大牌滯留在最左端覆蓋左牌造成突然變小），
+      // 並依各自到終點距離拉開飛行時長，全程嚴格保持 curD(-3) < curD(-2) < ... < curD(+3)
+      const distFromLeft = Math.max(0, finalD - leftStartD);
+      const sweepDur = 0.20 + (distFromLeft / 6.0) * 0.46;
+      const u = distFromLeft <= 0.001 ? 1.0 : clamp((elapsed - 0.22) / sweepDur, 0, 1);
       const sweepEase = 1 - Math.pow(1 - u, 3);
 
       const curD = lerp(leftStartD, finalD, sweepEase);
@@ -1648,9 +1649,9 @@ export class TarotShufflePhysics {
       c.fanRevOffset = revOffset;
       c.angle = lerp(c.fanStartAngle, arcP.angle + revOffset, prepEase);
 
-      const leftStackScale = metrics.baseScale * 0.90;
-      const targetSweepScale = lerp(leftStackScale, finalPose.scale, sweepEase);
-      c.renderScale = lerp(c.fanStartScale || 1.0, targetSweepScale, prepEase);
+      // 縮放全程嚴格對應當前圓弧位置 arcP.scale 並與 3D 鏡頭推進 fanZoomProgress 同步補償，
+      // 確保最左邊卡牌螢幕視覺大小平滑連續，絕不中途或最後一幀突然縮小
+      c.renderScale = lerp(c.fanStartScale || 1.0, arcP.scale, this.fanZoomProgress);
 
       c.worldBankZ = arcP.worldBankZ * prepEase;
       c.worldPitchX = arcP.worldPitchX * prepEase;

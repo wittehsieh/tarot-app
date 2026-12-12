@@ -505,9 +505,10 @@ function updateFannedHudClearance() {
     const baseTopPx = Math.max(10, badgeRect.top);
     const pillsHidden = slotPillsEl ? slotPillsEl.classList.contains('hidden') : false;
     const reservePillsPx = pillsHidden ? 28 : 0;
+    const reserveHintWrapPx = physics.mode !== 'FANNED' && w < 520 ? 18 : 0;
     clearanceBottomPx = Math.min(
       h * 0.38,
-      baseTopPx + Math.max(74, badgeRect.height + reservePillsPx) + 18
+      baseTopPx + Math.max(74, badgeRect.height + reservePillsPx + reserveHintWrapPx) + 18
     );
   }
   const clearanceBotPx = Math.max(h * 0.60, h - 138);
