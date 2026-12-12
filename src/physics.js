@@ -653,25 +653,27 @@ export class TarotShufflePhysics {
     );
     const focusScale = baseScale * focusRatio;
 
-    // 讓 d = ±3 考量 3D 懸浮透視放大後，牌面剛好跨在螢幕左右邊界上（內側約 65% 在畫面內、外側約 35% 順著圓環往下延伸出畫面！）
-    const targetEdgeX = clamp(screenHalfX * 0.92, 1.74 * baseScale, 3.35 * baseScale);
-    const arcRx = targetEdgeX / 0.857;
-    // 加大垂直環半徑 arcRz 使左右兩翼順著正圓環明顯往下彎入畫面下緣外，絕不水平拉直
-    const minRingRz = isPortrait ? 2.28 : 2.38;
-    const arcRz = Math.max(minRingRz, arcRx * 0.92);
+    // 橫向大橢圓幾何（arcRx > arcRz，且長軸遠大於螢幕半寬）：
+    // - 頂部約 7 張牌 (d = -3 .. +3) 構成寬鬆圓潤的橢圓拱弧，d = ±3 剛好跨在螢幕左右邊緣
+    // - 其餘所有未見牌皆沿同一圈巨大橫向橢圓分佈於螢幕左右外側與下方底界之外，絕不會在畫面左下／右下角折返露邊！
+    const arcRx = Math.max(screenHalfX * 1.54, 2.76 * baseScale);
+    const arcRz = Math.max(isPortrait ? 2.24 : 2.36, arcRx * (isPortrait ? 0.76 : 0.62));
 
     const minCenterZ = topLimit + focusLiftZ + HALF_L * focusScale * 1.08 + 0.04;
-    const maxCenterZ = botLimit - 0.85 * baseScale;
+    const maxCenterZ = botLimit - 0.82 * baseScale;
     const centerZ =
       minCenterZ <= maxCenterZ
-        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.22 : 0.26)
+        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.24 : 0.28)
         : topLimit + focusLiftZ + HALF_L * focusScale * 1.05;
 
-    const stepTheta = 0.31;
-    // 在順著圓環彎出螢幕左右／下方邊界外後 (|d| > 5.2) 才於幕後收隱
-    const fullVisibleD = 5.2;
-    const fadeOutSpan = 1.3;
-    const dragUnitWorldX = Math.max(0.45, arcRx * 0.36);
+    // 精準配對橢圓角步距，使 d = ±3 在透視投影後剛好跨在螢幕左右邊界 (約 65% 在畫面內、35% 延伸出畫面外)
+    const desiredSinAt3 = clamp((screenHalfX * 0.90) / Math.max(1.0, arcRx), 0.42, 0.78);
+    const stepTheta = Math.asin(desiredSinAt3) / 3.32;
+
+    // 在完全超出螢幕左右邊緣外 (|d| > 4.6) 才於幕後收隱
+    const fullVisibleD = 4.6;
+    const fadeOutSpan = 1.2;
+    const dragUnitWorldX = Math.max(0.45, screenHalfX * 0.44);
 
     return {
       isPortrait,
@@ -690,26 +692,26 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 將連續槽位差 d 映射為平滑無折角的圓環極角 theta (-PI .. +PI)：
-   * - 頂部主視區 (|effD| <= 3.4) 等角步進，呈現均勻圓弧
-   * - 兩側與下半環 (|effD| > 3.4) C1 平滑漸近至 ±PI，整副牌構成完整圓環，絕不產生左右水平直線折角
+   * 將連續槽位差 d 映射為橫向大橢圓上的連續角度 theta (-PI .. +PI)：
+   * - 畫面可見與鄰近區 (|effD| <= 4.2) 等步距平滑展開
+   * - 螢幕外其餘卡牌沿同一圈大橢圓平滑繞過螢幕左右外圍與底界下方至 ±PI
    */
-  computeRingThetaForOffset(d, stepTheta = 0.31) {
+  computeRingThetaForOffset(d, stepTheta = 0.19) {
     const effD = d + Math.tanh(d * 1.7) * 0.32;
     const absEff = Math.abs(effD);
     const sign = effD >= 0 ? 1 : -1;
-    const kneeD = 3.4;
-    const kneeTheta = kneeD * stepTheta; // ~1.054 rad (~60.4°)
+    const kneeD = 4.2;
+    const kneeTheta = kneeD * stepTheta;
     if (absEff <= kneeD) {
       return effD * stepTheta;
     }
-    const remSpan = Math.PI * 0.96 - kneeTheta;
-    const extra = remSpan * Math.tanh(((absEff - kneeD) * stepTheta) / remSpan);
+    const remSpan = Math.PI * 0.98 - kneeTheta;
+    const extra = remSpan * Math.tanh(((absEff - kneeD) * stepTheta) / Math.max(0.2, remSpan));
     return sign * (kneeTheta + extra);
   }
 
   /**
-   * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算卡牌純圓環 3D 姿態
+   * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算橫向大橢圓 3D 姿態
    */
   getCarouselPoseForOffset(d, metrics = null) {
     const m = metrics || this.getCarouselMetrics();
@@ -720,13 +722,14 @@ export class TarotShufflePhysics {
     const sinT = Math.sin(theta);
     const cosT = Math.cos(theta);
 
-    // 1. 100% 純圓環軌跡（完全移除水平直線外推項！兩旁卡牌順著圓周自然往下彎成環狀並滑出畫面邊界）
+    // 1. 橫向大橢圓軌跡 (x = Rx * sin, z = centerZ + Rz * (1 - cos))，牌面法線精準貼合橢圓切線角度
     const x = m.arcRx * sinT;
     const arcDropZ = m.arcRz * (1 - cosT);
     const z = m.centerZ + arcDropZ - m.focusLiftZ * focusWeight;
-    const angle = -theta * 0.96;
+    const ellipseTangentAngle = -Math.atan2(m.arcRz * sinT, m.arcRx * cosT);
+    const angle = ellipseTangentAngle * 0.95;
 
-    // 2. 僅在順著圓環完全離開螢幕邊界外 (|d| > 5.2) 才於幕後平滑收隱
+    // 2. 僅在完全離開螢幕左右邊界外 (|d| > 4.6) 才於幕後平滑收隱
     let cullScale = 1.0;
     if (absD > m.fullVisibleD) {
       const u = clamp((absD - m.fullVisibleD) / m.fadeOutSpan, 0, 1);
@@ -738,12 +741,12 @@ export class TarotShufflePhysics {
     const ucScale = m.baseScale * depthScaleFactor;
     const scale = ucScale * cullScale;
 
-    // 4. 真實 3D 縱深高度 Y（中央主牌高浮於鏡頭前，越順著圓環往兩旁與後方 Y 越低退入桌面深處）
+    // 4. 真實 3D 縱深高度 Y（中央主牌高浮於鏡頭前，越往兩旁與深處 Y 越低）
     const depthCurve = Math.exp(-absD * 0.56);
-    const linearDepth = Math.max(0, 5.4 - absD) * 0.175 + Math.max(0, 40 - absD) * 0.0005;
+    const linearDepth = Math.max(0, 5.2 - absD) * 0.18 + Math.max(0, 40 - absD) * 0.0005;
     const y = 0.02 + (linearDepth + 0.15 * focusWeight) * (m.baseScale / 0.95);
 
-    // 5. 3D 圓環包覆傾角（越旁邊的牌越順著立體環柱往深處側傾與俯仰）
+    // 5. 3D 橢圓柱包覆傾角（越旁邊的牌越順著立體曲面往深處側傾與微俯）
     const worldBankZ = -sinT * 0.30;
     const worldPitchX = (1 - cosT) * 0.14;
 
@@ -1581,93 +1584,50 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 兩段式純圓環（環狀）展開與鏡頭推進動畫：
-   * - 第一段 (0.00s ~ 0.72s)：收齊的牌堆移向環頂並沿圓周向左右兩旁流暢劃開成一圈完整的「命運之環（環狀牌陣）」
-   * - 第二段 (0.50s ~ 1.58s)：全程在極座標圓環上插值半徑與圓心角，配合真實 3D 鏡頭推進靠近環頂主牌，
-   *   使展開過程每一幀皆維持完美環狀曲線，兩旁卡牌順著圓環自然延伸出畫面外，絕不出現水平直線
+   * 單段直達「橫向大橢圓」飄移動畫：
+   * - 不先排成小圓圈！收牌成疊後，每張牌直接從中央牌疊輕柔飄移飛向它在最終大橢圓排列上該有的位置
+   *   （頂部約 7 張牌直接飄入畫面中央的 3D 橢圓拱位，其餘卡牌同步往外飄出螢幕邊界進入螢幕外的大橢圓軌道），同時鏡頭平滑推進就位
    */
   stepFanningAnimation(dt) {
     this.fanElapsed += dt;
-    const totalDur = 1.58;
+    const totalDur = 1.04;
     const elapsed = this.fanElapsed;
 
-    const zoomRaw = clamp((elapsed - 0.50) / (totalDur - 0.50), 0, 1);
-    const zoomEase = zoomRaw * zoomRaw * zoomRaw * (zoomRaw * (zoomRaw * 6 - 15) + 10);
-    this.fanZoomProgress = zoomEase;
+    const camT = clamp(elapsed / totalDur, 0, 1);
+    // 鏡頭與牌組同步一段式平滑推進 (C2 smootherstep)
+    this.fanZoomProgress = camT * camT * camT * (camT * (camT * 6 - 15) + 10);
 
     const { undrawn } = this.syncCarouselSlotPositions(0);
     const total = undrawn.length;
     const metrics = this.getCarouselMetrics();
 
-    // 第一段在全桌面中央展開的完整圓環半徑與圓心位置
-    const ringR1 = clamp(
-      Math.min(this.bounds.halfX * 0.74, this.bounds.halfZ * 0.56),
-      1.48,
-      2.15
-    );
-    const ringCenterZ1 = 0.22;
-    const crownZ1 = ringCenterZ1 - ringR1;
-    const halfCount = Math.max(1, total * 0.5);
-    const offscreenCullBlend = Math.pow(zoomEase, 3.0);
-
     for (let idx = 0; idx < total; idx++) {
       const c = undrawn[idx];
       const finalD = c.carouselSlotPos - this.carouselIndex;
-      const uDeck = clamp(finalD / halfCount, -1, 1);
+      const absD = Math.abs(finalD);
 
-      // 第一段：牌堆先移至環頂 (0, crownZ1)，同時兩旁卡牌沿圓周極角掃開成完整 336° 塔羅圓環
-      const cardSpreadT = clamp((elapsed - Math.abs(uDeck) * 0.12) / 0.58, 0, 1);
-      const spreadEase = 1 - Math.pow(1 - cardSpreadT, 3);
-      const sweepArcLift = Math.sin(cardSpreadT * Math.PI) * 0.08;
-
-      const ringTheta1 = uDeck * Math.PI * 0.94; // ±169° 完整環狀
-      const curTheta1 = ringTheta1 * spreadEase;
-      const curR1 = ringR1 * (0.15 + 0.85 * Math.min(1, spreadEase * 1.25));
-      const compactX = curR1 * Math.sin(curTheta1);
-      const compactZ = crownZ1 + curR1 * (1 - Math.cos(curTheta1));
-      const compactY =
-        0.018 + (1 - Math.abs(uDeck)) * 0.095 + (idx / Math.max(1, total)) * 0.012;
-      const compactAngle = -curTheta1 * 0.96 + c.fanRevOffset;
-      const compactScale = 0.76;
-      const compactBankZ = -Math.sin(curTheta1) * 0.08;
-      const compactShade = 0.80 + 0.20 * (1 - Math.abs(uDeck));
-
-      // 起點 (fanStart) 至第一段環狀軌跡平滑銜接
-      const attachBlend = Math.min(1, cardSpreadT * 2.2);
-      const s1X = lerp(c.fanStartX, compactX, attachBlend);
-      const s1Z = lerp(c.fanStartZ, compactZ, attachBlend);
-      const s1Y = lerp(c.fanStartY, compactY, spreadEase) + sweepArcLift;
-      const s1Angle = lerp(c.fanStartAngle, compactAngle, spreadEase);
-      const s1Scale = lerp(c.fanStartScale || 1.0, compactScale, spreadEase);
-      const s1BankZ = lerp(c.fanStartBankZ || 0, compactBankZ, spreadEase);
-      const s1PitchX = lerp(c.fanStartPitchX || 0, 0, spreadEase);
-      const s1Shade = lerp(c.fanStartShade ?? 1.0, compactShade, spreadEase);
+      // 由中央主牌往外帶極輕柔的波紋延遲 (0 ~ 0.16s)，每張牌直接從牌堆飄向最終大橢圓座標
+      const stagger = Math.min(0.16, absD * 0.012);
+      const u = clamp((elapsed - stagger) / Math.max(0.25, totalDur - stagger), 0, 1);
+      // 柔和起步、絲滑減速落定 (餘弦緩入混合三次緩出)
+      const ease = 0.32 * (0.5 - 0.5 * Math.cos(u * Math.PI)) + 0.68 * (1 - Math.pow(1 - u, 3));
+      const floatLift = Math.sin(u * Math.PI) * 0.11 * Math.exp(-absD * 0.12);
 
       const finalPose = this.getCarouselPoseForOffset(finalD, metrics);
-
-      // 第二段：全程於極座標圓環 (theta, Rx, Rz, crownZ) 上插值放大，確保每一幀都是純正圓環、零直線折角！
-      const ringTheta = lerp(curTheta1, finalPose.theta, zoomEase);
-      const ringRx = lerp(curR1, metrics.arcRx, zoomEase);
-      const ringRz = lerp(curR1, metrics.arcRz, zoomEase);
-      const ringCrownZ = lerp(crownZ1, metrics.centerZ, zoomEase);
-      const ringFocusLift = metrics.focusLiftZ * finalPose.focusWeight * zoomEase;
-
-      const polarX = ringRx * Math.sin(ringTheta);
-      const polarZ = ringCrownZ + ringRz * (1 - Math.cos(ringTheta)) - ringFocusLift;
-      const polarYaw = -ringTheta * 0.96 + c.fanRevOffset;
-
+      // 螢幕外的牌在完整飄出畫面邊界後 (u > 0.78) 才於幕後收隱，畫面中只會看到牌自然飄出螢幕外
+      const offscreenCullBlend = Math.pow(u, 4.0);
       const effectiveCull = lerp(1.0, finalPose.cullScale, offscreenCullBlend);
-      const targetScale = lerp(s1Scale, finalPose.uncullScale, zoomEase) * effectiveCull;
+      const targetScale = lerp(c.fanStartScale || 1.0, finalPose.uncullScale, ease) * effectiveCull;
 
-      c.x = lerp(s1X, polarX, zoomEase);
-      c.z = lerp(s1Z, polarZ, zoomEase);
-      c.y = lerp(s1Y, finalPose.y, zoomEase);
-      c.angle = lerp(s1Angle, polarYaw, zoomEase);
+      c.x = lerp(c.fanStartX, finalPose.x, ease);
+      c.z = lerp(c.fanStartZ, finalPose.z, ease);
+      c.y = lerp(c.fanStartY, finalPose.y, ease) + floatLift;
+      c.angle = lerp(c.fanStartAngle, finalPose.angle + c.fanRevOffset, ease);
       c.renderScale = targetScale;
-      c.worldBankZ = lerp(s1BankZ, finalPose.worldBankZ, zoomEase);
-      c.worldPitchX = lerp(s1PitchX, finalPose.worldPitchX, zoomEase);
-      c.depthShade = lerp(s1Shade, finalPose.depthShade, zoomEase);
-      c.borderGlow = finalPose.focusWeight > 0.72 ? zoomEase * finalPose.focusWeight : 0;
+      c.worldBankZ = lerp(c.fanStartBankZ || 0, finalPose.worldBankZ, ease);
+      c.worldPitchX = lerp(c.fanStartPitchX || 0, finalPose.worldPitchX, ease);
+      c.depthShade = lerp(c.fanStartShade ?? 1.0, finalPose.depthShade, ease);
+      c.borderGlow = finalPose.focusWeight > 0.72 ? ease * finalPose.focusWeight : 0;
       c.tiltX = 0;
       c.tiltZ = 0;
     }
