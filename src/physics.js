@@ -1580,9 +1580,9 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 範例 C：單向魔術抹牌展開動畫（Left-to-Right Ribbon Arc Sweep + 往下自然 Fade-out）：
-   * - 收牌後牌疊先輕巧移至左下圓弧起點並柔和淡出（多餘底牌絕不往下方亂飛繞圈）
-   * - 同時由左至右沿著渾圓正圓弧一氣呵成抹開約 7 張主牌，中央牌於弧頂自然放大托起，兩端向下處柔和 Fade-out
+   * 範例 C：單向魔術抹牌展開動畫（Left-to-Right Ribbon Arc Sweep + 展開兩側後才漸暗與 Fade-out）：
+   * - 一開始牌疊移至最左側起點時保持 100% 明亮不變暗（depthShade = 1.0, cardAlpha = 1.0）
+   * - 接著由左至右沿著渾圓正圓弧一氣呵成抹開約 7 張主牌；待展開至左右兩側時，兩側才自然漸暗與往下 Fade-out
    * - 全程嚴格依離中央距離 |d| 由遠而近決定 Y 高度（對稱金字塔層序，100% 零 Z-Order 穿插）
    */
   stepFanningAnimation(dt) {
@@ -1596,18 +1596,18 @@ export class TarotShufflePhysics {
     const { undrawn } = this.syncCarouselSlotPositions(0);
     const total = undrawn.length;
     const metrics = this.getCarouselMetrics();
-    const startLeftPose = this.getCarouselPoseForOffset(-3.1, metrics);
+    const leftStartD = -2.75;
 
-    // 前導牌疊移至左下起點並在抹牌展開後柔和淡出
+    // 階段 1（0 ~ 0.25s）：整疊明亮卡牌平滑移至最左側起點（完全不變暗、不半透明）
     const prepU = clamp(elapsed / 0.25, 0, 1);
     const prepEase = 1 - Math.pow(1 - prepU, 3);
-    const feederX = lerp(0, startLeftPose.x, prepEase);
-    const feederZ = lerp(0, startLeftPose.z, prepEase);
-    const feederAngle = startLeftPose.angle * 0.52 * prepEase;
-    const feederScale = lerp(1.0, metrics.baseScale * 0.78, prepEase);
-    const feederFade = clamp(1 - Math.max(0, elapsed - 0.14) / 0.32, 0, 1);
 
-    let feederCarrierUsed = 0;
+    // 階段 2（0.54s ~ 1.02s）：直到牌扇往左右兩側展開成形時，兩側卡牌才漸層變暗與往下 Fade-out
+    const wingShadeU = clamp((elapsed - 0.54) / 0.48, 0, 1);
+    const wingShadeEase = wingShadeU * wingShadeU * (3 - 2 * wingShadeU);
+
+    const globalLiftU = clamp((elapsed - 0.16) / 0.72, 0, 1);
+    const globalLift = globalLiftU * globalLiftU * (3 - 2 * globalLiftU);
 
     for (let idx = 0; idx < total; idx++) {
       const c = undrawn[idx];
@@ -1615,38 +1615,8 @@ export class TarotShufflePhysics {
       const absD = Math.abs(finalD);
       const finalPose = this.getCarouselPoseForOffset(finalD, metrics);
 
-      // 不在可見圓弧內的其餘底牌：僅取前 3 張代表前導牌疊移至左下起點並淡出，其餘直接隱藏不亂飛
+      // 不在可見約 7 張圓弧內的其餘底牌直接隱藏於不透明主牌疊下方，絕不往下方亂飛
       if (finalPose.alpha <= 0.006) {
-        if (feederCarrierUsed < 3 && feederFade > 0.01) {
-          const k = feederCarrierUsed++;
-          c.x = lerp(c.fanStartX, feederX, prepEase);
-          c.z = lerp(c.fanStartZ, feederZ, prepEase);
-          c.y = 0.010 + k * 0.003;
-          c.angle = feederAngle + (c.isReversed ? Math.PI : 0);
-          c.renderScale = feederScale;
-          c.cardAlpha = feederFade * 0.88;
-          c.worldBankZ = startLeftPose.worldBankZ * 0.5 * prepEase;
-          c.worldPitchX = 0;
-          c.depthShade = 0.82;
-          c.borderGlow = 0;
-        } else {
-          c.cardAlpha = 0;
-          c.borderGlow = 0;
-        }
-        c.tiltX = 0;
-        c.tiltZ = 0;
-        continue;
-      }
-
-      // 單向由左 (-3.3) 至右 (+3.3) 沿著圓弧軌跡抹牌展開
-      const orderFromLeft = clamp((finalD + 3.3) / 6.6, 0, 1);
-      const delay = 0.16 + orderFromLeft * 0.34;
-      const rawU = (elapsed - delay) / 0.54;
-
-      if (rawU <= 0) {
-        c.x = feederX;
-        c.z = feederZ;
-        c.y = 0.022;
         c.cardAlpha = 0;
         c.borderGlow = 0;
         c.tiltX = 0;
@@ -1654,30 +1624,40 @@ export class TarotShufflePhysics {
         continue;
       }
 
-      const u = clamp(rawU, 0, 1);
+      // 單向由左 (-3) 至右 (+3) 沿著圓弧軌跡抹牌展開
+      const orderFromLeft = clamp((finalD + 3.0) / 6.0, 0, 1);
+      const delay = 0.20 + orderFromLeft * 0.30;
+      const u = clamp((elapsed - delay) / 0.50, 0, 1);
       const sweepEase = 1 - Math.pow(1 - u, 3);
-      const curD = lerp(-3.1, finalD, sweepEase);
+
+      const curD = lerp(leftStartD, finalD, sweepEase);
       const arcP = this.getCarouselPoseForOffset(curD, metrics);
 
-      c.x = arcP.x;
-      c.z = arcP.z;
-      // 關鍵 Z-Order 保證：抹牌全程以全場同步抬升係數乘上 finalPose.y，確保每一幀 |finalD| 越小 Y 絕對越高（100% 零穿插）
-      const globalLiftU = clamp((elapsed - 0.14) / 0.66, 0, 1);
-      const globalLift = globalLiftU * globalLiftU * (3 - 2 * globalLiftU);
-      c.y = finalPose.y * lerp(0.72, 1.0, globalLift) + finalD * 0.003 * (1 - sweepEase);
+      c.x = lerp(c.fanStartX, arcP.x, prepEase);
+      c.z = lerp(c.fanStartZ, arcP.z, prepEase);
 
-      const revOffset = c.isReversed ? Math.PI : 0;
+      // 關鍵 Z-Order 保證：抹牌全程每一幀 |finalD| 越小 Y 絕對越高（100% 對稱金字塔層序零穿插）
+      const startStackY = 0.58 - absD * 0.025;
+      c.y = lerp(startStackY, finalPose.y, globalLift) + finalD * 0.0025 * (1 - sweepEase);
+
+      const revOffset = c.isReversed
+        ? Math.abs(c.fanStartAngle - Math.PI) <= Math.abs(c.fanStartAngle + Math.PI)
+          ? Math.PI
+          : -Math.PI
+        : 0;
       c.fanRevOffset = revOffset;
-      c.angle = arcP.angle + revOffset;
-      c.renderScale = lerp(metrics.baseScale * 0.78, finalPose.scale, sweepEase);
+      c.angle = lerp(c.fanStartAngle, arcP.angle + revOffset, prepEase);
 
-      const fadeInU = clamp(u * 1.65, 0, 1);
-      const smoothIn = fadeInU * fadeInU * (3 - 2 * fadeInU);
-      c.cardAlpha = finalPose.alpha * smoothIn;
+      const leftStackScale = metrics.baseScale * 0.90;
+      const targetSweepScale = lerp(leftStackScale, finalPose.scale, sweepEase);
+      c.renderScale = lerp(c.fanStartScale || 1.0, targetSweepScale, prepEase);
 
-      c.worldBankZ = arcP.worldBankZ;
-      c.worldPitchX = arcP.worldPitchX;
-      c.depthShade = lerp(0.80, finalPose.depthShade, sweepEase);
+      c.worldBankZ = arcP.worldBankZ * prepEase;
+      c.worldPitchX = arcP.worldPitchX * prepEase;
+
+      // 一開始移到最左邊時維持 1.0 明亮與不透明；展開至兩側時兩側才漸層變暗與漸隱
+      c.depthShade = lerp(1.0, finalPose.depthShade, wingShadeEase);
+      c.cardAlpha = lerp(1.0, finalPose.alpha, wingShadeEase);
 
       const glowU = clamp((elapsed - 0.56) / 0.42, 0, 1);
       const glowEase = glowU * glowU * (3 - 2 * glowU);
