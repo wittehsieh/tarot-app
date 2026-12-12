@@ -440,8 +440,8 @@ function updateFannedHudClearance() {
     if (topHit) topEdgeZ = topHit.z;
   }
 
-  // 底部預留「重新洗牌」按鈕高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
-  const clearanceBotPx = Math.max(h * 0.68, h - 68);
+  // 底部預留「快速刻度滑軌＋抽取按鈕列」高度與安全邊距，讓 FANNING 與 FANNED 上下邊界完全一致不跳動
+  const clearanceBotPx = Math.max(h * 0.60, h - 138);
   const botHit = clientEventToTable(w * 0.5, clearanceBotPx);
   const botEdgeZ = botHit ? botHit.z : null;
 
@@ -802,57 +802,34 @@ let postDrawTimer = 0;
 let deckScatterOutSpecs = new Array(MAX_CARDS).fill(null);
 
 /**
- * 初始化剩餘未抽卡牌「由下往上依序柔順落下」的各牌軌跡參數：
- * - 嚴格依照牌列由最下排往最上排逐列啟動（每列間隔 0.22s，列內帶輕柔微幅波紋）
- * - 零初速平滑起步，帶羽毛般的輕微水平飄移與微轉，各列依落下距離自然配速，從容滑出畫面下緣 (+Z)
+ * 初始化剩餘可見未抽卡牌「由中央往兩翼依序柔順落下」的各牌軌跡參數：
+ * - 針對 3D 弧形命運轉盤上可見的牌（c.renderScale > 0.015）啟動柔順滑落，隱藏於弧外之牌不額外拖延時間
+ * - 零初速平滑起步，帶羽毛般的輕微水平飄移與微轉，從容滑出畫面下緣 (+Z)
  */
 function prepareDeckScatterDown() {
   const n = physics.activeCount;
-  if (physics.tierSlots.length !== n) {
-    physics.buildTiersLayout();
-  }
-
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  for (let i = 0; i < n; i++) {
-    const c = physics.cards[i];
-    if (c.isDrawn) continue;
-    if (c.z < minZ) minZ = c.z;
-    if (c.z > maxZ) maxZ = c.z;
-  }
-  const spanZ = Math.max(0.5, maxZ - minZ);
-  const baseExitZ = currentFullBotZ + CARD_LENGTH * 1.35 + 1.15;
-  let maxEndTime = 0.8;
+  const maxAbsX = Math.max(1.5, physics.visibleHalfX || physics.bounds.halfX || 3.0);
+  const baseExitZ = currentFullBotZ + CARD_LENGTH * 2.15 + 1.35;
+  let maxEndTime = 0.72;
 
   for (let i = 0; i < MAX_CARDS; i++) {
     const c = physics.cards[i];
-    if (i >= n || c.isDrawn) {
+    const cScale = c.renderScale ?? 1.0;
+    if (i >= n || c.isDrawn || cScale <= 0.015) {
       deckScatterOutSpecs[i] = null;
       continue;
     }
 
-    const slot = physics.tierSlots[Math.max(0, Math.min(n - 1, Math.round(c.rank)))];
-    let bottomOrder = 0;
-    let uCol = 0;
-    if (slot) {
-      // 最下面一排 bottomOrder = 0 最先落下，接著依序往上排推進
-      bottomOrder = Math.max(0, slot.numRows - 1 - slot.row);
-      uCol = slot.count > 1 ? (slot.col / (slot.count - 1)) * 2 - 1 : 0;
-    } else {
-      bottomOrder = Math.max(0, Math.min(1, (maxZ - c.z) / spanZ)) * 3;
-    }
-
-    // 列與列之間留出明確的 0.22s 層次差，同列內僅帶極輕柔的波紋時間差 (0 ~ 0.075s)
-    const rowWave = (1 - Math.abs(uCol)) * 0.042 + Math.random() * 0.032;
-    const delay = bottomOrder * 0.22 + rowWave;
+    // 由弧心往左右兩翼展開輕柔波紋延遲 (0 ~ 0.26s)，保留金字塔高低層次不穿插
+    const radialRatio = Math.min(1, Math.abs(c.x) / maxAbsX);
+    const delay = radialRatio * 0.22 + Math.random() * 0.035;
 
     const dz = Math.max(3.8, baseExitZ - c.z) + Math.random() * 0.55;
-    // 上排距離較遠，依距離柔和延長落下時間，讓每一排落下的視覺速度同樣從容柔順
-    const duration = 0.74 + Math.max(0, dz - 3.8) * 0.048 + Math.random() * 0.045;
+    const duration = 0.72 + Math.max(0, dz - 3.8) * 0.045 + Math.random() * 0.04;
 
-    const dx = c.x * 0.10 + (Math.random() - 0.5) * 0.42;
-    const swayAmp = (Math.random() - 0.5) * 0.14;
-    const spinYaw = c.x * 0.032 + (Math.random() - 0.5) * 0.24;
+    const dx = c.x * 0.14 + (Math.random() - 0.5) * 0.34;
+    const swayAmp = (Math.random() - 0.5) * 0.12;
+    const spinYaw = c.x * 0.035 + (Math.random() - 0.5) * 0.20;
 
     deckScatterOutSpecs[i] = {
       delay,
@@ -2959,6 +2936,11 @@ function syncHudByMode() {
 
   btnSecondary.style.display = '';
   btnPrimary.style.display = '';
+  const carouselScrubberEl = document.getElementById('carousel-scrubber-bar');
+  if (carouselScrubberEl) {
+    const showScrubber = mode === 'FANNED' && drawnCount < totalSlots && postDrawStage === 'NONE';
+    carouselScrubberEl.classList.toggle('hidden', !showScrubber);
+  }
 
   if (mode === 'STACKED') {
     statusHint.textContent = `${currentSpread ? currentSpread.desc : ''} · 輕觸牌堆開始洗牌`;
@@ -2976,23 +2958,24 @@ function syncHudByMode() {
     btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.14;
   } else if (mode === 'FANNING') {
-    statusHint.textContent = '正在展開牌列…';
+    statusHint.textContent = '正在展開命運弧形牌扇…';
     btnSecondary.style.display = 'none';
     btnPrimary.style.display = 'none';
     borderLineMat.opacity = 0.08;
     updateFannedHudClearance();
   } else if (mode === 'FANNED') {
     borderLineMat.opacity = drawnCount >= totalSlots ? 0.0 : 0.08;
-    btnPrimary.style.display = 'none';
 
     if (drawnCount >= totalSlots) {
       btnSecondary.style.display = 'none';
+      btnPrimary.style.display = 'none';
       statusHint.textContent = '牌陣已選齊';
     } else {
       btnSecondary.textContent = '重新洗牌';
+      btnPrimary.style.display = '';
+      btnPrimary.textContent = '✦ 抽取此牌';
       const nextSlot = currentSpread.slots[drawnCount];
-      // 抽牌期間維持單一穩定提示，不在手指按住或拉動卡牌時頻繁切換文字
-      statusHint.textContent = `第 ${drawnCount + 1} 張「${nextSlot.label}」— 按住牌往上拉出，亮框後放開選取`;
+      statusHint.textContent = `第 ${drawnCount + 1} 張「${nextSlot.label}」— 左右撥動大牌扇，點中央亮框牌或按下方抽取`;
     }
   } else if (mode === 'REVEAL') {
     borderLineMat.opacity = 0.0;
@@ -3119,7 +3102,85 @@ physics.onModeChange = (nextMode) => {
   syncHudByMode();
 };
 
+const carouselRangeEl = document.getElementById('carousel-range');
+const carouselPosLabelEl = document.getElementById('carousel-pos-label');
+const carouselPrevBtnEl = document.getElementById('carousel-prev-btn');
+const carouselNextBtnEl = document.getElementById('carousel-next-btn');
+
 physics.onPreselectChange = null;
+physics.onCarouselChange = ({ continuousIndex, focusedSlot, totalUndrawn }) => {
+  if (carouselPosLabelEl) {
+    carouselPosLabelEl.textContent = `第 ${focusedSlot + 1} / ${totalUndrawn} 張`;
+  }
+  if (carouselRangeEl) {
+    const maxVal = Math.max(0, totalUndrawn - 1);
+    if (Number(carouselRangeEl.max) !== maxVal) {
+      carouselRangeEl.max = String(maxVal);
+    }
+    if (!physics.isScrubberDragging) {
+      carouselRangeEl.value = String(continuousIndex);
+    }
+  }
+};
+
+if (carouselRangeEl) {
+  carouselRangeEl.addEventListener('input', () => {
+    if (flow.stage !== FLOW_STAGES.DRAW || physics.mode !== 'FANNED' || !physics.canDrawCards) return;
+    physics.setCarouselIndex(Number(carouselRangeEl.value), { dragging: true });
+  });
+  const finishScrub = () => {
+    if (!physics.isScrubberDragging) return;
+    physics.setCarouselIndex(Number(carouselRangeEl.value), { dragging: false });
+  };
+  carouselRangeEl.addEventListener('change', finishScrub);
+  carouselRangeEl.addEventListener('pointerup', finishScrub);
+  carouselRangeEl.addEventListener('pointercancel', finishScrub);
+}
+
+if (carouselPrevBtnEl) {
+  carouselPrevBtnEl.addEventListener('click', () => {
+    if (flow.stage === FLOW_STAGES.DRAW && physics.mode === 'FANNED' && postDrawStage === 'NONE') {
+      physics.stepCarouselBy(-1);
+    }
+  });
+}
+
+if (carouselNextBtnEl) {
+  carouselNextBtnEl.addEventListener('click', () => {
+    if (flow.stage === FLOW_STAGES.DRAW && physics.mode === 'FANNED' && postDrawStage === 'NONE') {
+      physics.stepCarouselBy(1);
+    }
+  });
+}
+
+canvasEl.addEventListener(
+  'wheel',
+  (e) => {
+    if (flow.stage !== FLOW_STAGES.DRAW || physics.mode !== 'FANNED' || !physics.canDrawCards || postDrawStage !== 'NONE') {
+      return;
+    }
+    e.preventDefault();
+    const primaryDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    physics.nudgeCarouselWheel(primaryDelta * 0.012);
+  },
+  { passive: false }
+);
+
+window.addEventListener('keydown', (e) => {
+  if (flow.stage !== FLOW_STAGES.DRAW || physics.mode !== 'FANNED' || !physics.canDrawCards || postDrawStage !== 'NONE') {
+    return;
+  }
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    physics.stepCarouselBy(-1);
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    physics.stepCarouselBy(1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    physics.confirmCarouselSelection();
+  }
+});
 
 physics.onCardDraw = (card) => {
   theater.addDrawnCard(card);
@@ -3407,6 +3468,14 @@ btnPrimary.addEventListener('click', () => {
       enterStage5Draw();
     }
   } else if (
+    flow.stage === FLOW_STAGES.DRAW &&
+    physics.mode === 'FANNED' &&
+    physics.canDrawCards &&
+    postDrawStage === 'NONE'
+  ) {
+    // 階段 5 (3D 弧形命運轉盤)：確認抽出中央高亮牌
+    physics.confirmCarouselSelection();
+  } else if (
     (flow.stage === FLOW_STAGES.SINGLE_REVEAL || physics.mode === 'REVEAL') &&
     theater.stage === 'COMPLETE' &&
     !hasAutoOpenedReading
@@ -3511,7 +3580,8 @@ function animate(now) {
 
     for (let i = 0; i < MAX_CARDS; i++) {
       const c = physics.cards[i];
-      if (i >= activeCount || c.isDrawn) {
+      const cScale = c.renderScale ?? 1.0;
+      if (i >= activeCount || c.isDrawn || cScale <= 0.015) {
         cardInstanced.setMatrixAt(i, hiddenMatrix);
         shadowInstanced.setMatrixAt(i, hiddenMatrix);
         if (debugInstanced.visible) debugInstanced.setMatrixAt(i, hiddenMatrix);
@@ -3527,15 +3597,12 @@ function animate(now) {
       let scaleY = 1.0;
 
       if (isScatteringOut) {
-        // 抽完牌陣後，剩餘卡牌由最下排往最上排依序輕柔鬆開，零初速柔順滑落出畫面下緣 (+Z)
-        // 全程保持牌面絕對水平 (rTiltX=0, rTiltZ=0) 且依 rank 嚴格單調分層、縮減卡身厚度小於層距，徹底根除 Z-fighting
+        // 抽完牌陣後，3D 弧形轉盤上可見剩餘卡牌維持原本的金字塔 Y 高低層次，零初速柔順滑落出畫面下緣 (+Z)
         const spec = deckScatterOutSpecs[i];
-        const rankLiftBlend = Math.min(1, deckDismissElapsed * 8.0);
-        const strictRankY = 0.016 + c.rank * 0.0055;
-        ry = c.y + (strictRankY - c.y) * rankLiftBlend;
+        ry = c.y;
         rTiltX = 0;
         rTiltZ = 0;
-        scaleY = 0.30;
+        scaleY = 0.28;
 
         if (spec) {
           const u = Math.max(
@@ -3551,31 +3618,35 @@ function animate(now) {
           rz = c.z + spec.dz * easeZ;
           rAngle = c.angle + spec.spinYaw * easeLateral;
         } else {
-          rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH + 2.0);
+          rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH * 2.15 + 2.0);
         }
       } else if (meditationAuraAlpha > 0.002 && physics.mode === 'STACKED') {
         ry +=
           meditationAuraAlpha *
           (0.006 + 0.008 * (0.5 - 0.5 * Math.cos(meditationElapsed * 1.48))) *
           (i / Math.max(1, activeCount));
-      } else if (physics.mode === 'FANNED' || physics.mode === 'SHUFFLING') {
-        // 平鋪與展開狀態下讓卡身 Y 厚度小於 LAYER_STEP (0.0026)，杜絕重疊滑動時側邊與頂面穿插閃爍
+      } else if (
+        physics.mode === 'FANNED' ||
+        physics.mode === 'FANNING' ||
+        physics.mode === 'SHUFFLING'
+      ) {
+        // 平鋪與 3D 弧形轉盤狀態下讓卡身 Y 厚度小於層距，杜絕重疊滑動時側邊與頂面穿插閃爍
         scaleY = 0.28;
       }
 
       dummyObj.position.set(rx, ry, rz);
       dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
-      dummyObj.scale.set(1.0, scaleY, 1.0);
+      dummyObj.scale.set(cScale, scaleY, cScale);
       dummyObj.updateMatrix();
       cardInstanced.setMatrixAt(i, dummyObj.matrix);
       if (debugInstanced.visible) {
         debugInstanced.setMatrixAt(i, dummyObj.matrix);
       }
 
-      const shadowOffset = Math.min(0.06, c.y * 0.28);
+      const shadowOffset = Math.min(0.08, c.y * 0.30);
       shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0032, rz + shadowOffset);
       shadowDummy.rotation.set(0, rAngle, 0);
-      const sScale = 1.0 + Math.min(0.04, c.y * 0.18);
+      const sScale = (1.0 + Math.min(0.045, c.y * 0.18)) * cScale;
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
       shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
@@ -3588,23 +3659,25 @@ function animate(now) {
     }
   }
 
-  // 更新抽牌金色發光邊框：僅在按著牌拉出距離原位 >= 0.75 牌高時亮起，低於該高度即柔和暗下
+  // 更新 3D 弧形命運轉盤正中央聚光主牌的金色呼吸光框（同步跟隨主牌放大倍率）
   const hl = physics.highlightedCard;
   if (
-    physics.mode === 'FANNED' &&
+    (physics.mode === 'FANNED' || physics.mode === 'FANNING') &&
     physics.canDrawCards &&
     postDrawStage === 'NONE' &&
     deckDismissProgress <= 0 &&
     hl &&
     !hl.isDrawn &&
-    hl.borderGlow > 0.006
+    hl.borderGlow > 0.006 &&
+    (hl.renderScale ?? 1.0) > 0.05
   ) {
     highlightMesh.visible = true;
-    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.28 + 0.001, hl.z);
+    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.28 + 0.0012, hl.z);
     highlightMesh.rotation.set(0, hl.angle, 0);
     const glow = Math.min(1, hl.borderGlow);
-    const subtleBreath = 0.96 + 0.04 * Math.sin(now * 0.007);
-    highlightMesh.scale.setScalar(0.992 + glow * 0.016);
+    const subtleBreath = 0.96 + 0.04 * Math.sin(now * 0.0065);
+    const hlScale = (0.992 + glow * 0.016) * (hl.renderScale ?? 1.0);
+    highlightMesh.scale.set(hlScale, 1, hlScale);
     highlightMat.opacity = Math.min(1.0, glow * 0.98 * subtleBreath);
   } else {
     highlightMesh.visible = false;

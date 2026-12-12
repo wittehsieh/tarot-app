@@ -2269,6 +2269,125 @@ body.sanctuary-mode #hud-bottom-wrap .glass-btn {
   pointer-events: none;
 }
 
+/* 單排 3D 弧形命運轉盤快速刻度滑軌 */
+.carousel-scrubber-bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(410px, calc(100vw - 28px));
+  padding: 7px 12px 8px;
+  background: rgba(11, 9, 18, 0.84);
+  border: 1px solid rgba(227, 190, 120, 0.42);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 234, 186, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.carousel-scrubber-bar.hidden {
+  display: none !important;
+}
+
+body.closeup-active #hud-bottom-wrap .carousel-scrubber-bar,
+body.meditation-mode #hud-bottom-wrap .carousel-scrubber-bar,
+body.sanctuary-mode #hud-bottom-wrap .carousel-scrubber-bar {
+  pointer-events: none;
+}
+
+.carousel-step-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 190, 120, 0.46);
+  background: rgba(24, 19, 34, 0.9);
+  color: #f6dfad;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.carousel-step-btn:hover {
+  border-color: rgba(247, 214, 142, 0.86);
+  background: rgba(38, 29, 52, 0.96);
+}
+
+.carousel-step-btn:active {
+  transform: scale(0.92);
+}
+
+.carousel-track-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.carousel-track-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-serif);
+}
+
+.carousel-meta-hint {
+  font-size: 11px;
+  color: rgba(235, 214, 173, 0.76);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carousel-pos-label {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f8dfa8;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.carousel-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(227, 190, 120, 0.25), rgba(244, 208, 134, 0.65), rgba(227, 190, 120, 0.25));
+  outline: none;
+  cursor: pointer;
+}
+
+.carousel-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7df, #e5ba67 60%, #9f7025 100%);
+  border: 1.5px solid #fff3cf;
+  box-shadow: 0 0 10px rgba(244, 203, 118, 0.78), 0 2px 6px rgba(0, 0, 0, 0.75);
+  cursor: grab;
+}
+
+.carousel-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7df, #e5ba67 60%, #9f7025 100%);
+  border: 1.5px solid #fff3cf;
+  box-shadow: 0 0 10px rgba(244, 203, 118, 0.78), 0 2px 6px rgba(0, 0, 0, 0.75);
+  cursor: grab;
+}
+
 /* 共用鍛敲鑲金與深色油畫牌匾按鈕 */
 .glass-btn {
   pointer-events: auto;

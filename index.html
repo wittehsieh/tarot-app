@@ -238,8 +238,28 @@
     <!-- 拿近到眼前翻牌時的牌名、正逆位與繁中短牌義橫幅 -->
     <div id="closeup-card-banner" class="closeup-banner hidden"></div>
 
-    <!-- 3D 牌桌底部核心流程控制列 -->
+    <!-- 3D 牌桌底部核心流程控制列（抽牌階段上方顯示命運弧盤快速滑軌） -->
     <div id="hud-bottom-wrap">
+      <div id="carousel-scrubber-bar" class="carousel-scrubber-bar hidden" aria-label="弧形牌扇快速瀏覽滑軌">
+        <button id="carousel-prev-btn" type="button" class="carousel-step-btn" aria-label="上一張牌">‹</button>
+        <div class="carousel-track-col">
+          <div class="carousel-track-meta">
+            <span class="carousel-meta-hint">⇄ 撥動牌扇或拉動滑軌挑牌</span>
+            <span id="carousel-pos-label" class="carousel-pos-label">第 39 / 78 張</span>
+          </div>
+          <input
+            id="carousel-range"
+            class="carousel-range"
+            type="range"
+            min="0"
+            max="77"
+            step="0.02"
+            value="38"
+          />
+        </div>
+        <button id="carousel-next-btn" type="button" class="carousel-step-btn" aria-label="下一張牌">›</button>
+      </div>
+
       <div id="hud-bottom">
         <button id="btn-secondary" class="glass-btn secondary-btn">
           重新提問

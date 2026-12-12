@@ -232,8 +232,10 @@ export class RevealTheater {
       frontMat,
       this.goldRimMat
     ]);
+    const initScale = physicsCard.renderScale || 1.0;
     mesh.renderOrder = 6;
     mesh.position.set(physicsCard.x, physicsCard.y + 0.012, physicsCard.z);
+    mesh.scale.setScalar(initScale);
     const initYaw = normalizeAngle(physicsCard.angle);
     mesh.rotation.set(0, initYaw, 0, 'XYZ');
     this.scene.add(mesh);
@@ -241,6 +243,7 @@ export class RevealTheater {
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
     shadow.renderOrder = 4;
     shadow.position.set(physicsCard.x, 0.007, physicsCard.z);
+    shadow.scale.setScalar(initScale);
     shadow.rotation.y = initYaw;
     this.scene.add(shadow);
 
@@ -320,6 +323,7 @@ export class RevealTheater {
       fromX: physicsCard.x,
       fromY: physicsCard.y + 0.012,
       fromZ: physicsCard.z,
+      fromScale: initScale,
       fromYaw: initYaw,
       awayX,
       awayY: 0.06,
@@ -606,12 +610,13 @@ export class RevealTheater {
       if (targetYaw - item.fromYaw < -Math.PI) targetYaw += Math.PI * 2;
       const yaw = lerp(item.fromYaw, targetYaw, t);
 
+      const curScale = lerp(item.fromScale || 1.0, 1.0, t);
       item.mesh.position.set(x, y, z);
-      item.mesh.scale.setScalar(1.0);
+      item.mesh.scale.setScalar(curScale);
       item.mesh.rotation.set(0, yaw, 0, 'XYZ');
 
       item.shadow.position.set(x + 0.02, 0.002, z + 0.04);
-      item.shadow.scale.setScalar(1.0);
+      item.shadow.scale.setScalar(curScale);
       item.shadow.rotation.y = yaw;
       item.labelMesh.visible = false;
 
