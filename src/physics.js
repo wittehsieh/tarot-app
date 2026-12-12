@@ -71,6 +71,8 @@ export class TarotShufflePhysics {
     this.carouselIndex = 0;
     this.carouselVel = 0;
     this.carouselSnapTarget = null;
+    this.carouselSnapCard = null;
+    this.userMovedSinceDraw = false;
     this.isScrubberDragging = false;
     this._lastReportedSlot = -1;
     this._lastReportedTotal = -1;
@@ -89,6 +91,11 @@ export class TarotShufflePhysics {
         index: i,
         deckId: initDeckIds[i], // 對應 TAROT_DECK[deckId] 真實牌面
         isDrawn: false,         // 是否已被抽出至牌陣中
+        slotWeight: 1.0,        // 轉盤槽位佔比（抽出瞬間維持 1.0 保留空缺不跳動，待牌飛離後再 C2 柔順收合）
+        gapCloseDelay: 0,       // 抽出後保留空缺靜止秒數
+        gapCloseProgress: 0,    // 空缺柔順收合進度 (0..1)
+        carouselSlotPos: i,     // 在連續轉盤座標軸上的即時槽位中心
+        undrawnIdx: i,          // 在未抽牌清單中的序號
         x: 0,
         y: (i + 0.5) * CARD_THICKNESS,
         z: 0,
@@ -264,11 +271,18 @@ export class TarotShufflePhysics {
    */
   restoreAllDrawnCards() {
     for (let i = 0; i < this.maxCards; i++) {
-      this.cards[i].isDrawn = false;
-      this.cards[i].renderScale = 1.0;
+      const c = this.cards[i];
+      c.isDrawn = false;
+      c.renderScale = 1.0;
+      c.slotWeight = 1.0;
+      c.gapCloseDelay = 0;
+      c.gapCloseProgress = 0;
     }
     this.selectedFanRank = -1;
     this.highlightedCard = null;
+    this.carouselSnapTarget = null;
+    this.carouselSnapCard = null;
+    this.userMovedSinceDraw = false;
   }
 
   /**
@@ -301,6 +315,7 @@ export class TarotShufflePhysics {
     }
     this.carouselVel = 0;
     this.carouselSnapTarget = null;
+    this.carouselSnapCard = null;
   }
 
   /**
@@ -446,6 +461,18 @@ export class TarotShufflePhysics {
   }
 
   /**
+   * 取得目前所有有效卡牌（依物理洗牌收攏後的真實 rank 由低至高排序）
+   */
+  getActiveCardsOrdered() {
+    const ordered = [];
+    for (let i = 0; i < this.activeCount; i++) {
+      ordered.push(this.cards[i]);
+    }
+    ordered.sort((a, b) => a.rank - b.rank);
+    return ordered;
+  }
+
+  /**
    * 取得目前所有尚未被抽出的卡牌（依物理洗牌收攏後的真實 rank 由低至高排序）
    */
   getUndrawnCardsOrdered() {
@@ -459,9 +486,107 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 計算「單排放大 3D 弧形命運轉盤（3D Arc Wheel Carousel）」幾何參數：
-   * - 單排超大弧形牌扇橫跨牌桌，中央準星牌自動放大托起並亮起金框
-   * - 左右鄰牌自動向兩側微退讓位，確保在 Y 層序交界點 (d = ±0.5) 兩牌中心距大於牌寬，100% 零穿模、零誤觸
+   * 同步計算每張牌在連續轉盤座標軸上的中心位置 c.carouselSlotPos：
+   * - 未抽出的牌佔寬 1.0；剛抽出的牌先維持 slotWeight = 1.0（保留真實空缺完全不跳動），
+   *   等該牌完整飛出畫面頂端後（0.72s），若仍需繼續抽牌才以 C2 五次平滑曲線柔順收合至 0
+   */
+  syncCarouselSlotPositions(dt = 0) {
+    const ordered = this.getActiveCardsOrdered();
+    let cursor = 0;
+    for (let i = 0; i < ordered.length; i++) {
+      const c = ordered[i];
+      const w = c.isDrawn ? (c.slotWeight ?? 0) : 1.0;
+      c.carouselSlotPos = cursor + 0.5 * w - 0.5;
+      cursor += w;
+    }
+
+    if (this.canDrawCards && dt > 0) {
+      let leftShiftCompensation = 0;
+      let anyChanged = false;
+      for (let i = 0; i < ordered.length; i++) {
+        const c = ordered[i];
+        if (!c.isDrawn || (c.slotWeight ?? 0) <= 0) continue;
+        if (c.gapCloseDelay > 0) {
+          c.gapCloseDelay = Math.max(0, c.gapCloseDelay - dt);
+          continue;
+        }
+        const prevW = c.slotWeight ?? 0;
+        c.gapCloseProgress = Math.min(1, (c.gapCloseProgress || 0) + dt / 0.88);
+        const u = c.gapCloseProgress;
+        // C2 五次平滑曲線 (smootherstep)：起點與終點的速度與加速度皆為 0，徹底消除任何跳動感
+        const ease = u * u * u * (u * (u * 6 - 15) + 10);
+        const nextW = u >= 1 ? 0 : 1 - ease;
+        const dw = nextW - prevW;
+        c.slotWeight = nextW;
+        anyChanged = true;
+
+        // 若收合中的空缺位於當前視角中心左側，同步平移 carouselIndex，確保當前凝視的牌不會被左側收合拉走
+        if (c.carouselSlotPos < this.carouselIndex - 0.55) {
+          leftShiftCompensation += dw;
+        }
+      }
+
+      if (leftShiftCompensation !== 0) {
+        this.carouselIndex += leftShiftCompensation;
+        if (this.carouselSnapTarget !== null) {
+          this.carouselSnapTarget = Math.max(0, this.carouselSnapTarget + leftShiftCompensation);
+        }
+      }
+
+      if (anyChanged) {
+        cursor = 0;
+        for (let i = 0; i < ordered.length; i++) {
+          const c = ordered[i];
+          const w = c.isDrawn ? (c.slotWeight ?? 0) : 1.0;
+          c.carouselSlotPos = cursor + 0.5 * w - 0.5;
+          cursor += w;
+        }
+      }
+    }
+
+    const undrawn = [];
+    let hasOpenGapNearCenter = false;
+    for (let i = 0; i < ordered.length; i++) {
+      const c = ordered[i];
+      if (!c.isDrawn) {
+        c.undrawnIdx = undrawn.length;
+        undrawn.push(c);
+      } else {
+        c.undrawnIdx = -1;
+        if ((c.slotWeight ?? 0) > 0.015 && Math.abs(c.carouselSlotPos - this.carouselIndex) < 0.78) {
+          hasOpenGapNearCenter = true;
+        }
+      }
+    }
+
+    const maxSpan = Math.max(0, cursor - 1);
+    return { ordered, undrawn, maxSpan, hasOpenGapNearCenter };
+  }
+
+  /**
+   * 找出距離指定連續槽位座標 targetPos 最近的未抽卡牌
+   */
+  findNearestUndrawnToPos(targetPos, undrawnList = null) {
+    const undrawn = undrawnList || this.getUndrawnCardsOrdered();
+    if (!undrawn.length) return null;
+    let best = undrawn[0];
+    let bestDist = Math.abs(best.carouselSlotPos - targetPos);
+    for (let i = 1; i < undrawn.length; i++) {
+      const c = undrawn[i];
+      const dist = Math.abs(c.carouselSlotPos - targetPos);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * 計算「單排 7 張 3D 弧形命運轉盤（7-Card 3D Arc Wheel）」幾何參數：
+   * - 畫面上精準呈現約 7 張牌（中央放大主牌 + 左右各 3 張扇形側牌，|d| <= 3）
+   * - 左右鄰牌自動微退讓位，確保在 Y 層序交界點 (d = ±0.5) 兩牌中心距恆大於牌寬，100% 零穿模、零誤觸
+   * - 自動依螢幕寬高自適應縮放，確保手機直向、右側面板與寬螢幕電腦版皆完整呈現 7 張牌不裁邊
    */
   getCarouselMetrics() {
     const aspect = this.visibleHalfX / Math.max(0.5, this.visibleHalfZ);
@@ -477,25 +602,34 @@ export class TarotShufflePhysics {
         : this.visibleHalfZ - (isPortrait ? 1.8 : 1.5);
 
     const availZ = Math.max(2.0, botLimit - topLimit);
-    const desiredBaseScale = isPortrait ? 1.52 : 1.62;
-    const focusRatio = 1.13;
-    const focusLiftZ = 0.44;
-    // 若視窗高度較扁，自動等比縮放放大倍率，確保頂部抬升後的中央大牌絕不碰到頂部牌匾與底部滑軌
-    const maxAllowedBaseScale = (availZ - focusLiftZ - 0.16) / (CARD_LENGTH * focusRatio);
-    const baseScale = clamp(Math.min(desiredBaseScale, maxAllowedBaseScale), 0.95, 1.72);
+    const desiredBaseScale = isPortrait ? 1.24 : 1.52;
+    const focusRatio = 1.17;
+    const focusLiftZ = isPortrait ? 0.36 : 0.42;
+
+    // 垂直高度限制（避開頂部說明牌匾與底部滑軌）+ 水平寬度限制（確保左右第 3 張牌共 7 張皆完整落於畫面內）
+    const maxAllowedVert = (availZ - focusLiftZ - 0.16) / (CARD_LENGTH * focusRatio);
+    const maxAllowedHoriz = (Math.max(2.1, this.visibleHalfX) * 1.01) / 2.28;
+    const baseScale = clamp(
+      Math.min(desiredBaseScale, maxAllowedVert, maxAllowedHoriz),
+      0.88,
+      1.62
+    );
     const focusScale = baseScale * focusRatio;
 
     const minCenterZ = topLimit + focusLiftZ + HALF_L * focusScale + 0.06;
-    const maxCenterZ = botLimit - HALF_L * baseScale - 0.08;
+    const maxCenterZ = botLimit - HALF_L * baseScale - 0.12;
     const centerZ =
       minCenterZ <= maxCenterZ
-        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.36 : 0.40)
-        : (topLimit + botLimit) * 0.5 + focusLiftZ * 0.4;
+        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.36 : 0.38)
+        : (topLimit + botLimit) * 0.5 + focusLiftZ * 0.38;
 
-    const arcR = isPortrait ? 7.2 : 9.2;
-    const stepTheta = isPortrait ? 0.132 : 0.114;
-    const maxVisibleD = isPortrait ? 6.5 : 10.5;
-    const dragUnitWorldX = (isPortrait ? 0.78 : 0.88) * (baseScale / 1.52);
+    // 弧半徑與角度步距與 baseScale 等比聯動，恆保持 7 張牌優雅弧度且 d = ±0.5 間距 > 牌寬
+    const arcR = 3.05 * baseScale;
+    const stepTheta = 0.188;
+    // 靜止時 d = -3, -2, -1, 0, +1, +2, +3 共 7 張牌 100% 完整顯示；|d| >= 3.86 完全收隱
+    const fullVisibleD = 3.08;
+    const fadeOutSpan = 0.78;
+    const dragUnitWorldX = 0.74 * baseScale;
 
     return {
       isPortrait,
@@ -505,35 +639,37 @@ export class TarotShufflePhysics {
       centerZ,
       arcR,
       stepTheta,
-      maxVisibleD,
+      fullVisibleD,
+      fadeOutSpan,
       dragUnitWorldX
     };
   }
 
   /**
-   * 依據相對中央準星的連續槽位差 d = slotIdx - carouselIndex 計算卡牌 3D 姿態
+   * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算卡牌 3D 姿態
    */
   getCarouselPoseForOffset(d, metrics = null) {
     const m = metrics || this.getCarouselMetrics();
     const absD = Math.abs(d);
-    const focusWeight = Math.exp(-d * d * 1.95);
+    const focusWeight = Math.exp(-d * d * 2.2);
 
-    // 自動讓位曲線：中央牌兩側鄰牌自然退開，使 d = ±0.5 時兩牌間距大於牌寬，完全消除層序切換重疊
-    const effD = d + Math.tanh(d * 1.6) * 0.48;
+    // 自動讓位曲線：中央牌兩側鄰牌自然退開，使 d = ±0.5 時兩牌中心距恆大於牌寬 (ratio ≈ 1.07)，完全消除層序切換重疊
+    const effD = d + Math.tanh(d * 1.8) * 0.42;
     const rawTheta = effD * m.stepTheta;
-    const clampedTheta = clamp(rawTheta, -1.24, 1.24);
+    const clampedTheta = clamp(rawTheta, -1.08, 1.08);
 
-    const x = m.arcR * Math.sin(clampedTheta) + (rawTheta - clampedTheta) * m.arcR * 0.45;
-    const arcDropZ = m.arcR * (1 - Math.cos(clampedTheta)) * 0.80;
+    const x = m.arcR * Math.sin(clampedTheta) + (rawTheta - clampedTheta) * m.arcR * 0.35;
+    const arcDropZ = m.arcR * (1 - Math.cos(clampedTheta)) * 0.72;
     const z = m.centerZ + arcDropZ - m.focusLiftZ * focusWeight;
-    const angle = -clampedTheta * 0.76;
+    const angle = -clampedTheta * 0.74;
 
-    // 超過畫面左右邊緣外的遠端卡牌平滑收隱，避免在弧線後方繞圈重疊
+    // 畫面固定呈現約 7 張牌（|d| <= 3.08 完整顯示，3.08 ~ 3.86 以平滑 S 曲線收隱至兩翼末端，|d| >= 3.86 隱藏）
     let cullScale = 1.0;
-    if (absD > m.maxVisibleD) {
-      cullScale = clamp(1 - (absD - m.maxVisibleD) / 1.4, 0, 1);
+    if (absD > m.fullVisibleD) {
+      const u = clamp((absD - m.fullVisibleD) / m.fadeOutSpan, 0, 1);
+      cullScale = 1 - u * u * (3 - 2 * u);
     }
-    const scale = m.baseScale * (1 + 0.13 * focusWeight) * cullScale;
+    const scale = m.baseScale * (1 + 0.17 * focusWeight) * cullScale;
 
     // 對稱金字塔層高：越靠近中央準星 Y 越高，保證中央主牌永遠壓在左右兩側牌之上且零閃爍
     const pyramidRank = Math.max(0, 44 - absD);
@@ -558,7 +694,7 @@ export class TarotShufflePhysics {
     const n = this.activeCount;
     const m = this.getCarouselMetrics();
     this.tierSlots = new Array(n);
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     const slotByRank = new Map();
     undrawn.forEach((c, idx) => slotByRank.set(c.rank, idx));
 
@@ -576,10 +712,10 @@ export class TarotShufflePhysics {
   }
 
   getTierPose(rank, shiftSlot = 0) {
-    const undrawn = this.getUndrawnCardsOrdered();
-    let slotIdx = undrawn.findIndex((c) => c.rank === rank);
-    if (slotIdx < 0) slotIdx = clamp(rank, 0, Math.max(0, undrawn.length - 1));
-    const pose = this.getCarouselPoseForOffset(slotIdx + shiftSlot - this.carouselIndex);
+    const { ordered } = this.syncCarouselSlotPositions(0);
+    const card = ordered.find((c) => c.rank === rank);
+    const slotPos = card ? card.carouselSlotPos : rank;
+    const pose = this.getCarouselPoseForOffset(slotPos + shiftSlot - this.carouselIndex);
     return {
       x: pose.x,
       y: pose.y,
@@ -594,11 +730,33 @@ export class TarotShufflePhysics {
 
   notifyCarouselChange(force = false) {
     if (typeof this.onCarouselChange !== 'function') return;
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     const total = undrawn.length;
     if (total === 0) return;
-    const clampedIdx = clamp(this.carouselIndex, 0, total - 1);
-    const focusedSlot = clamp(Math.round(clampedIdx), 0, total - 1);
+
+    const nearest = this.findNearestUndrawnToPos(this.carouselIndex, undrawn) || undrawn[0];
+    const focusedSlot = clamp(nearest.undrawnIdx, 0, total - 1);
+
+    // 將連續 carouselIndex 映射回 0 .. total-1 供滑軌平滑顯示
+    let continuousUndrawnIdx = focusedSlot;
+    if (total > 1) {
+      if (this.carouselIndex <= undrawn[0].carouselSlotPos) {
+        continuousUndrawnIdx = 0;
+      } else if (this.carouselIndex >= undrawn[total - 1].carouselSlotPos) {
+        continuousUndrawnIdx = total - 1;
+      } else {
+        for (let i = 0; i < total - 1; i++) {
+          const p0 = undrawn[i].carouselSlotPos;
+          const p1 = undrawn[i + 1].carouselSlotPos;
+          if (this.carouselIndex >= p0 && this.carouselIndex <= p1) {
+            const span = Math.max(0.001, p1 - p0);
+            continuousUndrawnIdx = i + (this.carouselIndex - p0) / span;
+            break;
+          }
+        }
+      }
+    }
+
     if (
       force ||
       focusedSlot !== this._lastReportedSlot ||
@@ -608,45 +766,56 @@ export class TarotShufflePhysics {
       this._lastReportedSlot = focusedSlot;
       this._lastReportedTotal = total;
       this.onCarouselChange({
-        continuousIndex: clampedIdx,
+        continuousIndex: clamp(continuousUndrawnIdx, 0, total - 1),
         focusedSlot,
         totalUndrawn: total,
-        card: undrawn[focusedSlot] || null
+        card: nearest
       });
     }
   }
 
   /**
-   * 外部快速滑軌設定轉盤位置
+   * 外部快速滑軌設定轉盤位置（nextUndrawnIdx 範圍為 0 .. undrawn.length - 1）
    */
-  setCarouselIndex(nextIdx, { dragging = false } = {}) {
-    const undrawn = this.getUndrawnCardsOrdered();
+  setCarouselIndex(nextUndrawnIdx, { dragging = false } = {}) {
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     if (!undrawn.length) return;
     this.isScrubberDragging = dragging;
+    this.userMovedSinceDraw = true;
     this.carouselVel = 0;
-    const clamped = clamp(nextIdx, 0, undrawn.length - 1);
+    const clampedU = clamp(nextUndrawnIdx, 0, undrawn.length - 1);
+
     if (dragging) {
-      this.carouselIndex = clamped;
+      const i0 = Math.floor(clampedU);
+      const i1 = Math.min(undrawn.length - 1, i0 + 1);
+      const frac = clampedU - i0;
+      this.carouselIndex = lerp(undrawn[i0].carouselSlotPos, undrawn[i1].carouselSlotPos, frac);
       this.carouselSnapTarget = null;
+      this.carouselSnapCard = null;
     } else {
-      this.carouselSnapTarget = Math.round(clamped);
+      const targetCard = undrawn[Math.round(clampedU)] || undrawn[0];
+      this.carouselSnapCard = targetCard;
+      this.carouselSnapTarget = null;
     }
     this.notifyCarouselChange(true);
   }
 
   /**
-   * 左右微調按鈕（‹ / ›）單步切換上一張／下一張
+   * 左右微調按鈕（‹ / ›）單步切換上一張／下一張未抽卡牌
    */
   stepCarouselBy(deltaSlots) {
     if (this.mode !== 'FANNED' || !this.canDrawCards) return;
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     if (!undrawn.length) return;
-    const base =
-      this.carouselSnapTarget !== null
-        ? this.carouselSnapTarget
-        : Math.round(this.carouselIndex);
+    this.userMovedSinceDraw = true;
+    const baseCard =
+      this.carouselSnapCard && !this.carouselSnapCard.isDrawn
+        ? this.carouselSnapCard
+        : this.findNearestUndrawnToPos(this.carouselIndex, undrawn) || undrawn[0];
+    const nextUndrawnIdx = clamp(baseCard.undrawnIdx + deltaSlots, 0, undrawn.length - 1);
     this.carouselVel = 0;
-    this.carouselSnapTarget = clamp(base + deltaSlots, 0, undrawn.length - 1);
+    this.carouselSnapCard = undrawn[nextUndrawnIdx];
+    this.carouselSnapTarget = null;
     this.notifyCarouselChange(true);
   }
 
@@ -655,33 +824,48 @@ export class TarotShufflePhysics {
    */
   nudgeCarouselWheel(deltaCards) {
     if (this.mode !== 'FANNED' || !this.canDrawCards) return;
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn, maxSpan } = this.syncCarouselSlotPositions(0);
     if (!undrawn.length) return;
+    this.userMovedSinceDraw = true;
     this.carouselSnapTarget = null;
-    this.carouselIndex = clamp(this.carouselIndex + deltaCards, -0.35, undrawn.length - 1 + 0.35);
+    this.carouselSnapCard = null;
+    this.carouselIndex = clamp(this.carouselIndex + deltaCards, -0.35, maxSpan + 0.35);
     this.carouselVel = clamp(this.carouselVel * 0.4 + deltaCards * 6.0, -32, 32);
   }
 
   /**
-   * 正式確認抽出目前位於中央準星的高亮卡牌（點擊底部「✦ 抽取此牌」或再點一下已停穩的中央大牌）
+   * 正式確認抽出目前位於中央準星的高亮卡牌：
+   * - 若中央剛抽走一張牌、目前仍處於保留空缺靜止期（最近一張未抽牌距離中央 > 0.38）：
+   *   不會硬把旁邊的牌瞬移抽走，而是若已過防誤觸間隔則平順將下一張牌滑入中央準星預覽
+   * - 抽出瞬間保留 chosen.slotWeight = 1.0，扇形其餘卡牌 0 跳動！
    */
   confirmCarouselSelection() {
     if (this.mode !== 'FANNED' || !this.canDrawCards) return false;
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     if (!undrawn.length) return false;
-    const slotIdx = clamp(Math.round(this.carouselIndex), 0, undrawn.length - 1);
-    const chosen = undrawn[slotIdx];
-    if (!chosen) return false;
 
-    const ok = this.confirmDrawCardByRank(chosen.rank);
+    const nearest = this.findNearestUndrawnToPos(this.carouselIndex, undrawn);
+    if (!nearest) return false;
+    const distToCenter = Math.abs(nearest.carouselSlotPos - this.carouselIndex);
+
+    // 若中央目前是剛抽完留下的空缺，不直接隔空抽走旁邊未置中的牌，改為平滑旋入中央預覽
+    if (distToCenter > 0.38) {
+      this.userMovedSinceDraw = true;
+      this.carouselVel = 0;
+      this.carouselSnapCard = nearest;
+      this.carouselSnapTarget = null;
+      this.notifyCarouselChange(true);
+      return false;
+    }
+
+    const ok = this.confirmDrawCardByRank(nearest.rank);
     if (ok) {
-      const nextCount = undrawn.length - 1;
-      if (nextCount > 0) {
-        const nextIdx = clamp(slotIdx, 0, nextCount - 1);
-        this.carouselIndex = clamp(this.carouselIndex, 0, nextCount - 1);
-        this.carouselSnapTarget = nextIdx;
-        this.carouselVel = 0;
-      }
+      // 關鍵防跳動設計：抽出後 carouselIndex 原地不動、chosen.slotWeight 維持 1.0，
+      // 讓剛抽走的牌位留下真實自然空缺，扇形左右鄰牌完全靜止不遞補跳動！
+      this.carouselVel = 0;
+      this.carouselSnapTarget = null;
+      this.carouselSnapCard = null;
+      this.userMovedSinceDraw = false;
       this.buildTiersLayout();
       this.notifyCarouselChange(true);
     }
@@ -689,7 +873,7 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 啟動單排 3D 弧形命運轉盤展開動畫（從中央牌堆向左右兩側華麗扇形展開）
+   * 啟動單排 7 張 3D 弧形命運轉盤展開動畫（從中央牌堆向左右兩側華麗扇形展開）
    */
   startFanning() {
     this.pointers.clear();
@@ -699,16 +883,27 @@ export class TarotShufflePhysics {
     this.fanElapsed = 0;
     this.carouselVel = 0;
     this.carouselSnapTarget = null;
+    this.carouselSnapCard = null;
+    this.userMovedSinceDraw = false;
     this.isScrubberDragging = false;
 
-    const undrawn = this.getUndrawnCardsOrdered();
-    this.carouselIndex = undrawn.length > 0 ? Math.floor((undrawn.length - 1) * 0.5) : 0;
+    // 展開前將已抽牌（若有）空缺歸零、未抽牌佔寬設為 1.0
+    for (let i = 0; i < this.activeCount; i++) {
+      const c = this.cards[i];
+      c.slotWeight = c.isDrawn ? 0 : 1.0;
+      c.gapCloseDelay = 0;
+      c.gapCloseProgress = c.isDrawn ? 1 : 0;
+    }
+
+    const { undrawn } = this.syncCarouselSlotPositions(0);
+    const midIdx = undrawn.length > 0 ? Math.floor((undrawn.length - 1) * 0.5) : 0;
+    this.carouselIndex = undrawn[midIdx] ? undrawn[midIdx].carouselSlotPos : 0;
 
     this.setMode('FANNING');
     this.buildTiersLayout();
     const metrics = this.getCarouselMetrics();
 
-    undrawn.forEach((c, slotIdx) => {
+    undrawn.forEach((c) => {
       c.pinnedBy = null;
       c.vx = 0;
       c.vz = 0;
@@ -730,7 +925,10 @@ export class TarotShufflePhysics {
       c.fanStartScale = c.renderScale || 1.0;
       c.fanStartAngle = c.angle;
 
-      const finalPose = this.getCarouselPoseForOffset(slotIdx - this.carouselIndex, metrics);
+      const finalPose = this.getCarouselPoseForOffset(
+        c.carouselSlotPos - this.carouselIndex,
+        metrics
+      );
       if (c.isReversed) {
         const optPlus = finalPose.angle + Math.PI;
         const optMinus = finalPose.angle - Math.PI;
@@ -799,27 +997,32 @@ export class TarotShufflePhysics {
       return { hitCard: null };
     }
 
-    // 單排 3D 弧形命運轉盤狀態：左右撥動旋轉牌扇（絕不因滑動放手誤抽），輕點側牌移至中央，輕點已停穩中央牌（或按底部確認鈕）抽出
+    // 單排 7 張 3D 弧形命運轉盤狀態：左右撥動旋轉牌扇（絕不因滑動放手誤抽），輕點側牌移至中央，輕點已停穩中央牌（或按底部確認鈕）抽出
     if (this.mode === 'FANNED') {
       if (!this.canDrawCards) {
         return { hitCard: null };
       }
       const now = performance.now();
+      const { undrawn } = this.syncCarouselSlotPositions(0);
+      const activeTarget =
+        this.carouselSnapCard && !this.carouselSnapCard.isDrawn
+          ? this.carouselSnapCard.carouselSlotPos
+          : this.carouselSnapTarget;
       const wasMoving =
         Math.abs(this.carouselVel) > 0.85 ||
-        (this.carouselSnapTarget !== null &&
-          Math.abs(this.carouselIndex - this.carouselSnapTarget) > 0.25);
-      const settledSlot = Math.round(this.carouselIndex);
-      const wasSettledOnCenter =
-        !wasMoving && Math.abs(this.carouselIndex - settledSlot) < 0.22;
+        (activeTarget !== null && Math.abs(this.carouselIndex - activeTarget) > 0.25);
 
-      const hitSlot = this.findCarouselSlotAt(worldX, worldZ);
-      const undrawn = this.getUndrawnCardsOrdered();
-      const hitCard = hitSlot >= 0 ? undrawn[hitSlot] || null : null;
+      const hitCard = this.findCarouselCardAt(worldX, worldZ, undrawn);
+      const wasSettledOnHitCard = Boolean(
+        hitCard &&
+          !wasMoving &&
+          Math.abs(hitCard.carouselSlotPos - this.carouselIndex) < 0.22
+      );
 
       // 按下瞬間立即煞停轉盤慣性，讓牌扇穩穩貼合指尖
       this.carouselVel = 0;
       this.carouselSnapTarget = null;
+      this.carouselSnapCard = null;
 
       this.pointers.set(pointerId, {
         id: pointerId,
@@ -833,9 +1036,8 @@ export class TarotShufflePhysics {
         vx: 0,
         vz: 0,
         downCarouselIndex: this.carouselIndex,
-        settledSlotAtDown: settledSlot,
-        wasSettledOnCenter,
-        hitSlotAtDown: hitSlot,
+        wasSettledOnHitCard,
+        hitCardAtDown: hitCard,
         maxDragDist: 0,
         samples: [{ x: worldX, t: now }],
         pinnedCard: null,
@@ -904,20 +1106,21 @@ export class TarotShufflePhysics {
       }
 
       if (p.maxDragDist >= 0.04) {
-        const undrawn = this.getUndrawnCardsOrdered();
-        const maxIdx = Math.max(0, undrawn.length - 1);
+        this.userMovedSinceDraw = true;
+        const { maxSpan } = this.syncCarouselSlotPositions(0);
         const { dragUnitWorldX } = this.getCarouselMetrics();
         const rawTarget = p.downCarouselIndex - dx / Math.max(0.25, dragUnitWorldX);
         // 兩端邊界彈性阻尼橡皮筋手感
         if (rawTarget < 0) {
           this.carouselIndex = rawTarget * 0.28;
-        } else if (rawTarget > maxIdx) {
-          this.carouselIndex = maxIdx + (rawTarget - maxIdx) * 0.28;
+        } else if (rawTarget > maxSpan) {
+          this.carouselIndex = maxSpan + (rawTarget - maxSpan) * 0.28;
         } else {
           this.carouselIndex = rawTarget;
         }
         this.carouselVel = 0;
         this.carouselSnapTarget = null;
+        this.carouselSnapCard = null;
       }
       return;
     }
@@ -937,6 +1140,10 @@ export class TarotShufflePhysics {
     if (!card) return false;
 
     card.isDrawn = true;
+    // 抽出瞬間保留完整 1.0 槽位空缺，等牌完整飛離畫面頂端 (0.72s) 後再以 C2 曲線平順收合，杜絕遞補跳動感
+    card.slotWeight = 1.0;
+    card.gapCloseDelay = 0.72;
+    card.gapCloseProgress = 0;
     card.fanPull = 0;
     card.fanPullVel = 0;
     card.pullProgress = 0;
@@ -970,34 +1177,41 @@ export class TarotShufflePhysics {
         return;
       }
 
-      const undrawn = this.getUndrawnCardsOrdered();
+      const { undrawn } = this.syncCarouselSlotPositions(0);
       if (!undrawn.length) return;
-      const maxIdx = undrawn.length - 1;
       const now = performance.now();
       const elapsedMs = now - p.downTime;
       const isCleanTap = p.maxDragDist < 0.16 && elapsedMs < 360;
 
       if (isCleanTap) {
-        if (p.hitSlotAtDown >= 0) {
-          if (p.wasSettledOnCenter && p.hitSlotAtDown === p.settledSlotAtDown) {
+        const hitCard = p.hitCardAtDown && !p.hitCardAtDown.isDrawn ? p.hitCardAtDown : null;
+        if (hitCard) {
+          if (p.wasSettledOnHitCard) {
             // 轉盤原本已停穩於此張中央發光主牌，且使用者明確原地點擊它 -> 正式確認抽出！
             this.confirmCarouselSelection();
             return;
           }
           // 點擊左右任一張側牌 -> 平滑旋轉將該張牌推上中央準星預覽（絕不直接誤抽！）
+          this.userMovedSinceDraw = true;
           this.carouselVel = 0;
-          this.carouselSnapTarget = clamp(p.hitSlotAtDown, 0, maxIdx);
+          this.carouselSnapCard = hitCard;
+          this.carouselSnapTarget = null;
           this.notifyCarouselChange(true);
           return;
         }
-        // 點在空白桌面或煞停旋轉中的轉盤 -> 就近對齊最近一張整數牌
-        this.carouselVel = 0;
-        this.carouselSnapTarget = clamp(Math.round(this.carouselIndex), 0, maxIdx);
-        this.notifyCarouselChange(true);
+        // 點在空白桌面或剛抽完的中央空缺處：若原本正處於抽牌後空缺靜止期，維持空缺靜止不突兀拉牌
+        if (this.userMovedSinceDraw) {
+          const nearest = this.findNearestUndrawnToPos(this.carouselIndex, undrawn);
+          this.carouselVel = 0;
+          this.carouselSnapCard = nearest;
+          this.carouselSnapTarget = null;
+          this.notifyCarouselChange(true);
+        }
         return;
       }
 
-      // 屬於左右撥動／滑動手勢：賦予絲絨慣性角速度，減速後自動磁吸對齊中央準星（絕不因滑動放手而誤抽！）
+      // 屬於左右撥動／滑動手勢：賦予絲絨慣性角速度，減速後自動磁吸對齊最近未抽牌（絕不因滑動放手而誤抽！）
+      this.userMovedSinceDraw = true;
       let flickVelWorldX = 0;
       if (p.samples && p.samples.length >= 2) {
         const first = p.samples[0];
@@ -1012,9 +1226,12 @@ export class TarotShufflePhysics {
       if (Math.abs(rawCardVel) > 0.85) {
         this.carouselVel = clamp(rawCardVel, -42, 42);
         this.carouselSnapTarget = null;
+        this.carouselSnapCard = null;
       } else {
+        const nearest = this.findNearestUndrawnToPos(this.carouselIndex, undrawn);
         this.carouselVel = 0;
-        this.carouselSnapTarget = clamp(Math.round(this.carouselIndex), 0, maxIdx);
+        this.carouselSnapCard = nearest;
+        this.carouselSnapTarget = null;
       }
       return;
     }
@@ -1276,7 +1493,7 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 單排 3D 弧形命運轉盤展開動畫：由中央收攏牌疊平滑放大並向左右兩側扇形展開
+   * 單排 7 張 3D 弧形命運轉盤展開動畫：由中央收攏牌疊平滑放大並向左右兩側展開為 7 張弧形大牌扇
    */
   stepFanningAnimation(dt) {
     this.fanElapsed += dt;
@@ -1284,21 +1501,21 @@ export class TarotShufflePhysics {
     const t = clamp(this.fanElapsed / totalDur, 0, 1);
     const ease = 1 - Math.pow(1 - t, 3);
 
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     const metrics = this.getCarouselMetrics();
 
     for (let idx = 0; idx < undrawn.length; idx++) {
       const c = undrawn[idx];
-      const d = (idx - this.carouselIndex) * ease;
-      const targetPose = this.getCarouselPoseForOffset(d, metrics);
-      const liftArc = Math.sin(t * Math.PI) * 0.14 * Math.exp(-Math.abs(idx - this.carouselIndex) * 0.12);
+      const finalD = c.carouselSlotPos - this.carouselIndex;
+      const finalPose = this.getCarouselPoseForOffset(finalD, metrics);
+      const liftArc = Math.sin(t * Math.PI) * 0.14 * Math.exp(-Math.abs(finalD) * 0.22);
 
-      c.x = lerp(c.fanStartX, targetPose.x, ease);
-      c.z = lerp(c.fanStartZ, targetPose.z, ease);
-      c.y = lerp(c.fanStartY, targetPose.y, ease) + liftArc;
-      c.angle = lerp(c.fanStartAngle, targetPose.angle + c.fanRevOffset, ease);
-      c.renderScale = lerp(c.fanStartScale || 1.0, targetPose.scale, ease);
-      c.borderGlow = targetPose.focusWeight > 0.72 ? ease * targetPose.focusWeight : 0;
+      c.x = lerp(c.fanStartX, finalPose.x, ease);
+      c.z = lerp(c.fanStartZ, finalPose.z, ease);
+      c.y = lerp(c.fanStartY, finalPose.y, ease) + liftArc;
+      c.angle = lerp(c.fanStartAngle, finalPose.angle + c.fanRevOffset, ease);
+      c.renderScale = lerp(c.fanStartScale || 1.0, finalPose.scale, ease);
+      c.borderGlow = finalPose.focusWeight > 0.72 ? ease * finalPose.focusWeight : 0;
       c.tiltX = 0;
       c.tiltZ = 0;
     }
@@ -1309,14 +1526,14 @@ export class TarotShufflePhysics {
   }
 
   finishFanningToRest() {
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn } = this.syncCarouselSlotPositions(0);
     const metrics = this.getCarouselMetrics();
     let bestCard = null;
     let bestGlow = 0;
 
     for (let idx = 0; idx < undrawn.length; idx++) {
       const c = undrawn[idx];
-      const d = idx - this.carouselIndex;
+      const d = c.carouselSlotPos - this.carouselIndex;
       const pose = this.getCarouselPoseForOffset(d, metrics);
       c.x = pose.x;
       c.y = pose.y;
@@ -1330,7 +1547,7 @@ export class TarotShufflePhysics {
       c.pullOffsetX = 0;
       c.isDrawArmed = false;
       c.returningToSlot = false;
-      c.borderGlow = Math.abs(d) < 0.45 ? pose.focusWeight : 0;
+      c.borderGlow = Math.abs(d) < 0.38 ? pose.focusWeight : 0;
       if (c.borderGlow > bestGlow) {
         bestGlow = c.borderGlow;
         bestCard = c;
@@ -1344,14 +1561,14 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 檢測指尖在 3D 弧形命運轉盤中點選到的卡牌槽位 index (0 .. undrawn.length - 1)
+   * 檢測指尖在 3D 弧形命運轉盤中點選到的未抽卡牌物件
    * 依 Y 高度由上而下優先命中（中央放大主牌層級最高，兩側依序遞減）
    */
-  findCarouselSlotAt(wx, wz) {
-    const undrawn = this.getUndrawnCardsOrdered();
-    if (!undrawn.length) return -1;
+  findCarouselCardAt(wx, wz, undrawnList = null) {
+    const undrawn = undrawnList || this.getUndrawnCardsOrdered();
+    if (!undrawn.length) return null;
 
-    let bestSlot = -1;
+    let bestCard = null;
     let bestY = -Infinity;
 
     for (let idx = 0; idx < undrawn.length; idx++) {
@@ -1373,57 +1590,79 @@ export class TarotShufflePhysics {
       if (Math.abs(lx) <= hitW && Math.abs(lz) <= hitL) {
         if (c.y > bestY) {
           bestY = c.y;
-          bestSlot = idx;
+          bestCard = c;
         }
       }
     }
 
-    return bestSlot;
+    return bestCard;
+  }
+
+  findCarouselSlotAt(wx, wz) {
+    const hit = this.findCarouselCardAt(wx, wz);
+    return hit ? hit.undrawnIdx : -1;
   }
 
   /**
-   * 單排 3D 弧形命運轉盤每幀物理步進：
+   * 單排 7 張 3D 弧形命運轉盤每幀物理步進：
    * - 手指拖曳時 1:1 貼手旋轉
-   * - 放手後以絲絨阻尼慣性滑行，速度放慢時自動磁吸鎖定正中央整數槽位
-   * - 中央準星卡牌自動放大托起並綻放金色發光邊框
+   * - 抽牌瞬間保留中央空缺完全靜止（0.72s），待抽出的牌飛出畫面後再以 C2 五次平滑曲線柔順收合（若已抽齊則永遠保留空缺不遞補）
+   * - 放手後以絲絨阻尼慣性滑行，速度放慢時自動磁吸鎖定最近未抽卡牌
    */
   stepFannedInteraction(dt) {
-    const undrawn = this.getUndrawnCardsOrdered();
+    const { undrawn, maxSpan, hasOpenGapNearCenter } = this.syncCarouselSlotPositions(dt);
     const total = undrawn.length;
     if (total === 0) {
       this.highlightedCard = null;
       return;
     }
 
-    const maxIdx = total - 1;
     const hasTouch = this.canDrawCards && this.pointers.size > 0;
 
     if (!hasTouch && !this.isScrubberDragging) {
-      if (this.carouselSnapTarget !== null) {
-        const target = clamp(this.carouselSnapTarget, 0, maxIdx);
+      if (this.carouselSnapCard && !this.carouselSnapCard.isDrawn) {
+        const target = clamp(this.carouselSnapCard.carouselSlotPos, 0, maxSpan);
         const diff = target - this.carouselIndex;
-        this.carouselIndex += diff * Math.min(1, dt * 13.5);
+        this.carouselIndex += diff * Math.min(1, dt * 12.5);
+        if (Math.abs(diff) < 0.003) {
+          this.carouselIndex = target;
+          this.carouselSnapCard = null;
+        }
+      } else if (this.carouselSnapTarget !== null) {
+        const target = clamp(this.carouselSnapTarget, 0, maxSpan);
+        const diff = target - this.carouselIndex;
+        this.carouselIndex += diff * Math.min(1, dt * 12.5);
         if (Math.abs(diff) < 0.003) {
           this.carouselIndex = target;
           this.carouselSnapTarget = null;
         }
+      } else if (!this.userMovedSinceDraw && (hasOpenGapNearCenter || !this.canDrawCards)) {
+        // 剛抽完牌且玩家尚未滑動：保持中央空缺完全平穩，不主動把左右鄰牌拉過來跳動；
+        // 僅當最右側尾端牌被抽走且空缺正在 C2 收合時，讓 carouselIndex 跟隨 maxSpan 同步平滑內縮
+        this.carouselVel = 0;
+        if (this.carouselIndex > maxSpan) {
+          this.carouselIndex = maxSpan;
+        } else if (this.carouselIndex < 0) {
+          this.carouselIndex = 0;
+        }
       } else {
-        // 慣性滑行與邊界回彈＋低速磁吸對齊最近整數槽位
+        // 慣性滑行與邊界回彈＋低速磁吸對齊最近未抽卡牌
         this.carouselIndex += this.carouselVel * dt;
         this.carouselVel *= Math.exp(-5.4 * dt);
 
         if (this.carouselIndex < 0) {
           this.carouselIndex += (0 - this.carouselIndex) * Math.min(1, dt * 14.0);
           this.carouselVel *= Math.exp(-14.0 * dt);
-        } else if (this.carouselIndex > maxIdx) {
-          this.carouselIndex += (maxIdx - this.carouselIndex) * Math.min(1, dt * 14.0);
+        } else if (this.carouselIndex > maxSpan) {
+          this.carouselIndex += (maxSpan - this.carouselIndex) * Math.min(1, dt * 14.0);
           this.carouselVel *= Math.exp(-14.0 * dt);
         } else if (Math.abs(this.carouselVel) < 2.2) {
-          const nearest = clamp(Math.round(this.carouselIndex), 0, maxIdx);
-          const snapPull = (nearest - this.carouselIndex) * 11.5;
+          const nearestCard = this.findNearestUndrawnToPos(this.carouselIndex, undrawn);
+          const nearestPos = nearestCard ? clamp(nearestCard.carouselSlotPos, 0, maxSpan) : 0;
+          const snapPull = (nearestPos - this.carouselIndex) * 11.5;
           this.carouselIndex += snapPull * dt;
-          if (Math.abs(this.carouselVel) < 0.18 && Math.abs(nearest - this.carouselIndex) < 0.003) {
-            this.carouselIndex = nearest;
+          if (Math.abs(this.carouselVel) < 0.18 && Math.abs(nearestPos - this.carouselIndex) < 0.003) {
+            this.carouselIndex = nearestPos;
             this.carouselVel = 0;
           }
         }
@@ -1431,15 +1670,16 @@ export class TarotShufflePhysics {
     }
 
     const metrics = this.getCarouselMetrics();
-    const focusedSlot = clamp(Math.round(this.carouselIndex), 0, maxIdx);
+    const nearestUndrawn = this.findNearestUndrawnToPos(this.carouselIndex, undrawn);
     let centerHighlight = null;
 
     for (let idx = 0; idx < total; idx++) {
       const c = undrawn[idx];
-      const d = idx - this.carouselIndex;
+      const d = c.carouselSlotPos - this.carouselIndex;
       const pose = this.getCarouselPoseForOffset(d, metrics);
-      const easePos = Math.min(1, dt * 22);
 
+      // 當卡牌在連續槽位座標軸上自然平滑移動時，直接貼合連續姿態（高速拖曳與 C2 空缺收合皆零跳變、零延遲殘影）
+      const easePos = Math.min(1, dt * 24);
       c.x += (pose.x - c.x) * easePos;
       c.y += (pose.y - c.y) * easePos;
       c.z += (pose.z - c.z) * easePos;
@@ -1451,12 +1691,12 @@ export class TarotShufflePhysics {
       c.tiltX = 0;
       c.tiltZ = 0;
 
-      const isFocused = this.canDrawCards && idx === focusedSlot && Math.abs(d) < 0.48;
-      const targetGlow = isFocused ? clamp(1 - Math.abs(d) * 1.4, 0.35, 1.0) : 0;
-      c.borderGlow += (targetGlow - c.borderGlow) * Math.min(1, dt * 14);
+      const isFocused = this.canDrawCards && c === nearestUndrawn && Math.abs(d) < 0.38;
+      const targetGlow = isFocused ? clamp(1 - Math.abs(d) * 1.7, 0.25, 1.0) : 0;
+      c.borderGlow += (targetGlow - c.borderGlow) * Math.min(1, dt * 12);
       if (c.borderGlow < 0.005 && targetGlow === 0) c.borderGlow = 0;
 
-      if (idx === focusedSlot) {
+      if (isFocused) {
         centerHighlight = c;
       }
     }
