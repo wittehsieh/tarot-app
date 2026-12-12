@@ -111,6 +111,9 @@ export class TarotShufflePhysics {
         isDrawArmed: false,
         borderGlow: 0,          // 金色邊框亮度 (0..1)
         renderScale: 1.0,       // 3D 弧形轉盤放大倍率 (1.0 為標準牌桌尺寸)
+        worldBankZ: 0,          // 世界座標 3D 圓柱滾轉傾角（越旁邊的牌越往深處傾斜）
+        worldPitchX: 0,         // 世界座標 3D 球面俯仰微傾
+        depthShade: 1.0,        // 3D 景深燭光明暗係數（中央聚光 1.04 -> 兩翼深處 0.43）
         returningToSlot: false,
         isReversed: false,      // 洗牌後收牌決定的正逆位
         vx: 0,
@@ -274,6 +277,9 @@ export class TarotShufflePhysics {
       const c = this.cards[i];
       c.isDrawn = false;
       c.renderScale = 1.0;
+      c.worldBankZ = 0;
+      c.worldPitchX = 0;
+      c.depthShade = 1.0;
       c.slotWeight = 1.0;
       c.gapCloseDelay = 0;
       c.gapCloseProgress = 0;
@@ -360,6 +366,9 @@ export class TarotShufflePhysics {
       c.gatherStartY = c.y;
       c.gatherStartZ = c.z;
       c.gatherStartScale = c.renderScale || 1.0;
+      c.gatherStartBankZ = c.worldBankZ || 0;
+      c.gatherStartPitchX = c.worldPitchX || 0;
+      c.gatherStartShade = c.depthShade ?? 1.0;
       // 將角度正規化到 [-PI, PI]，就近轉向 0 (正位) 或 ±PI (逆位)，保留真實洗牌正逆位且不轉冤枉圈
       c.angle = normalizeAngle(c.angle);
       c.gatherStartAngle = c.angle;
@@ -583,10 +592,10 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 計算「單排 7 張 3D 弧形命運轉盤（7-Card 3D Arc Wheel）」幾何參數：
-   * - 畫面上精準呈現約 7 張牌（中央放大主牌 + 左右各 3 張扇形側牌，|d| <= 3）
-   * - 左右鄰牌自動微退讓位，確保在 Y 層序交界點 (d = ±0.5) 兩牌中心距恆大於牌寬，100% 零穿模、零誤觸
-   * - 自動依螢幕寬高自適應縮放，確保手機直向、右側面板與寬螢幕電腦版皆完整呈現 7 張牌不裁邊
+   * 計算「單排 7 張圓弧 3D 立體命運轉盤（Rounded 3D Arc Drum）」幾何參數：
+   * - 邊緣更圓弧：縮小扇形曲率半徑並展開至約 ±60°（總張角約 120° 半圓弧），兩翼卡牌沿飽滿圓弧自然下彎收攏
+   * - 強烈 3D 縱深感（越旁邊的牌越後面）：中央主牌高浮於鏡頭前（Y=0.92、比例 1.24x、聚光提亮），
+   *   越往兩側的牌在真實 3D 高度 Y、透視尺寸 Scale、圓柱滾轉傾角 Bank 與燭光景深明暗 Shade 四重維度同步退向深處
    */
   getCarouselMetrics() {
     const aspect = this.visibleHalfX / Math.max(0.5, this.visibleHalfZ);
@@ -602,34 +611,35 @@ export class TarotShufflePhysics {
         : this.visibleHalfZ - (isPortrait ? 1.8 : 1.5);
 
     const availZ = Math.max(2.0, botLimit - topLimit);
-    const desiredBaseScale = isPortrait ? 1.24 : 1.52;
-    const focusRatio = 1.17;
-    const focusLiftZ = isPortrait ? 0.36 : 0.42;
+    const desiredBaseScale = isPortrait ? 1.30 : 1.50;
+    const focusRatio = 1.24;
+    const focusLiftZ = isPortrait ? 0.34 : 0.40;
 
-    // 垂直高度限制（避開頂部說明牌匾與底部滑軌）+ 水平寬度限制（確保左右第 3 張牌共 7 張皆完整落於畫面內）
-    const maxAllowedVert = (availZ - focusLiftZ - 0.16) / (CARD_LENGTH * focusRatio);
-    const maxAllowedHoriz = (Math.max(2.1, this.visibleHalfX) * 1.01) / 2.28;
+    // 垂直高度限制（同時容納頂部浮起主牌與大幅下彎的左右圓弧兩翼）+ 水平寬度限制（7 張全數完整落於畫面內）
+    const maxAllowedVert = (availZ - focusLiftZ - 0.14) / 2.26;
+    const maxAllowedHoriz = (Math.max(2.1, this.visibleHalfX) * 1.01) / 2.04;
     const baseScale = clamp(
       Math.min(desiredBaseScale, maxAllowedVert, maxAllowedHoriz),
-      0.88,
-      1.62
+      0.86,
+      1.58
     );
     const focusScale = baseScale * focusRatio;
 
-    const minCenterZ = topLimit + focusLiftZ + HALF_L * focusScale + 0.06;
-    const maxCenterZ = botLimit - HALF_L * baseScale - 0.12;
+    // 因兩翼更圓弧下垂（約 +1.34 * baseScale），將弧頂中心略往上提，讓整道半圓拱門均衡置中於上下 HUD 之間
+    const minCenterZ = topLimit + focusLiftZ + HALF_L * focusScale * 1.07 + 0.05;
+    const maxCenterZ = botLimit - 1.34 * baseScale - 0.06;
     const centerZ =
       minCenterZ <= maxCenterZ
-        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.36 : 0.38)
-        : (topLimit + botLimit) * 0.5 + focusLiftZ * 0.38;
+        ? lerp(minCenterZ, maxCenterZ, isPortrait ? 0.34 : 0.36)
+        : (topLimit + botLimit) * 0.5 - 0.16 * baseScale;
 
-    // 弧半徑與角度步距與 baseScale 等比聯動，恆保持 7 張牌優雅弧度且 d = ±0.5 間距 > 牌寬
-    const arcR = 3.05 * baseScale;
-    const stepTheta = 0.188;
-    // 靜止時 d = -3, -2, -1, 0, +1, +2, +3 共 7 張牌 100% 完整顯示；|d| >= 3.86 完全收隱
+    // 更飽滿圓潤的半圓扇曲率：arcR 更緊湊、stepTheta 更大（d = ±3 時達 ±60° 圓弧包覆感）
+    const arcR = 2.02 * baseScale;
+    const stepTheta = 0.315;
+    // 靜止時 d = -3, -2, -1, 0, +1, +2, +3 共 7 張牌完整顯示；|d| >= 3.86 平滑收隱於圓弧後方
     const fullVisibleD = 3.08;
     const fadeOutSpan = 0.78;
-    const dragUnitWorldX = 0.74 * baseScale;
+    const dragUnitWorldX = 0.68 * baseScale;
 
     return {
       isPortrait,
@@ -646,38 +656,51 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算卡牌 3D 姿態
+   * 依據相對中央準星的連續槽位差 d = c.carouselSlotPos - carouselIndex 計算卡牌立體 3D 姿態：
+   * - 越旁邊的牌越退往畫面深處（Y 大幅下降、透視尺寸縮小至 ~45%、沿 3D 圓柱面向外翻轉傾斜、融入深處暗部燭光）
    */
   getCarouselPoseForOffset(d, metrics = null) {
     const m = metrics || this.getCarouselMetrics();
     const absD = Math.abs(d);
-    const focusWeight = Math.exp(-d * d * 2.2);
+    const focusWeight = Math.exp(-d * d * 1.9);
 
-    // 自動讓位曲線：中央牌兩側鄰牌自然退開，使 d = ±0.5 時兩牌中心距恆大於牌寬 (ratio ≈ 1.07)，完全消除層序切換重疊
-    const effD = d + Math.tanh(d * 1.8) * 0.42;
+    // 自動讓位曲線：使 d = ±0.5 時兩牌中心距恆大於牌寬 (ratio ≈ 1.07)，層序交界 100% 零重疊穿模
+    const effD = d + Math.tanh(d * 1.85) * 0.30;
     const rawTheta = effD * m.stepTheta;
-    const clampedTheta = clamp(rawTheta, -1.08, 1.08);
+    const clampedTheta = clamp(rawTheta, -1.24, 1.24);
 
-    const x = m.arcR * Math.sin(clampedTheta) + (rawTheta - clampedTheta) * m.arcR * 0.35;
-    const arcDropZ = m.arcR * (1 - Math.cos(clampedTheta)) * 0.72;
+    const sinT = Math.sin(clampedTheta);
+    const cosT = Math.cos(clampedTheta);
+
+    // 1. 飽滿圓弧軌跡：越往兩側邊緣 X 自然向內收圓、Z 沿圓周明顯下彎，形成柔美半圓拱扇
+    const x = m.arcR * sinT + (rawTheta - clampedTheta) * m.arcR * 0.24;
+    const arcDropZ = m.arcR * (1 - cosT) * 0.96;
     const z = m.centerZ + arcDropZ - m.focusLiftZ * focusWeight;
-    const angle = -clampedTheta * 0.74;
+    const angle = -clampedTheta * 0.92;
 
-    // 畫面固定呈現約 7 張牌（|d| <= 3.08 完整顯示，3.08 ~ 3.86 以平滑 S 曲線收隱至兩翼末端，|d| >= 3.86 隱藏）
+    // 2. 畫面維持約 7 張牌（|d| <= 3.08 完整呈現，外側末端平滑繞入圓柱後方收隱）
     let cullScale = 1.0;
     if (absD > m.fullVisibleD) {
       const u = clamp((absD - m.fullVisibleD) / m.fadeOutSpan, 0, 1);
       cullScale = 1 - u * u * (3 - 2 * u);
     }
-    const scale = m.baseScale * (1 + 0.17 * focusWeight) * cullScale;
 
-    // 對稱金字塔層高：越靠近中央準星 Y 越高，保證中央主牌永遠壓在左右兩側牌之上且零閃爍
-    const pyramidRank = Math.max(0, 44 - absD);
-    const y =
-      CARD_THICKNESS * 0.5 +
-      FLAT_BASE_CLEARANCE +
-      pyramidRank * LAYER_STEP * 1.45 +
-      0.056 * focusWeight;
+    // 3. 強烈 3D 遠近透視縮放：中央主牌 1.24x -> ±1 為 0.95x -> ±2 為 0.74x -> ±3 退至深處僅 0.56x
+    const depthScaleFactor = 0.98 / (1 + 0.082 * d * d) + 0.26 * focusWeight;
+    const scale = m.baseScale * depthScaleFactor * cullScale;
+
+    // 4. 真實 3D 縱深高度 Y（鏡頭由上往下俯視，Y 越高離鏡頭越近，越旁邊 Y 越低退往桌面深處）：
+    //    線性縱深階梯與 baseScale 等比聯動，確保在任何螢幕尺寸與 3D 圓柱傾角下，相鄰牌邊緣恆保有充裕正間隙、100% 零穿插
+    const depthCurve = Math.exp(-absD * 0.56);
+    const linearDepth = Math.max(0, 3.92 - absD) * 0.235;
+    const y = 0.025 + (linearDepth + 0.16 * focusWeight) * (m.baseScale / 1.30);
+
+    // 5. 3D 圓柱包覆傾角（越旁邊的牌越順著立體圓柱往深處側傾與微俯，強化立體透視縮短感）
+    const worldBankZ = -sinT * 0.30;
+    const worldPitchX = (1 - cosT) * 0.18;
+
+    // 6. 3D 景深燭光衰減（中央主牌明亮溫潤 1.05，越往兩翼深處漸入星夜暗影 0.43）
+    const depthShade = clamp(0.36 + 0.54 * depthCurve + 0.15 * focusWeight, 0.34, 1.06);
 
     return {
       x,
@@ -685,6 +708,9 @@ export class TarotShufflePhysics {
       z,
       angle,
       scale,
+      worldBankZ,
+      worldPitchX,
+      depthShade,
       focusWeight,
       visible: cullScale > 0.01
     };
@@ -923,6 +949,9 @@ export class TarotShufflePhysics {
       c.fanStartY = c.y;
       c.fanStartZ = c.z;
       c.fanStartScale = c.renderScale || 1.0;
+      c.fanStartBankZ = c.worldBankZ || 0;
+      c.fanStartPitchX = c.worldPitchX || 0;
+      c.fanStartShade = c.depthShade ?? 1.0;
       c.fanStartAngle = c.angle;
 
       const finalPose = this.getCarouselPoseForOffset(
@@ -1455,6 +1484,9 @@ export class TarotShufflePhysics {
       c.y = lerp(c.gatherStartY, targetY, t) + arcLift;
       c.angle = lerp(c.gatherStartAngle, c.targetStackAngle, t);
       c.renderScale = lerp(c.gatherStartScale || 1.0, 1.0, t);
+      c.worldBankZ = lerp(c.gatherStartBankZ || 0, 0, t);
+      c.worldPitchX = lerp(c.gatherStartPitchX || 0, 0, t);
+      c.depthShade = lerp(c.gatherStartShade ?? 1.0, 1.0, t);
       c.tiltX = 0;
       c.tiltZ = 0;
       c.hoverLift = 0;
@@ -1465,6 +1497,9 @@ export class TarotShufflePhysics {
       for (let i = 0; i < this.activeCount; i++) {
         const c = this.cards[i];
         c.y = (c.rank + 0.5) * CARD_THICKNESS;
+        c.worldBankZ = 0;
+        c.worldPitchX = 0;
+        c.depthShade = 1.0;
         c.tiltX = 0;
         c.tiltZ = 0;
       }
@@ -1515,6 +1550,9 @@ export class TarotShufflePhysics {
       c.y = lerp(c.fanStartY, finalPose.y, ease) + liftArc;
       c.angle = lerp(c.fanStartAngle, finalPose.angle + c.fanRevOffset, ease);
       c.renderScale = lerp(c.fanStartScale || 1.0, finalPose.scale, ease);
+      c.worldBankZ = lerp(c.fanStartBankZ || 0, finalPose.worldBankZ, ease);
+      c.worldPitchX = lerp(c.fanStartPitchX || 0, finalPose.worldPitchX, ease);
+      c.depthShade = lerp(c.fanStartShade ?? 1.0, finalPose.depthShade, ease);
       c.borderGlow = finalPose.focusWeight > 0.72 ? ease * finalPose.focusWeight : 0;
       c.tiltX = 0;
       c.tiltZ = 0;
@@ -1540,6 +1578,9 @@ export class TarotShufflePhysics {
       c.z = pose.z;
       c.angle = pose.angle + c.fanRevOffset;
       c.renderScale = pose.scale;
+      c.worldBankZ = pose.worldBankZ;
+      c.worldPitchX = pose.worldPitchX;
+      c.depthShade = pose.depthShade;
       c.fanPull = 0;
       c.fanPullVel = 0;
       c.fanShiftU = 0;
@@ -1561,8 +1602,8 @@ export class TarotShufflePhysics {
   }
 
   /**
-   * 檢測指尖在 3D 弧形命運轉盤中點選到的未抽卡牌物件
-   * 依 Y 高度由上而下優先命中（中央放大主牌層級最高，兩側依序遞減）
+   * 檢測指尖在立體 3D 弧形命運轉盤中點選到的未抽卡牌物件
+   * （同步考量卡牌懸浮高度 c.y 對俯視鏡頭的透視投影偏移，依 Y 高度由近而遠優先命中）
    */
   findCarouselCardAt(wx, wz, undrawnList = null) {
     const undrawn = undrawnList || this.getUndrawnCardsOrdered();
@@ -1570,17 +1611,24 @@ export class TarotShufflePhysics {
 
     let bestCard = null;
     let bestY = -Infinity;
+    const camY = 13.5;
+    const camZ = 1.66;
 
     for (let idx = 0; idx < undrawn.length; idx++) {
       const c = undrawn[idx];
       const sc = c.renderScale || 0;
       if (sc < 0.15) continue;
 
-      const dx = wx - c.x;
-      const dz = wz - c.z;
-      const hitW = HALF_W * sc + 0.04;
-      const hitL = HALF_L * sc + 0.05;
-      if (dx * dx + dz * dz > (hitW * hitW + hitL * hitL) * 1.15) continue;
+      const pFactor = camY / Math.max(4.0, camY - (c.y || 0));
+      const projX = c.x * pFactor;
+      const projZ = camZ + (c.z - camZ) * pFactor;
+      const effSc = sc * pFactor;
+
+      const dx = wx - projX;
+      const dz = wz - projZ;
+      const hitW = HALF_W * effSc * Math.cos(c.worldBankZ || 0) + 0.045;
+      const hitL = HALF_L * effSc + 0.055;
+      if (dx * dx + dz * dz > (hitW * hitW + hitL * hitL) * 1.18) continue;
 
       const cos = Math.cos(c.angle);
       const sin = Math.sin(c.angle);
@@ -1684,6 +1732,9 @@ export class TarotShufflePhysics {
       c.y += (pose.y - c.y) * easePos;
       c.z += (pose.z - c.z) * easePos;
       c.renderScale += (pose.scale - (c.renderScale || 1.0)) * easePos;
+      c.worldBankZ = (c.worldBankZ || 0) + (pose.worldBankZ - (c.worldBankZ || 0)) * easePos;
+      c.worldPitchX = (c.worldPitchX || 0) + (pose.worldPitchX - (c.worldPitchX || 0)) * easePos;
+      c.depthShade = (c.depthShade ?? 1.0) + (pose.depthShade - (c.depthShade ?? 1.0)) * easePos;
 
       const targetAng = pose.angle + c.fanRevOffset;
       const angDiff = normalizeAngle(targetAng - c.angle);

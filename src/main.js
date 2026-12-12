@@ -3492,6 +3492,19 @@ btnPrimary.addEventListener('click', () => {
 const dummyObj = new THREE.Object3D();
 const shadowDummy = new THREE.Object3D();
 const hiddenMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+const WORLD_X_AXIS = new THREE.Vector3(1, 0, 0);
+const WORLD_Y_AXIS = new THREE.Vector3(0, 1, 0);
+const WORLD_Z_AXIS = new THREE.Vector3(0, 0, 1);
+const qYawTmp = new THREE.Quaternion();
+const qBankTmp = new THREE.Quaternion();
+const qPitchTmp = new THREE.Quaternion();
+const tempInstColor = new THREE.Color(1, 1, 1);
+for (let i = 0; i < MAX_CARDS; i++) {
+  cardInstanced.setColorAt(i, tempInstColor);
+}
+if (cardInstanced.instanceColor) {
+  cardInstanced.instanceColor.needsUpdate = true;
+}
 let prevTime = performance.now();
 
 function animate(now) {
@@ -3594,14 +3607,21 @@ function animate(now) {
       let rAngle = c.angle;
       let rTiltX = c.tiltX;
       let rTiltZ = c.tiltZ;
+      let wBankZ = c.worldBankZ || 0;
+      let wPitchX = c.worldPitchX || 0;
+      let shade = 1.0;
       let scaleY = 1.0;
 
+      const isFanWheelMode =
+        physics.mode === 'FANNED' || physics.mode === 'FANNING' || physics.mode === 'GATHERING';
+
       if (isScatteringOut) {
-        // 抽完牌陣後，3D 弧形轉盤上可見剩餘卡牌維持原本的金字塔 Y 高低層次，零初速柔順滑落出畫面下緣 (+Z)
+        // 抽完牌陣後，3D 弧形轉盤上可見剩餘卡牌維持原本的立體 Y 高低層次與景深傾角，零初速柔順滑落出畫面下緣 (+Z)
         const spec = deckScatterOutSpecs[i];
         ry = c.y;
         rTiltX = 0;
         rTiltZ = 0;
+        shade = c.depthShade ?? 1.0;
         scaleY = 0.28;
 
         if (spec) {
@@ -3617,6 +3637,7 @@ function animate(now) {
           rx = c.x + spec.dx * easeLateral + swayX;
           rz = c.z + spec.dz * easeZ;
           rAngle = c.angle + spec.spinYaw * easeLateral;
+          wBankZ *= 1 - 0.35 * easeLateral;
         } else {
           rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH * 2.15 + 2.0);
         }
@@ -3634,32 +3655,61 @@ function animate(now) {
         scaleY = 0.28;
       }
 
+      if (isFanWheelMode && !isScatteringOut) {
+        shade = c.depthShade ?? 1.0;
+      }
+
       dummyObj.position.set(rx, ry, rz);
-      dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
+      if (Math.abs(wBankZ) > 0.0005 || Math.abs(wPitchX) > 0.0005) {
+        // 先於水平桌面旋轉牌面平面角 rAngle（正位 0° 與逆位 180° 在此完全對稱），
+        // 再疊加世界座標 3D 圓柱側傾與微俯，確保正逆位牌背在立體圓弧中傾角 100% 一致不洩題
+        qYawTmp.setFromAxisAngle(WORLD_Y_AXIS, rAngle);
+        qBankTmp.setFromAxisAngle(WORLD_Z_AXIS, wBankZ);
+        qPitchTmp.setFromAxisAngle(WORLD_X_AXIS, wPitchX);
+        dummyObj.quaternion.copy(qPitchTmp).multiply(qBankTmp).multiply(qYawTmp);
+      } else {
+        dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
+      }
       dummyObj.scale.set(cScale, scaleY, cScale);
       dummyObj.updateMatrix();
       cardInstanced.setMatrixAt(i, dummyObj.matrix);
+
+      if (Math.abs(shade - 1.0) > 0.002) {
+        // 越旁邊退往深處的牌融入星夜冷暗陰影，中央聚光主牌呈現溫暖燭光明亮紙色
+        const warmMix = Math.min(1, Math.max(0, (shade - 0.40) / 0.65));
+        const rCol = shade * (0.91 + 0.10 * warmMix);
+        const gCol = shade * (0.90 + 0.095 * warmMix);
+        const bCol = shade * (1.07 - 0.09 * warmMix);
+        tempInstColor.setRGB(rCol, gCol, bCol);
+      } else {
+        tempInstColor.setRGB(1, 1, 1);
+      }
+      cardInstanced.setColorAt(i, tempInstColor);
+
       if (debugInstanced.visible) {
         debugInstanced.setMatrixAt(i, dummyObj.matrix);
       }
 
-      const shadowOffset = Math.min(0.08, c.y * 0.30);
-      shadowDummy.position.set(rx + shadowOffset * 0.6, 0.0032, rz + shadowOffset);
+      const shadowOffset = Math.min(0.24, ry * 0.28);
+      shadowDummy.position.set(rx + shadowOffset * 0.62, 0.0032, rz + shadowOffset);
       shadowDummy.rotation.set(0, rAngle, 0);
-      const sScale = (1.0 + Math.min(0.045, c.y * 0.18)) * cScale;
+      const sScale = (1.0 + Math.min(0.085, ry * 0.11)) * cScale;
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
       shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
     }
 
     cardInstanced.instanceMatrix.needsUpdate = true;
+    if (cardInstanced.instanceColor) {
+      cardInstanced.instanceColor.needsUpdate = true;
+    }
     shadowInstanced.instanceMatrix.needsUpdate = true;
     if (debugInstanced.visible) {
       debugInstanced.instanceMatrix.needsUpdate = true;
     }
   }
 
-  // 更新 3D 弧形命運轉盤正中央聚光主牌的金色呼吸光框（同步跟隨主牌放大倍率）
+  // 更新 3D 弧形命運轉盤正中央聚光主牌的金色呼吸光框（同步跟隨主牌懸浮高度、立體傾角與放大倍率）
   const hl = physics.highlightedCard;
   if (
     (physics.mode === 'FANNED' || physics.mode === 'FANNING') &&
@@ -3672,8 +3722,11 @@ function animate(now) {
     (hl.renderScale ?? 1.0) > 0.05
   ) {
     highlightMesh.visible = true;
-    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.28 + 0.0012, hl.z);
-    highlightMesh.rotation.set(0, hl.angle, 0);
+    highlightMesh.position.set(hl.x, hl.y + CARD_THICKNESS * 0.28 + 0.0015, hl.z);
+    qYawTmp.setFromAxisAngle(WORLD_Y_AXIS, hl.angle);
+    qBankTmp.setFromAxisAngle(WORLD_Z_AXIS, hl.worldBankZ || 0);
+    qPitchTmp.setFromAxisAngle(WORLD_X_AXIS, hl.worldPitchX || 0);
+    highlightMesh.quaternion.copy(qPitchTmp).multiply(qBankTmp).multiply(qYawTmp);
     const glow = Math.min(1, hl.borderGlow);
     const subtleBreath = 0.96 + 0.04 * Math.sin(now * 0.0065);
     const hlScale = (0.992 + glow * 0.016) * (hl.renderScale ?? 1.0);
