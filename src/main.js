@@ -170,7 +170,7 @@ const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPoints);
 const borderLine = new THREE.Line(borderGeo, borderLineMat);
 scene.add(borderLine);
 
-// ==================== 4. 塔羅牌 InstancedMesh 與真實牌背貼圖 ====================
+// ==================== 4. 塔羅牌 InstancedMesh 與真實牌背貼圖（支援逐張獨立 Alpha 漸隱與嚴格 Z-Order） ====================
 const { colorTex: fallbackBackTex } = createTarotBackTextures();
 const cardGeo = createRoundedCardGeometry(CARD_WIDTH, CARD_LENGTH, CARD_THICKNESS, CARD_CORNER_R);
 const cardMat = new THREE.MeshStandardMaterial({
@@ -179,6 +179,31 @@ const cardMat = new THREE.MeshStandardMaterial({
   roughness: 0.38
 });
 
+const instancedCardGeo = cardGeo.clone();
+const cardAlphaArray = new Float32Array(MAX_CARDS).fill(1.0);
+const cardAlphaAttr = new THREE.InstancedBufferAttribute(cardAlphaArray, 1);
+cardAlphaAttr.setUsage(THREE.DynamicDrawUsage);
+instancedCardGeo.setAttribute('aCardAlpha', cardAlphaAttr);
+
+const instancedCardMat = new THREE.MeshStandardMaterial({
+  map: fallbackBackTex,
+  metalness: 0.24,
+  roughness: 0.38,
+  transparent: true,
+  depthWrite: true
+});
+instancedCardMat.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aCardAlpha;\nvarying float vCardAlpha;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCardAlpha = aCardAlpha;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCardAlpha;')
+    .replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.a *= vCardAlpha;\nif (diffuseColor.a < 0.006) discard;'
+    );
+};
+
 texLoader.load(
   './assets/cards/card_back_web.jpg',
   (tex) => {
@@ -186,19 +211,21 @@ texLoader.load(
     tex.anisotropy = 4;
     cardMat.map = tex;
     cardMat.needsUpdate = true;
+    instancedCardMat.map = tex;
+    instancedCardMat.needsUpdate = true;
     markCore3DTextureStep();
   },
   undefined,
   () => markCore3DTextureStep()
 );
 
-const cardInstanced = new THREE.InstancedMesh(cardGeo, cardMat, MAX_CARDS);
+const cardInstanced = new THREE.InstancedMesh(instancedCardGeo, instancedCardMat, MAX_CARDS);
 cardInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 cardInstanced.frustumCulled = false;
 cardInstanced.renderOrder = 2;
 scene.add(cardInstanced);
 
-// 接觸陰影 InstancedMesh
+// 接觸陰影 InstancedMesh（同步跟隨卡牌 Fade-out 淡出）
 const shadowTex = createCardShadowTexture();
 const shadowGeo = new THREE.PlaneGeometry(CARD_WIDTH * 1.24, CARD_LENGTH * 1.18);
 shadowGeo.rotateX(-Math.PI / 2);
@@ -211,7 +238,27 @@ const shadowMat = new THREE.MeshBasicMaterial({
   polygonOffsetFactor: -2,
   polygonOffsetUnits: -2
 });
-const shadowInstanced = new THREE.InstancedMesh(shadowGeo, shadowMat, MAX_CARDS);
+
+const instancedShadowGeo = shadowGeo.clone();
+const shadowAlphaArray = new Float32Array(MAX_CARDS).fill(1.0);
+const shadowAlphaAttr = new THREE.InstancedBufferAttribute(shadowAlphaArray, 1);
+shadowAlphaAttr.setUsage(THREE.DynamicDrawUsage);
+instancedShadowGeo.setAttribute('aShadowAlpha', shadowAlphaAttr);
+
+const instancedShadowMat = shadowMat.clone();
+instancedShadowMat.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aShadowAlpha;\nvarying float vShadowAlpha;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShadowAlpha = aShadowAlpha;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vShadowAlpha;')
+    .replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.a *= vShadowAlpha;\nif (diffuseColor.a < 0.004) discard;'
+    );
+};
+
+const shadowInstanced = new THREE.InstancedMesh(instancedShadowGeo, instancedShadowMat, MAX_CARDS);
 shadowInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 shadowInstanced.frustumCulled = false;
 shadowInstanced.renderOrder = 1;
@@ -865,7 +912,8 @@ function prepareDeckScatterDown() {
   for (let i = 0; i < MAX_CARDS; i++) {
     const c = physics.cards[i];
     const cScale = c.renderScale ?? 1.0;
-    if (i >= n || c.isDrawn || cScale <= 0.015) {
+    const cAlpha = c.cardAlpha ?? 1.0;
+    if (i >= n || c.isDrawn || cScale <= 0.015 || cAlpha <= 0.01) {
       deckScatterOutSpecs[i] = null;
       continue;
     }
@@ -3557,6 +3605,22 @@ for (let i = 0; i < MAX_CARDS; i++) {
 if (cardInstanced.instanceColor) {
   cardInstanced.instanceColor.needsUpdate = true;
 }
+const renderSlotPool = Array.from({ length: MAX_CARDS }, () => ({
+  cardIdx: 0,
+  rx: 0,
+  ry: 0,
+  rz: 0,
+  rAngle: 0,
+  rTiltX: 0,
+  rTiltZ: 0,
+  wBankZ: 0,
+  wPitchX: 0,
+  cScale: 1,
+  scaleY: 1,
+  shade: 1,
+  alpha: 1
+}));
+const activeRenderSlots = [];
 let prevTime = performance.now();
 
 function animate(now) {
@@ -3664,14 +3728,16 @@ function animate(now) {
 
   if (cardInstanced.visible) {
     const isScatteringOut = deckDismissProgress > 0;
+    const isFanWheelMode =
+      physics.mode === 'FANNED' || physics.mode === 'FANNING' || physics.mode === 'GATHERING';
+
+    activeRenderSlots.length = 0;
 
     for (let i = 0; i < MAX_CARDS; i++) {
       const c = physics.cards[i];
       const cScale = c.renderScale ?? 1.0;
-      if (i >= activeCount || c.isDrawn || cScale <= 0.015) {
-        cardInstanced.setMatrixAt(i, hiddenMatrix);
-        shadowInstanced.setMatrixAt(i, hiddenMatrix);
-        if (debugInstanced.visible) debugInstanced.setMatrixAt(i, hiddenMatrix);
+      let cAlpha = isFanWheelMode || isScatteringOut ? (c.cardAlpha ?? 1.0) : 1.0;
+      if (i >= activeCount || c.isDrawn || cScale <= 0.015 || cAlpha <= 0.006) {
         continue;
       }
 
@@ -3686,35 +3752,30 @@ function animate(now) {
       let shade = 1.0;
       let scaleY = 1.0;
 
-      const isFanWheelMode =
-        physics.mode === 'FANNED' || physics.mode === 'FANNING' || physics.mode === 'GATHERING';
-
       if (isScatteringOut) {
-        // 抽完牌陣後，3D 弧形轉盤上可見剩餘卡牌維持原本的立體 Y 高低層次與景深傾角，零初速柔順滑落出畫面下緣 (+Z)
+        // 抽完牌陣後，拱扇上可見剩餘卡牌維持原本嚴格對稱 Y 層次，零初速往下飄落並同步柔和 Fade-out
         const spec = deckScatterOutSpecs[i];
+        if (!spec) continue;
         ry = c.y;
         rTiltX = 0;
         rTiltZ = 0;
         shade = c.depthShade ?? 1.0;
         scaleY = 0.28;
 
-        if (spec) {
-          const u = Math.max(
-            0,
-            Math.min(1, (deckDismissElapsed - spec.delay) / Math.max(0.1, spec.duration))
-          );
-          // 零初速柔順起步 (C1 連續餘弦緩入混合柔二次曲線)，如羽毛般自然飄落無頓挫
-          const easeZ = 0.58 * (1 - Math.cos(u * Math.PI * 0.5)) + 0.42 * (u * u);
-          const easeLateral = u * u * (3 - 2 * u);
-          const swayX = spec.swayAmp * Math.sin(u * Math.PI * 1.15);
+        const u = Math.max(
+          0,
+          Math.min(1, (deckDismissElapsed - spec.delay) / Math.max(0.1, spec.duration))
+        );
+        const easeZ = 0.58 * (1 - Math.cos(u * Math.PI * 0.5)) + 0.42 * (u * u);
+        const easeLateral = u * u * (3 - 2 * u);
+        const swayX = spec.swayAmp * Math.sin(u * Math.PI * 1.15);
 
-          rx = c.x + spec.dx * easeLateral + swayX;
-          rz = c.z + spec.dz * easeZ;
-          rAngle = c.angle + spec.spinYaw * easeLateral;
-          wBankZ *= 1 - 0.35 * easeLateral;
-        } else {
-          rz = c.z + deckDismissProgress * (currentFullBotZ * 2.2 + CARD_LENGTH * 2.15 + 2.0);
-        }
+        rx = c.x + spec.dx * easeLateral + swayX;
+        rz = c.z + spec.dz * easeZ;
+        rAngle = c.angle + spec.spinYaw * easeLateral;
+        wBankZ *= 1 - 0.35 * easeLateral;
+        cAlpha *= Math.max(0, 1 - easeZ * 0.92);
+        if (cAlpha <= 0.006) continue;
       } else if (meditationAuraAlpha > 0.002 && physics.mode === 'STACKED') {
         ry +=
           meditationAuraAlpha *
@@ -3725,7 +3786,6 @@ function animate(now) {
         physics.mode === 'FANNING' ||
         physics.mode === 'SHUFFLING'
       ) {
-        // 平鋪與 3D 弧形轉盤狀態下讓卡身 Y 厚度小於層距，杜絕重疊滑動時側邊與頂面穿插閃爍
         scaleY = 0.28;
       }
 
@@ -3733,52 +3793,92 @@ function animate(now) {
         shade = c.depthShade ?? 1.0;
       }
 
-      dummyObj.position.set(rx, ry, rz);
-      if (Math.abs(wBankZ) > 0.0005 || Math.abs(wPitchX) > 0.0005) {
-        // 先於水平桌面旋轉牌面平面角 rAngle（正位 0° 與逆位 180° 在此完全對稱），
-        // 再疊加世界座標 3D 圓柱側傾與微俯，確保正逆位牌背在立體圓弧中傾角 100% 一致不洩題
-        qYawTmp.setFromAxisAngle(WORLD_Y_AXIS, rAngle);
-        qBankTmp.setFromAxisAngle(WORLD_Z_AXIS, wBankZ);
-        qPitchTmp.setFromAxisAngle(WORLD_X_AXIS, wPitchX);
+      const rec = renderSlotPool[i];
+      rec.cardIdx = i;
+      rec.rx = rx;
+      rec.ry = ry;
+      rec.rz = rz;
+      rec.rAngle = rAngle;
+      rec.rTiltX = rTiltX;
+      rec.rTiltZ = rTiltZ;
+      rec.wBankZ = wBankZ;
+      rec.wPitchX = wPitchX;
+      rec.cScale = cScale;
+      rec.scaleY = scaleY;
+      rec.shade = shade;
+      rec.alpha = cAlpha;
+      activeRenderSlots.push(rec);
+    }
+
+    // 關鍵嚴格 Z-Order 排序：依真實 3D 高度 ry 由低至高（由遠而近）排序 InstancedMesh 繪製槽位，
+    // 確保半透明 Fade-out 尾端牌永遠先畫在底層、中央主牌永遠最後畫在最頂層，100% 杜絕穿插與半透明遮擋瑕疵！
+    activeRenderSlots.sort((a, b) => a.ry - b.ry || a.cardIdx - b.cardIdx);
+
+    const visCount = activeRenderSlots.length;
+    for (let slot = 0; slot < visCount; slot++) {
+      const rec = activeRenderSlots[slot];
+
+      dummyObj.position.set(rec.rx, rec.ry, rec.rz);
+      if (Math.abs(rec.wBankZ) > 0.0005 || Math.abs(rec.wPitchX) > 0.0005) {
+        qYawTmp.setFromAxisAngle(WORLD_Y_AXIS, rec.rAngle);
+        qBankTmp.setFromAxisAngle(WORLD_Z_AXIS, rec.wBankZ);
+        qPitchTmp.setFromAxisAngle(WORLD_X_AXIS, rec.wPitchX);
         dummyObj.quaternion.copy(qPitchTmp).multiply(qBankTmp).multiply(qYawTmp);
       } else {
-        dummyObj.rotation.set(rTiltX, rAngle, rTiltZ, 'YXZ');
+        dummyObj.rotation.set(rec.rTiltX, rec.rAngle, rec.rTiltZ, 'YXZ');
       }
-      dummyObj.scale.set(cScale, scaleY, cScale);
+      dummyObj.scale.set(rec.cScale, rec.scaleY, rec.cScale);
       dummyObj.updateMatrix();
-      cardInstanced.setMatrixAt(i, dummyObj.matrix);
+      cardInstanced.setMatrixAt(slot, dummyObj.matrix);
+      cardAlphaArray[slot] = rec.alpha;
 
-      if (Math.abs(shade - 1.0) > 0.002) {
-        // 越旁邊退往深處的牌融入星夜冷暗陰影，中央聚光主牌呈現溫暖燭光明亮紙色
-        const warmMix = Math.min(1, Math.max(0, (shade - 0.40) / 0.65));
-        const rCol = shade * (0.91 + 0.10 * warmMix);
-        const gCol = shade * (0.90 + 0.095 * warmMix);
-        const bCol = shade * (1.07 - 0.09 * warmMix);
+      if (Math.abs(rec.shade - 1.0) > 0.002) {
+        const warmMix = Math.min(1, Math.max(0, (rec.shade - 0.40) / 0.65));
+        const rCol = rec.shade * (0.91 + 0.10 * warmMix);
+        const gCol = rec.shade * (0.90 + 0.095 * warmMix);
+        const bCol = rec.shade * (1.07 - 0.09 * warmMix);
         tempInstColor.setRGB(rCol, gCol, bCol);
       } else {
         tempInstColor.setRGB(1, 1, 1);
       }
-      cardInstanced.setColorAt(i, tempInstColor);
+      cardInstanced.setColorAt(slot, tempInstColor);
 
       if (debugInstanced.visible) {
-        debugInstanced.setMatrixAt(i, dummyObj.matrix);
+        const deckId = physics.cards[rec.cardIdx].deckId;
+        cellOffsets[slot * 2] = deckId % debugAtlas.cols;
+        cellOffsets[slot * 2 + 1] = Math.floor(deckId / debugAtlas.cols);
+        debugInstanced.setMatrixAt(slot, dummyObj.matrix);
       }
 
-      const shadowOffset = Math.min(0.24, ry * 0.28);
-      shadowDummy.position.set(rx + shadowOffset * 0.62, 0.0032, rz + shadowOffset);
-      shadowDummy.rotation.set(0, rAngle, 0);
-      const sScale = (1.0 + Math.min(0.085, ry * 0.11)) * cScale;
+      const shadowOffset = Math.min(0.24, rec.ry * 0.28);
+      shadowDummy.position.set(rec.rx + shadowOffset * 0.62, 0.0032, rec.rz + shadowOffset);
+      shadowDummy.rotation.set(0, rec.rAngle, 0);
+      const sScale = (1.0 + Math.min(0.085, rec.ry * 0.11)) * rec.cScale;
       shadowDummy.scale.set(sScale, 1, sScale);
       shadowDummy.updateMatrix();
-      shadowInstanced.setMatrixAt(i, shadowDummy.matrix);
+      shadowInstanced.setMatrixAt(slot, shadowDummy.matrix);
+      shadowAlphaArray[slot] = rec.alpha;
+    }
+
+    for (let slot = visCount; slot < MAX_CARDS; slot++) {
+      cardInstanced.setMatrixAt(slot, hiddenMatrix);
+      shadowInstanced.setMatrixAt(slot, hiddenMatrix);
+      cardAlphaArray[slot] = 0;
+      shadowAlphaArray[slot] = 0;
+      if (debugInstanced.visible) {
+        debugInstanced.setMatrixAt(slot, hiddenMatrix);
+      }
     }
 
     cardInstanced.instanceMatrix.needsUpdate = true;
+    cardAlphaAttr.needsUpdate = true;
     if (cardInstanced.instanceColor) {
       cardInstanced.instanceColor.needsUpdate = true;
     }
     shadowInstanced.instanceMatrix.needsUpdate = true;
+    shadowAlphaAttr.needsUpdate = true;
     if (debugInstanced.visible) {
+      cellAttr.needsUpdate = true;
       debugInstanced.instanceMatrix.needsUpdate = true;
     }
   }
