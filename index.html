@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Soraya" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="Soraya" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08050f" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Soraya — 星光塔羅占卜室</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-C0beouIh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-T_7TmFBT.css">
+    <script>(function(){var cur="1797073312431";fetch("./version.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.v&&d.v!==cur){var u=new URL(location.href);if(u.searchParams.get("v")!==d.v){u.searchParams.set("v",d.v);location.replace(u.toString());}}}).catch(function(){});})();</script>
+  </head>
+  <body class="sanctuary-mode is-loading" data-stage="1_LOADING" data-theme="christmas">
+    <!-- 流程測試模式 (?debug=1) 右上角常駐小小白框白字 DEBUG 標籤 -->
+    <div id="debug-mode-badge" class="debug-mode-badge hidden" aria-label="Debug 離線測試模式">DEBUG</div>
+
+    <!-- 右上角古典鑲金配樂與音效開關 -->
+    <button
+      id="btn-audio-toggle"
+      class="audio-toggle-btn"
+      type="button"
+      aria-label="切換配樂與音效"
+      aria-pressed="true"
+      title="切換配樂與音效"
+    >
+      <svg class="audio-icon icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M11 5.5L6.8 9H3.8C3.36 9 3 9.36 3 9.8V14.2C3 14.64 3.36 15 3.8 15H6.8L11 18.5V5.5Z"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M15.2 8.8C16.35 9.65 17 10.78 17 12C17 13.22 16.35 14.35 15.2 15.2"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+        />
+        <path
+          d="M18.1 6.3C20.02 7.78 21.1 9.82 21.1 12C21.1 14.18 20.02 16.22 18.1 17.7"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          opacity="0.82"
+        />
+      </svg>
+      <svg class="audio-icon icon-sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M11 5.5L6.8 9H3.8C3.36 9 3 9.36 3 9.8V14.2C3 14.64 3.36 15 3.8 15H6.8L11 18.5V5.5Z"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M15.5 9.5L20.5 14.5M20.5 9.5L15.5 14.5"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+    <!-- 階段 1 (Loading)：小說扉頁風全畫面直書迎賓 Loading 遮罩 -->
+    <div id="loading-curtain" aria-live="polite">
+      <div class="loading-book-frame">
+        <div class="novel-vertical-poem">
+          <p class="poem-line line-first">推開星夜微光下的絨布帷幕</p>
+          <p class="poem-line line-second">讓心底的疑問，在燭火間慢慢顯影</p>
+        </div>
+
+        <div class="loading-progress-wrap">
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+          <span id="loading-status-label" class="loading-status-label">✦ 點亮燭火中</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 階段 4～6 (洗牌 / 抽牌 / 抽牌單張展示)：3D 塔羅牌桌與暗場聚光燈畫布 -->
+    <div id="canvas-container"></div>
+    <div id="spotlight-vignette"></div>
+
+    <!-- 階段 3 (注入意念)：按牌默念三次與由中心向外擴散的粉彩呼吸光暈 -->
+    <div id="meditation-layer" class="hidden" aria-live="polite">
+      <canvas id="meditation-aura-canvas"></canvas>
+      <div class="meditation-prompt-wrap">
+        <div class="meditation-ornament">✦</div>
+        <p id="meditation-main-text" class="meditation-main-text">
+          輕按牌組，在心中默念三次你想問的事
+        </p>
+        <p id="meditation-sub-text" class="meditation-sub-text"></p>
+      </div>
+      <div id="meditation-bottom-hint" class="meditation-bottom-hint">
+        長按牌背注入心念，默念完鬆開手指即可
+      </div>
+    </div>
+
+    <!-- 2D.5 四層景深星光帳篷環境（暗調背景 ➔ 索拉雅身體 ➔ 聚光桌面 ➔ 手肘雙手前景） -->
+    <section id="sanctuary-screen">
+      <canvas id="soraya-stage-canvas"></canvas>
+      <canvas id="soraya-fx-canvas"></canvas>
+
+      <div id="sanctuary-layout">
+        <!-- 上方留空透出四層 WebGL 舞台中的索拉雅、聚光桌面金邊與置於桌上的手肘雙手 -->
+        <div id="soraya-stage-top"></div>
+
+        <!-- 下半部 A：階段 2 (釐清問題) 對話框 -->
+        <div id="consult-panel" class="sanctuary-card intro-hidden">
+          <div class="sanctuary-card-header">
+            <div class="persona-badge">
+              <span class="persona-dot" id="soraya-status-dot"></span>
+              <span class="persona-name">索拉雅</span>
+            </div>
+            <div class="header-actions-group">
+              <button id="btn-open-history" class="ghost-link-btn" type="button">
+                過往紀錄
+              </button>
+              <button id="btn-skip-consult" class="ghost-link-btn" type="button">
+                每日運勢
+              </button>
+            </div>
+          </div>
+
+          <div id="consult-messages" class="chat-messages"></div>
+
+          <!-- 當問題尚未定題時顯示純文字輸入列 -->
+          <form id="consult-form" class="chat-input-bar" autocomplete="off">
+            <input
+              id="consult-input"
+              type="text"
+              enterkeyhint="send"
+              autocomplete="off"
+              placeholder="說說你心裡想問的事…"
+            />
+            <button id="consult-send-btn" type="submit" class="send-btn">送出</button>
+          </form>
+
+          <!-- 當索拉雅歸納出問題與推薦牌陣後，詢問使用者是否同意定題，或選擇繼續討論調整 -->
+          <div id="consult-ready-bar" class="ready-bar hidden">
+            <button id="btn-supplement-consult" type="button" class="glass-btn secondary-btn ready-supplement-btn">
+              調整／繼續討論
+            </button>
+            <button id="btn-enter-table" type="button" class="glass-btn primary-btn ready-shuffle-btn">
+              ✦ 同意，開始洗牌
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 階段 7 (完整結果解析)：索拉雅沉浸式條漫劇場（全黑下移思考 ➔ 變亮睜眼 ➔ 上滑逐格淡入 ＋ 底部延伸追問長出新格） -->
+    <section id="webtoon-reading-theater" class="webtoon-reading-theater scroll-locked hidden" aria-label="索拉雅條漫解牌">
+      <div class="webtoon-column">
+        <!-- 序幕英雄區（100dvh）：整個 848:1264 四層舞台一起下移在底部閉眼思考 ➔ 變亮睜眼 ➔ 首句開場淡入 -->
+        <div id="webtoon-awakening-stage" class="webtoon-awakening-stage">
+          <div class="webtoon-opening-top">
+            <div class="webtoon-question-plaque">
+              <div class="webtoon-plaque-eyebrow">
+                <span id="reading-spread-name">✦ 牌陣解讀</span>
+                <span class="webtoon-soraya-tag">索拉雅解牌</span>
+              </div>
+              <div id="webtoon-question-text" class="webtoon-question-text"></div>
+            </div>
+            <div id="webtoon-opening-bubble" class="webtoon-opening-bubble"></div>
+          </div>
+
+          <div id="webtoon-thinking-whisper" class="webtoon-thinking-whisper">
+            ✦ 索拉雅正低眉感應牌陣訊息……
+          </div>
+
+          <!-- 四層景深鎖定同一 848:1264 舞台整體下移（背景＋身體＋前景桌面＋前景雙手零穿模） -->
+          <div class="unified-soraya-scene">
+            <img class="scene-full-layer scene-bg-alcove" src="./assets/character/bg_alcove.webp" alt="" />
+            <div class="scene-candle-glow"></div>
+            <div class="scene-char-slot">
+              <img class="scene-char-img soraya-eyes-closed" src="./assets/character/soraya_body_close.webp" alt="索拉雅閉眼思考" />
+              <img class="scene-char-img soraya-eyes-open" src="./assets/character/soraya_body_open.webp" alt="索拉雅睜開雙眼" />
+            </div>
+            <img class="scene-full-layer scene-table-fg" src="./assets/character/table_foreground.webp" alt="" />
+            <div class="scene-char-slot scene-arms-front">
+              <img class="scene-char-img" src="./assets/character/soraya_arms_front.webp" alt="" />
+            </div>
+          </div>
+
+          <div class="webtoon-stage-bottom-fade"></div>
+
+          <div id="webtoon-swipe-cue" class="webtoon-swipe-cue">
+            <span class="webtoon-swipe-pill">↑ 往上滑動・讓我來慢慢說給你聽</span>
+          </div>
+        </div>
+
+        <!-- 主解說條漫分鏡串（隨往上滑逐格顯現） -->
+        <div id="webtoon-strip" class="webtoon-strip"></div>
+
+        <!-- 延伸追問動態長出的新條漫分鏡串 -->
+        <div id="webtoon-followup-stream" class="webtoon-followup-stream"></div>
+
+        <!-- 條漫底部互動區：繼續追問（長出新條漫格）＋ 複製文字 ／ 詳細結果 ／ 再占一次 -->
+        <footer id="webtoon-bottom-dock" class="webtoon-bottom-dock hidden">
+          <div id="reading-followup-wrap" class="webtoon-followup-box">
+            <div class="webtoon-followup-label">✦ 針對這組牌繼續追問索拉雅</div>
+            <form id="reading-followup-form" class="chat-input-bar reading-followup-form" autocomplete="off">
+              <input
+                id="reading-followup-input"
+                type="text"
+                enterkeyhint="send"
+                autocomplete="off"
+                placeholder="追問細節（剩 2 次）…"
+              />
+              <button id="reading-followup-send" type="submit" class="send-btn followup-send-btn">追問</button>
+            </form>
+            <div id="reading-followup-done" class="reading-followup-done hidden">
+              ✦ 已完成本次牌陣的 2 次延伸追問
+            </div>
+          </div>
+
+          <div id="reading-footer" class="webtoon-footer-actions">
+            <button id="btn-detail-result" type="button" class="glass-btn secondary-btn reading-action-btn">
+              詳細結果
+            </button>
+            <button id="btn-new-consultation" type="button" class="glass-btn primary-btn reading-action-btn">
+              ✦ 再占一次
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 全畫面書頁展示層（共用單一書框呈現「詳細結果」與「過往占卜紀錄」，切換內頁零閃爍） -->
+    <div id="detail-book-modal" class="detail-book-modal hidden" role="dialog" aria-modal="true" aria-label="詳細結果">
+      <div class="detail-book-frame">
+        <div id="detail-book-scroll" class="detail-book-scroll">
+          <div id="detail-book-body" class="detail-book-body"></div>
+        </div>
+        <div id="detail-book-footer" class="detail-book-footer">
+          <button id="btn-copy-detail-book" type="button" class="glass-btn secondary-btn book-footer-btn">
+            複製文字
+          </button>
+          <button id="btn-close-detail-book" type="button" class="glass-btn primary-btn book-footer-btn">
+            關閉
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 牌陣揭曉完畢進入索拉雅解牌階段時的純黑過場幕 -->
+    <div id="stage-black-curtain" class="stage-black-curtain" aria-hidden="true"></div>
+
+    <!-- 3D 牌桌頂部狀態與牌陣引導列（左右置中） -->
+    <header id="hud-top">
+      <div class="title-badge">
+        <div class="title-head-row">
+          <span class="star-icon">✦</span>
+          <h1 id="spread-title">時間之流三牌陣</h1>
+          <span class="star-icon">✦</span>
+        </div>
+        <p id="question-sub" class="question-sub hidden"></p>
+        <p id="status-hint">輕觸牌堆開始洗牌</p>
+        <div id="slot-pills" class="slot-pills hidden"></div>
+      </div>
+    </header>
+
+    <!-- 拿近到眼前翻牌時的牌名、正逆位與繁中短牌義橫幅 -->
+    <div id="closeup-card-banner" class="closeup-banner hidden"></div>
+
+    <!-- 3D 牌桌底部核心流程控制列（抽牌階段上方顯示命運弧盤快速滑軌） -->
+    <div id="hud-bottom-wrap">
+      <div id="carousel-scrubber-bar" class="carousel-scrubber-bar hidden" aria-label="弧形牌扇快速瀏覽滑軌">
+        <button id="carousel-prev-btn" type="button" class="carousel-step-btn" aria-label="上一張牌">‹</button>
+        <div class="carousel-track-col">
+          <div class="carousel-track-meta">
+            <span class="carousel-meta-hint">⇄ 撥動牌扇或拉動滑軌挑牌</span>
+            <span id="carousel-pos-label" class="carousel-pos-label">第 39 / 78 張</span>
+          </div>
+          <input
+            id="carousel-range"
+            class="carousel-range"
+            type="range"
+            min="0"
+            max="77"
+            step="0.02"
+            value="38"
+          />
+        </div>
+        <button id="carousel-next-btn" type="button" class="carousel-step-btn" aria-label="下一張牌">›</button>
+      </div>
+
+      <div id="hud-bottom">
+        <button id="btn-secondary" class="glass-btn secondary-btn">
+          重新提問
+        </button>
+        <button id="btn-primary" class="glass-btn primary-btn">
+          ✦ 開始洗牌
+        </button>
+      </div>
+    </div>
+
+  </body>
+</html>
