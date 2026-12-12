@@ -115,6 +115,13 @@ body {
   transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+body[data-theme="christmas"] #loading-curtain::before {
+  background-color: #050a08;
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(11, 24, 18, 0.54) 0%, rgba(4, 8, 6, 0.95) 100%),
+    url('./assets/ui/oil_canvas_patch.webp');
+}
+
 #loading-curtain.fade-to-black::before {
   opacity: 0;
 }
@@ -1221,6 +1228,11 @@ body.stage7-black-seed .sanctuary-top-crest {
 
 .detail-book-modal.active .detail-book-frame {
   transform: scale(1);
+}
+
+body[data-theme="christmas"] .loading-book-frame,
+body[data-theme="christmas"] .detail-book-frame {
+  border-image-source: url('./assets/ui/loading_bookplate_christmas.webp');
 }
 
 .detail-book-scroll {

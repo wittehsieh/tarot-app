@@ -5,10 +5,19 @@
  * 依據「語意情緒標籤 (mood)」與「字數長度節奏」動態編排為不重複鏡位的條漫分鏡序列。
  */
 
+import { getActiveTheme } from './themeSystem.js';
+
+function resolveThemePanelImg(id, fallbackUrl) {
+  const theme = getActiveTheme();
+  return theme?.webtoon?.[id] || fallbackUrl;
+}
+
 export const WEBTOON_PANELS = Object.freeze({
   firm_closeup: {
     id: 'firm_closeup',
-    img: './assets/webtoon/p03_firm_closeup.jpg',
+    get img() {
+      return resolveThemePanelImg('firm_closeup', './assets/webtoon/p03_firm_closeup.jpg');
+    },
     frameClass: 'frame-cinematic',
     imgPos: 'center 28%',
     primaryAlign: 'align-right',
@@ -16,7 +25,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   look_cards_solemn: {
     id: 'look_cards_solemn',
-    img: './assets/webtoon/p04_look_cards_solemn.jpg',
+    get img() {
+      return resolveThemePanelImg('look_cards_solemn', './assets/webtoon/p04_look_cards_solemn.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center center',
     primaryAlign: 'align-left',
@@ -24,7 +35,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   silent_pause: {
     id: 'silent_pause',
-    img: './assets/webtoon/p05_silent_pause.jpg',
+    get img() {
+      return resolveThemePanelImg('silent_pause', './assets/webtoon/p05_silent_pause.jpg');
+    },
     frameClass: 'frame-whisper-strip',
     imgPos: 'center 32%',
     primaryAlign: 'align-left',
@@ -32,7 +45,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   hesitant_side: {
     id: 'hesitant_side',
-    img: './assets/webtoon/p06_hesitant_side.jpg',
+    get img() {
+      return resolveThemePanelImg('hesitant_side', './assets/webtoon/p06_hesitant_side.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 24%',
     primaryAlign: 'align-left',
@@ -40,7 +55,12 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   reserved_over_shoulder: {
     id: 'reserved_over_shoulder',
-    img: './assets/webtoon/p07_reserved_over_shoulder.jpg',
+    get img() {
+      return resolveThemePanelImg(
+        'reserved_over_shoulder',
+        './assets/webtoon/p07_reserved_over_shoulder.jpg'
+      );
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 22%',
     primaryAlign: 'align-right',
@@ -48,7 +68,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   solemn_medium: {
     id: 'solemn_medium',
-    img: './assets/webtoon/p08_solemn_medium.jpg',
+    get img() {
+      return resolveThemePanelImg('solemn_medium', './assets/webtoon/p08_solemn_medium.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 22%',
     primaryAlign: 'align-left',
@@ -56,7 +78,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   empathetic_sigh: {
     id: 'empathetic_sigh',
-    img: './assets/webtoon/p09_empathetic_sigh.jpg',
+    get img() {
+      return resolveThemePanelImg('empathetic_sigh', './assets/webtoon/p09_empathetic_sigh.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 22%',
     primaryAlign: 'align-left',
@@ -64,7 +88,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   hand_touch_card: {
     id: 'hand_touch_card',
-    img: './assets/webtoon/p10_hand_touch_card.jpg',
+    get img() {
+      return resolveThemePanelImg('hand_touch_card', './assets/webtoon/p10_hand_touch_card.jpg');
+    },
     frameClass: 'frame-cinematic',
     imgPos: 'center center',
     primaryAlign: 'align-right',
@@ -72,7 +98,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   insight_spark: {
     id: 'insight_spark',
-    img: './assets/webtoon/p11_insight_spark.jpg',
+    get img() {
+      return resolveThemePanelImg('insight_spark', './assets/webtoon/p11_insight_spark.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 20%',
     primaryAlign: 'align-right',
@@ -80,7 +108,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   gentle_warm: {
     id: 'gentle_warm',
-    img: './assets/webtoon/p12_gentle_warm.jpg',
+    get img() {
+      return resolveThemePanelImg('gentle_warm', './assets/webtoon/p12_gentle_warm.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 22%',
     primaryAlign: 'align-left',
@@ -88,7 +118,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   lean_whisper: {
     id: 'lean_whisper',
-    img: './assets/webtoon/p13_lean_whisper.jpg',
+    get img() {
+      return resolveThemePanelImg('lean_whisper', './assets/webtoon/p13_lean_whisper.jpg');
+    },
     frameClass: 'frame-standard',
     imgPos: 'center 24%',
     primaryAlign: 'align-left',
@@ -96,7 +128,9 @@ export const WEBTOON_PANELS = Object.freeze({
   },
   closing_peace: {
     id: 'closing_peace',
-    img: './assets/webtoon/p14_closing_peace.jpg',
+    get img() {
+      return resolveThemePanelImg('closing_peace', './assets/webtoon/p14_closing_peace.jpg');
+    },
     frameClass: 'frame-wide-closing',
     imgPos: 'center 28%',
     primaryAlign: 'align-left',
@@ -104,9 +138,11 @@ export const WEBTOON_PANELS = Object.freeze({
   }
 });
 
-export const ALL_WEBTOON_IMAGE_URLS = Object.freeze(
-  Object.values(WEBTOON_PANELS).map((p) => p.img)
-);
+export function getActiveWebtoonImageUrls() {
+  return Object.values(WEBTOON_PANELS).map((p) => p.img);
+}
+
+export const ALL_WEBTOON_IMAGE_URLS = Object.freeze(getActiveWebtoonImageUrls());
 
 function oppositeAlign(align) {
   return align === 'align-right' ? 'align-left' : 'align-right';

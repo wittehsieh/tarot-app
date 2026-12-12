@@ -28,11 +28,12 @@ import {
   isTarotDebugMode
 } from './sorayaEngine.js';
 import {
-  ALL_WEBTOON_IMAGE_URLS,
+  getActiveWebtoonImageUrls,
   composeWebtoonStripData,
   composeFollowUpWebtoonPanels
 } from './webtoonDirector.js';
 import { FLOW_STAGES, TarotFlowController } from './flowStages.js';
+import { getActiveTheme, applyThemeToDom } from './themeSystem.js';
 import uiDialogueFrameUrl from './assets/ui/dialogue_oil_frame.webp';
 import uiPlaqueGoldUrl from './assets/ui/plaque_gold.webp';
 import uiPlaqueDarkUrl from './assets/ui/plaque_dark.webp';
@@ -40,6 +41,7 @@ import uiOilPatchUrl from './assets/ui/oil_canvas_patch.webp';
 
 const MAX_CARDS = 78;
 const IS_DEBUG_MODE = isTarotDebugMode();
+const activeTheme = applyThemeToDom(getActiveTheme());
 
 if (IS_DEBUG_MODE) {
   document.body.classList.add('debug-mode');
@@ -57,7 +59,7 @@ const vignetteEl = document.getElementById('spotlight-vignette');
 const closeupBannerEl = document.getElementById('closeup-card-banner');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#070913');
+scene.background = new THREE.Color(activeTheme.table3d.sceneBgColor);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1.2, 38);
 
@@ -79,7 +81,7 @@ const mainSpot = new THREE.DirectionalLight('#ffe5b8', 2.35);
 mainSpot.position.set(2.2, 11.5, 3.8);
 scene.add(mainSpot);
 
-const rimLight = new THREE.DirectionalLight('#8ca6ff', 0.9);
+const rimLight = new THREE.DirectionalLight(activeTheme.table3d.rimLightColor, 0.9);
 rimLight.position.set(-4.5, 8.0, -5.0);
 scene.add(rimLight);
 
@@ -87,7 +89,7 @@ scene.add(rimLight);
 const baseFloorGeo = new THREE.PlaneGeometry(56, 56);
 baseFloorGeo.rotateX(-Math.PI / 2);
 const baseFloorMat = new THREE.MeshStandardMaterial({
-  color: '#080c18',
+  color: activeTheme.table3d.floorColor,
   roughness: 0.95,
   metalness: 0.05
 });
@@ -141,7 +143,7 @@ function whenCore3DTexturesReady() {
 }
 
 texLoader.load(
-  './assets/cards/desktop_web.jpg',
+  activeTheme.table3d.desktopCloth,
   (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -205,7 +207,7 @@ instancedCardMat.onBeforeCompile = (shader) => {
 };
 
 texLoader.load(
-  './assets/cards/card_back_web.jpg',
+  activeTheme.table3d.cardBack,
   (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -685,11 +687,12 @@ const btnCopyDetailBook = document.getElementById('btn-copy-detail-book');
 const btnCloseDetailBook = document.getElementById('btn-close-detail-book');
 const stageBlackCurtainEl = document.getElementById('stage-black-curtain');
 
-// 建立索拉雅 2.5D 四層景深油畫舞台動畫器
+// 建立索拉雅 2.5D 四層景深油畫舞台動畫器（自動讀取當前啟用主題圖組）
 const sorayaStage = new SorayaStage2D({
   stageEl: sanctuaryScreen,
   stageCanvas: sorayaStageCanvas,
-  fxCanvas: sorayaFxCanvas
+  fxCanvas: sorayaFxCanvas,
+  characterAssets: activeTheme.character
 });
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => sorayaStage.resize());
@@ -827,7 +830,7 @@ let webtoonImagesPreloaded = false;
 function preloadWebtoonImagesOnce() {
   if (webtoonImagesPreloaded) return;
   webtoonImagesPreloaded = true;
-  for (const url of ALL_WEBTOON_IMAGE_URLS) {
+  for (const url of getActiveWebtoonImageUrls()) {
     const img = new Image();
     img.decoding = 'async';
     img.src = url;
@@ -3337,7 +3340,13 @@ enterStage2Clarify({ playGreeting: false, keepLoadingStage: true });
     syncLoadingUi();
   });
   const uiAssetsPromise = Promise.all(
-    [uiDialogueFrameUrl, uiPlaqueGoldUrl, uiPlaqueDarkUrl, uiOilPatchUrl].map(
+    [
+      uiDialogueFrameUrl,
+      uiPlaqueGoldUrl,
+      uiPlaqueDarkUrl,
+      uiOilPatchUrl,
+      activeTheme.ui.loadingBookplateUrl
+    ].map(
       (src) =>
         new Promise((resolve) => {
           const img = new Image();

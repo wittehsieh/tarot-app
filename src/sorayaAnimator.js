@@ -327,11 +327,18 @@ const CHAR_RIG_FRAG = `
 `;
 
 export class SorayaStage2D {
-  constructor({ stageEl, stageCanvas, fxCanvas }) {
+  constructor({ stageEl, stageCanvas, fxCanvas, characterAssets = null }) {
     this.stageEl = stageEl;
     this.stageCanvas = stageCanvas;
     this.fxCanvas = fxCanvas;
     this.fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+    this.characterAssets = characterAssets || {
+      bgAlcove: './assets/character/bg_alcove.webp',
+      bodyOpen: './assets/character/soraya_body_open.webp',
+      bodyClose: './assets/character/soraya_body_close.webp',
+      tableForeground: './assets/character/table_foreground.webp',
+      armsFront: './assets/character/soraya_arms_front.webp'
+    };
 
     // 'IDLE' | 'THINKING' | 'SPEAKING'
     this.state = 'IDLE';
@@ -475,13 +482,30 @@ export class SorayaStage2D {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  loadTextures() {
+  loadTextures(assets = this.characterAssets) {
     if (!this.gl) return;
-    this.texBgAlcove = this.createTextureFromUrl('./assets/character/bg_alcove.webp');
-    this.texBodyOpen = this.createTextureFromUrl('./assets/character/soraya_body_open.webp');
-    this.texBodyClose = this.createTextureFromUrl('./assets/character/soraya_body_close.webp');
-    this.texTableFg = this.createTextureFromUrl('./assets/character/table_foreground.webp');
-    this.texArmsFront = this.createTextureFromUrl('./assets/character/soraya_arms_front.webp');
+    this.characterAssets = assets || this.characterAssets;
+    this.texBgAlcove = this.createTextureFromUrl(this.characterAssets.bgAlcove);
+    this.texBodyOpen = this.createTextureFromUrl(this.characterAssets.bodyOpen);
+    this.texBodyClose = this.createTextureFromUrl(this.characterAssets.bodyClose);
+    this.texTableFg = this.createTextureFromUrl(this.characterAssets.tableForeground);
+    this.texArmsFront = this.createTextureFromUrl(this.characterAssets.armsFront);
+  }
+
+  setThemeAssets(nextCharacterAssets) {
+    if (!nextCharacterAssets || !this.gl) return;
+    const gl = this.gl;
+    for (const oldTex of [
+      this.texBgAlcove,
+      this.texBodyOpen,
+      this.texBodyClose,
+      this.texTableFg,
+      this.texArmsFront
+    ]) {
+      if (oldTex) gl.deleteTexture(oldTex);
+    }
+    this.loadedCount = 0;
+    this.loadTextures(nextCharacterAssets);
   }
 
   markTextureLoaded() {
