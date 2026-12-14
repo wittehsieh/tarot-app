@@ -2608,7 +2608,7 @@ async function submitFollowUpQuestion(forcedQuestionText = '') {
 
   const pendingEl = document.createElement('div');
   pendingEl.className = 'webtoon-followup-pending';
-  pendingEl.textContent = `✦ 索拉雅正對照牌陣思索你的追問……`;
+  pendingEl.textContent = `✦ 讓我再對照桌上的牌面，感受它對這個問題的回應……`;
   if (webtoonFollowupStreamEl) {
     webtoonFollowupStreamEl.appendChild(pendingEl);
   }
@@ -2771,10 +2771,10 @@ async function enterStage7FullReading(options = {}) {
     }
     if (webtoonThinkingWhisperEl) {
       webtoonThinkingWhisperEl.textContent = isRetry
-        ? '✦ 索拉雅正重新連線感應這組牌陣訊息……'
+        ? '✦ 讓我重新靜下心，再次感受這組牌帶來的訊息……'
         : theater.drawnItems.length === 1
-          ? '✦ 索拉雅正低眉感應這張牌的訊息……'
-          : '✦ 索拉雅正低眉感應整組牌陣訊息……';
+          ? '✦ 讓我靜下心，感受這張牌想帶給你的訊息……'
+          : '✦ 讓我靜下心，感受牌面之間正在浮現的訊息……';
     }
 
     if (webtoonTheaterEl) {

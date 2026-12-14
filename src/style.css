@@ -2909,14 +2909,17 @@ body.sanctuary-mode #hud-bottom-wrap .carousel-scrubber-bar {
   top: 28%;
   transform: translate(-50%, 6px);
   z-index: 8;
+  width: min(88vw, 460px);
   text-align: center;
   color: rgba(236, 206, 152, 0.86);
   font-size: 14px;
+  line-height: 1.7;
   letter-spacing: 0.14em;
   opacity: 0;
   transition: opacity 0.65s ease, transform 0.65s ease;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .webtoon-awakening-stage.phase-thinking .webtoon-thinking-whisper {
